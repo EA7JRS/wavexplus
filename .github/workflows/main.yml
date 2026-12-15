@@ -7,9 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version label for the web installer (e.g. 2.0.1)'
+        description: 'Versión para el instalador (ej. 2.0.1)'
         required: false
         default: '2.0.1'
+      publish_release:
+        description: 'Crear o actualizar Release en GitHub (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -37,8 +41,10 @@ jobs:
             TAG="${GITHUB_REF#refs/tags/}"
             VER="WAVE-X+ ${TAG}"
           elif [[ -n "${{ github.event.inputs.version }}" ]]; then
-            TAG="v${{ github.event.inputs.version }}"
-            VER="WAVE-X+ ${{ github.event.inputs.version }}"
+            V="${{ github.event.inputs.version }}"
+            TAG="${V#v}"
+            TAG="v${TAG}"
+            VER="WAVE-X+ ${V#v}"
           else
             SHORT_SHA="${GITHUB_SHA::7}"
             TAG="dev-${SHORT_SHA}"
@@ -107,8 +113,8 @@ jobs:
         with:
           path: _site
 
-      - name: Publish GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && github.event.inputs.publish_release == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -122,7 +128,11 @@ jobs:
           - \`wavexplus-dm32-${TAG}-installer.html\`: instalador web offline autocontenido
           EOF
           sed -i 's/^          //' release_notes.md
-          gh release create "$TAG" dist/* --title "WAVE-X+ ${TAG}" --notes-file release_notes.md --latest             || gh release upload "$TAG" dist/* --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "WAVE-X+ ${TAG}" --notes-file release_notes.md --latest
+          fi
 
   deploy-pages:
     needs: build
