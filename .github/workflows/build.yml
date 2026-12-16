@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -41,7 +41,7 @@ jobs:
 
       - name: Build C-SKY toolchain if not cached
         if: steps.cache-tc.outputs.cache-hit != 'true'
-        run: J=$(nproc) bash tools/build-csky-toolchain.sh
+        run: J=$(nproc) CFLAGS="-O2 -std=gnu17" bash tools/build-csky-toolchain.sh
 
       - name: Run host unit tests
         run: make test
@@ -98,7 +98,7 @@ jobs:
 
   deploy-pages:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
