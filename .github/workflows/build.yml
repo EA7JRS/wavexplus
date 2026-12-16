@@ -30,7 +30,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential python3 openssl xz-utils curl
+          sudo apt-get install -y build-essential git curl xz-utils m4 bison autoconf automake libtool python3 openssl
 
       - name: Cache C-SKY toolchain
         id: cache-tc
@@ -41,7 +41,7 @@ jobs:
 
       - name: Build C-SKY toolchain if not cached
         if: steps.cache-tc.outputs.cache-hit != 'true'
-        run: bash tools/build-csky-toolchain.sh
+        run: J=$(nproc) bash tools/build-csky-toolchain.sh
 
       - name: Run host unit tests
         run: make test
