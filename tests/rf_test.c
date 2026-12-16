@@ -162,4 +162,136 @@ int main(void)
 		quiet(); polls(40);
 
 		// ---- 1.3 test6: section B's DMR receive set-ups (rf_dmr_b_set). The DMR entry leaves the power-on frequency
-		// control alone;
+		// control alone; set-up 1 (the stock firmware's) ends on 47=0140 after the receiver is on, set-up 3 on 47=6943
+		// with 73=6691; the classic section is never touched
+		n0 = nlog; rf_dmr(1, 441000000);
+		if (sec) {
+			check(N("DMR entry: 47=6943, 73 not written"), wrote(n0, 0x47, 0x6943) >= 0 && last(n0, 0x73) == -1, logstr(n0));
+			n0 = nlog; rf_dmr_b_set(1, 1);
+			int irx = wrote(n0, 0x30, 0xBFF1), i47 = wrote(n0, 0x47, 0x0140);
+			check(N("set-up 1: 73=6681, receiver on, then 47=0140; the modem told it comes the classic way up"), last(n0, 0x73) == 0x6681 && irx >= 0 && i47 > irx && last(n0, 0x47) == 0x0140 && rf_dmr_b_af() == 1, logstr(n0));
+			n0 = nlog; rf_dmr_b_set(0, 0);
+			check(N("set-up 3: 73=6691, 47=6943 last; the other way up"), last(n0, 0x73) == 0x6691 && last(n0, 0x47) == 0x6943 && rf_dmr_b_af() == 0, logstr(n0));
+			n0 = nlog; rf_dmr(0, 0); rf_tune_tone(146550000, 1, 0, 0);
+			check(N("back to FM: 73=6681 before the receiver is on"), wrote(n0, 0x73, 0x6681) >= 0 && wrote(n0, 0x73, 0x6681) < wrote(n0, 0x30, 0xBFF1), logstr(n0));
+		} else {
+			rf_dmr_b_set(1, 1); rf_dmr(0, 0); rf_tune_tone(146550000, 1, 0, 0);
+			check(N("classic: 0x73 never written; audio the classic way"), last(n0, 0x73) == -1 && rf_dmr_b_af() == 1, logstr(n0));
+		}
+		quiet(); flags(0); polls(40);
+
+		// ---- transmit
+		rf_tune_tone(146550000, 1, 0, 0x13);
+		n0 = nlog; c7_tone_type = -1;
+		int ok = rf_tx_on(146550000, 1, 0, 2, 0x13);
+		uint16_t want = sec ? 0xA02A : 0x802A;
+		i7 = wrote(n0, 0x07, 0x0AD7); i8a = wrote(n0, 0x08, 0x0813); i8b = wrote(n0, 0x08, 0x8763); i51 = wrote(n0, 0x51, want); int i52 = wrote(n0, 0x52, 0x028F), itx = wrote(n0, 0x30, 0xC1FE), i50 = wrote(n0, 0x50, 0x3B18);
+		check(N(sec ? "transmit D023N: 07=0AD7, 08=0813, 08=8763, 51=A02A (the FD6818B's normal), 52=028F, then 30=C1FE, 50=3B18" : "transmit D023N: 07=0AD7, 08=0813, 08=8763, 51=802A, 52=028F, then 30=C1FE, 50=3B18"),
+		      ok && i7 >= 0 && i7 < i8a && i8a < i8b && i8b < i51 && i51 < i52 && i52 < itx && itx < i50 && last(n0, 0x51) == want, logstr(n0));
+		check(N("transmit: nothing from the HR_C7000's own tone generator (type 0), its FM transmit on"), c7_tone_type == 0 && c7_tx == 1, "");
+		check(N("transmit: 24=0000 (the DTMF detector off), as the stock firmware"), last(n0, 0x24) == 0, logstr(n0));
+		n0 = nlog; int t = rf_tx_tail();
+		check(N("end of a DCS transmission: 52=828F (the 134.4 Hz turn-off code)"), t == 1 && nlog == n0 + 1 && wlog[n0].r == 0x52 && wlog[n0].v == 0x828F, logstr(n0));
+		n0 = nlog; rf_tx_off();
+		check(N("after it: 51=0 at once, then the receive code again with 52=028F and the receiver on"), wrote(n0, 0x51, 0x0000) >= 0 && last(n0, 0x51) == 0x802A && last(n0, 0x52) == 0x028F && last(n0, 0x30) == 0xBFF1 && !c7_tx, logstr(n0));
+		n0 = nlog; rf_tx_on(146550000, 1, 0, 3, 0x13);
+		check(N(sec ? "transmit D023I: 51=802A on the FD6818B" : "transmit D023I: 51=A02A"), last(n0, 0x51) == (sec ? 0x802A : 0xA02A), logstr(n0));
+		rf_tx_off();
+		n0 = nlog; rf_tx_on(146550000, 1, 0, 1, 1000);
+		i7 = wrote(n0, 0x07, 0x0811); i7b = wrote(n0, 0x07, 0x21CE); i51 = wrote(n0, 0x51, 0x9042); itx = wrote(n0, 0x30, 0xC1FE);
+		check(N("transmit 100.0 Hz: 07=0811, 07=21CE, 51=9042, then on"), i7 >= 0 && i7 < i7b && i7b < i51 && i51 < itx, logstr(n0));
+		check(N("a tone transmission has no turn-off code"), rf_tx_tail() == 0, "");
+		rf_tx_off();
+		n0 = nlog; rf_tx_on(146550000, 1, 0, 0, 0);
+		check(N("transmit without a tone: 07=0470, 07=21CE, 51=0000"), wrote(n0, 0x07, 0x0470) >= 0 && last(n0, 0x51) == 0 && wrote(n0, 0x30, 0xC1FE) >= 0, logstr(n0));
+		rf_tx_off();
+	}
+	// ---- every CTCSS tone's word: Hz x 20.64888, rounded
+	static const uint16_t tones[] = { 670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109, 1148, 1188, 1230, 1273, 1318, 1365, 1413, 1462, 1514, 1567,
+		1598, 1622, 1655, 1679, 1713, 1738, 1773, 1799, 1835, 1862, 1899, 1928, 1966, 1995, 2035, 2065, 2107, 2181, 2257, 2291, 2336, 2418, 2503, 2541 };
+	int bad = 0; char first[64] = "";
+	for (unsigned i = 0; i < sizeof tones / sizeof tones[0]; i++) {
+		int n0 = nlog; rf_tune_tone(146550000, 1, tones[i], 0);
+		long want = (long)((double)tones[i] / 10.0 * 20.64888 + 0.5);
+		int got = wlog[wrote(n0, 0x51, 0x9042) - 2].v;
+		if (labs(got - want) > 1) { if (!bad) snprintf(first, sizeof first, "%u: want %ld got %d", tones[i], want, got); bad++; }
+	}
+	check("all 50 tones: the word in 07 is Hz x 20.64888 (the tones from 210.7 Hz up overflowed before)", bad == 0, first);
+	// ---- the DCS words for some codes (the UV-32's and OpenDMR's table agree: 023 -> 763813, 172 -> 05F87A, 754 -> ...)
+	check("Golay words: 023 -> 763813, 172 -> 05F87A", dcs_word(0x13) == 0x763813 && dcs_word(0x7A) == 0x05F87A, "");
+	// ---- 1.5 (PR #86, EA7JRS): never in 406.0-406.1 MHz (the distress beacons), UHF up to 470, the time counted
+	check("406.0-406.1 MHz never transmits; 405.99 and 406.11 do (PR #86)", !tx_hw_ok(406000000u) && !tx_hw_ok(406025000u) && !tx_hw_ok(406100000u) && tx_hw_ok(405990000u) && tx_hw_ok(406110000u), "");
+	check("UHF transmits up to 470 MHz, not above (PR #86)", tx_hw_ok(470000000u) && !tx_hw_ok(470012500u) && !tx_hw_ok(479000000u) && tx_hw_ok(400000000u), "");
+	duty_got = 0; t_ms = 1000; rf_tx_on(146550000, 1, 0, 0, 0); t_ms = 4500; rf_tx_off();
+	snprintf(d, sizeof d, "counted %u ms", duty_got);
+	check("a 3.5 s transmission adds 3500 ms to the duty count (PR #86)", duty_got == 3500, d);
+	// EA7JRS: CW (A1A): the transmitter up with the key up (no drive, PA off, audio muted); the key brings the drive to
+	// its level and back; the next transmission is FM again, also after a refused one
+	{
+		int n0 = nlog; rf_cw_next(1); int ok = rf_tx_on(144050000, 0, 0, 0, 0);
+		check("CW: on the air with the key up (no drive, PA off, audio muted)", ok && DAC_B == 0 && !pins[PIN_VHF_PA] && last(n0, 0x50) == 0xBB18, logstr(n0));
+		rf_cw_key(1);
+		check("CW: key down: the PA on at its drive", DAC_B == 1000 && pins[PIN_VHF_PA] && rf_cw_keyed(), "");
+		rf_cw_key(0);
+		check("CW: key up: no drive, PA off", DAC_B == 0 && !pins[PIN_VHF_PA] && !rf_cw_keyed(), "");
+		rf_cw_key(1); rf_tx_off();
+		check("CW: off with the key down: drive down, PA off", DAC_B == 0 && !pins[PIN_VHF_PA], "");
+		rf_cw_next(1); rf_tx_on(500000000, 0, 0, 0, 0);		// refused (no PA there)
+		rf_tx_on(146550000, 0, 0, 0, 0);
+		check("CW: once only: the next transmission is FM (PA on, driven)", pins[PIN_VHF_PA] && DAC_B == 1000, "");
+		rf_cw_key(0);
+		check("CW: the key does nothing in FM", pins[PIN_VHF_PA] && DAC_B == 1000, "");
+		rf_tx_off();
+	}
+	// EA7JRS: the receive filters (0x43) by mode: SSB and AM 1.7 / 2.5 / 3.0 kHz, FM narrow 12.5 or 6.25 kHz; the
+	// defaults as before
+	{
+		int n0 = nlog; rf_ssb(1); rf_tune_tone(144300000, 0, 0, 0);
+		check("SSB, default: 1.7 kHz as before (0x0048)", last(n0, 0x43) == 0x0048, logstr(n0));
+		n0 = nlog; rf_rx_filters(2, 0, 0); rf_tune_tone(144300000, 0, 0, 0);
+		check("SSB filter 3.0 kHz (0x3048)", last(n0, 0x43) == 0x3048, logstr(n0));
+		n0 = nlog; rf_rx_filters(1, 0, 0); rf_tune_tone(144300000, 0, 0, 0);
+		check("SSB filter 2.5 kHz (0x2048)", last(n0, 0x43) == 0x2048, logstr(n0));
+		rf_ssb(0);
+		n0 = nlog; rf_rx_filters(0, 1, 0); rf_tune_tone(118100000, 0, 0, 0);
+		check("AM (air band) filter 2.5 kHz (0x2048)", last(n0, 0x43) == 0x2048, logstr(n0));
+		n0 = nlog; rf_rx_filters(0, 0, 0); rf_tune_tone(118100000, 0, 0, 0);
+		check("AM default: 1.7 kHz as before", last(n0, 0x43) == 0x0048, logstr(n0));
+		n0 = nlog; rf_tune_tone(145500000, 0, 0, 0);
+		check("FM narrow default: 12.5 kHz", last(n0, 0x43) == (section == 'B' ? 0x2048 : 0x3008), logstr(n0));
+		n0 = nlog; rf_rx_filters(0, 0, 1); rf_tune_tone(145500000, 0, 0, 0);
+		check("FM narrow at 6.25 kHz", last(n0, 0x43) == (section == 'B' ? 0x2058 : 0x2018), logstr(n0));
+		n0 = nlog; rf_tune_tone(145500000, 1, 0, 0);
+		check("FM wide: 25 kHz untouched by 6.25 kHz choice", last(n0, 0x43) == 0x4028, logstr(n0));
+		rf_rx_filters(0, 0, 0);
+	}
+	// EA7JRS: with the region known, only its amateur bands (PMR446 and GMRS are not, anywhere)
+	rf_tx_region(1);
+	check("Region 1: 145.500 and 433.500 yes; 147.000, 425.000, 446.00625 (PMR446) and 462.5625 (GMRS) no",
+	      tx_policy_ok(145500000u, 0) && tx_policy_ok(433500000u, 1) && !tx_policy_ok(147000000u, 0) && !tx_policy_ok(425000000u, 0)
+	      && !tx_policy_ok(446006250u, 0) && !tx_policy_ok(446106250u, 1) && !tx_policy_ok(462562500u, 0), "");
+	rf_tx_region(2);
+	check("Region 2: 147.000 and 446.000 yes; GMRS 462.5625 no", tx_policy_ok(147000000u, 0) && tx_policy_ok(446000000u, 1) && !tx_policy_ok(462562500u, 0), "");
+	rf_tx_region(0);
+	check("region not known: 2 m and 420-450 as before, but no PMR446 and no GMRS (EA7JRS)", tx_policy_ok(147000000u, 0) && tx_policy_ok(442000000u, 1) && !tx_policy_ok(446006250u, 0) && !tx_policy_ok(446106250u, 1) && !tx_policy_ok(462562500u, 0), "");
+	// EA7JRS (bug 38): each refusal names its cause
+	{
+		char sv = section; section = 'B';
+		rf_tx_region(1);
+		check("why: CB 27 MHz = no transmitter below 136 MHz", !strncmp(rf_tx_why(27185000u), "No transmitter below 136", 24), rf_tx_why(27185000u));
+		check("why: 300 MHz and 480 MHz = no transmitter on this frequency", !strncmp(rf_tx_why(300000000u), "No transmitter on this", 22) && !strncmp(rf_tx_why(480000000u), "No transmitter on this", 22), "");
+		check("why: 406.05 MHz = distress beacons", !strncmp(rf_tx_why(406050000u), "406.0-406.1", 11), rf_tx_why(406050000u));
+		check("why: 156.800 MHz (marine 16) = marine VHF", !strncmp(rf_tx_why(156800000u), "Marine VHF", 10), rf_tx_why(156800000u));
+		check("why: 446.00625 in Region 1 = PMR446", !strncmp(rf_tx_why(446006250u), "PMR446", 6), rf_tx_why(446006250u));
+		check("why: 147.000 in Region 1 = not amateur in Region 1", !strncmp(rf_tx_why(147000000u), "Not amateur in Region 1", 23), rf_tx_why(147000000u));
+		rf_tx_region(0);
+		check("why: 150.000, region unknown = not an amateur band", !strncmp(rf_tx_why(150000000u), "Not an amateur band", 19), rf_tx_why(150000000u));
+		check("why: 145.500 allowed = only the synthesizer is left", !strncmp(rf_tx_why(145500000u), "TX synthesizer", 14), rf_tx_why(145500000u));
+		section = '-';
+		check("why: no chip = radio chip not locked", !strcmp(rf_tx_why(145500000u), "Radio chip not locked"), "");
+		section = sv;
+	}
+	printf(fails ? "FAILED: %d\n" : "all %d checks passed\n", fails ? fails : oks);
+	return fails != 0;
+}
+```[cite: 5]
