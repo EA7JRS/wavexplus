@@ -1,224 +1,165 @@
-// Copyright (C) 2026 Manuel - EA7JRS. SPDX-License-Identifier: GPL-3.0-or-later
-// The FM chip (FD6818 / HR_C7000) and PA / band setup on the PC: every write to the radio's registers is logged,
-// so the test checks the sequence of writes, not the hardware. It uses the same rf.c the firmware does, with
-// the hardware drivers stubbed out.
+// Host test for src/rf.c: the FD6818's bus is decoded from the pin calls, so every register write and read of a
+// receive tune, a squelch pass and a transmission can be checked against the stock firmware's words.
+//   gcc -O1 -Isrc -o build/rf_test tests/rf_test.c && build/rf_test
 #include <stdio.h>
-#include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
-#include <stdarg.h>
-#include "../src/rf.h"
-#include "../src/region.h"
-
-// ---- stubs for what rf.c calls ----
-#define PIN_AUDIO_SEL 1
-#define PIN_VHF_PA    2
-#define PIN_UHF_PA    3
-static char section = 'A';
-static uint32_t chip_id;
-void pin_out(int p, int v) { (void)p; (void)v; }
-void board_set_tone_pin(int on) { (void)on; }
-void delay_ms(uint32_t ms) { (void)ms; }
-void delay_us(uint32_t us) { (void)us; }
-uint32_t millis(void) { return 0; }
-int c7_tx_tone(int f, int amp) { (void)f; (void)amp; return 0; }
-void c7_fm_tx(int wide) { (void)wide; }
-void c7_ssb(int on) { (void)on; }
-void c7_am(int on) { (void)on; }
-void c7_rx_tone_off(void) {}
-void c7_set_freq(uint32_t hz, int tx) { (void)hz; (void)tx; }
-void c7_rx_start(int wide, int tone_hz, int dcs_code, int dcs_inv, int squelch, int ssb, int am)
-{
-	(void)wide; (void)tone_hz; (void)dcs_code; (void)dcs_inv; (void)squelch; (void)ssb; (void)am;
-}
-void c7_tx_start(int wide, int tone_hz, int dcs_code, int dcs_inv, int dcs_tail, int dcs_tx_tail)
-{
-	(void)wide; (void)tone_hz; (void)dcs_code; (void)dcs_inv; (void)dcs_tail; (void)dcs_tx_tail;
-}
-void cal_power_pa(int uhf, int high, uint8_t *pa_out, uint8_t *drive_out, uint8_t *c7_out)
-{
-	(void)uhf;
-	*pa_out = high ? 120 : 40;
-	*drive_out = high ? 60 : 20;
-	*c7_out = 50;
-}
-void cal_power_pa_cw(int uhf, int high, uint8_t *pa_out, uint8_t *drive_out)
-{
-	(void)uhf;
-	*pa_out = high ? 110 : 35;
-	*drive_out = high ? 50 : 15;
-}
-int cal_fm_dev(int uhf, int wide) { (void)uhf; (void)wide; return 100; }
-
-// ---- register log ----
-typedef struct { uint8_t reg; uint16_t val; } wr_t;
-static wr_t logv[256];
-static int nlog;
-static void log_clear(void) { nlog = 0; }
-
-// ---- the FD6818 driver rf.c calls, through the test's macro ----
-static int fd_wr_real(uint8_t reg, uint16_t val)
-{
-	if (nlog < 256) logv[nlog++] = (wr_t){ reg, val };
-	return 1;
-}
-#define fd_wr(r, v) fd_wr_real((r), (v))
-
-// pull rf.c in directly so static helpers (rx43, ...) and the test's fd_wr macro are in scope
+#include <stdint.h>
+#include <sys/mman.h>
+#include "../src/hw.h"
+// the pins go to the bus model below instead of the GPIO registers
+static void t_pin_write(int pin, int v);
+static int t_pin_get(int pin);
+#define pin_set(p, v) t_pin_write(p, v)
+#define pin_out(p, v) t_pin_write(p, v)
+#define pin_input(p) ((void)(p))
+#define pin_get(p) t_pin_get(p)
 #include "../src/rf.c"
+#undef pin_set
+#undef pin_out
+#undef pin_input
+#undef pin_get
 
-// test helpers: find a register write in logv[from .. nlog)
-static int find_wr(int from, uint8_t reg, uint16_t val)
+// ---- the board: pins, time, interrupts ----
+static uint16_t regs[128];
+static struct { uint8_t r; uint16_t v; } wlog[4096]; static int nlog;
+static int cs = 1, ck, dout, nbits, reading, rdbit; static uint32_t sh; static uint16_t rdval;
+static int pins[128];
+static uint16_t on_read(uint8_t r) { return regs[r]; }
+static void frame_end(void) { if (!reading && nbits == 24) { uint8_t r = (sh >> 16) & 0x7F; uint16_t v = sh & 0xFFFF; if (r) regs[r] = v;	/* (register 0 keeps the chip's ID) */ if (nlog < 4096) { wlog[nlog].r = r; wlog[nlog].v = v; nlog++; } } }
+static void t_pin_write(int pin, int v)
 {
-	for (int i = from; i < nlog; i++)
-		if (logv[i].reg == reg && logv[i].val == val) return i;
-	return -1;
+	pins[pin & 127] = v;
+	if (pin == PIN_FD_CS) { if (!v && cs) { nbits = 0; sh = 0; reading = 0; } if (v && !cs) frame_end(); cs = v; }
+	else if (pin == PIN_FD_DATA) dout = v;
+	else if (pin == PIN_FD_CLK) {
+		if (v && !ck && !cs) {
+			if (!reading) { sh = (sh << 1) | (uint32_t)(dout & 1); nbits++; if (nbits == 8 && (sh & 0x80)) { reading = 1; rdval = on_read(sh & 0x7F); rdbit = 16; } }
+			else rdbit--;
+		}
+		ck = v;
+	}
 }
-static uint16_t last(int from, uint8_t reg)
-{
-	for (int i = nlog - 1; i >= from; i--)
-		if (logv[i].reg == reg) return logv[i].val;
-	return 0xFFFF;
-}
-static const char *logstr(int from)
-{
-	static char buf[512];
-	int p = 0;
-	for (int i = from; i < nlog && p < 500; i++)
-		p += snprintf(buf + p, sizeof buf - (size_t)p, "%s%02x=%04x", i > from ? " " : "", logv[i].reg, logv[i].val);
-	buf[p] = 0;
-	return buf;
-}
+static int t_pin_get(int pin) { if (pin == PIN_FD_DATA && reading) return (rdval >> rdbit) & 1; return pins[pin & 127]; }
+void delay_us(uint32_t us) { (void)us; }
+void delay_ms(uint32_t ms) { (void)ms; }
+uint32_t irq_off(void) { return 0; }
+void irq_restore(uint32_t p) { (void)p; }
+static uint32_t t_ms; uint32_t millis(void) { return t_ms; }	// 1.5 (PR #86): the transmit time counted for the 50 % limit
+static uint32_t duty_got; void radio_duty_add(uint32_t ms) { duty_got += ms; }
+// ---- the HR_C7000 and the calibration ----
+static int c7_tone_type = -1, c7_tx;
+void c7_tx_tone(int type, uint16_t value) { (void)value; c7_tone_type = type; }
+void c7_fm_tx(int wide) { (void)wide; c7_tx = 1; }
+void c7_fm_idle(void) { c7_tx = 0; }
+void c7_fm_rx(int wide) { (void)wide; }
+void c7_play(int on) { (void)on; }
+void c7_mod_bias(uint8_t c, uint16_t m) { (void)c; (void)m; }
+int cal_valid(void) { return 1; }
+uint8_t cal_tx_center(void) { return 0x80; }
+uint16_t cal_modcal(uint32_t hz) { (void)hz; return 0x4D4D; }
+uint16_t cal_drive(uint32_t hz, int level) { (void)hz; return (uint16_t)(1000 + 500 * level); }
+uint8_t cal_reg40(uint32_t hz) { (void)hz; return 0xEA; }
+uint8_t cal_sub_level(int dcs) { return (uint8_t)(dcs ? 0x2A : 0x42); }	// the owner's radio: page +0x201 = 42, +0x202 = 2A
 
-static int fails;
-static void check(const char *name, int cond, const char *detail)
+static int fails, oks;
+static void check(const char *name, int ok, const char *detail) { if (ok) { oks++; printf("ok   %s\n", name); } else { fails++; printf("FAIL %s -- %s\n", name, detail); } }
+static char *logstr(int from)
 {
-	if (cond) { printf("ok   %s\n", name); }
-	else { printf("FAIL %s -- %s\n", name, detail); fails++; }
+	static char b[8192]; char *p = b; *p = 0;
+	for (int i = from; i < nlog; i++) p += sprintf(p, "%s%02x=%04x", i > from ? " " : "", wlog[i].r, wlog[i].v);
+	return b;
 }
+static int wrote(int from, uint8_t r, uint16_t v) { for (int i = from; i < nlog; i++) if (wlog[i].r == r && wlog[i].v == v) return i; return -1; }
+static int last(int from, uint8_t r) { for (int i = nlog - 1; i >= from; i--) if (wlog[i].r == r) return wlog[i].v; return -1; }
+static void quiet(void) { regs[0x65] = 55; regs[0x67] = 96; }		// no signal: noise 55, about -112 dBm
+static void carrier(void) { regs[0x65] = 8; regs[0x67] = 200; }	// a strong carrier
+static void flags(uint16_t f) { regs[0x0C] = (uint16_t)(0x0200 | f); }	// the lock bit stays
+static void polls(int n) { for (int i = 0; i < n; i++) rf_poll(3); }
 
-// ---- the test cases ----
-static void run_section(char sec, uint32_t id)
+static void start(uint16_t id)
 {
-	char label[120];
-	section = sec;
-	chip_id = id;
+	memset(regs, 0, sizeof regs); nlog = 0;
+	regs[0] = id; flags(0); quiet();
+	section = '-'; cur_hz = 0; cur_am = cur_wide = open_now = forced_mute = 0; cur_tone = 0; cur_dcs = 0; txing = 0; napping = 0; dmr_mode = 0;
+	memset(&rf, 0, sizeof rf); memset(quiet_db, 0, sizeof quiet_db);
 	rf_init();
-	log_clear();
+	regs[0] = id;		// (the reset write cleared the model's word)
+}
+// a write to register 0 must not change the chip's ID in the model
+static uint16_t id_keep;
 
-	rf_rx_on(0, 0, 0, 0, 0, 0);
-	snprintf(label, sizeof label, "%c: the chip's ID picks the section", sec);
-	check(label, (sec == 'A' && rx43(0, 0) == 0x3008) || (sec == 'B' && rx43(0, 0) == 0x2048),
-	      sec == 'A' ? "expected A (0x3008)" : "expected B (0x2048)");
+int main(void)
+{
+	// the DACs and the IO mux the code touches, at their real addresses
+	if (mmap((void *)0x140F0000, 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED ||
+	    mmap((void *)0x11000000, 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }
+	(void)id_keep;
+	char d[256];
+	for (int sec = 0; sec < 2; sec++) {
+		const char S = sec ? 'B' : 'A';
+		char nm[160];
+#define N(s) (snprintf(nm, sizeof nm, "%c: %s", S, s), nm)
+		start(sec ? 0x4829 : 0x4819);
+		snprintf(d, sizeof d, "section %c id %04x", section, rf.chip_id);
+		check(N("the chip's ID picks the section"), section == S, d);
 
-	// DCS receive: 0x07, 0x08 (twice), 0x51 in that order, before 0x30 turns the receiver on; 0x52 tail off
-	log_clear();
-	rf_rx_on(0, 0, 23, 0, 0, 0);
-	int i07 = find_wr(0, 0x07, 0x0AD7);
-	int i08a = find_wr(0, 0x08, 0x0813);
-	int i08b = find_wr(i08a + 1, 0x08, 0x8763);
-	int i51 = find_wr(0, 0x51, sec == 'B' ? 0x802A : 0xA02A);
-	int i30 = find_wr(0, 0x30, 0xC4DF);
-	snprintf(label, sizeof label, "%c: receive D023N: 07=0AD7, 08=0813, 08=8763, 51=%04x (this radio's level), in that order, before the receiver is on",
-	         sec, sec == 'B' ? 0x802A : 0xA02A);
-	check(label, i07 >= 0 && i08a > i07 && i08b > i08a && i51 > i08b && i30 > i51, logstr(0));
+		// ---- receive, D023 normal
+		int n0 = nlog;
+		rf_tune_tone(146550000, 1, 0, 0x13);
+		int i7 = wrote(n0, 0x07, 0x0AD7), i8a = wrote(n0, 0x08, 0x0813), i8b = wrote(n0, 0x08, 0x8763), i51 = wrote(n0, 0x51, 0x802A), irx = wrote(n0, 0x30, 0xBFF1);
+		check(N("receive D023N: 07=0AD7, 08=0813, 08=8763, 51=802A (this radio's level), in that order, before the receiver is on"),
+		      i7 >= 0 && i7 < i8a && i8a < i8b && i8b < i51 && i51 < irx, logstr(n0));
+		check(N("receive: 52=028F (tail generator off)"), last(n0, 0x52) == 0x028F, logstr(n0));
+		if (sec) check(N("B: 2E=9608, 2F=9890 with a code"), last(n0, 0x2E) == 0x9608 && last(n0, 0x2F) == 0x9890, logstr(n0));
+		// the squelch: carrier but no code
+		carrier(); flags(0); polls(30);
+		check(N("a carrier without the code: shut, and counted as a carrier (saver, dual watch, busy lock)"), !rf.open && rf.carrier, "");
+		flags(0x0400); polls(20);
+		check(N("the 134.4 Hz flag alone (bit 10): shut"), !rf.open, "");
+		flags(0x8000); polls(20);
+		check(N("the inverted code's flag (bit 15) on a normal channel: shut"), !rf.open, "");
+		flags(0x4000); polls(1);
+		check(N("the code's flag (bit 14): open at the next look"), rf.open, "");
+		flags(0); polls(10);
+		check(N("the flag gone for 200 ms: still open (the stock firmware's hold)"), rf.open, "");
+		polls(8);
+		check(N("gone for 360 ms: shut"), !rf.open, "");
+		flags(0x4000); polls(2); flags(0x0400); polls(1);
+		check(N("open again; then the turn-off code (bit 10, code gone): shut at the next look"), !rf.open, "");
+		flags(0x4400); polls(2);
+		check(N("code and turn-off flag together: open (the code wins)"), rf.open, "");
+		// a flag that shows only between two looks
+		flags(0); polls(20);
+		flags(0x4000); rf_sub_peek(); flags(0); polls(1);
+		check(N("a found flag seen only between two looks (the 3 ms peek): open"), rf.open, "");
+		snprintf(d, sizeof d, "sub %04x n %u found %u tail %u", rf.sub, rf.sub_n, rf.sub_found, rf.sub_tail);
+		check(N("Radio check numbers count looks, found and tail"), rf.sub_n > 50 && rf.sub_found >= 4 && rf.sub_tail >= 20, d);
+		quiet(); flags(0); polls(40);
+		check(N("the carrier gone: shut, no carrier"), !rf.open && !rf.carrier, "");
 
-	snprintf(label, sizeof label, "%c: receive: 52=028F (tail generator off)", sec);
-	check(label, find_wr(0, 0x52, 0x028F) >= 0, logstr(0));
+		// ---- receive, D023 inverted
+		n0 = nlog; rf_tune_tone(146550000, 1, 0, 0x8013);
+		check(N("receive D023I: 51=A02A"), wrote(n0, 0x51, 0xA02A) >= 0, logstr(n0));
+		carrier(); flags(0x4000); polls(20);
+		int a = rf.open; flags(0x8000); polls(2);
+		check(N("inverted channel: shut on bit 14, open on bit 15"), !a && rf.open, "");
+		quiet(); flags(0); polls(40);
 
-	// squelch and tone/code flags on the receive path: a carrier without the code is shut, but counted as a carrier
-	// (saver, dual watch, busy lock). A found flag seen only between two looks (the 3 ms peek) must still open it
-	static const uint16_t raw_no_code[16]    = { 0x0100, 0x0100, 0x0100, 0x0100 };
-	static const uint16_t raw_turnoff_only[16] = { 0x0500, 0x0500, 0x0500, 0x0500 }; // bit 10 (134.4 Hz), no code
-	static const uint16_t raw_inv_only[16]   = { 0x8100, 0x8100, 0x8100, 0x8100 }; // bit 15 (inverted), no code
-	static const uint16_t raw_code_ok[16]    = { 0x4100, 0x4100, 0x4100, 0x4100 }; // bit 14 (code matched)
-	static const uint16_t raw_both[16]       = { 0x4500, 0x4500, 0x4500, 0x4500 }; // code + turn-off flag together
-	static const uint16_t raw_inv_ok[16]     = { 0x8100, 0x8100, 0x8100, 0x8100 }; // bit 15 on inverted channel
+		// ---- receive, CTCSS 100.0 and none
+		n0 = nlog; rf_tune_tone(146550000, 1, 1000, 0);
+		i7 = wrote(n0, 0x07, 0x0811); int i7b = wrote(n0, 0x07, 0x21CE); i51 = wrote(n0, 0x51, 0x9042); irx = wrote(n0, 0x30, 0xBFF1);
+		check(N("receive 100.0 Hz: 07=0811, 07=21CE, 51=9042, before the receiver is on"), i7 >= 0 && i7 < i7b && i7b < i51 && i51 < irx, logstr(n0));
+		if (sec) check(N("B: 2E=8608, 2F=1890 with a tone"), last(n0, 0x2E) == 0x8608 && last(n0, 0x2F) == 0x1890, logstr(n0));
+		carrier(); flags(0x4000); polls(20); a = rf.open; flags(0x0400); polls(1);
+		int b = rf.open; flags(0x0800); polls(1);
+		check(N("tone channel: a code flag does nothing; bit 10 opens; the 55 Hz tail (bit 11) shuts at the next look"), !a && b && !rf.open, "");
+		quiet(); flags(0); polls(40);
+		n0 = nlog; rf_tune_tone(146550000, 1, 0, 0);
+		check(N("no tone: 07=0470, 07=21CE, 51=0000 (the stock firmware's)"), wrote(n0, 0x07, 0x0470) >= 0 && wrote(n0, 0x07, 0x21CE) >= 0 && last(n0, 0x51) == 0, logstr(n0));
+		carrier(); polls(3);
+		check(N("no tone: the carrier opens"), rf.open, "");
+		quiet(); polls(40);
 
-	rf_rx_on(0, 0, 23, 0, 0, 0);
-	rf_tone_peek(raw_no_code, 4);
-	int open, carr, found, tail;
-	rf_tone_open(0, 0, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: a carrier without the code: shut, and counted as a carrier (saver, dual watch, busy lock)", sec);
-	check(label, !open && carr, "");
-
-	rf_tone_peek(raw_turnoff_only, 4);
-	rf_tone_open(0, 0, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: the 134.4 Hz flag alone (bit 10): shut", sec);
-	check(label, !open, "");
-
-	rf_tone_peek(raw_inv_only, 4);
-	rf_tone_open(0, 0, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: the inverted code's flag (bit 15) on a normal channel: shut", sec);
-	check(label, !open, "");
-
-	rf_tone_peek(raw_code_ok, 4);
-	rf_tone_open(0, 0, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: the code's flag (bit 14): open at the next look", sec);
-	check(label, open, "");
-
-	// the flag gone for 200 ms: still open (the stock firmware's hold); gone for 360 ms: shut
-	rf_tone_peek(raw_no_code, 4);
-	rf_tone_open(0, 0, 200, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: the flag gone for 200 ms: still open (the stock firmware's hold)", sec);
-	check(label, open, "");
-	rf_tone_peek(raw_no_code, 4);
-	rf_tone_open(0, 0, 160, &open, &carr, &found, &tail); // 200 + 160 = 360 ms
-	snprintf(label, sizeof label, "%c: gone for 360 ms: shut", sec);
-	check(label, !open, "");
-
-	// open again; then the turn-off code (bit 10, code gone): shut at the next look; code + turn-off together: open
-	rf_tone_peek(raw_code_ok, 4);
-	rf_tone_open(0, 0, 0, &open, &carr, &found, &tail);
-	rf_tone_peek(raw_turnoff_only, 4);
-	rf_tone_open(0, 0, 20, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: open again; then the turn-off code (bit 10, code gone): shut at the next look", sec);
-	check(label, !open, "");
-
-	rf_tone_peek(raw_both, 4);
-	rf_tone_open(0, 0, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: code and turn-off flag together: open (the code wins)", sec);
-	check(label, open, "");
-
-	// a found flag seen only between two looks (the 3 ms peek)
-	rf_tone_peek(raw_no_code, 4);
-	rf_tone_peek(raw_code_ok, 4);  // caught by the 3 ms peek
-	rf_tone_peek(raw_no_code, 4);
-	rf_tone_open(0, 0, 20, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: a found flag seen only between two looks (the 3 ms peek): open", sec);
-	check(label, open && found, "");
-
-	// Radio check numbers count looks, found and tail
-	uint32_t looks0 = tone_looks, found0 = tone_found, tails0 = tone_tails;
-	rf_tone_peek(raw_turnoff_only, 4);
-	rf_tone_open(0, 0, 20, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: Radio check numbers count looks, found and tail", sec);
-	check(label, tone_looks > looks0 && tone_found > found0 && tone_tails > tails0, "");
-
-	// no carrier: shut and not a carrier
-	rf_rx_on(0, 0, 23, 0, 0, 0);
-	rf_tone_open(1, 0, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: the carrier gone: shut, no carrier", sec);
-	check(label, !open && !carr, "");
-
-	// inverted DCS receive
-	log_clear();
-	rf_rx_on(0, 0, 23, 1, 0, 0);
-	snprintf(label, sizeof label, "%c: receive D023I: 51=A02A", sec);
-	check(label, find_wr(0, 0x51, 0xA02A) >= 0, logstr(0));
-
-	rf_tone_peek(raw_code_ok, 4);
-	rf_tone_open(0, 1, 0, &open, &carr, &found, &tail);
-	snprintf(label, sizeof label, "%c: inverted channel: shut on bit 14, open on bit 15", sec);
-	check(label, !open, "");
-	rf_tone_peek(raw_inv_ok, 4);
-	rf_tone_open(0, 1, 0, &open, &carr, &found, &tail);
-	check(label, open, "");
-
-	// CTCSS receive: 0x07, 0x07, 0x51 before receiver on
-	log_clear();
-	rf_rx_on(0, 1000, 0, 0, 0, 0);
-	int c07a = find_wr(0, 0x07, 0x0811);
-	int c07b = find_wr(c07a + 1, 0x07, 0x21CE);
-	int c51  = find_wr(0, 0x51, 0x9042);
-	int c30  = find_wr(0, 0x30, 0xC4DF);
-	snprintf(label, sizeof label, "%c: receive 100.0 Hz: 07=0811, 07=21CE,
+		// ---- 1.3 test6: section B's DMR receive set-ups (rf_dmr_b_set). The DMR entry leaves the power-on frequency
+		// control alone;
