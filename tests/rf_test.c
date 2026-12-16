@@ -294,4 +294,3 @@ int main(void)
 	printf(fails ? "FAILED: %d\n" : "all %d checks passed\n", fails ? fails : oks);
 	return fails != 0;
 }
-```[cite: 5]
