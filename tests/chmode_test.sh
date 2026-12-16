@@ -16,7 +16,7 @@ for k, (name, chs) in enumerate(zones):
     first = len(members)
     for i, c in enumerate(chs): members.append(len(recs)); recs.append(rec(c, 446000000 + 12500 * len(recs)))
     e = bytearray(24); e[0:len(name)] = name.encode(); struct.pack_into('<HH', e, 16, first, len(chs)); e[20] = int(sys.argv[2][k]); ze += e
-hdr = bytearray(16); hdr[0:4] = b'WXC1'; struct.pack_into('<HH', hdr, 4, len(zones), len(recs)); img[0:16] = hdr; img[16:16 + len(ze)] = ze
+hdr = bytearray(16); hdr[0:4] = b'WXC1'; struct.pack_into('<HH', hdr, 4, len(zones), len(recs)); img = hdr; img[16:16 + len(ze)] = ze
 for i, m in enumerate(members): struct.pack_into('<H', img, 4096 + 2 * i, m)
 for i, r in enumerate(recs): img[3 * 4096 + 40 * i:3 * 4096 + 40 * i + 40] = r
 open(sys.argv[1], 'wb').write(img)
@@ -53,11 +53,11 @@ check "scan, This zone: the ticks change nothing" "$(run 1001 "$P" "quiet $A # w
 check "scan, My zones, started in a zone that is not ticked: on into the ticked ones and round them" "$(run 1001 "$P,x211=1" "quiet $B # who $(S 6)")" "B1|B2|D1|D2|A1|A2|A3|"
 # the mode button: a press on the VFO goes to the next mode (v0 10 = AM), SK1 held goes back to the channels
 check "SK1 from a channel, then held on the VFO: the channel again" "$(run 1001 "$P" "$A up who sk1 t:300 who hold:sk1 t:300 who")" "A2|VFO|A2|"
-check "SK1 pressed on the VFO still steps the mode (EA7JRS: the Analog list, 2 = AM)" "$(run 1001 "$P" "$A sk1 t:300 sk1 t:300 1 t:300 who" "v0")" "VFO|v0=10 "
+check "SK1 pressed on the VFO still steps the mode (EA7JRS: the Analog list, 2 = AM)" "$(run 1001 "$P" "$A sk1 t:300 sk1 t:300 2 t:300 who" "v0")" "VFO|v0=10 "
 check "SK1 held in another mode (two steps on): back to the channel, the VFO left in FM" "$(run 1001 "$P" "$A up sk1 t:300 sk1 t:300 sk1 t:300 hold:sk1 t:300 who" "v0")" "A2|v0=0 "
 # 1.3.1 (video IMG_0029): the air band is AM only: SK1 on its VFO goes back to the channel; elsewhere it steps the mode
 check "air band: SK1 to the VFO, SK1 again: the channel" "$(run 0000 "$P,m0=128500000" "open:4 down ok ok who sk1 t:300 who sk1 t:300 who")" "M0|VFO|M0|"
-check "not air band: SK1 again on the VFO steps the mode (EA7JRS: the Analog list, 2 = AM)" "$(run 0000 "$P,m0=146520000" "open:4 down ok ok who sk1 t:300 who sk1 t:300 1 t:300 who" "v0")" "M0|VFO|VFO|v0=10 "
+check "not air band: SK1 again on the VFO steps the mode (EA7JRS: the Analog list, 2 = AM)" "$(run 0000 "$P,m0=146520000" "open:4 down ok ok who sk1 t:300 who sk1 t:300 2 t:300 who" "v0")" "M0|VFO|VFO|v0=10 "
 # SK1 held on a channel: the next zone in channel mode, its first channel
 check "SK1 held on a channel: A to D to A" "$(run 1001 "$P" "$A up who hold:sk1 t:300 who up who hold:sk1 t:300 who")" "A2|D1|D2|A1|"
 check "SK1 held in a zone opened by hand: into the ticked ones" "$(run 1001 "$P" "$B who hold:sk1 t:300 who")" "B1|D1|"
