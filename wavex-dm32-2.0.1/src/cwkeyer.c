@@ -1,0 +1,92 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Manuel - EA7JRS
+// WaveX+ DM-32: Internal CW Iambic A/B keyer state machine.
+#include "cwkeyer.h"
+
+enum { ST_IDLE = 0, ST_DIT, ST_DAH, ST_SPACE };
+
+static uint8_t  k_mode = CWK_STRAIGHT;
+static uint16_t k_dit_ms = 80;		// 15 WPM default (1200 / 15)
+static uint8_t  k_st = ST_IDLE;
+static uint8_t  k_last = 0;		// 1 = dit, 2 = dah
+static uint8_t  k_mem_dit, k_mem_dah;
+static uint32_t k_rem;
+
+void cwkeyer_config(int mode, int wpm)
+{
+	k_mode = (uint8_t)((mode >= 0 && mode <= 2) ? mode : CWK_STRAIGHT);
+	if (wpm < 5) wpm = 5;
+	if (wpm > 45) wpm = 45;
+	k_dit_ms = (uint16_t)(1200 / wpm);
+}
+
+void cwkeyer_reset(void)
+{
+	k_st = ST_IDLE;
+	k_last = 0;
+	k_mem_dit = 0;
+	k_mem_dah = 0;
+	k_rem = 0;
+}
+
+static void start_el(int el)
+{
+	k_last = (uint8_t)el;
+	k_st = (uint8_t)(el == 1 ? ST_DIT : ST_DAH);
+	k_rem = (uint32_t)(el == 1 ? k_dit_ms : (uint32_t)k_dit_ms * 3u);
+	if (el == 1) k_mem_dit = 0; else k_mem_dah = 0;
+}
+
+int cwkeyer_tick(uint32_t ms, int dit_down, int dah_down)
+{
+	if (k_mode == CWK_STRAIGHT) {
+		cwkeyer_reset();
+		return (dit_down || dah_down) ? 1 : 0;
+	}
+
+	// Latch opposite paddle during active element (Iambic A & B)
+	// and during inter-element space (Iambic B completes squeeze with extra opposite element).
+	if (k_st == ST_DIT || k_st == ST_DAH) {
+		if (dit_down && k_st == ST_DAH) k_mem_dit = 1;
+		if (dah_down && k_st == ST_DIT) k_mem_dah = 1;
+		if (k_mode == CWK_IAMBIC_B && dit_down && dah_down) {
+			if (k_st == ST_DIT) k_mem_dah = 1;
+			else                k_mem_dit = 1;
+		}
+	} else if (k_st == ST_SPACE && k_mode == CWK_IAMBIC_B) {
+		if (dit_down) k_mem_dit = 1;
+		if (dah_down) k_mem_dah = 1;
+	}
+
+	if (k_st != ST_IDLE) {
+		if (ms < k_rem) {
+			k_rem -= ms;
+			return (k_st == ST_DIT || k_st == ST_DAH) ? 1 : 0;
+		}
+		k_rem = 0;
+		if (k_st == ST_DIT || k_st == ST_DAH) {
+			k_st = ST_SPACE;
+			k_rem = k_dit_ms;
+			return 0;
+		}
+		// Finished inter-element space
+		k_st = ST_IDLE;
+	}
+
+	// Choose next element: alternate if both pressed or opposite latched
+	if (k_last == 1) {
+		if (k_mem_dah || dah_down) { start_el(2); return 1; }
+		if (k_mem_dit || dit_down) { start_el(1); return 1; }
+	} else if (k_last == 2) {
+		if (k_mem_dit || dit_down) { start_el(1); return 1; }
+		if (k_mem_dah || dah_down) { start_el(2); return 1; }
+	} else {
+		if (dit_down) { start_el(1); if (k_mode == CWK_IAMBIC_B && dah_down) k_mem_dah = 1; return 1; }
+		if (dah_down) { start_el(2); if (k_mode == CWK_IAMBIC_B && dit_down) k_mem_dit = 1; return 1; }
+	}
+
+	k_last = 0;
+	k_mem_dit = 0;
+	k_mem_dah = 0;
+	return 0;
+}
