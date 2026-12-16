@@ -16,7 +16,7 @@ for k, (name, chs) in enumerate(zones):
     first = len(members)
     for i, c in enumerate(chs): members.append(len(recs)); recs.append(rec(c, 446000000 + 12500 * len(recs)))
     e = bytearray(24); e[0:len(name)] = name.encode(); struct.pack_into('<HH', e, 16, first, len(chs)); e[20] = int(sys.argv[2][k]); ze += e
-hdr = bytearray(16); hdr[0:4] = b'WXC1'; struct.pack_into('<HH', hdr, 4, len(zones), len(recs)); img = hdr; img[16:16 + len(ze)] = ze
+hdr = bytearray(16); hdr[0:4] = b'WXC1'; struct.pack_into('<HH', hdr, 4, len(zones), len(recs)); img[0:16] = hdr; img[16:16 + len(ze)] = ze
 for i, m in enumerate(members): struct.pack_into('<H', img, 4096 + 2 * i, m)
 for i, r in enumerate(recs): img[3 * 4096 + 40 * i:3 * 4096 + 40 * i + 40] = r
 open(sys.argv[1], 'wb').write(img)
