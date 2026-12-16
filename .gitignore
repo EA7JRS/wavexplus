@@ -1,0 +1,19 @@
+# Build outputs & release staging
+build/
+dist/
+*.o
+*.elf
+*.map
+*.wasm
+
+# Local signing private keys (NEVER commit)
+SIGNING_KEY.pem
+*.key
+*.pem
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+__pycache__/
+*.pyc

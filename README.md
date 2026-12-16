@@ -2,72 +2,86 @@
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
-- **Instalador web (Chrome / Edge):** https://ea7jrs.github.io/wavexplus/
-- **Descargas y binarios (Releases):** https://github.com/EA7JRS/wavexplus/releases
-- **Integración continua:** compilación automática, pruebas de host (`make test`) y publicación del instalador web offline mediante GitHub Actions.
+- **Instalador web con verificación Ed25519 (Chrome / Edge):** https://ea7jrs.github.io/wavexplus/
+- **Descargas, binarios firmados y atestaciones (Releases):** https://github.com/EA7JRS/wavexplus/releases
+- **Integración continua:** compilación automática, pruebas de host (`make test`), firma digital **Ed25519**, atestación **Sigstore** y despliegue automático en GitHub Pages.
 
 ---
 
-## Instalación rápida
+## Instalación rápida y verificación de firma
 
 1. Conecta el DM-32UV al PC con el cable de programación (conector K1).
 2. Abre https://ea7jrs.github.io/wavexplus/ en **Google Chrome** o **Microsoft Edge** (Web Serial).
-3. Pulsa **Connect**, selecciona el puerto serie y elige la imagen con cabecera `BFUV32-V2` (`wavexplus-dm32-*-baofeng.bin`) o utiliza el instalador offline (`wavexplus-dm32-*-installer.html`) disponible en cada *Release*.
+3. Comprueba en la barra superior el sello verde **`✓ Firmware autentico firmado por EA7JRS (Ed25519 verificado)`** (también puedes verificar cualquier `.bin` local antes de flashear).
+4. Pulsa **Connect**, selecciona el puerto serie y flashea la imagen `BFUV32-V2` (`wavexplus-dm32-*-baofeng.bin`) o utiliza el instalador offline (`wavexplus-dm32-*-installer.html`) de cada *Release*.
 
-> **Conservación del codeplug:** las actualizaciones están diseñadas para preservar los canales, zonas, contactos y migrar los ajustes internos automáticamente, aunque se recomienda hacer copia de seguridad previa antes de flashear.
+### Verificación manual por línea de comandos
+```bash
+# 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
+openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
+  -in wavexplus-dm32-2.0.1-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.1-baofeng.bin.sig
+
+# 2) O mediante el script incluido
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.1-baofeng.bin --pubkey SIGNING_KEY.pub
+
+# 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
+gh attestation verify wavexplus-dm32-2.0.1-baofeng.bin --repo EA7JRS/wavexplus
+```
+
+> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (`LPS5 → LPS6`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
 
 ## Características principales y modos de operación
 
-### 1. Voz analógica y portadora
-- **FM analógica (TX + RX):** ancho 25 kHz / 12,5 kHz, 50 tonos CTCSS, DCS normal/invertido, tono 1750 Hz, DTMF, MDC1200, buscador de tonos/códigos y DSP analógico en punto fijo.
-- **AM y SSB (solo RX):** demodulación automática AM en banda aérea (`108–136 MHz`), USB/LSB en HF/VHF/UHF con pasos finos (`10 Hz / 100 Hz / 1 kHz`) y filtros de banda base ajustables (*SSB filter*, *AM filter*).
-- **CW / Morse (TX + RX):** portadora manipulada A1A con nota lateral de 700 Hz, conformado coseno alzado de 5 ms, *semi break-in* de 0,8 s y decodificador Morse en recepción.
+### 1. Voz analógica, Banda Aérea 8,33 kHz y filtros FM optimizados
+- **FM analógica (TX + RX):**
+  - **Wide (25 kHz):** registro RF/FI `0x43 = 0x4028` (filtro RF 3,75 kHz, canal 25 kHz) para audio limpio sin recortes con desviación completa (±5 kHz).
+  - **Narrow (12,5 kHz):** registro RF/FI `0x43 = 0x2048` (sección B) / `0x3008` (sección A) para mayor rechazo de canal adyacente; opción extra **FM narrower** (`6,25 kHz`, `0x2058 / 0x2018`).
+  - 50 tonos CTCSS, DCS normal/invertido, tono 1750 Hz, DTMF, MDC1200, buscador de tonos/códigos y DSP analógico en punto fijo.
+- **Banda Aérea AM (`108.000 – 137.000 MHz`, solo RX):**
+  - Conmutación automática a AM en toda la banda aeronáutica civil (`108–136.975 MHz`).
+  - **Salto exacto de `8.33k`** (`25000 / 3 Hz`: `.000`, `.008333`, `.016667`, `.025`…) en sintonía manual y escaneo VFO con **0 Hz de deriva acumulada**.
+- **SSB (solo RX) y CW / Morse (TX + RX):** USB/LSB con pasos finos (`10 Hz / 100 Hz / 1 kHz`) y filtros ajustables (*SSB filter*, *AM filter*); CW A1A con nota lateral de 700 Hz, conformado coseno alzado de 5 ms, *semi break-in* de 0,8 s y decodificador Morse.
 
 ### 2. Modos digitales de voz (TX + RX)
-- **DMR Tier II:** 2 slots TDMA, Color Code 0–15, *roaming* (con opción *Keep TG*), llamadas de grupo y privadas, LRRP GPS, modo Hotspot MMDVM y mensajería SMS ampliada:
-  - Formatos compatibles en RX/TX: **Standard** (UTF-16LE UDP 5016), **ETSI** (UTF-16BE UDP 5016), **Motorola M-SMS** (TMS UDP 4007 con prefijo estándar `CR LF` `0D 00 0A 00`), **Baofeng D-SMS** (`DPF 3 / SAP 3`) y **Hytera/Baofeng H-SMS** (`DPF 13 / SAP 10` confirmado con bloques de 18 bytes y CRC-32 verificado).
-  - Indicador diferenciado en la app **Text** para canal Privado frente a Talk Group.
-- **D-STAR:** GMSK 4800 bit/s (AMBE), Viterbi blando en cabecera, datos lentos (D-PRS, GPS-A/NMEA, puerto serie D-RATS 115200 8N1) y enlazado a reflectores.
-- **YSF / C4FM:** modos DN / VW, metadatos de indicativo/GPS y control de salas y reflectores **WIRES-X**.
-- **M17:** 4FSK 4800 sym/s con **Codec 2 3200** en enteros, Viterbi blando, decodificación Chase en LICH y metadatos GNSS en trama LSF.
-- **P25 Phase 1:** C4FM 4800 sym/s (IMBE), NAC, talkgroups, seguidor de sistemas *trunking* (registro de *grants* Phase 2) y reflectores P25.
+- **DMR Tier II:** 2 slots TDMA, Color Code 0–15, *roaming* (*Keep TG*), llamadas de grupo/privadas, LRRP GPS, Hotspot MMDVM y mensajería SMS ampliada (**Standard**, **ETSI**, **Motorola M-SMS**, **Baofeng D-SMS** y **Hytera/Baofeng H-SMS**).
+- **D-STAR:** GMSK 4800 bit/s (AMBE), Viterbi blando, D-PRS, GPS-A/NMEA, D-RATS 115200 8N1 y reflectores.
+- **YSF / C4FM:** modos DN / VW, metadatos GPS/indicativo y salas/reflectores **WIRES-X**.
+- **M17:** 4FSK 4800 sym/s con **Codec 2 3200** en enteros, Viterbi blando, Chase en LICH y GNSS en LSF.
+- **P25 Phase 1:** C4FM 4800 sym/s (IMBE), NAC, talkgroups, seguidor *trunking* y reflectores P25.
 - **NXDN 48 / 96:** 6,25 kHz (4800 bit/s) y 12,5 kHz (9600 bit/s), RAN y talkgroups.
 
 ### 3. APRS, datos e imagen
-- **APRS VHF / UHF / HF (TX + RX):**
-  - **AFSK 1200 bd** (Bell 202 en 2 m, triple *slicer* en RX), **AFSK 300 bd** (HF 1600/1800 Hz) y **FSK 4800 bd G3RUH** (±1,2 kHz, BT 0,5) para interoperabilidad directa en 70 cm con trackers **APRS-LoRa-Plus**.
-  - Soporte simultáneo en RX y configurable en TX para **AX.25**, **FX.25** (FEC Reed-Solomon) e **IL2P**.
-  - SmartBeacon, mensajería con ACK, digipeater, modo **KISS TNC** por cable y salida de waypoints `$GPWPL`.
-- **SSTV (TX + RX):** recepción y emisión de imágenes SSTV analógicas con detección automática del código VIS.
-- **SSDV (RX):** reconstrucción de imágenes JPEG recibidas en FSK con Reed-Solomon (4800 bd ±1,2 kHz o 2400 bd).
+- **APRS VHF / UHF / HF (TX + RX):** **AFSK 1200 bd** (2 m), **AFSK 300 bd** (HF) y **FSK 4800 bd G3RUH** (70 cm, interoperable con **APRS-LoRa-Plus**). Soporte **AX.25**, **FX.25** (FEC) e **IL2P**, SmartBeacon, ACK, digipeater, **KISS TNC** y salida `$GPWPL`.
+- **SSTV (TX + RX)** con VIS automático y **SSDV (RX)** FSK con Reed-Solomon.
 
-### 4. Emergencia, marítimo, paging y vigilancia silenciosa (VFO B)
-- **Canales marinos ITU (`Marine CH`):** selector de los 57 canales VHF marinos (`CH 01–28` y `CH 60–88`, solo RX) con roles etiquetados (`Distress`, `DSC`, `Safety`, `Bridge`, `AIS-1/2`).
-- **DSC Marino Canal 70 (solo RX):** `156.525 MHz` (ITU-R M.493, FSK 1200 bd), decodificación de llamadas de socorro, urgencia, seguridad y rutina, MMSI, coordenadas y salida NMEA `$CDDSC`.
-- **Radiobalizas Cospas-Sarsat 406 MHz (solo RX):** `406.031 MHz` (1.ª generación T.001: EPIRB, ELT, PLB), corrección BCH-1/BCH-2, Hex ID, posición GNSS y alarma sonora.
-- **POCSAG y FLEX / DAPNET (solo RX):** POCSAG 512 / 1200 / 2400 bd y FLEX 1600 bd, mensajes multibloque hasta 240 caracteres con *scroll*, corrección BCH(31,21) de 2 bits y filtro por prefijo RIC.
-- **AIS / AIS-SART:** vigilancia en VFO B (`161.975 / 162.025 MHz`) y recepción de sentencias `!AIVDM` por puerto serie con cálculo de CPA/TCPA y alertas SART/MOB.
-- **Dual Watch silencioso en VFO B:** mantiene el altavoz silenciado ante tramas de datos crudas en VFO B (`DSC 70`, `EPIRB 406`, `AIS/SART`, `POCSAG/DAPNET` o `APRS`) sin interrumpir el audio de VFO A, disparando alerta visual/sonora solo al decodificar un mensaje o baliza válida.
+### 4. Tarjeta de Contacto QR (`MECARD:`) y Tarjeta ICE de Emergencia
+- **Motor QR reutilizable (`src/qr.c`):** ISO/IEC 18004 Versiones 1–6 (modo byte, ECC-L, hasta 134 bytes), evaluación de las 8 máscaras estándar, escala entera con zona tranquila ≥ 2 módulos y **0 B de RAM estática** (`qr_t` en pila).
+- **Contact QR (`MECARD:`):** comparte nombre, indicativo (`saved.call`), teléfono, correo y QTH con escapado estándar de caracteres reservados y priorización inteligente dentro de los 134 bytes.
+- **ICE Card (*In Case of Emergency*):** vista legible de alto contraste por defecto (Contacto, Teléfono, Grupo sanguíneo, Nota médica, Titular), alternancia a QR escaneable con `OK` y modo **solo lectura con teclado bloqueado (`ICE on lock`)**.
+- **Almacenamiento aislado:** sector SPI flash dedicado `FLASH_CARD` (`0xFBC000u`, 4 KB) con magia `WXC1` y verificación **CRC-32**, sin alterar `saved_t`.
 
-### 5. Cobertura de frecuencias, Band Stacking y política IARU
-- **RX estándar:** `16.000 – 740.000 MHz` (incluye radiodifusión FM `87.5–108 MHz` con RDS y banda aérea AM `108–136 MHz`).
-- **RX extendida (*Wide receive*):** hasta `1300.000 MHz` (incluye banda de 23 cm `1240–1300 MHz`, experimental).
-- **TX por hardware y región IARU (`src/rf.c`):**
-  - Hardware PA: `136–174 MHz` y `400–470 MHz` (`222–225 MHz` opcional con `-DWAVEX_TX220`).
-  - Política IARU automática por GPS/zona horaria: R1 `144–146 / 430–440 MHz`, R2 `144–148 / 420–450 MHz`, R3 `144–148 / 430–440 MHz`.
-  - Bloqueos estrictos de TX: `406.0–406.1 MHz` (socorro Cospas-Sarsat, bloqueo permanente), VHF marina (`156.000–162.025 MHz`) y PMR446 (`446.0–446.2 MHz`).
-- **Selector `BANDS` (Band Stacking):** 14 bandas rápidas (`17m HF` hasta `23cm`) con hasta 3 memorias independientes de frecuencia, modo y banda lateral por banda.
+### 5. Emergencia, marítimo, paging y vigilancia silenciosa (VFO B)
+- **Canales marinos ITU (`Marine CH`):** 57 canales VHF (`CH 01–28`, `60–88`, solo RX).
+- **DSC Marino Canal 70 (`156.525 MHz`), Cospas-Sarsat 406 MHz (`406.031 MHz`), POCSAG/FLEX/DAPNET y AIS/SART:** recepción dedicada y **Dual Watch silencioso en VFO B** que alerta únicamente ante tramas válidas decodificadas.
 
-### 6. Interfaz, navegación, satélites y temas solares
-- **Temas de alto contraste y cambio solar automático (`src/gfx.c`, `src/ui.c`):**
-  - Modos **Auto** (`Light` / `WaveX`) y **APRS+ auto** (`APRS+ light` / `APRS+ dark`) sincronizados con el amanecer y atardecer reales por elevación solar GPS (`> -0.833°`, respaldo `07:00–19:00`), con actualización inmediata al cambiar tema o fijar GPS e indicador `Auto: Day / Night`.
-  - Barras de selección y anillos de icono de alto contraste en temas claros, oscuros y **Outdoor** (amarillo `#FFFF00` con texto negro).
-  - Temas nocturnos tácticos de baja luminosidad (`Night red`, `APRS+ amber / red / green / blue`).
-- **Ajuste directo de zona horaria UTC:** selección numérica directa de *offset* UTC (incluyendo fracciones de 30/45 min) manteniendo intacta la hora UTC interna para GPS y APRS.
-- **Navegación GPS y Satélites:** brújula COG, navegación *GO TO* a waypoints (rumbo, distancia y llegada) y seguimiento de satélites con VFO A/B.
-- **Puerto serie K1 (`115200 8N1`):** modos PC link, **Hotspot MMDVM**, **KISS TNC**, **CAT (Hamlib 2014)**, **NMEA out/in**, **D-RATS** y **Debug log**.
+### 6. Interfaz multiidioma (7 idiomas), temas solares y navegación
+- **7 idiomas seleccionables en caliente (`Settings > Display & sound > Language`):** **English**, **Español**, **Català**, **Português**, **Français**, **Italiano** y **Deutsch** (`src/lang.c`, persistencia en `XP_LANG` / `LPS6`).
+- **Renderizado UTF-8 Latin-1 (`src/gfx.c`):** decodificador UTF-8 con compositor procedural de tildes y diacríticos (`á é í ó ú à è ò â ê ô ã õ ñ ç ü ä ö ß ·`) sobre las fuentes existentes, con opción de compilación ASCII puro (`-DWAVEX_ASCII_ONLY`).
+- **Temas de alto contraste y cambio solar automático:** modos **Auto** y **APRS+ auto** sincronizados con la elevación solar GPS (`Auto: Day / Night`), tema **Outdoor** y temas nocturnos tácticos.
+- **Navegación GPS, Satélites y puerto K1 (`115200 8N1`):** brújula COG, waypoints *GO TO*, satélites VFO A/B, MMDVM Hotspot, KISS TNC, CAT (Hamlib 2014), NMEA out/in y D-RATS.
+
+---
+
+## Cumplimiento normativo y política de frecuencias
+
+El hardware anfitrión **Baofeng DM-32UV** cuenta con las certificaciones oficiales **CE RED 2014/53/EU (Certificado BACL n.º B2507035)** y **FCC ID `2AJGM-DM32UV`**. WAVE-X+ implementa bloqueos de transmisión por software alineados con los planes de banda **IARU Región 1, 2 y 3**:
+- **Bloqueos estrictos permanentes:** `406.0–406.1 MHz` (socorro Cospas-Sarsat), banda aérea AM (`108–137 MHz`), VHF marina (`156.000–162.025 MHz`) y PMR446 (`446.0–446.2 MHz`).
+- **TX por región IARU:** R1 `144–146 / 430–440 MHz`, R2 `144–148 / 420–450 MHz`, R3 `144–148 / 430–440 MHz`.
+
+La documentación oficial de certificación y los planes de banda se encuentran en [`docs/compliance/`](docs/compliance/).
 
 ---
 
@@ -75,15 +89,18 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 
 | Documento | Español | English |
 |---|---|---|
-| **Interoperabilidad WAVE-X+ ↔ APRS-LoRa-Plus** | [Markdown](docs/es/INTEROPERABILIDAD_APRS_LORA_PLUS.md) · [PDF](docs/es/interoperabilidad_wavex_aprsloraplus_es.pdf) | [Markdown](docs/en/INTEROPERABILITY_APRS_LORA_PLUS.md) · [PDF](docs/en/interoperability_wavex_aprsloraplus_en.pdf) |
 | **Tabla TX/RX de Frecuencias y Modos DM-32UV** | [Markdown](docs/es/TABLA_TXRX_MODOS_DM32.md) · [PDF](docs/es/tabla_txrx_modos_dm32_es.pdf) | [Markdown](docs/en/TXRX_FREQUENCIES_MODES_DM32.md) · [PDF](docs/en/txrx_frequencies_modes_dm32_en.pdf) |
+| **Interoperabilidad WAVE-X+ ↔ APRS-LoRa-Plus** | [Markdown](docs/es/INTEROPERABILIDAD_APRS_LORA_PLUS.md) · [PDF](docs/es/interoperabilidad_wavex_aprsloraplus_es.pdf) | [Markdown](docs/en/INTEROPERABILITY_APRS_LORA_PLUS.md) · [PDF](docs/en/interoperability_wavex_aprsloraplus_en.pdf) |
+| **Tarjeta QR / ICE, Banda Aérea 8,33 kHz e Idiomas** | [Markdown](docs/es/TARJETA_QR_ICE_E_IDIOMAS.md) | [Markdown](docs/en/QR_ICE_CARD_AND_LANGUAGES.md) |
+| **Verificación de Firma Digital (Ed25519 + Sigstore)** | [Markdown](docs/es/VERIFICACION_FIRMA_DIGITAL.md) | [Markdown](docs/en/DIGITAL_SIGNATURE_VERIFICATION.md) |
+| **Normativa, Certificaciones CE/FCC y Planes IARU** | [Carpeta `docs/compliance/`](docs/compliance/) | [`docs/compliance/` folder](docs/compliance/) |
 
 ---
 
 ## Compilación y pruebas locales
 
 ```bash
-# Ejecutar la suite completa de pruebas en PC (116 pruebas)
+# Ejecutar la suite completa de pruebas en PC (incluye qr_test, card_test y lang_test)
 make test
 
 # Compilar firmware para DM-32UV (requiere toolchain csky-elf)
