@@ -969,7 +969,7 @@ static void tune(void)
 		view();
 		return;
 	}
-	if (aprs_fsk && !aprs_off && !digital_now() && rx_now() == fsk_hz && !dual) {	// EA7JRS: APRS FSK 4800: the flat audio, 5 samples a bit
+	if (aprs_fsk && !aprs_off && !digital_now() && rx_now() == fsk_hz && !b_peek) {	// EA7JRS: APRS FSK 4800: the flat audio, 5 samples a bit
 		uint32_t hz = rx_now();
 		tap_stop();
 		rf_dmr(1, hz);
@@ -2200,22 +2200,24 @@ static void b_look(void)
 static int side_pager(const side_t *s) { return !side_digital(s) && is_pager_hz(side_rx(s)); }
 static int side_b406(const side_t *s) { return !side_digital(s) && is_b406_hz(side_rx(s)); }
 static int side_dsc(const side_t *s) { return !side_digital(s) && is_dsc_hz(side_rx(s)); }
+static int side_aprs(const side_t *s) { return !aprs_off && !aprs_fsk && !side_digital(s) && side_rx(s) == aprs_freq; }
+static int side_fsk48(const side_t *s) { return !aprs_off && aprs_fsk && !side_digital(s) && side_rx(s) == fsk_hz; }
 static void b_enter(void)
 {
-	b_peek = 0; side_get(&sa); side_put(&sb); on_b = 1; b_heard = !side_digital(&sb) && !side_pager(&sb) && !side_b406(&sb) && !side_dsc(&sb); dual_ms = 0;
+	b_peek = 0; side_get(&sa); side_put(&sb); on_b = 1; b_heard = !side_digital(&sb) && !side_aprs(&sb) && !side_fsk48(&sb) && !side_pager(&sb) && !side_b406(&sb) && !side_dsc(&sb); dual_ms = 0;
 	tune(); view();
 }
-static int side_aprs(const side_t *s) { return !aprs_off && !aprs_fsk && !side_digital(s) && side_rx(s) == aprs_freq; }
 static void dual_tick(uint32_t dt, int busy)	// busy: the side on the receiver hears something (its squelch, its call)
 {
 	if (!dual || !sb.set || scanning || hot_on || t3_on || trunk_on || force_fm || wxa_alert) return;
 	b_dry = b_dry > dt ? b_dry - dt : 0;
 	if (on_b) {
 		int b_aprs = !aprs_off && !aprs_fsk && !digital_now() && rf.hz == aprs_freq;
+		int b_fsk = !aprs_off && aprs_fsk && !digital_now() && rf.hz == fsk_hz && tap_mode == 15;
 		int b_pgr = tap_mode == 10, b_406 = tap_mode == 13, b_dsc = tap_mode == 14;
-		if (busy || (b_aprs && (rf.carrier || aprs_rx_busy))) { dual_ms = 0; b_heard = 1; return; }
+		if (busy || ((b_aprs || b_fsk) && (rf.carrier || aprs_rx_busy))) { dual_ms = 0; b_heard = 1; return; }
 		dual_ms += dt;
-		uint32_t hold_ms = b_aprs ? 150u : b_406 ? (b_heard ? 100u : 650u) : b_dsc ? (b_heard ? 200u : 1200u) : (b_pgr && b_heard) ? 200u : (b_heard ? b_hold : 1500u);
+		uint32_t hold_ms = (b_aprs || b_fsk) ? 150u : b_406 ? (b_heard ? 100u : 650u) : b_dsc ? (b_heard ? 200u : 1200u) : (b_pgr && b_heard) ? 200u : (b_heard ? b_hold : 1500u);
 		if (dual_ms >= hold_ms) { if (!b_heard) b_dry = (b_406 || b_dsc) ? 2000u : 5000u; dual_ms = 0; b_back(1); changed = 1; }
 		return;
 	}
@@ -2228,7 +2230,7 @@ static void dual_tick(uint32_t dt, int busy)	// busy: the side on the receiver h
 	}
 	if (busy) { dual_ms = 0; return; }
 	dual_ms += dt;
-	uint32_t poll_ms = (digital_now() || rf.carrier) ? 1000u : side_b406(&sb) ? 120u : side_dsc(&sb) ? 150u : (side_aprs(&sb) || side_pager(&sb)) ? 200u : 300u;
+	uint32_t poll_ms = (digital_now() || rf.carrier) ? 1000u : side_b406(&sb) ? 120u : side_dsc(&sb) ? 150u : (side_aprs(&sb) || side_fsk48(&sb) || side_pager(&sb)) ? 200u : 300u;
 	if (dual_ms >= poll_ms) b_look();	// 1.2.1: a second for a carrier whose code is still being read
 }
 
@@ -2423,7 +2425,7 @@ void radio_tick(uint32_t ms)
 		}
 		if (on != rv.rx) { rv.rx = on; rv.level = rv.rx ? 9 : 0; changed = 1; }
 		if (tap_mode != 7 && tap_mode != 10 && tap_mode != 12 && tap_mode != 13 && tap_mode != 14 && scan_digital(ms, on)) changed = 1;
-		if ((tap_mode >= 2 && tap_mode <= 9 && tap_mode != 7) || ((tap_mode == 10 || tap_mode == 13 || tap_mode == 14) && on_b)) dual_tick(ms, on);	// EA7JRS: dual watch (digital + POCSAG + 406 EPIRB + DSC 70 on B)
+		if ((tap_mode >= 2 && tap_mode <= 9 && tap_mode != 7) || ((tap_mode == 10 || tap_mode == 13 || tap_mode == 14) && on_b) || (tap_mode == 15 && (dual || on_b))) dual_tick(ms, on);	// EA7JRS: dual watch (digital + POCSAG + 406 EPIRB + DSC 70 + FSK 4800)
 		return;
 	}
 	if (dmr_active()) {			// DMR: the modem does the work; show the call
