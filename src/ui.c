@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -1365,6 +1365,7 @@ static const app_t apps[] = {
 	{ "MARINE", IC_ANCHOR, C_BLUE, A_MARINE },	// EA7JRS: DSC, the distress beacons and AIS
 	{ "MESSAGES", IC_MAIL, C_GREEN, A_MSGS },	// EA7JRS: the inbox, APRS messages, the Pager, Text
 	{ "BANDS", IC_RADIO, C_CYAN, A_BANDS },		// EA7JRS: band selector with Band Stacking (17m..23cm)
+	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },	// EA7JRS: the compass and GO TO, out of the GPS app
 };
 static const app_t dock[] = {
 	{ "CALL", IC_PHONE, C_GREEN, A_CALL }, { "TEXT", IC_CHAT, C_PURPLE, A_TEXT }, { "RADIO", IC_RADIO, C_BLUE, A_NONE },
@@ -1927,7 +1928,7 @@ static void p25_set(int on)		// Settings > Mode to P25 (or back to FM): the VFO 
 // APRS LoRa+ app: GPS green, Galileo blue, BeiDou red, GLONASS grey), solid when they are part of the fix; signal bars;
 // 2D / 3D and HDOP; the last position with its age when the fix is lost; metric, nautical or imperial units (OK) and
 // the position in degrees or in degrees and minutes (#).
-static uint8_t gps_page;			// 0 the satellites and the position, 1 the compass and GO TO (nav.inc)
+#define gps_page (app_id == A_COMPASS)	// EA7JRS: the compass and GO TO (nav.inc) is its own app now, COMPASS; GPS: the satellites and the position
 static void nav_draw(int full); static void nav_key(int k);
 static const char *const unit_dist[3] = { " km", " nm", " mi" };
 static int ui_units(void)		// 0 metric, 1 nautical, 2 imperial
@@ -2132,13 +2133,11 @@ static void gps_draw_part(int full)
 		static const color_t nc[4] = { C_GREEN, C_GRAY, C_RED, C_BLUE };
 		int lx = 6;
 		for (int i = 0; i < 4; i++) { gfx_round(lx, 295, 6, 6, 3, nc[i], C_BG); gfx_text(&f_tiny, lx + 8, 291, nm[i], C_DIM, C_BG); lx += 10 + gfx_text_w(&f_tiny, nm[i]) + 4; }
-		gfx_round(SAFE_W - 20, 295, 6, 6, 3, C_TEXT, C_BG); gfx_round(SAFE_W - 10, 295, 6, 6, 3, C_SEP, C_BG);	// page 1 of 2 (Down: the compass)
 	}
 }
 static void gps_draw(void) { gps_draw_part(1); }
 static void gps_key(int k)
 {
-	if (k == K_UP || k == K_DOWN || k == K_P1 || k == K_P2) { gps_page ^= 1; gps_draw_part(1); return; }
 	if (gps_page) { nav_key(k); return; }
 	static const char *const un[3] = { "Metric: km, m, km/h", "Nautical: nm, m, knots", "Imperial: mi, ft, mph" };
 	if (k == K_OK) { saved.x[134] = (uint8_t)((ui_units() + 1) % 3 + 1); settings_dirty(); gps_draw_part(0); toast(un[ui_units()]); }
@@ -3607,7 +3606,7 @@ static int sstv_key(int k)		// 1: the key was taken (the typed frequency)
 static void app_draw(void)
 {
 	switch (app_id) {
-	case A_GPS: gps_draw(); return;
+	case A_GPS: case A_COMPASS: gps_draw(); return;
 	case A_CLOCK: clock_draw(); return;
 	case A_TOOLS: tools_draw(); return;
 	case A_RSSI: graph_draw(1); return;
@@ -4142,7 +4141,7 @@ static void app_key(int k)
 		if (list_key(k)) recent_draw();
 		break;
 	case A_APRS: aprs_key(k); break;
-	case A_GPS: gps_key(k); break;
+	case A_GPS: case A_COMPASS: gps_key(k); break;
 	case A_CONTACTS:
 		if (id_edit) {
 			uint32_t mx = id_max[id_edit - 1];
@@ -5254,7 +5253,7 @@ void ui_tick(uint32_t ms)
 			if (screen == S_APP && app_id == A_FM) fm_draw_part(0);
 		}
 		redraw_acc = 0;
-		if (screen == S_APP && app_id == A_GPS) gps_draw_part(0);
+		if (screen == S_APP && (app_id == A_GPS || app_id == A_COMPASS)) gps_draw_part(0);
 		if (screen == S_APP && app_id == A_CLOCK && !sw_run) clock_part(0);
 		if (gps.fix != last_fix) { last_fix = gps.fix; if (screen == S_HOME && !toast_ms) { home_gps(); status_bar(); } }
 		else if (screen == S_HOME && !toast_ms) home_gps();

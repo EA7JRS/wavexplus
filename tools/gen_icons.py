@@ -201,10 +201,17 @@ def anchor():     # EA7JRS: Marine (DSC, distress beacons, AIS): an anchor
         d.polygon([(P(x - 2.6 * s2 + 0.0), P(19)), (P(x + 1.2 * s2), P(16.2)), (P(x + 0.9 * s2), P(21.3))], fill=255)
     return im
 
+def compass():    # EA7JRS: the Compass app: a ring and a needle, a little off north
+    im, d = new()
+    d.ellipse((P(3), P(3), P(27), P(27)), outline=255, width=W(2.2))
+    d.polygon([(P(19.5), P(7)), (P(17.6), P(17.6)), (P(12.4), P(12.4))], fill=255)
+    d.polygon([(P(10.5), P(23)), (P(17.6), P(17.6)), (P(12.4), P(12.4))], outline=255, width=W(1.2))
+    return im
+
 ICONS = [("radio", radio), ("scope", scope), ("scan", scan), ("chat", chat), ("contacts", contacts),
          ("recent", recent), ("zones", zones), ("channels", channels), ("gps", gps), ("aprs", aprs), ("sat", sat),
          ("fm", fm), ("weather", weather), ("repeat", repeat), ("tools", tools), ("settings", settings),
-         ("pager", pager), ("p25", p25), ("dual", dual), ("phone", phone), ("image", image), ("anchor", anchor), ("mail", mail)]
+         ("pager", pager), ("p25", p25), ("dual", dual), ("phone", phone), ("image", image), ("anchor", anchor), ("mail", mail), ("compass", compass)]
 
 def pack(im, s):
     b = bytearray()

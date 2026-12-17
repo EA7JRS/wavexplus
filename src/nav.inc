@@ -21,7 +21,7 @@ static void nav_goto(int kind, const char *name, int32_t la, int32_t lo)
 	nav_have_orig = (uint8_t)(gps.fix || gps.had_fix);
 	if (nav_have_orig) { nav_ola = gps.lat_e5; nav_olo = gps.lon_e5; }
 	int n = 0; while (name[n] && n < 11) { nav_name[n] = name[n]; n++; } nav_name[n] = 0;
-	gps_page = 1; open_app(A_GPS);
+	open_app(A_COMPASS);
 }
 static int32_t nav_xte_m(void)	// signed cross-track error in metres (+ right of track, - left)
 {
