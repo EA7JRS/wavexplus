@@ -588,7 +588,7 @@ static void asu_row(int i, char *a, char *b)
 	switch (i) {
 	case ASU_MODEM: strcpy(b, v_aprsmodem[settings[SET_APRSMODEM].v % 3]); break;
 	case ASU_AFSKHZ: put_freq(b, aprs_hz_now(settings[SET_APRSF].v), 3); break;
-	case ASU_FSKHZ: if (aprs_fsk_hz()) put_freq(b, aprs_fsk_hz(), 3); else strcpy(b, "(none)"); break;
+	case ASU_FSKHZ: put_freq(b, aprs_fsk_hz_now(), 3); break;
 	case ASU_PATH: { int v = settings[SET_APATH].v % 9; if (v < 5) strcpy(b, v_apath[v]); else if (aprs_cfg.path[v - 5][0]) { strncpy(b, aprs_cfg.path[v - 5], 13); b[13] = 0; if (strlen(aprs_cfg.path[v - 5]) > 13) strcpy(b + 11, ".."); } else { p = put_s(b, "Own "); put_u(p, (uint32_t)(v - 4), 1, ' '); } break; }
 	case ASU_PATHS: case ASU_POPK: case ASU_RINGK: case ASU_LISTK: case ASU_POSITIONS: case ASU_SBC: case ASU_STATS: case ASU_STD: case ASU_GRPS: strcpy(b, ">"); break;
 	case ASU_HEARD: strcpy(b, v_aprspop[settings[SET_APRSPOP].v % 3]); break;
@@ -1010,7 +1010,7 @@ static void aprs_draw(void)
 static int aprs_moved, aprs_pv, aprs_pz, aprs_pi; static uint32_t aprs_ph;
 // 1.4: APRS is FM. The app put the VFO on the APRS frequency in the VFO's own mode, so a VFO left on DMR heard no
 // packets and P2 sent the position as DMR on 144.390: FM while the app has the VFO there, the VFO's own mode after
-static int aprs_pm = -1;
+static int aprs_pm = -1, aprs_pbw = -1;
 static void aprs_vfo_mode(int m)	// the VFO's mode (a Settings > Mode value) set without moving the radio
 {
 	settings[SET_MODE].v = (uint8_t)m; *slot(SET_MODE) = (uint8_t)m; settings_dirty();
@@ -1020,7 +1020,11 @@ static void aprs_restore(void)
 {
 	if (aprs_v == AV_SETUP || aprs_v == AV_EDIT) aprs_cfg_dirty();
 	aprs_v = AV_LIST;
-	if (!aprs_moved) return;
+	if (aprs_pbw >= 0) { settings[SET_BW].v = (uint8_t)aprs_pbw; *slot(SET_BW) = (uint8_t)aprs_pbw; radio_set_wide(aprs_pbw); aprs_pbw = -1; }
+	if (!aprs_moved) {
+		if (aprs_pm >= 0) { aprs_vfo_mode(aprs_pm); aprs_pm = -1; }
+		return;
+	}
 	aprs_moved = 0;
 	if (rf.hz == radio_aprs_hz()) { if (aprs_pv) radio_vfo(aprs_ph); else radio_select(aprs_pz, aprs_pi); }	// (tuned elsewhere meanwhile: left there)
 	if (aprs_pm >= 0) { aprs_vfo_mode(aprs_pm); aprs_pm = -1; }
@@ -1038,6 +1042,10 @@ static void aprs_open(void)
 		if (!aprs_moved) { aprs_moved = 1; aprs_pv = radio_is_vfo(); aprs_pz = radio_zone(); aprs_pi = radio_index(); aprs_ph = rv.hz; }
 		radio_vfo(radio_aprs_hz());
 		if (settings[SET_MODE].v != 0 && aprs_pm < 0) { aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
+	}
+	if (!radio_aprs_off() && !radio_aprs_fsk()) {	// EA7JRS: AFSK 1200 needs FM Wide (25 kHz) even when already on the APRS frequency
+		if (settings[SET_MODE].v != 0) { if (aprs_pm < 0) aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
+		if (!settings[SET_BW].v) { if (aprs_pbw < 0) aprs_pbw = settings[SET_BW].v; settings[SET_BW].v = 1; *slot(SET_BW) = 1; radio_set_wide(1); }
 	}
 	radio_decoders(DEC_APRS);
 	aprs_list_set();

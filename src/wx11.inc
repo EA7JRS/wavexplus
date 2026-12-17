@@ -591,7 +591,6 @@ static void nument_key(int k)
 			else if (ne_val) { memcpy(&saved.x[130], &ne_val, 4); settings_dirty(); settings_apply(SET_TG); nument_want = 0; toast("Talk group saved"); }
 		}
 		if (k == K_BACK && ne_kind == 4 && !aprs_custom_hz()) { settings[SET_APRSF].v = aprs_afsk_default_idx(); settings_dirty(); settings_apply(SET_APRSF); }	// (EA7JRS: none typed: back to IARU region default)
-		if (k == K_BACK && ne_kind == 4 && !aprs_custom_hz()) { settings[SET_APRSF].v = 0; settings_dirty(); settings_apply(SET_APRSF); }	// (EA7JRS: none typed: back to the first)
 		if (nument_to_aprs == 2) { aprs_sub_back(); return; }	// (EA7JRS: opened from APRS setup > Positions)
 		if (nument_to_aprs) { aprs_setup_back(); return; }	// (EA7JRS: opened from APRS setup)
 		if (ne_kind == 8) { open_app(A_PAGER); return; }

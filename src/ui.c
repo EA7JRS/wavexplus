@@ -241,14 +241,16 @@ static const uint32_t aprs_hz_of[] = { 144390000, 144800000, 145175000, 14457500
 // EA7JRS: APRS on a frequency typed in (Custom, the last value: India's 144.630, or any other), kept in xplus.c's sector.
 // 144-148 MHz, as radio_set_aprs_hz takes it (the APRS of every region is on 2 m); 0 not typed yet
 #define APRSF_CUSTOM 11
-static uint32_t aprs_fsk_hz(void) { uint32_t v; memcpy(&v, xplus() + XP_FSKHZ, 4); return v >= 420000000u && v <= 450000000u ? v : 0; }	// EA7JRS: FSK 4800's frequency (0: none yet)
-// EA7JRS: APRS FSK 4800's frequency to start, by the IARU region's 70 cm plan (src/bandplan.c): Region 1 432.500
+static int ui_region(void);
+static uint8_t aprs_afsk_default_idx(void) { return ui_region() == 1 ? 1 : 0; }	// EA7JRS: IARU R1 144.800, R2/R3 144.390
+static uint32_t aprs_fsk_hz(void) { uint32_t v; memcpy(&v, xplus() + XP_FSKHZ, 4); return v >= 420000000u && v <= 450000000u ? v : 0; }	// EA7JRS: FSK 4800's custom frequency (0: follow IARU region)
+// EA7JRS: APRS FSK 4800's frequency by the IARU region's 70 cm plan (src/bandplan.c): Region 1 432.500
 // (its "All modes, APRS 432.500" segment, the APRS LoRa+ iGates' FSK frequency); Region 2 433.025 (the data segment,
 // 433.000-433.050: 432-433 is weak signal there); Region 3 432.500 (all modes)
-static int ui_region(void);
 static uint32_t aprs_fsk_default_hz(void) { return ui_region() == 2 ? 433025000u : 432500000u; }
+static uint32_t aprs_fsk_hz_now(void) { uint32_t h = aprs_fsk_hz(); return h ? h : aprs_fsk_default_hz(); }
 static uint32_t aprs_custom_hz(void) { uint32_t v; memcpy(&v, xplus() + XP_APRSHZ, 4); return v >= 144000000u && v <= 148000000u ? v : 0; }
-static uint32_t aprs_hz_now(int v) { uint32_t h = v == APRSF_CUSTOM ? aprs_custom_hz() : aprs_hz_of[v < 11 ? v : 0]; return h ? h : aprs_hz_of[0]; }
+static uint32_t aprs_hz_now(int v) { uint32_t h = v == APRSF_CUSTOM ? aprs_custom_hz() : aprs_hz_of[v < 11 ? v : 0]; return h ? h : aprs_hz_of[aprs_afsk_default_idx()]; }
 static const char *const v_cbreg[] = { "US AM", "CEPT FM", "PL AM", "PL FM", "UK FM" };	// 1.1.3: CB receive (US/CEPT in AM, CEPT in FM, Poland, UK 27/81)
 static const char *const v_showhide[] = { "On", "Off" };	// (shown / hidden)
 static const char *const v_hours[] = { "12 h", "24 h" };
@@ -448,10 +450,36 @@ static int ui_region(void)
 }
 // 1.5 (Discord, Laurent): the region known for sure (Settings > Region set by hand, a GPS fix now or before), for the
 // encryption check: a guess from the time zone keeps every region's amateur bands closed to it
-static void region_update(void) { int v = settings[SET_REGION].v; radio_set_region(ui_region()); radio_region_sure((v >= 1 && v <= 3) || gps.fix || saved.last_lat != 0x7FFFFFFF); }
 static void toast(const char *s);
 static int vfo_clean(void); static void vfo_clean_note(int was);
 static int restoring;
+static uint8_t *slot(int i);
+static int reg_last;
+static void aprs_region_sync(int force)
+{
+	uint8_t af = aprs_afsk_default_idx();
+	if (force || settings[SET_APRSF].v == 0 || settings[SET_APRSF].v == 1) {
+		if (settings[SET_APRSF].v != af) {
+			settings[SET_APRSF].v = af; *slot(SET_APRSF) = af;
+			if (!restoring) settings_dirty();
+		}
+		radio_set_aprs_hz(aprs_hz_now(af));
+	}
+	uint32_t fh = aprs_fsk_hz();
+	if (fh == 432500000u || fh == 433025000u) {
+		uint32_t z = 0; memcpy(xplus() + XP_FSKHZ, &z, 4);
+		if (!restoring) xplus_later();
+	}
+	radio_set_aprs_fsk(settings[SET_APRSMODEM].v == 1, aprs_fsk_hz_now());
+}
+static void region_update(void)
+{
+	int v = settings[SET_REGION].v, r = ui_region();
+	radio_set_region(r);
+	radio_region_sure((v >= 1 && v <= 3) || gps.fix || saved.last_lat != 0x7FFFFFFF);
+	if (reg_last && reg_last != r) aprs_region_sync(0);
+	reg_last = r;
+}
 _Static_assert(NSET <= 108, "no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c)");
 static uint8_t *slot(int i) { if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG]; if (i >= 95) return &xplus()[XP_ROWS2 + i - 95]; if (i >= 91) return &xplus()[8 + i - 91];	// (EA7JRS: the fork's own sector)
 	return i < 19 ? &saved.v[i] : i < 28 ? &saved.x[32 + i] : i < 40 ? &saved.x[160 + i] : i < 65 ? &saved.x[165 + i] : &saved.x[86 + i]; }	// 1.3: rows 65 and up at x[151..187] (they ran into the waypoints at x[230..253])	// (x[200..204]: the PIN)	// where row i is kept (x[64..121] are taken)
@@ -498,9 +526,9 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 		if (v == APRSF_CUSTOM && !restoring) { nument_want = 4; break; }	// EA7JRS: type it (or keep the one typed)
 		if (!restoring) { const char *n = bandplan_note(ui_region(), aprs_hz_now(v), BP_DATA, 0); if (n) toast(n); }	// EA7JRS: a note
 		break;
-	case SET_APRSMODEM: radio_set_aprs_off(v == 2); radio_set_aprs_fsk(v == 1, aprs_fsk_hz()); if (v == 1 && !restoring && !aprs_fsk_hz()) nument_want = 5; break;	// EA7JRS: FSK 4800 with no frequency yet: type it
+	case SET_APRSMODEM: radio_set_aprs_off(v == 2); radio_set_aprs_fsk(v == 1, aprs_fsk_hz_now()); if (v == 0) radio_set_aprs_hz(aprs_hz_now(settings[SET_APRSF].v)); break;	// EA7JRS: default APRS frequency follows IARU region
 	case SET_APATH: aprs_set_path(v); break;	// 1.2
-	case SET_REGION: region_update(); break;
+	case SET_REGION: region_update(); if (!restoring) aprs_region_sync(1); break;
 	case SET_PAGERMODE: pager_mode = v; break;
 	case SET_ZOLD: radio_codeplug_hide(v); break;
 	case SET_ZWX: radio_scan_zone0(!v); break;	// 1.3: a hidden WaveX zone is not scanned by "All zones"
@@ -622,6 +650,11 @@ static void settings_restore(void)	// at power-on: the saved values (if any) to 
 	if (settings[SET_VOX].v) { settings[SET_VOX].v = 0; *slot(SET_VOX) = 0; settings_dirty(); }
 #endif
 	restoring = 1;
+	reg_last = ui_region();
+	if (saved.v[0] == 0xFF || (reg_last == 1 && settings[SET_APRSF].v == 0)) {
+		settings[SET_APRSF].v = aprs_afsk_default_idx();
+		*slot(SET_APRSF) = settings[SET_APRSF].v;
+	}
 	for (int i = 0; i < NSET; i++) if (i != SET_GPS) settings_apply(i);
 	restoring = 0;
 }

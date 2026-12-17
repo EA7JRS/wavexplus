@@ -1839,14 +1839,14 @@ static void pump(uint32_t ms)
 		 | (noaa_ch(rf.hz) && !digital_now() ? DEC_SAME : 0)	// SAME on the NOAA channels
 		 | (vfo && vfo_cw ? DEC_SIG : 0)	// EA7JRS: the Morse decoder in Mode CW
 		 | (adsp_mode() && !digital_now() ? DEC_DSP : 0));	// EA7JRS: Analog DSP
-	int dual_aprs = dual && on_b && !b_peek && (want & DEC_APRS);	// Dual Watch: decode APRS on side B
+	int dual_aprs = dual && !b_peek && (want & DEC_APRS);		// Dual Watch: decode APRS on active side A or B (pause only during b_peek)
 	int dec_on = want != 0 && !scanning && (!dual || dual_aprs);
 	static uint32_t no_carrier_ms;		// (a packet the decoder couldn't read is over when the carrier is)
 	if (rf.carrier) no_carrier_ms = 0; else if (no_carrier_ms < 60000) no_carrier_ms += ms;
 	aprs_rx_busy = (uint8_t)(dec_on && (want & DEC_APRS) && afsk_busy() && no_carrier_ms < 300);
 	{					// off the speaker: a text's warble (1.2), a packet with Packet sound Off (1.5)
 		static int hushed;
-		int ht = (want & DEC_TEXT) && wxtext_hush(), h = ht || ((aprs_rx_busy || dual_aprs) && aprs_cfg.quiet);
+		int ht = (want & DEC_TEXT) && wxtext_hush(), h = ht || ((aprs_rx_busy || (dual_aprs && on_b)) && aprs_cfg.quiet);
 		if (h != hushed || h) { hushed = h; rf_mute(h); }
 		// texts in the background: replies and our messages go out from here
 		if ((want & DEC_TEXT) && wxtext_poll(ms, rf.open && !ht)) { text_send_now(); return; }
@@ -1860,7 +1860,7 @@ static void pump(uint32_t ms)
 		was_open = rf.open;
 		voice_idle_check();
 	}
-	if (!want) return;
+	if (!dec_on) return;
 	static int16_t buf[256];
 	for (int k = 0; k < 4; k++) {		// 1.4: every half waiting (the interrupt takes them: c7000.c)
 	int n = c7_audio_half(buf);
