@@ -1365,7 +1365,8 @@ static const app_t apps[] = {
 	{ "MARINE", IC_ANCHOR, C_BLUE, A_MARINE },	// EA7JRS: DSC, the distress beacons and AIS
 	{ "MESSAGES", IC_MAIL, C_GREEN, A_MSGS },	// EA7JRS: the inbox, APRS messages, the Pager, Text
 	{ "BANDS", IC_RADIO, C_CYAN, A_BANDS },		// EA7JRS: band selector with Band Stacking (17m..23cm)
-	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },	// EA7JRS: the compass and GO TO, out of the GPS app
+	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },
+	{ "WIRES-X", IC_ROOMS, C_ORANGE, A_WIRESX },	// EA7JRS: WIRES-X, out of DV, on the app screen	// EA7JRS: the compass and GO TO, out of the GPS app
 };
 static const app_t dock[] = {
 	{ "CALL", IC_PHONE, C_GREEN, A_CALL }, { "TEXT", IC_CHAT, C_PURPLE, A_TEXT }, { "RADIO", IC_RADIO, C_BLUE, A_NONE },
@@ -3779,7 +3780,7 @@ static void app_key(int k)
 		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_CLONE || app_id == A_SMETER || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
-		if (app_id == A_WIRESX) { if (!wiresx_back()) group_back(A_WIRESX); return; }
+		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
 		if (app_id == A_GW) { if (!gw_back()) group_back(A_GW); return; }
 		if (app_id == A_SSDV || app_id == A_SSTV) { open_app(A_IMAGES); return; }	// EA7JRS: back to Images
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine

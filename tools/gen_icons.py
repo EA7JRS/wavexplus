@@ -208,10 +208,20 @@ def compass():    # EA7JRS: the Compass app: a ring and a needle, a little off n
     d.polygon([(P(10.5), P(23)), (P(17.6), P(17.6)), (P(12.4), P(12.4))], outline=255, width=W(1.2))
     return im
 
+def rooms():      # EA7JRS: the WIRES-X tile: three nodes linked (a room and its stations); not Yaesu's mark
+    im, d = new()
+    pts = [(15, 7), (6.5, 22), (23.5, 22)]
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        d.line([(P(pts[a][0]), P(pts[a][1])), (P(pts[b][0]), P(pts[b][1]))], fill=255, width=W(1.8))
+    for x, y in pts:
+        d.ellipse((P(x - 4), P(y - 4), P(x + 4), P(y + 4)), fill=255)
+    d.ellipse((P(15 - 1.8), P(7 - 1.8), P(15 + 1.8), P(7 + 1.8)), fill=0)
+    return im
+
 ICONS = [("radio", radio), ("scope", scope), ("scan", scan), ("chat", chat), ("contacts", contacts),
          ("recent", recent), ("zones", zones), ("channels", channels), ("gps", gps), ("aprs", aprs), ("sat", sat),
          ("fm", fm), ("weather", weather), ("repeat", repeat), ("tools", tools), ("settings", settings),
-         ("pager", pager), ("p25", p25), ("dual", dual), ("phone", phone), ("image", image), ("anchor", anchor), ("mail", mail), ("compass", compass)]
+         ("pager", pager), ("p25", p25), ("dual", dual), ("phone", phone), ("image", image), ("anchor", anchor), ("mail", mail), ("compass", compass), ("rooms", rooms)]
 
 def pack(im, s):
     b = bytearray()

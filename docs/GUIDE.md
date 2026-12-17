@@ -313,7 +313,7 @@ Conventional P25 (Phase 1) receives and transmits on the ham bands; set your rad
 ### NXDN, YSF, M17, D-STAR, dPMR
 
 - **NXDN** and **NXDN96**: your ID, talk group and RAN in CONTACTS (My NXDN ID, NXDN talk group, NXDN RAN).
-- **YSF**: sends your call sign. TOOLS \> WIRES-X connects to a room on a YSF channel. Settings \> DMR & digital \> DG-ID RX listens only for one DG-ID, as a Yaesu does (All: every one); the DG-ID sent "as heard" is then that one. A Yaesu radio with its GPS on (FT-2D, FT-3D, FT5D, FTM-400, FTM-300...) sends its position in the voice: it shows in the APRS app as a station heard by "C4FM", with distance and bearing, and counts for the group watch.
+- **YSF**: sends your call sign. The WIRES-X app (its own tile on the app screen) connects to a room on a YSF channel. Settings \> DMR & digital \> DG-ID RX listens only for one DG-ID, as a Yaesu does (All: every one); the DG-ID sent "as heard" is then that one. A Yaesu radio with its GPS on (FT-2D, FT-3D, FT5D, FTM-400, FTM-300...) sends its position in the voice: it shows in the APRS app as a station heard by "C4FM", with distance and bearing, and counts for the group watch.
 - **M17** and **D-STAR**: send your call sign (set it in APRS).
 - **dPMR**: receive only; it shows the caller's ID and the called ID.
 - All of them transmit only on the 2 m and 70 cm ham bands.
