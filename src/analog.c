@@ -6,14 +6,14 @@
 //  MDC-1200 (format as in DM32-nxdn-p25's mdc1200.c): 1200 baud, mark 1200 Hz / space 1800 Hz differential; preamble
 //  0x55, sync 07 09 2A 44 6F, 112 data bits interleaved 16 deep; 7 bytes (op, arg, unit, CRC-16 0x8408 inverted, 0)
 //  and their parity (the bit and the bits 2, 5 and 6 before it).
-//  Morse: the tone's envelope (the strongest of a few Goertzel bins) against a running floor; the dot length learns
-//  from the marks; letters from a table.
+//  Morse: 6 Goertzel bins (500..1000 Hz, 10 ms blocks) with tonality check, hysteresis, debounce and Q3 dot tracking.
 #include "analog.h"
 #include "mini.h"
 #include "board.h"
 
 an_heard_t an_heard;
-void an_clear(void) { memset(&an_heard, 0, sizeof an_heard); }
+static void cw_reset(void);
+void an_clear(void) { memset(&an_heard, 0, sizeof an_heard); cw_reset(); }
 
 // ---- Goertzel (Q14 coefficients: 2 cos(2 pi f / 8000)) ----
 static int16_t coef(uint16_t f)
@@ -206,11 +206,27 @@ static void mdc_sample(int32_t x)
 }
 
 // ---- Morse ----
+// 6 Goertzel bins (500..1000 Hz, 10 ms blocks): tonality against both total block energy and out-of-tone bins rejects
+// broadband noise, QRN clicks and out-of-band tones immediately; dual-threshold hysteresis + 20 ms debounce prevents
+// edge chatter; Q3 dot tracker (1/8 block) adapts cleanly across 5..40 WPM and QSB fading.
+#define CW_MIN_POW 150000LL	// absolute floor (rejects digital silence and low idle hum)
+#define CW_MIN_FLR 20000LL
 static gz_t cw_g[6];
-static int cw_n, cw_on, cw_len, cw_off, cw_dot = 6;	// lengths in 10 ms blocks; dot starts at 60 ms (20 WPM)
-static int64_t cw_floor = 1, cw_peak = 1;
+static int64_t cw_e;		// block energy over 80 samples (10 ms)
+static int cw_n, cw_on, cw_len, cw_off, cw_pend, cw_spaced;
+static int cw_dot_x8 = 48;	// dot length in 1/8 of a 10 ms block (48 = 60 ms = 20 WPM)
+static int64_t cw_floor = CW_MIN_FLR, cw_peak = CW_MIN_POW;
 static char cw_sym[8]; static int cw_ns;
 static const char *const morse = "ETIANMSURWDKGOHVF?L?PJBXCYZQ??54?3???2??+????16=/?????7???8?90";	// tree order
+static void cw_reset(void)
+{
+	cw_on = cw_len = cw_off = cw_pend = cw_spaced = cw_ns = 0;
+	cw_dot_x8 = 48;
+	cw_floor = CW_MIN_FLR;
+	cw_peak = CW_MIN_POW;
+	for (int i = 0; i < 6; i++) cw_g[i].s1 = cw_g[i].s2 = 0;
+	cw_n = 0; cw_e = 0;
+}
 static void cw_letter(void)
 {
 	if (!cw_ns) return;
@@ -232,28 +248,72 @@ static void cw_space(void)
 }
 static void cw_block(void)	// every 80 samples (10 ms)
 {
-	int64_t best = 0;
-	for (int i = 0; i < 6; i++) { int64_t p = gz_pow(&cw_g[i]); if (p > best) best = p; }
-	if (best > cw_peak) cw_peak = best; else cw_peak -= cw_peak / 64;
-	if (best < cw_floor) cw_floor = best; else cw_floor += (best - cw_floor) / 256 + 1;
-	int on = best > cw_floor * 8 && best * 4 > cw_peak;
-	if (on) {
-		if (!cw_on && cw_off) {			// a gap ended: between letters (3 dots) or words (7)
-			if (cw_off > 2 * cw_dot) cw_letter();
-			if (cw_off > 5 * cw_dot) cw_space();
+	int64_t p[6], best = 0;
+	int bi = 0;
+	for (int i = 0; i < 6; i++) {
+		p[i] = gz_pow(&cw_g[i]);
+		if (p[i] > best) { best = p[i]; bi = i; }
+	}
+	int64_t e = cw_e; cw_e = 0;
+	// Sum peak bin with its strongest neighbor (handles tones midway between 100 Hz bins, e.g. 650 Hz)
+	int64_t nb = 0;
+	if (bi > 0 && p[bi - 1] > nb) nb = p[bi - 1];
+	if (bi < 5 && p[bi + 1] > nb) nb = p[bi + 1];
+	int64_t sig = best + nb;
+	// Out-of-tone background from bins >= 200 Hz away from peak
+	int64_t bg_sum = 0; int bg_cnt = 0;
+	for (int i = 0; i < 6; i++) if (i < bi - 1 || i > bi + 1) { bg_sum += p[i]; bg_cnt++; }
+	int64_t bg = bg_cnt ? bg_sum / bg_cnt : 0;
+	// Pure in-band tone gives sig ~ 32..40 * e; broadband noise gives ~ 2..4 * e; out-of-band tone gives < 1 * e
+	int tonal_hi = sig > e * 10 && best > bg * 6;
+	int tonal_lo = sig <= e * 5 || best <= bg * 2;
+	if (tonal_hi && sig > cw_peak) cw_peak = sig;
+	else if (cw_peak > CW_MIN_POW) cw_peak -= cw_peak / 48;
+	if (sig < cw_floor) {
+		cw_floor -= (cw_floor - sig) / 16 + 1;
+		if (cw_floor < CW_MIN_FLR) cw_floor = CW_MIN_FLR;
+	} else if (!cw_on || cw_len > 100) {
+		cw_floor += (sig - cw_floor) / 128 + 1;
+	}
+	int hi = tonal_hi && sig > CW_MIN_POW && sig > cw_floor * 3 && sig * 48 > cw_peak;
+	int lo = tonal_lo || sig <= (CW_MIN_POW / 2) || sig <= cw_floor * 2 || sig * 96 <= cw_peak;
+	int raw_on = cw_on ? !lo : hi;
+	if (raw_on != cw_on) {
+		if (++cw_pend >= 2) {			// symmetric 20 ms debounce: drops 10 ms clicks and dropouts
+			cw_pend = 0;
+			if (raw_on) {
+				int gap = cw_off > 0 ? cw_off - 1 : 0;
+				if (cw_ns && gap * 32 >= 9 * cw_dot_x8) cw_letter();			// >= 2.25 dots
+				if (!cw_spaced && gap * 8 >= 5 * cw_dot_x8) { cw_space(); cw_spaced = 1; }	// >= 5.0 dots
+				cw_on = 1; cw_len = 2; cw_off = 0; cw_spaced = 0;
+			} else {
+				int mark = cw_len > 0 ? cw_len - 1 : 0;
+				if (mark >= 2) {
+					if (mark * 8 <= 2 * cw_dot_x8) {
+						if (cw_ns < 7) cw_sym[cw_ns++] = '.';
+						cw_dot_x8 = (cw_dot_x8 * 3 + mark * 8) / 4;
+					} else if (mark * 8 <= 8 * cw_dot_x8) {
+						if (cw_ns < 7) cw_sym[cw_ns++] = '-';
+						if (mark * 8 <= 6 * cw_dot_x8)
+							cw_dot_x8 = (cw_dot_x8 * 3 + (mark * 8 + 1) / 3) / 4;
+					} else {
+						cw_ns = 0;		// long steady carrier: not a Morse character
+					}
+					if (cw_dot_x8 < 24) cw_dot_x8 = 24;	// max ~40 WPM (30 ms dot)
+					if (cw_dot_x8 > 192) cw_dot_x8 = 192;	// min ~5 WPM (240 ms dot)
+					an_heard.cw_wpm = (uint16_t)(960 / cw_dot_x8);
+				}
+				cw_on = 0; cw_len = 0; cw_off = 2;
+			}
+			return;
 		}
-		cw_on = 1; cw_len++; cw_off = 0;
+	} else cw_pend = 0;
+	if (cw_on) {
+		cw_len++;
 	} else {
-		if (cw_on) {				// a mark ended: dot or dash; the dot length follows the dots
-			if (cw_len <= 2 * cw_dot) { if (cw_ns < 7) cw_sym[cw_ns++] = '.'; cw_dot = (cw_dot * 3 + cw_len) / 4; }
-			else { if (cw_ns < 7) cw_sym[cw_ns++] = '-'; cw_dot = (cw_dot * 3 + cw_len / 3) / 4; }
-			if (cw_dot < 2) cw_dot = 2;
-			if (cw_dot > 30) cw_dot = 30;
-			an_heard.cw_wpm = (uint16_t)(120 / cw_dot);	// 1.2 s / dot (ms) -> WPM, dot in 10 ms units
-		}
-		cw_on = 0; cw_len = 0;
-		if (++cw_off == 3 * cw_dot + 1) cw_letter();
-		if (cw_off == 7 * cw_dot + 1) cw_space();
+		cw_off++;
+		if (cw_ns && cw_off * 8 >= 3 * cw_dot_x8) cw_letter();				// >= 3.0 dots
+		if (!cw_spaced && cw_off * 8 >= 6 * cw_dot_x8) { cw_space(); cw_spaced = 1; }	// >= 6.0 dots
 	}
 }
 
@@ -269,7 +329,7 @@ void an_samples(const int16_t *x, int n)
 {
 	if (!dt_ready) {
 		for (int i = 0; i < 8; i++) dt[i].c = coef(dt_f[i]);
-		static const uint16_t cf[6] = { 500, 600, 700, 800, 900, 1020 };
+		static const uint16_t cf[6] = { 500, 600, 700, 800, 900, 1000 };
 		for (int i = 0; i < 6; i++) cw_g[i].c = coef(cf[i]);
 		wa_g.c = coef(1050);
 		dt_ready = 1;
@@ -281,6 +341,7 @@ void an_samples(const int16_t *x, int n)
 		if (++dt_n == 205) { dtmf_block(); dt_n = 0; dt_e = 0; }
 		mdc_sample(v);
 		for (int k = 0; k < 6; k++) gz_step(&cw_g[k], v);
+		cw_e += (int64_t)v * v;
 		if (++cw_n == 80) { cw_block(); cw_n = 0; }
 		gz_step(&wa_g, v); wa_e += (int64_t)v * v;
 		if (++wa_n == 160) { wa_block(); wa_n = 0; }
