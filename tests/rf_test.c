@@ -274,6 +274,18 @@ int main(void)
 	check("Region 2: 147.000 and 446.000 yes; GMRS 462.5625 no", tx_policy_ok(147000000u, 0) && tx_policy_ok(446000000u, 1) && !tx_policy_ok(462562500u, 0), "");
 	rf_tx_region(0);
 	check("region not known: 2 m and 420-450 as before, but no PMR446 and no GMRS (EA7JRS)", tx_policy_ok(147000000u, 0) && tx_policy_ok(442000000u, 1) && !tx_policy_ok(446006250u, 0) && !tx_policy_ok(446106250u, 1) && !tx_policy_ok(462562500u, 0), "");
+	// EA7JRS: Settings > TX range: 136-174 and 420-470 MHz with PTT, whatever the region; never 406 MHz, 400-420, the
+	// marine DSC channel nor AIS; Off again, as before
+	rf_tx_region(1); rf_tx_wide(1);
+	check("TX range on: 155.000, 156.800 (ch 16), 173.900, 425.000, 446.00625, 469.900 yes",
+	      tx_policy_ok(155000000u, 0) && tx_policy_ok(156800000u, 0) && tx_policy_ok(173900000u, 0) && tx_policy_ok(425000000u, 1)
+	      && tx_policy_ok(446006250u, 0) && tx_policy_ok(469900000u, 0) && tx_policy_ok(145500000u, 0), "");
+	check("TX range on: 406.050, 410.000, 135.900, 174.100, 470.100, DSC 156.525, AIS 161.975 and 162.025 no",
+	      !tx_policy_ok(406050000u, 0) && !tx_policy_ok(410000000u, 0) && !tx_policy_ok(135900000u, 0) && !tx_policy_ok(174100000u, 0)
+	      && !tx_policy_ok(470100000u, 0) && !tx_policy_ok(156525000u, 0) && !tx_policy_ok(161975000u, 0) && !tx_policy_ok(162025000u, 0), "");
+	rf_tx_wide(0);
+	check("TX range off: as before", !tx_policy_ok(155000000u, 0) && !tx_policy_ok(446006250u, 0) && tx_policy_ok(145500000u, 0), "");
+	rf_tx_region(0);
 	// EA7JRS (bug 38): each refusal names its cause
 	{
 		char sv = section; section = 'B';

@@ -106,7 +106,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 | Lock & power | Auto lock, Power-on PIN, Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim |
 | Scan & more | Resume, Scan, Priority ch., **Dual hold**, **Dual TX**, Scan at start, Weather alert, GPS track, Pass alarm, Wide receive, Freq trim, GPS, Text alerts, **Cable**, **KISS on** (APRS / Channel), **NMEA talker** (As sent / GP), **NMEA waypoints** (Off / GPWPL / Kenwood), **AIS alarm** (Off / CPA 0,5, 1, 2 mn) |
 | Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold |
-| Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3). Los ajustes de APRS están todos en la app APRS (`9`: setup) |
+| Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3), **TX range** (Ham: solo las bandas de aficionado de tu región; Wide: PTT en 136-174 y 420-470 MHz, solo donde tu licencia lo permita; nunca en el canal DSC marino ni en los de AIS; lo que la radio emite por sí sola sigue en bandas de aficionado). Los ajustes de APRS están todos en la app APRS (`9`: setup) |
 | About | versión, CPU, DSP/FPU |
 
 ## 5. APRS
