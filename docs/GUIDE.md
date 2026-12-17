@@ -504,7 +504,7 @@ A few small games.
 
 Satellites, signals, position, grid, altitude and speed. Settings \> Scan & more \> GPS turns the GPS on or off.
 
-- <kbd>Up</kbd> / <kbd>Down</kbd>: the satellite page or the compass.
+- The compass and GO TO are their own app, **COMPASS**, on the app screen.
 - <kbd>OK</kbd>: units. <kbd>&#35;</kbd>: the position format.
 - Compass: <kbd>&#35;</kbd> north up, <kbd>0</kbd> true or magnetic, <kbd>&#42;</kbd> ends GO TO.
 
