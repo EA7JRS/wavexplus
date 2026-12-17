@@ -4591,6 +4591,7 @@ static void entry_done(void)
 	entry[0] = 0; entry_big = 0;
 	if (hz >= 16000000 && hz <= rf_rx_max()) {
 		int was = vfo_clean(), o = 0;
+		mar_lock[side_b_now() ? 1 : 0] = 0;
 		radio_vfo(hz);
 		if (settings[SET_AUTOOFS].v) {		// ARS, the automatic repeater shift: the usual split for where it is (the band plan of its region)
 			o = auto_offs(ui_region(), hz);
@@ -4610,7 +4611,7 @@ static void chn_done(void)
 {
 	int v = chn_value(), z = radio_zone();
 	chn_entry[0] = 0;
-	if (v >= 1 && v <= zone_len(z)) radio_select(z, v - 1);
+	if (v >= 1 && v <= zone_len(z)) { mar_lock[side_b_now() ? 1 : 0] = 0; radio_select(z, v - 1); }
 	else { char t[80], *p = put_s(t, "No channel "); put_u(p, (uint32_t)v, 1, ' '); toast(t); }
 	home_live();
 }
@@ -4636,6 +4637,7 @@ static void home_key(int k)
 	case K_OK: screen = S_APPS; apps_draw(); return;
 	case K_UP: case K_DOWN:
 		if (rv.scan) { radio_scan_skip(k == K_UP ? 1 : -1); home_live(); return; }	// scanning: on to the next, this way
+		if (marine_step(k == K_UP ? 1 : -1)) return;
 		{ int z0 = radio_zone(), v0 = radio_is_vfo();
 		  radio_step(k == K_UP ? 1 : -1);
 		  if (v0) ars_step();			// ARS follows the VFO (EA7JRS)
