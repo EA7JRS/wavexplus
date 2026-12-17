@@ -1793,7 +1793,7 @@ static int is_pager_hz(uint32_t hz)	// DAPNET VHF/UHF, P2000 FLEX, or user's con
 }
 // EA7JRS: Settings > APRS modem: FSK 4800 on its own frequency (UHF), for the APRS LoRa+ trackers' FSK profile at
 // 4.8 kbps and 1.2 kHz deviation: the APRS app then listens and sends there in FSK (the tap, the physical layer)
-void radio_set_aprs_fsk(int on, uint32_t hz) { int was = aprs_fsk && fsk_hz; aprs_fsk = on && hz; fsk_hz = hz; if (was != (aprs_fsk != 0) && r_up) tune(); }
+void radio_set_aprs_fsk(int on, uint32_t hz) { int was = aprs_fsk && fsk_hz; uint32_t old = fsk_hz; aprs_fsk = on && hz; fsk_hz = hz; if ((was != (aprs_fsk != 0) || (aprs_fsk && old != fsk_hz)) && r_up) tune(); }
 void radio_set_aprs_off(int off) { if ((off != 0) != aprs_off) { aprs_off = off != 0; if (r_up) tune(); } }	// EA7JRS: the APRS modem off
 int radio_aprs_off(void) { return aprs_off; }
 int radio_aprs_fsk(void) { return aprs_fsk; }
