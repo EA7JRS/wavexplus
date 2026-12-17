@@ -16,7 +16,7 @@
 #define XP_MAGIC6 0x3653504Cu	// "LPS6": 57 bytes (EA7JRS: UI language EN/ES/CA/PT)
 #define XP_MAGIC7 0x3753504Cu	// "LPS7": 61 bytes (EA7JRS: CW keyer, WPM, paddles, break-in)
 #define XP_MAGIC8 0x3853504Cu	// "LPS8": 64 bytes (EA7JRS: last known hour, minute, valid flag)
-#define XP_MAGIC9 0x3953504Cu	// "LPS9": 65 bytes (EA7JRS: Settings > TX range)
+#define XP_MAGIC9 0x3953504Cu	// "LPS9": 66 bytes (EA7JRS: Settings > TX range, App order)
 #define XP_MAGICN XP_MAGIC9	// the one written
 typedef struct { uint32_t magic, seq; uint8_t b[XP_N]; uint32_t sum; } xp_rec_t;
 static xp_rec_t xp;
@@ -28,7 +28,7 @@ static int xp_get(uint32_t addr, xp_rec_t *r)	// 1: a good record there
 {
 	if (!flash_read(addr, r, sizeof *r)) return 0;
 	if (r->magic == XP_MAGICN) return r->sum == xp_sum(r);
-	if (r->magic == XP_MAGIC8) {	// 64 bytes: taken over, TX range Off
+	if (r->magic == XP_MAGIC8) {	// 64 bytes: taken over, TX range Ham and App order A-Z
 		struct { uint32_t magic, seq; uint8_t b[XP_N8]; uint32_t sum; } o;
 		if (!flash_read(addr, &o, sizeof o) || o.sum != xp_hash(2166136261u ^ o.seq, o.b, XP_N8)) return 0;
 		memset(r, 0, sizeof *r); r->magic = XP_MAGICN; r->seq = o.seq; memcpy(r->b, o.b, XP_N8); r->sum = xp_sum(r);
