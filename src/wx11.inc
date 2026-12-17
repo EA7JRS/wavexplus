@@ -528,7 +528,7 @@ static void nument_open(int kind)
 	if (kind == 1) { int32_t o = custom_offs(); ne_neg = o < 0; ne_val = (uint32_t)(o < 0 ? -o : o) / 1000; }
 	else if (kind == 3) { int m = tz_custom(); ne_neg = m < 0; if (m < 0) m = -m; ne_val = (uint32_t)(m / 60 * 100 + m % 60); }
 	else if (kind == 4) ne_val = aprs_hz_now(APRSF_CUSTOM) / 1000;	// EA7JRS: the one typed before, else 144.390
-	else if (kind == 5) ne_val = (aprs_fsk_hz() ? aprs_fsk_hz() : aprs_fsk_default_hz()) / 1000;
+	else if (kind == 5) ne_val = aprs_fsk_hz_now() / 1000;
 	else if (kind == 8) { ne_val = (pager_custom_hz() ? pager_custom_hz() : 144862500u) / 100; ne_fresh = 1; }	// EA7JRS: FSK 4800: the one before, else the region's (432.500)
 	else if (kind == 6 || kind == 7) {	// EA7JRS: APRS setup > Positions: the one kept, else the GPS's
 		int32_t v = aprs_cfg.pos[pe_i][0] != 0x7FFFFFFF ? aprs_cfg.pos[pe_i][kind - 6] : gps.fix ? (kind == 6 ? gps.lat_e5 : gps.lon_e5) : 0;
@@ -570,7 +570,8 @@ static void nument_key(int k)
 			else if (ne_kind == 5) {		// EA7JRS: APRS FSK 4800's frequency
 				uint32_t hz = ne_val * 1000;
 				if (hz < 420000000u || hz > 450000000u) { toast("FSK 4800: 420.000-450.000 MHz"); return; }
-				memcpy(xplus() + XP_FSKHZ, &hz, 4); xplus_save();
+				uint32_t save_hz = hz == aprs_fsk_default_hz() ? 0 : hz;
+				memcpy(xplus() + XP_FSKHZ, &save_hz, 4); xplus_save();
 				settings[SET_APRSMODEM].v = 1; settings_dirty(); radio_set_aprs_fsk(1, hz); nument_want = 0;
 				const char *n = bandplan_note(ui_region(), hz, BP_DATA, 0); toast(n ? n : "APRS FSK 4800 frequency saved");
 			}
@@ -589,7 +590,7 @@ static void nument_key(int k)
 			}
 			else if (ne_val) { memcpy(&saved.x[130], &ne_val, 4); settings_dirty(); settings_apply(SET_TG); nument_want = 0; toast("Talk group saved"); }
 		}
-		if (k == K_BACK && ne_kind == 5 && !aprs_fsk_hz()) { settings[SET_APRSMODEM].v = 0; settings_dirty(); settings_apply(SET_APRSMODEM); }	// (EA7JRS: none typed: AFSK 1200)
+		if (k == K_BACK && ne_kind == 4 && !aprs_custom_hz()) { settings[SET_APRSF].v = aprs_afsk_default_idx(); settings_dirty(); settings_apply(SET_APRSF); }	// (EA7JRS: none typed: back to IARU region default)
 		if (k == K_BACK && ne_kind == 4 && !aprs_custom_hz()) { settings[SET_APRSF].v = 0; settings_dirty(); settings_apply(SET_APRSF); }	// (EA7JRS: none typed: back to the first)
 		if (nument_to_aprs == 2) { aprs_sub_back(); return; }	// (EA7JRS: opened from APRS setup > Positions)
 		if (nument_to_aprs) { aprs_setup_back(); return; }	// (EA7JRS: opened from APRS setup)
