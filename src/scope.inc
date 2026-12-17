@@ -13,7 +13,12 @@ static int span_i = 2, scope_seen;
 #define SC_SCALE_Y (SC_Y + SC_H + 2)
 #define WF_Y (SC_SCALE_Y + 14)
 #define WF_ROWS 64		// waterfall: 64 rows, newest on top
-static uint8_t wf[WF_ROWS][SCOPE_N];
+// EA7JRS: 4 bits a point (16 colours over the 55 dB shown), two points a byte: half the RAM (it was 6464 bytes, and
+// the stack lives in what RAM is left: tools/stack_depth.sh)
+#define WF_COLS ((SCOPE_N + 1) / 2)
+static uint8_t wf[WF_ROWS][WF_COLS] __attribute__((aligned(4)));
+static inline int wf_get(const uint8_t *row, int i) { return (i & 1 ? row[i >> 1] >> 4 : row[i >> 1] & 15) * 17; }	// 0..255
+static inline void wf_put(uint8_t *row, int i, int v) { v = (v + 8) / 17; if (i & 1) row[i >> 1] = (uint8_t)((row[i >> 1] & 15) | v << 4); else row[i >> 1] = (uint8_t)((row[i >> 1] & 0xF0) | v); }
 static int wf_top, wf_n;
 static int16_t sc_cur[SCOPE_N], sc_hold[SCOPE_N];
 static int16_t sc_noise = -125;
@@ -111,7 +116,7 @@ static void scope_waterfall(void)	// single gfx_row() per line: 64 SPI writes in
 	for (int r = 0; r < wf_n; r++) {
 		const uint8_t *row = wf[(wf_top + r) % WF_ROWS];
 		for (int i = 0; i < SCOPE_N; i++) {
-			color_t c = wf_color(row[i]);
+			color_t c = wf_color(wf_get(row, i));
 			line_px[i * 2] = c; line_px[i * 2 + 1] = c;
 		}
 		gfx_row(SC_X, WF_Y + r, line_px, SCOPE_N * SC_W);
@@ -173,7 +178,7 @@ static void scope_sweep(void)
 	int med = s[SCOPE_N / 2];
 	sc_noise = (int16_t)(sc_have ? (3 * sc_noise + med) / 4 : med); sc_have = 1;
 	wf_top = (wf_top + WF_ROWS - 1) % WF_ROWS;
-	for (int i = 0; i < SCOPE_N; i++) { int v = (sc_cur[i] - sc_noise + 5) * 255 / 55; wf[wf_top][i] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v); }
+	for (int i = 0; i < SCOPE_N; i++) { int v = (sc_cur[i] - sc_noise + 5) * 255 / 55; wf_put(wf[wf_top], i, v < 0 ? 0 : v > 255 ? 255 : v); }
 	if (wf_n < WF_ROWS) wf_n++;
 	scope_waterfall();
 	scope_draw_part(0);

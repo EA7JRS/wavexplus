@@ -3063,7 +3063,7 @@ static void pager_draw(void)
 		int vis = (272 - 80) / pitch;		// 9 lines with f_small, 6 with f_med
 		int maxw = CARD_W - 24;
 		// Wrap the full decoded text into lines so Up/Down/knob can scroll through all of it
-		static char lines[24][48];
+		static uint16_t l_at[24]; static uint8_t l_len[24];	// EA7JRS: where each line starts and its length (was a copy of every line: 1152 bytes of RAM)
 		int nl = 0;
 		const char *s = pg->text;
 		while (*s && nl < 24) {
@@ -3075,14 +3075,17 @@ static void pager_draw(void)
 			}
 			if (s[k] && s[k] != ' ' && sp) k = sp;
 			if (!k) k = 1;
-			memcpy(lines[nl], s, (size_t)k); lines[nl][k] = 0; nl++;
+			l_at[nl] = (uint16_t)(s - pg->text); l_len[nl] = (uint8_t)k; nl++;
 			s += k; while (*s == ' ') s++;
 		}
 		page_max_scroll = nl > vis ? nl - vis : 0;
 		if (page_scroll > page_max_scroll) page_scroll = page_max_scroll;
 		if (page_scroll < 0) page_scroll = 0;
-		for (int i = 0; i < vis && page_scroll + i < nl; i++)
-			gfx_text(f, 14, 80 + i * pitch, lines[page_scroll + i], C_TEXT, C_CARD);
+		for (int i = 0; i < vis && page_scroll + i < nl; i++) {
+			int li = page_scroll + i;
+			memcpy(t, pg->text + l_at[li], l_len[li]); t[l_len[li]] = 0;
+			gfx_text(f, 14, 80 + i * pitch, t, C_TEXT, C_CARD);
+		}
 		if (page_max_scroll > 0) {		// scrollbar on the right edge of the card
 			int track_y = 80, track_h = 188;
 			int bar_h = track_h * vis / nl; if (bar_h < 16) bar_h = 16;
