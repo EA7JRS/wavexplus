@@ -6,6 +6,7 @@
 #define NMAR_CH 57		// ITU Marine VHF: 01..28 (28) + 60..88 (29)
 static int mar_sel = 15;	// default to CH 16 (index 15)
 static uint8_t mar_b_mode;	// VFO B watch: 0 CH 16, 1 DSC 70, 2 EPIRB 406, 3 AIS/SART
+static uint8_t mar_lock[2];	// 1 = rotary Up/Down steps by ITU Marine CH number on side A (0) / B (1)
 
 static const struct { const char *name; uint32_t hz; } mar_b_opts[4] = {
 	{ "CH 16",     156800000u },
@@ -82,11 +83,27 @@ static void marvfo_apply(void)
 	uint32_t hz_b = mar_b_opts[mar_b_mode].hz;
 	settings[SET_MODE].v = 0; *slot(SET_MODE) = 0;
 	radio_marine_vfo(hz_a, hz_b, hz_a != hz_b);
+	mar_lock[0] = 1;
+	mar_lock[1] = (uint8_t)(mar_b_mode == 0 || mar_b_mode == 1);
 	screen = S_HOME;
 	home_draw();
 	char t[48], *p = put_s(t, "A:CH "); p = put_u(p, (uint32_t)ch, 2, '0');
 	p = put_s(p, "  B:"); put_s(p, mar_b_opts[mar_b_mode].name);
 	toast(t);
+}
+static int marine_step(int dir)
+{
+	if (rv.dual == 2) return 0;	// do not step or unlock while dual watch is peeking the other side
+	int side = side_b_now() ? 1 : 0;
+	if (!mar_lock[side]) return 0;
+	if (!radio_is_vfo()) { mar_lock[side] = 0; return 0; }
+	int cur = mar_idx_of_hz(rv.hz);
+	if (cur < 0) { mar_lock[side] = 0; return 0; }
+	int next = (cur + (dir > 0 ? 1 : NMAR_CH - 1)) % NMAR_CH;
+	mar_sel = next;
+	radio_vfo(dsc_ch_hz(mar_ch_of_idx(next)));
+	home_live();
+	return 1;
 }
 static void marvfo_key(int k)
 {
