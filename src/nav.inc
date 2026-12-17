@@ -12,6 +12,8 @@ static char nav_name[12];
 static int32_t nav_la, nav_lo, nav_ola, nav_olo;
 static uint8_t nav_have_orig;
 static int nav_last = -1;		// what the rose shows (so it is only drawn again when it changes)
+static char c_lab[4][16], c_val[4][16]; static color_t c_col[4];
+static char r_lab[4][16], r_val[4][32]; static color_t r_col[4];
 
 static void nav_goto(int kind, const char *name, int32_t la, int32_t lo)
 {
@@ -117,12 +119,22 @@ static void nav_dial(int cx, int cy, int r, int rot, int hdg, int moving, int br
 // 1.5: each figure painted once with its background (it was cleared first, a blink every second: issue #74)
 static void nav_corner(int k, const char *lab, const char *val, color_t c)	// 0 top left, 1 top right, 2 bottom left, 3 bottom right
 {
+	if (k < 0 || k >= 4) return;
+	if (!strcmp(c_lab[k], lab) && !strcmp(c_val[k], val) && c_col[k] == c) return;
+	strncpy(c_lab[k], lab, 15); c_lab[k][15] = 0;
+	strncpy(c_val[k], val, 15); c_val[k][15] = 0;
+	c_col[k] = c;
 	int right = k & 1, yl = k < 2 ? 49 : 195, yv = k < 2 ? 64 : 176, lw = k < 2 ? 68 : 54, x = right ? SAFE_W - lw : 0;
 	gfx_text_box(&f_tiny, x, yl, lw, 15, right ? lw - 4 - gfx_text_w(&f_tiny, lab) : 4, 0, lab, C_DIM, C_BG);
 	gfx_text_box(&f_small, right ? SAFE_W - 50 : 0, yv, 50, 19, right ? 46 - gfx_text_w(&f_small, val) : 4, 0, val, c, C_BG);
 }
 static void nav_row(int i, const char *lab, const char *val, color_t c)
 {
+	if (i < 0 || i >= 4) return;
+	if (!strcmp(r_lab[i], lab) && !strcmp(r_val[i], val) && r_col[i] == c) return;
+	strncpy(r_lab[i], lab, 15); r_lab[i][15] = 0;
+	strncpy(r_val[i], val, 31); r_val[i][31] = 0;
+	r_col[i] = c;
 	int y = 215 + i * 18;
 	gfx_item_t it[2] = { { &f_small, 16, (int16_t)y, C_DIM, lab }, { &f_small, (int16_t)(204 - gfx_text_w(&f_small, val)), (int16_t)y, c, val } };
 	gfx_text_panel(12, y, 198, 18, C_CARD, it, 2);
@@ -144,7 +156,7 @@ static void nav_draw(int full)
 		if (nav_kind) { p = put_s(t, "TO "); put_s(p, nav_name); app_title(t); } else app_title("Compass");
 		gfx_round(CARD_X, 211, CARD_W, 80, 14, C_CARD, C_BG);
 		gfx_text_c(&f_tiny, SAFE_W / 2, 294, nav_kind ? "#: N up  0: true/mag  *: end" : "#: N up  0: true/mag  5: talker", C_DIM, C_BG);
-		nav_last = -1;
+		nav_last = -1; memset(c_lab, 0, sizeof c_lab); memset(c_val, 0, sizeof c_val); memset(r_lab, 0, sizeof r_lab); memset(r_val, 0, sizeof r_val);
 	}
 	int pos = gps.fix || gps.had_fix;
 	int decl10 = nav_decl10(), shift = nav_mag ? (decl10 + (decl10 < 0 ? -5 : 5)) / 10 : 0;	// true to the north chosen

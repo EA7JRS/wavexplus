@@ -676,13 +676,19 @@ int ui_gps_on(void) { return settings[SET_GPS].v; }
 // ---- status bar: time left; GPS, signal bars and battery right ----
 static void time_text(char *t)
 {
-	static const char none[] = "--:--";	// no time from the GPS yet: don't show a made-up one
-	if (!time_known) { strcpy(t, none); return; }
 	int h = rv.hour;
 	if (!settings[SET_HOURS].v) h = h % 12 ? h % 12 : 12;
 	char *p = put_u(t, (uint32_t)h, 1, ' ');
 	*p++ = ':';
 	put_u(p, rv.minute, 2, '0');
+}
+static void save_last_time(void)
+{
+	uint8_t *xp = xplus();
+	if (rv.hour > 23 || rv.minute > 59) return;
+	if (xp[XP_LAST_OK] == 0xA5 && xp[XP_LAST_H] == rv.hour && xp[XP_LAST_M] == rv.minute) return;
+	xp[XP_LAST_H] = rv.hour; xp[XP_LAST_M] = rv.minute; xp[XP_LAST_OK] = 0xA5;
+	xplus_later();
 }
 
 static int key_lock, raw_key, lock_fired;
@@ -960,8 +966,15 @@ static void home_freq(void)
 		*p = 0;
 	} else put_freq(t, rv.tx ? rv.tx_hz : rv.hz, rv.mode == 9 || rv.mode == 11 ? 5 : 4);	// EA7JRS: SSB and CW to 10 Hz (B heard: its own state is the radio's)
 	int x = 12 + gfx_text_w(&f_freq, t);
-	gfx_item_t it[2] = { { &f_freq, 12, FREQ_Y, rv.tx ? C_RED : entry[0] ? C_CYAN : C_TEXT, t }, { &f_small, (int16_t)(x + 5), FREQ_Y + 19, C_DIM, "MHz" } };
-	gfx_text_panel(10, FREQ_Y, 206, 46, C_CARD, it, x + 5 + gfx_text_w(&f_small, "MHz") <= 214 ? 2 : 1);	// (typing: the dashes are wide)
+	int mx = x + 5 + gfx_text_w(&f_small, "MHz");
+	const char *sh = (!chn_entry[0] && !entry[0] && !rv.tx && rv.tx_hz && rv.tx_hz != rv.hz) ? (rv.tx_hz > rv.hz ? "+" : "-") : "";
+	gfx_item_t it[3] = {
+		{ &f_freq, 12, FREQ_Y, rv.tx ? C_RED : entry[0] ? C_CYAN : C_TEXT, t },
+		{ &f_small, (int16_t)(x + 5), FREQ_Y + 19, C_DIM, "MHz" },
+		{ &f_med, (int16_t)(mx + 4), FREQ_Y + 14, sh[0] == '+' ? C_GREEN : C_ORANGE, sh }
+	};
+	int ni = mx <= 214 ? (sh[0] && mx + 14 <= 214 ? 3 : 2) : 1;
+	gfx_text_panel(10, FREQ_Y, 206, 46, C_CARD, it, ni);	// (typing: the dashes are wide)
 }
 
 static int side_b_now(void) { return saved.x[150] == 1; }	// 1.1.2: side B in use (A/B, see ab_swap)
@@ -2468,7 +2481,8 @@ static const char *pty_name(int t)
 }
 // RDS: the call letters (from the PI code, the first thing a station sends) big, then its name and text; only this
 // part is drawn again as the pieces come in
-static void fm_draw_rds(void)
+static char fm_last_a[80], fm_last_b[80], fm_last_st[80], fm_last_frq[24];
+static void fm_draw_rds(int full)
 {
 	const char *ps, *rt, *call = bcast_call();
 	char a[80], b[80], *p;
@@ -2486,23 +2500,32 @@ static void fm_draw_rds(void)
 		else { strncpy(b, rt, 47); b[47] = 0; }
 		n = (int)strlen(b); while (n && b[n - 1] == ' ') b[--n] = 0;
 	}
-	gfx_fill(CARD_X + 8, 196, CARD_W - 16, 44, C_CARD);
-	if (a[0]) { if (gfx_text_w(&f_med, a) <= SAFE_W - 24) gfx_text_c(&f_med, SAFE_W / 2, 197, a, C_TEXT, C_CARD); else text_fit(&f_med, 12, 197, a, C_TEXT, C_CARD, SAFE_W - 10); }
-	else if (fm_on) {	// 1.5: how much RDS the chip hears here, so a station with none can be told from a weak one
+	if (!a[0] && fm_on) {
 		uint16_t g = 0, c = 0; bcast_rds_counts(&g, &c);
 		if (!g) put_s(a, "Waiting for RDS: none heard yet");
-		else { p = put_s(a, "Waiting for RDS: "); p = put_u(p, g, 1, ' '); p = put_s(p, " heard, "); p = put_u(p, c, 1, ' '); put_s(p, " usable"); }
-		gfx_text_c(&f_tiny, SAFE_W / 2, 202, a, C_SEP, C_CARD);
+		else { p = put_s(a, "Waiting for RDS: "); p = put_u(p, g, 1, ' '); p = put_s(a, " heard, "); p = put_u(p, c, 1, ' '); put_s(p, " usable"); }
 	}
-	if (b[0]) { if (gfx_text_w(&f_tiny, b) <= SAFE_W - 28) gfx_text_c(&f_tiny, SAFE_W / 2, 224, b, C_DIM, C_CARD); else text_fit(&f_tiny, 14, 224, b, C_DIM, C_CARD, 206); }
+	if (full || strcmp(a, fm_last_a) || strcmp(b, fm_last_b)) {
+		strcpy(fm_last_a, a); strcpy(fm_last_b, b);
+		gfx_fill(CARD_X + 8, 140, CARD_W - 16, 100, C_CARD);
+		if (a[0]) {
+			int ay = (a[0] == 'W' && a[1] == 'a') ? 148 : 144;
+			const font_t *af = (a[0] == 'W' && a[1] == 'a') ? &f_tiny : &f_med;
+			if (gfx_text_w(af, a) <= SAFE_W - 24) gfx_text_c(af, SAFE_W / 2, ay, a, (a[0] == 'W' && a[1] == 'a') ? C_SEP : C_TEXT, C_CARD);
+			else text_fit(af, 12, ay, a, C_TEXT, C_CARD, SAFE_W - 10);
+		}
+		if (b[0]) {
+			if (gfx_text_w(&f_tiny, b) <= SAFE_W - 28) gfx_text_c(&f_tiny, SAFE_W / 2, 182, b, C_DIM, C_CARD);
+			else text_fit(&f_tiny, 14, 182, b, C_DIM, C_CARD, 206);
+		}
+	}
 }
 static void fm_draw_part(int full)
 {
 	char t[80], *p;
 	if (full) {
+		fm_last_a[0] = fm_last_b[0] = fm_last_st[0] = fm_last_frq[0] = 0;
 		app_title("FM radio");
-		gfx_round(83, 58, 54, 54, 14, C_PINK, C_BG);
-		gfx_icon(95, 70, icons[IC_FM], ICON_SIZE, C_WHITE, C_PINK);
 		if (fm_list) {
 			gfx_text_c(&f_tiny, SAFE_W / 2, 254, "Up/Down: pick   OK or 1-9: tune", C_DIM, C_BG);
 			gfx_text_c(&f_tiny, SAFE_W / 2, 270, "*: delete   Back: close", C_DIM, C_BG);
@@ -2511,21 +2534,24 @@ static void fm_draw_part(int full)
 			gfx_text_c(&f_tiny, SAFE_W / 2, 270, "0-9: type 1011 or 999   OK: on / off", C_DIM, C_BG);
 			gfx_text_c(&f_tiny, SAFE_W / 2, 286, "#: save   *: presets   SK2: stop", C_DIM, C_BG);
 		}
+		gfx_round(CARD_X, 54, CARD_W, 190, 14, C_CARD, C_BG);
 	}
-	gfx_round(CARD_X, 120, CARD_W, 124, 14, C_CARD, C_BG);
 	if (fm_list) {	// the presets, two columns of five
+		if (full) gfx_round(CARD_X, 54, CARD_W, 190, 14, C_CARD, C_BG);
 		int n = fmp_count(saved.x + 166);
-		if (!n) gfx_text_c(&f_small, SAFE_W / 2, 170, "No presets: # saves one", C_DIM, C_CARD);
+		if (!n) gfx_text_c(&f_small, SAFE_W / 2, 138, "No presets: # saves one", C_DIM, C_CARD);
 		for (int i = 0; i < n; i++) {
 			int f = fmp_get(saved.x + 166, i);
 			p = put_u(t, (uint32_t)(i + 1), 1, ' '); p = put_s(p, "  "); p = put_u(p, (uint32_t)f / 10, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)f % 10, 1, '0'); *p = 0;
-			gfx_text(&f_small, CARD_X + 14 + i / 5 * 110, 128 + i % 5 * 22, t, i == fm_sel ? C_ORANGE : (uint32_t)f * 100 == fm_khz ? C_GREEN : C_TEXT, C_CARD);
+			gfx_text(&f_small, CARD_X + 14 + i / 5 * 110, 66 + i % 5 * 30, t, i == fm_sel ? C_ORANGE : (uint32_t)f * 100 == fm_khz ? C_GREEN : C_TEXT, C_CARD);
 		}
 		return;
 	}
 	if (fm_chip == 0) {
-		gfx_text_c(&f_small, SAFE_W / 2, 150, "The FM chip didn't answer", C_ORANGE, C_CARD);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 176, "Tools > Radio check shows the details", C_DIM, C_CARD);
+		if (full) {
+			gfx_text_c(&f_small, SAFE_W / 2, 120, "The FM chip didn't answer", C_ORANGE, C_CARD);
+			gfx_text_c(&f_tiny, SAFE_W / 2, 148, "Tools > Radio check shows the details", C_DIM, C_CARD);
+		}
 		return;
 	}
 	if (fm_n) {	// typing: the digits so far, the decimal point before the last one
@@ -2534,10 +2560,13 @@ static void fm_draw_part(int full)
 		for (int i = 0; i < want; i++) { if (i == want - 1) *p++ = '.'; *p++ = i < fm_n ? fm_dig[i] : '-'; }
 		*p = 0;
 	} else { p = put_u(t, fm_khz / 1000, 1, ' '); *p++ = '.'; p = put_u(p, (fm_khz % 1000) / 100, 1, '0'); }
-	int w = gfx_text_w(&f_freq, t), x0 = (SAFE_W - w - 40) / 2;
-	gfx_round(CARD_X + 4, 126, CARD_W - 8, 60, 10, C_CARD, C_CARD);
-	gfx_text(&f_freq, x0, 130, t, fm_n ? C_ORANGE : fm_on ? C_TEXT : C_DIM, C_CARD);
-	gfx_text(&f_small, x0 + w + 6, 150, "MHz", C_DIM, C_CARD);
+	if (full || strcmp(t, fm_last_frq)) {
+		strncpy(fm_last_frq, t, sizeof fm_last_frq - 1); fm_last_frq[sizeof fm_last_frq - 1] = 0;
+		int w = gfx_text_w(&f_freq, t), x0 = (SAFE_W - w - 40) / 2;
+		gfx_fill(CARD_X + 6, 60, CARD_W - 12, 52, C_CARD);
+		gfx_text(&f_freq, x0, 64, t, fm_n ? C_ORANGE : fm_on ? C_TEXT : C_DIM, C_CARD);
+		gfx_text(&f_small, x0 + w + 6, 84, "MHz", C_DIM, C_CARD);
+	}
 	if (fm_on) {
 		p = put_s(t, fm_stereo ? "Stereo   signal " : "Mono   signal ");
 		p = put_u(p, (uint32_t)fm_rssi, 1, ' ');
@@ -2551,10 +2580,13 @@ static void fm_draw_part(int full)
 			if (rds_ta()) put_s(p, "  TA"); else if (rds_tp()) put_s(p, "  TP");
 		}
 	} else put_s(t, "Off");
-	gfx_fill(CARD_X + 6, 176, CARD_W - 12, 18, C_CARD);
-	if (gfx_text_w(&f_small, t) <= CARD_W - 12) gfx_text_c(&f_small, SAFE_W / 2, 176, t, fm_on ? (rds_ta() ? C_ORANGE : C_GREEN) : C_DIM, C_CARD);
-	else gfx_text_c(&f_tiny, SAFE_W / 2, 179, t, fm_on ? (rds_ta() ? C_ORANGE : C_GREEN) : C_DIM, C_CARD);	// (EA7JRS: with the PTY: smaller)
-	fm_draw_rds();
+	if (full || strcmp(t, fm_last_st)) {
+		strncpy(fm_last_st, t, sizeof fm_last_st - 1); fm_last_st[sizeof fm_last_st - 1] = 0;
+		gfx_fill(CARD_X + 6, 116, CARD_W - 12, 20, C_CARD);
+		if (gfx_text_w(&f_small, t) <= CARD_W - 12) gfx_text_c(&f_small, SAFE_W / 2, 116, t, fm_on ? (rds_ta() ? C_ORANGE : C_GREEN) : C_DIM, C_CARD);
+		else gfx_text_c(&f_tiny, SAFE_W / 2, 119, t, fm_on ? (rds_ta() ? C_ORANGE : C_GREEN) : C_DIM, C_CARD);	// (EA7JRS: with the PTY: smaller)
+	}
+	fm_draw_rds(full);
 }
 static void fm_toggle(void)
 {
@@ -2580,7 +2612,7 @@ static void fm_toggle(void)
 static uint8_t fm_af_st, fm_af_i, fm_af_n; static int fm_af_best, fm_af_bi, fm_af_from_rssi; static uint32_t fm_af_ms, fm_af_low, fm_af_last, fm_af_khz[RDS_NAF], fm_af_home;	// (fm_af_last: from 0, the first try after 20 s)
 static void fm_rds_tick(uint32_t ms)
 {
-	{ int y, mo, d, h, mi, off; if (rds_ct(&y, &mo, &d, &h, &mi, &off) && gps_set_time(GPS_TIME_RDS, y, mo, d, h, mi, 0)) { (void)off; local_time(); time_known = 1; } }
+	{ int y, mo, d, h, mi, off; if (rds_ct(&y, &mo, &d, &h, &mi, &off) && gps_set_time(GPS_TIME_RDS, y, mo, d, h, mi, 0)) { (void)off; local_time(); time_known = 1; save_last_time(); } }
 	static int ta_was;
 	int ta = rds_ta();
 	if (ta && !ta_was) toast_c("Traffic news", C_ORANGE);
@@ -3754,7 +3786,7 @@ static void app_key(int k)
 			if (k >= K_0 && k <= K_9 && ck_n < 10) ck_dig[ck_n++] = (char)('0' + k - K_0);
 			else if (k == K_STAR && ck_n) ck_n--;
 			else if (k == K_UP || k == K_DOWN) { ck_set = 0; clock_part(1); break; }
-			else if (k == K_OK) { if (clock_set_apply()) { ck_set = 0; local_time(); time_known = 1; status_bar(); clock_part(1); toast("Time set"); break; } toast(ck_n == 4 || ck_n == 10 ? "Not a time or a date" : "Type 4 or 10 digits"); }
+			else if (k == K_OK) { if (clock_set_apply()) { ck_set = 0; local_time(); time_known = 1; save_last_time(); status_bar(); clock_part(1); toast("Time set"); break; } toast(ck_n == 4 || ck_n == 10 ? "Not a time or a date" : "Type 4 or 10 digits"); }
 			clock_part(0);
 			break;
 		}
@@ -4179,29 +4211,43 @@ static void app_key(int k)
 #define ROW_H 46
 #define GRP_Y 52
 
-// Settings come in groups: the first page lists them (Channel, FM, DMR ...), OK opens one
-static const char *const grp_name[] = { "Channel", "FM", "DMR & digital", "Display & sound", "Lock & power", "Scan & more", "Keys", "Zones & region", "About",
-	"CTCSS", "DCS" };	// 1.2.1: the last two are pages opened from the FM group, not groups of the first page
-static const uint8_t grp_icon[] = { IC_RADIO, IC_FM, IC_P25, IC_WEATHER, IC_TOOLS, IC_GPS, IC_RADIO, IC_ZONES, IC_RADIO };
-static const color_t grp_color[] = { C_BLUE, C_PINK, C_PURPLE, C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY };
-static const int8_t grp_rows[][22] = {	// (EA7JRS: 22, Scan & more has 20 rows)
-	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, -1 },	// (EA7JRS: HF/6m preamp no longer shown)
+// Settings come in groups: the first page lists them, OK opens one
+static const char *const grp_name[] = {
+	"Channel", "FM", "DMR & digital", "APRS", "GPS", "Pager", "User / ID", "Images",
+	"Display & sound", "Lock & power", "Scan & more", "Keys", "Zones & region", "About",
+	"CTCSS", "DCS"
+};
+static const uint8_t grp_icon[] = {
+	IC_RADIO, IC_FM, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_SSTV,
+	IC_WEATHER, IC_TOOLS, IC_SCAN, IC_RADIO, IC_ZONES, IC_RADIO
+};
+static const color_t grp_color[] = {
+	C_BLUE, C_PINK, C_PURPLE, C_GREEN, C_BLUE, C_PURPLE, C_TEAL, C_ORANGE,
+	C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY
+};
+static const int8_t grp_rows[][22] = {
+	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, -1 },
 #ifdef WAVEX_VOX
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_VOX, SET_MDC, SET_DTMFLEAD, -1 },
-#else	// 1.5: no VOX for now (it is being reworked on the mic level the factory program reads)
+#else
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_FMNRW, SET_ADSP, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
-	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_TALIAS, SET_DREPLY, SET_TXTFMT, SET_DGRX, -1 },
-	{ SET_LANG, SET_THEME, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, SET_PAGERMODE, SET_PAGEALERT, SET_MSGPOP, -1 },
+	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, SET_DGRX, -1 },
+	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
+	{ SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_TRACK, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
+	{ SET_PAGERMODE, SET_PAGEALERT, SET_MSGPOP, SET_DECODE, -1 },
+	{ SET_TALIAS, -1 },
+	{ SET_SATALARM, SET_TEXTBG, -1 },
+	{ SET_LANG, SET_THEME, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, -1 },
 	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, -1 },
-	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_DHOLD, SET_DTX, SET_SCANBOOT, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_WIDERX, SET_TRIM, SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_TEXTBG, SET_PORT, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
+	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_DHOLD, SET_DTX, SET_SCANBOOT, SET_WXALERT, SET_WIDERX, SET_TRIM, SET_PORT, -1 },
 	{ SET_SK1K, SET_SK2, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, -1 },
-	{ SET_ZWX, SET_ZOLD, SET_TZ, SET_REGION, -1 },	// (EA7JRS: the APRS rows are in the APRS app's setup, 9)	// 1.1.3, 1.2 the APRS path (EA7JRS: CB band no longer shown)
+	{ SET_ZWX, SET_ZOLD, SET_TZ, SET_REGION, -1 },
 	{ -1 },
 	{ SET_RTONE, SET_TONE, -1 },		// [NGRP]: the CTCSS page
 	{ SET_RDCS, SET_DCS, -1 },		// [NGRP + 1]: the DCS page
 };
-#define NGRP 9
+#define NGRP 14
 // set_grp -1: the group list; else the open group (set_grp_i: where the list was)
 static int set_n(void) { if (set_grp < 0) return NGRP; int n = 0; while (grp_rows[set_grp][n] >= 0) n++; return n; }
 static int set_id(int i) { return grp_rows[set_grp][i]; }	// the setting on row i of the open group
@@ -4268,7 +4314,7 @@ static void set_row(int i)
 static void set_row_id(int id)	// a setting's row, if it is on the open page
 {
 	if (set_grp < 0) return;
-	for (int i = 0; grp_rows[set_grp][i] >= 0; i++) if (grp_rows[set_grp][i] == id) set_row(i);
+	for (int i = 0; i < 22 && grp_rows[set_grp][i] >= 0; i++) if (grp_rows[set_grp][i] == id) set_row(i);
 }
 
 #ifdef WAVEX_VOX
@@ -4436,7 +4482,8 @@ void ui_init(void)
 	if (saved.v[0] != 0xFF && (saved.v[20] | saved.v[21] | saved.v[22] | saved.v[23]))	// P25 transmit: NAC, talk group
 		radio_set_p25((uint16_t)(saved.v[20] << 8 | saved.v[21]), (uint16_t)(saved.v[22] << 8 | saved.v[23]));
 	dual_b = saved.b_idx < 40 ? saved.b_idx : 11;	// (the other side is set up once the codeplug is in: ui_tick)
-	rv.battery = 0; rv.battery_raw = -1; rv.hour = 12; rv.minute = 0;
+	rv.battery = 0; rv.battery_raw = -1;
+	{ uint8_t *xp = xplus(); if (xp[XP_LAST_OK] == 0xA5 && xp[XP_LAST_H] < 24 && xp[XP_LAST_M] < 60) { rv.hour = xp[XP_LAST_H]; rv.minute = xp[XP_LAST_M]; } else { rv.hour = 12; rv.minute = 0; } }
 	screen = S_HOME;
 	app_i = 0;
 	if (settings[SET_PIN].v && saved.x[200] == 0xA5) { screen = S_PIN; pin_new = 0; pin_n = 0; }	// the power-on PIN first
@@ -4996,7 +5043,7 @@ void ui_tick(uint32_t ms)
 		rc += ms;
 		if (screen == S_APP && app_id == A_FM && !fm_n && !fm_list) {
 			if (nw) { fm_draw_part(0); rc = 0; }
-			else if (rc >= 1000 && !ps[0]) { rc = 0; fm_draw_rds(); }	// 1.5: with no name yet, the count once a second
+			else if (rc >= 1000 && !ps[0]) { rc = 0; fm_draw_rds(0); }	// 1.5: with no name yet, the count once a second
 		}
 		fm_rds_tick(ms);
 	}
@@ -5059,7 +5106,7 @@ void ui_tick(uint32_t ms)
 		if (!toast_ms) ui_redraw();
 	}
 	sec_acc += ms;
-	if (gps.tod_ok) { local_time(); if (!time_known) { time_known = 1; last_minute = 255; } }	// (any time, not only the GPS's)
+	if (gps.tod_ok) { local_time(); if (!time_known) { time_known = 1; last_minute = 255; save_last_time(); } }	// (any time, not only the GPS's)
 	else if (sec_acc >= 60000) { sec_acc -= 60000; if (++rv.minute == 60) { rv.minute = 0; rv.hour = (uint8_t)((rv.hour + 1) % 24); } }
 	if (sec_acc >= 60000) sec_acc = 0;
 	static uint8_t last_hour = 255;
