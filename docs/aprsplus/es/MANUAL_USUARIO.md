@@ -293,7 +293,7 @@ Notas: la BLU solo se recibe en USB (LSB se rechaza). Los límites de emisión d
 |---|---|
 | D-STAR | P1/P2 REF / XRF / DCS, las cifras el número (los de letras, DCSCAT, REFJPN..., tras el 999), OK enlaza; desenlazar, info, eco. La lista une la de DStarGateway y la de PA7LIM (BlueDV) |
 | M17 | P1/P2 M17- / URF, escribir, OK enlaza; UNLINK, INFO, ECHO |
-| YSF | salas WIRES-X (*DV > WIRES-X*): P1 todas las salas, P2 salas FCS, OK conecta; o tres cifras y `#` para una sala FCS (290 → FCS00290, enviada en DTMF), cinco cifras y `#` una sala por su ID, `*` desconecta |
+| YSF | salas WIRES-X (icono **WIRES-X** de la pantalla de apps): P1 todas las salas, P2 salas FCS, OK conecta; o tres cifras y `#` para una sala FCS (290 → FCS00290, enviada en DTMF), cinco cifras y `#` una sala por su ID, `*` desconecta |
 | P25 / NXDN | el grupo de conversación es el reflector; 9999 desenlaza, 10 loro |
 | DMR | Como lo espera DMRGateway de G4KLX (Pi-Star). **BrandMeister / TGIF**: *Unlink TGs* (llamada privada a 4000), *TG status* (5000), *Parrot* (9990). **DMR+**: escribe 4001-4999, OK enlaza; *DMR+ status*, *DMR+ unlink*; *Gateway prefix* (el PCRewrite de DMRGateway: 8 envía 84370). Se habla en **TG9, TS2**. **XLX** (el [XLX Network] de DMRGateway, Base 64000): *XLX reflector* (escribe 950: llamada privada a 68950), luego *XLX module* (A-Z: 64001-64026), *XLX status* (65000, un mensaje de voz), *XLX unlink* (64000). Se habla en **TG 6**, en el slot XLX de la pasarela (TS1 en su .ini; un hotspot símplex trabaja en TS2) |
 
@@ -367,7 +367,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | Freq counter | el transmisor más fuerte cercano |
 | Find channel, Reference, Flashlight, Save VFO, Clone to radio, Radio check, About | |
 
-*WIRES-X*, *Reflectors* y *DMR check* están en el icono **DV** (ver 11).
+*Reflectors* y *DMR check* están en el icono **DV** (ver 11); *WIRES-X* tiene su propio icono.
 
 <img src="../img/tone.png" width="200" alt="Tono"> <img src="../img/morse_beacon.png" width="200" alt="Baliza CW">
 

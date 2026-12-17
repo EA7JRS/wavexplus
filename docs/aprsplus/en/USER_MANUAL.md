@@ -291,7 +291,7 @@ Notes: SSB is received as USB only (LSB is refused). The radio's transmit limits
 |---|---|
 | D-STAR | P1/P2 REF / XRF / DCS, digits the number (the lettered ones, DCSCAT, REFJPN..., after 999), OK link; unlink, info, echo. The list joins DStarGateway's and PA7LIM's (BlueDV) |
 | M17 | P1/P2 M17- / URF, type, OK link; UNLINK, INFO, ECHO |
-| YSF | WIRES-X rooms (DV > WIRES-X): P1 all rooms, P2 FCS rooms, OK connects; or three digits and `#` for an FCS room (290 → FCS00290, sent as DTMF), five digits and `#` a room ID, `*` off |
+| YSF | WIRES-X rooms (the **WIRES-X** tile on the app screen): P1 all rooms, P2 FCS rooms, OK connects; or three digits and `#` for an FCS room (290 → FCS00290, sent as DTMF), five digits and `#` a room ID, `*` off |
 | P25 / NXDN | the talk group is the reflector; 9999 unlinks, 10 parrot |
 | DMR | As G4KLX's DMRGateway (Pi-Star) takes them. **BrandMeister / TGIF**: *Unlink TGs* (private call 4000), *TG status* (5000), *Parrot* (9990). **DMR+**: type 4001-4999, OK links; *DMR+ status*, *DMR+ unlink*; *Gateway prefix* (DMRGateway's PCRewrite: 8 sends 84370). Talk on **TG9, TS2**. **XLX** (DMRGateway's [XLX Network], Base 64000): *XLX reflector* (type 950: a private call to 68950), then *XLX module* (A-Z: 64001-64026), *XLX status* (65000, a voice prompt), *XLX unlink* (64000). Talk on **TG 6**, on the XLX slot of the gateway (TS1 in its .ini; a simplex hotspot works on TS2) |
 
@@ -365,7 +365,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | Freq counter | strongest transmitter nearby |
 | Find channel, Reference, Flashlight, Save VFO, Clone to radio, Radio check, About | |
 
-WIRES-X, Reflectors and DMR check are in the **DV** tile (see 11).
+Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own tile.
 
 <img src="../img/tone.png" width="200" alt="Tone"> <img src="../img/morse_beacon.png" width="200" alt="CW beacon">
 
