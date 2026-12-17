@@ -647,6 +647,14 @@ int tx_hw_ok(uint32_t hz) { return (hz >= 136000000u && hz <= 174000000u) || (hz
 // (FM, DMR, the digital modes' physical layer, the hotspot)
 static int tx_reg;
 void rf_tx_region(int r) { tx_reg = r; }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): Settings > Zones & region > TX range, Wide: the keyed
+// transmitter (PTT) over those ranges, for whoever holds a licence there; Off as it comes. Never on the marine DSC
+// channel (70, 156.525 MHz: digital calls only) nor the two AIS ones (161.975 and 162.025 MHz); 406 MHz is outside.
+// What the radio sends by itself (APRS, the CW beacon, the emergency signal, SSTV) stays on the amateur bands
+static uint8_t tx_wide;
+void rf_tx_wide(int on) { tx_wide = (uint8_t)(on != 0); }
+static int tx_sea_no(uint32_t hz) { return (hz > 156512500u && hz < 156537500u) || (hz > 161962500u && hz < 162037500u); }
+static int tx_wide_ok(uint32_t hz) { return ((hz >= 136000000u && hz <= 174000000u) || (hz >= 420000000u && hz <= 470000000u)) && !tx_sea_no(hz); }
 int region_ham(int region, uint32_t hz);	// region.c
 int tx_policy_ok(uint32_t hz, int digital)
 {
@@ -654,6 +662,7 @@ int tx_policy_ok(uint32_t hz, int digital)
 	int m = tx_policy();
 	if (m == 2) return 1;
 	if (m == 1) return 0;
+	if (tx_wide) return tx_wide_ok(hz);	// EA7JRS: Settings > TX range
 	if (tx_reg >= 1 && tx_reg <= 3) return region_ham(tx_reg, hz);
 	(void)digital;
 	if (hz >= 446000000u && hz <= 446200000u) return 0;	// PMR446 (and dPMR446 / DMR446)
@@ -671,6 +680,7 @@ const char *rf_tx_why(uint32_t hz)
 	int m = tx_policy();
 	if (m == 1) return "Listen-only install\n(chosen in the installer)";
 	if (m == 0 && !tx_policy_ok(hz, 0)) {
+		if (tx_wide) return tx_sea_no(hz) ? "Marine DSC / AIS channel:\nnever transmitted" : "Outside the TX range\nTX: 136-174, 420-470 MHz";
 		if (hz >= 156000000u && hz <= 162025000u) return "Marine VHF: receive only\n(not a type-approved marine radio)";
 		if (hz >= 446000000u && hz <= 446200000u) return "PMR446: receive only\n(not an amateur band)";
 		static const char *const r[4] = { "Not an amateur band\nTX: 144-148, 420-450 MHz", "Not amateur in Region 1\nTX: 144-146, 430-440 MHz",

@@ -150,6 +150,7 @@ static const char *const v_cwwpm[] = { "15 WPM", "18 WPM", "20 WPM", "22 WPM", "
 static const uint8_t cwwpm_val[] = { 15, 18, 20, 22, 25, 30, 10, 12 };
 static const char *const v_cwpaddle[] = { "P1/P2", "SK1/SK2", "P1/P2 rev", "SK1/SK2 rev" };
 static const char *const v_cwhang[] = { "0.8 s", "0.5 s", "1.0 s", "1.5 s", "2.0 s" };
+static const char *const v_txrange[] = { "Ham", "Wide" };	// EA7JRS: Settings > TX range (rf.c rf_tx_wide)
 static const uint16_t cwhang_ms[] = { 800, 500, 1000, 1500, 2000 };
 static const uint32_t step_hz[] = { 2500, 5000, 6250, 12500, 25000, 8333 };
 static const char *const v_bw[] = { "Narrow", "Wide" };
@@ -318,7 +319,7 @@ static const uint32_t tg_ids[] = { 91, 93, 3100, 92, 95, 8, 9, 2, 310, 311, 9990
 enum { SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_TONE, SET_DCS, SET_CC, SET_TS, SET_TG, SET_POWER, SET_TOT, SET_ROGER, SET_BUSY, SET_MIC,
        SET_LIGHT, SET_GPS, SET_TZ, SET_HOURS, SET_VOX, SET_DECODE, SET_MDC, SET_PERMIT, SET_PORT, SET_TRUNK, SET_ROAM, SET_TEXTBG, SET_BOOTSND, SET_THEME, SET_AUTOLOCK, SET_PIN, SET_DLEVEL, SET_APO, SET_LATCH, SET_CALLCH, SET_SCANRES, SET_SCANBOOT, SET_BTRIM, SET_AUTOOFS, SET_WIDERX, SET_SHAREPOS, SET_SK2, SET_TRIM, SET_BRIGHT, SET_DIM, SET_ENDBEEP,
        SET_SCANALL, SET_PRIOW, SET_SAVER, SET_SLEEP, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_TALIAS, SET_SK1K, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, SET_WDOG,
-       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, NSET };	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
+       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, NSET };	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
 // EA7JRS: the rows as they start, in flash; the working copy (settings[]) is made at power-on (ui_init). It was
 // initialised data, copied from flash into .data, which is full (past 3072 bytes the vectors' alignment takes 1 KB of stack)
 static setting_t settings[NSET];
@@ -434,6 +435,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_CWWPM] = { "CW speed", IC_RADIO, C_ORANGE, 8, v_cwwpm, 0 },
 	[SET_CWPADDLE] = { "CW paddles", IC_RADIO, C_ORANGE, 4, v_cwpaddle, 0 },
 	[SET_CWHANG] = { "CW break-in", IC_RADIO, C_ORANGE, 5, v_cwhang, 0 },
+	[SET_TXRANGE] = { "TX range", IC_RADIO, C_RED, 2, v_txrange, 0 },	// EA7JRS: xplus[XP_TXRANGE]; Ham bands as it comes
 };
 // The IARU region for the band plan of what sends by itself: the one chosen, or (Auto) the one of the GPS position,
 // of the last position known, or of the time zone chosen in Settings while there has been no position
@@ -480,8 +482,8 @@ static void region_update(void)
 	if (reg_last && reg_last != r) aprs_region_sync(0);
 	reg_last = r;
 }
-_Static_assert(NSET <= 108, "no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c)");
-static uint8_t *slot(int i) { if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG]; if (i >= 95) return &xplus()[XP_ROWS2 + i - 95]; if (i >= 91) return &xplus()[8 + i - 91];	// (EA7JRS: the fork's own sector)
+_Static_assert(NSET <= 109, "no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c)");
+static uint8_t *slot(int i) { if (i == SET_TXRANGE) return &xplus()[XP_TXRANGE]; if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG]; if (i >= 95) return &xplus()[XP_ROWS2 + i - 95]; if (i >= 91) return &xplus()[8 + i - 91];	// (EA7JRS: the fork's own sector)
 	return i < 19 ? &saved.v[i] : i < 28 ? &saved.x[32 + i] : i < 40 ? &saved.x[160 + i] : i < 65 ? &saved.x[165 + i] : &saved.x[86 + i]; }	// 1.3: rows 65 and up at x[151..187] (they ran into the waypoints at x[230..253])	// (x[200..204]: the PIN)	// where row i is kept (x[64..121] are taken)
 // 1.5: the new features' few bytes, packed (saved.x has 41 left): x[41..50] and, from x[187] down, x[166..187]. The
 // Settings rows take x[156..] going up (row 70 on), so a list kept from the top meets them last. A field is n bits from
@@ -599,6 +601,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_PORT: port_set_mode(v); if (!restoring) toast(v == PORT_HOTSPOT ? "Hotspot: start MMDVMHost / Pi-Star on the cable" : v == PORT_KISS ? "KISS TNC (KISS on: APRS or this channel)" : v == PORT_CAT ? "CAT on: hamlib model 2014" : v == PORT_NMEA ? "GPS sentences out of the cable" : v == PORT_LOG ? "Debug log: 115200 8N1, any terminal" : v == PORT_DRATS ? "D-RATS: a D-STAR channel, 115200 8N1" : "PC link: the WaveX PC page can connect"); break;
 	case SET_VOX: case SET_DECODE: case SET_MDC: case SET_PERMIT: analog_apply(); break;
 	case SET_LANG: lang_set(v); break;
+	case SET_TXRANGE: rf_tx_wide(v); if (!restoring && v) toast("136-174 420-470: by licence"); break;	// EA7JRS
 	case SET_CWKEYER: case SET_CWWPM: cwkeyer_config(settings[SET_CWKEYER].v, cwwpm_val[settings[SET_CWWPM].v % 8]); break;
 	case SET_THEME: auto_theme_was = 0; gfx_theme(v == 8 ? (sun_up() ? 3 : 0) : v == 9 ? 8 : v == 17 ? 15 : v >= 10 ? aprs_theme(v) : v); if (!restoring) theme_redraw = 1; break;	// Auto & APRS+ auto follow sun_up()
 	case SET_DLEVEL: voice_agc(v); break;
@@ -3063,7 +3066,7 @@ static void pager_draw(void)
 		int vis = (272 - 80) / pitch;		// 9 lines with f_small, 6 with f_med
 		int maxw = CARD_W - 24;
 		// Wrap the full decoded text into lines so Up/Down/knob can scroll through all of it
-		static char lines[24][48];
+		static uint16_t l_at[24]; static uint8_t l_len[24];	// EA7JRS: where each line starts and its length (was a copy of every line: 1152 bytes of RAM)
 		int nl = 0;
 		const char *s = pg->text;
 		while (*s && nl < 24) {
@@ -3075,14 +3078,17 @@ static void pager_draw(void)
 			}
 			if (s[k] && s[k] != ' ' && sp) k = sp;
 			if (!k) k = 1;
-			memcpy(lines[nl], s, (size_t)k); lines[nl][k] = 0; nl++;
+			l_at[nl] = (uint16_t)(s - pg->text); l_len[nl] = (uint8_t)k; nl++;
 			s += k; while (*s == ' ') s++;
 		}
 		page_max_scroll = nl > vis ? nl - vis : 0;
 		if (page_scroll > page_max_scroll) page_scroll = page_max_scroll;
 		if (page_scroll < 0) page_scroll = 0;
-		for (int i = 0; i < vis && page_scroll + i < nl; i++)
-			gfx_text(f, 14, 80 + i * pitch, lines[page_scroll + i], C_TEXT, C_CARD);
+		for (int i = 0; i < vis && page_scroll + i < nl; i++) {
+			int li = page_scroll + i;
+			memcpy(t, pg->text + l_at[li], l_len[li]); t[l_len[li]] = 0;
+			gfx_text(f, 14, 80 + i * pitch, t, C_TEXT, C_CARD);
+		}
 		if (page_max_scroll > 0) {		// scrollbar on the right edge of the card
 			int track_y = 80, track_h = 188;
 			int bar_h = track_h * vis / nl; if (bar_h < 16) bar_h = 16;
@@ -4242,7 +4248,7 @@ static const int8_t grp_rows[][22] = {
 	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, -1 },
 	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_DHOLD, SET_DTX, SET_SCANBOOT, SET_WXALERT, SET_WIDERX, SET_TRIM, SET_PORT, -1 },
 	{ SET_SK1K, SET_SK2, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, -1 },
-	{ SET_ZWX, SET_ZOLD, SET_TZ, SET_REGION, -1 },
+	{ SET_ZWX, SET_ZOLD, SET_TZ, SET_REGION, SET_TXRANGE, -1 },
 	{ -1 },
 	{ SET_RTONE, SET_TONE, -1 },		// [NGRP]: the CTCSS page
 	{ SET_RDCS, SET_DCS, -1 },		// [NGRP + 1]: the DCS page

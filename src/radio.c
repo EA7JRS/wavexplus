@@ -1305,7 +1305,7 @@ int radio_ptt(int down)
 	}	// EA7JRS: the band plan (EAI exempt)
 	// EA7JRS: outside the amateur bands of the region the radio is in, nothing goes out (rf.c); say so, not just "Out of
 	// TX band" (the frequency may be one the radio sends on elsewhere: 440-450 MHz in the Americas, GMRS)
-	if (tx_policy() == 0 && tx_region && !region_ham(tx_region, radio_tx_hz())) {
+	if (tx_region && !tx_policy_ok(radio_tx_hz(), 0)) {	// (EA7JRS: by rf.c's rule, so that Settings > TX range counts)
 		why = rf_tx_why(radio_tx_hz());	// (EA7JRS: which region and its bands, bug 38)
 		return 0;
 	}

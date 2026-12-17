@@ -49,6 +49,10 @@ jobs:
       - name: Compile DM-32UV firmware
         run: make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
+      # EA7JRS: the deepest stack against the RAM left for it; fails when it does not fit
+      - name: Check the stack fits
+        run: PATH="$HOME/tc/csky-elf/bin:$PATH" sh tools/stack_depth.sh
+
       - name: Determine version & stage artifacts
         id: ver
         run: |
