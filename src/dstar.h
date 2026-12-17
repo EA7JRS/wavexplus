@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: D-STAR DV (JARL specification): GMSK 4800 bit/s, here on the 4FSK path with two levels (receive: the
 // discriminator audio, the polarity found by itself; transmit: the physical layer, +-1.2 kHz). A transmission is a
 // preamble, the 15-bit frame sync, the radio header (41 bytes, K=3 code, 24-row interleave, scrambled), then voice

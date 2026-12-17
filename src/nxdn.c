@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: NXDN48. A frame is 192 symbols: FSW (10), LICH (8), SACCH (30), four VCH of 36 symbols (72 bits each).
 // Everything after the FSW is scrambled on each dibit's high bit (X^9 + X^4 + 1). A VCH is the DMR AMBE+2 frame
 // bit for bit. The LICH: RF channel type (2), functional channel (2), steal option (2), direction (1), even parity

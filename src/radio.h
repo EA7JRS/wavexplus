@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: channels and zones, the VFO, scan, dual watch and the band scope. Drives the receiver (rf.c) and fills
 // in the home screen's view (rv).
 #pragma once

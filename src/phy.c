@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: physical-layer transmit on the HR_C7000. The chip timing facts are RadioFoundry's bench measurements
 // (docs/spec/modem-hrc7000.md 2.10, 10.2, 10.3):
 //  - A slot boundary is the first of the PHY_RDY, TX timeslot or RX timeslot interrupts in a slot (another within half

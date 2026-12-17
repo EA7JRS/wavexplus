@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: M17 voice (M17 specification, stream mode, Codec 2 3200 bit/s): receive from the 4FSK demodulator,
 // transmit on the physical layer at 4800 symbols/s (outer symbols +-2.4 kHz). A frame is 192 symbols: an 8-symbol sync
 // (LSF 55F7, stream FF5D, EOT 555D) and 368 bits: the LSF (destination, source, type, meta, CRC; K=5 code, P1), or a

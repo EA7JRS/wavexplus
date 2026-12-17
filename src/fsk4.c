@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: 4FSK from the discriminator tap, integer arithmetic only (the CK803S has no floating point, and the
 // hunt runs at every sample). The 8 kHz samples go to 24 kHz through a windowed-sinc interpolator (the 4FSK audio is
 // under 3 kHz, so this rebuilds it; straight lines between samples smeared neighbouring symbols together), so a symbol

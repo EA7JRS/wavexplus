@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.0 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.0.3 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.0 (WaveX 1.5 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.3 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 
@@ -31,7 +31,7 @@
 
 ## 1. Install
 
-1. Download `firmware/wavexplus-dm32-2.0.0-installer.html` from the repository and open it in Chrome or Edge (they have Web Serial).
+1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.3-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
@@ -87,9 +87,13 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 
 | Page | Apps |
 |---|---|
-| 1 | DV (P25 trunking, Reflectors, WIRES-X, DMR check), SCOPE, SCAN, CONTACTS, ZONES, CHANNELS, RECENT, APRS, SAT |
-| 2 | WEATHER, REPEAT, FM, PAGER, DUAL, CLOCK, SIGNALS, HUNT, TOOLS |
-| 3 | GPS, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES |
+| 1 | APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM, GPS |
+| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, RECENT, REPEAT, SAT, SCOPE |
+| 3 | SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+
+In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen).
+
+**Home screen.** `#` steps VFO → MR (the memory channels) → SCAN → VFO; Back or PTT stops a scan where it is. `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
 
 ## 4. Settings
 
@@ -104,7 +108,7 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 | Lock & power | Auto lock, Power-on PIN, Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim |
 | Scan & more | Resume, Scan, Priority ch., **Dual hold**, **Dual TX**, Scan at start, Weather alert, GPS track, Pass alarm, Wide receive, Freq trim, GPS, Text alerts, **Cable**, **KISS on** (APRS / Channel), **NMEA talker** (As sent / GP), **NMEA waypoints** (Off / GPWPL / Kenwood), **AIS alarm** (Off / CPA 0.5, 1, 2 nm) |
 | Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold |
-| Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3). The APRS settings are all in the APRS app (`9`: setup) |
+| Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3), **TX range** (Ham: your region's amateur bands; Wide: PTT over 136-174 and 420-470 MHz, only where your licence allows; never on the marine DSC and AIS channels; what the radio sends by itself stays on the amateur bands). The APRS settings are all in the APRS app (`9`: setup) |
 | About | version, CPU, DSP/FPU |
 
 ## 5. APRS

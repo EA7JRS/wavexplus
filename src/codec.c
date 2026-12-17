@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: hosting the AMBE+2 codec (see codec.h). The slot, written by the installer:
 //   +0x00 "WXCODEC1", then u32: code length, table length, run address, table RAM address, number of relocations,
 //   eight relocation offsets (into the code), and the entry offsets: decode, encode, decoder init, decoder set,

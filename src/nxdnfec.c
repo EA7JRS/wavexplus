@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: NXDN frame channels. Facts from NXDN TS 1-A (as tabulated in RadioFoundry's nxdn.md / nxdn_frame.c):
 //  - Scrambling: the high bit of every symbol after the FSW XORed with X^9 + X^4 + 1 from 0 1 1 1 0 0 1 0 0.
 //  - LICH: 7 bits + even parity over the top four, each bit an outer symbol (0 = +3, 1 = -3).

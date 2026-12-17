@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the RDA5807 broadcast FM receiver on two GPIO pins (I2C, open drain, about 100 kHz).
 // Random-access address 0x11: write a register number, then 16-bit words; reads the same way.
 #include "rf.h"

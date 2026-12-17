@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modifications Copyright (C) 2026 Manuel - EA7JRS
 # The scan on the PC (needs build/sim): which channels it visits, in which order. "quiet": nothing on the air, so it
 # moves on every 80 ms; "who" prints the channel the radio is on. SIM_POKE: v1 squelch 4, x211 the Scan setting
 # (0 this zone, 1 my zones, 2 all zones), x227 the WaveX zone hidden, m<slot> a memory.

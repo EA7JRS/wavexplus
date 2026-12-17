@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the HR_C7000's FM side. It does the transmit modulation (two-point, through the FD6818), the microphone
 // codec, the transmitted CTCSS / DCS and the tone sender (1750 Hz, roger beep, AFSK).
 #include "c7000.h"

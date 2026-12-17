@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Manuel - EA7JRS
 #include <assert.h>
 #include <stdint.h>
 #include <stdio.h>

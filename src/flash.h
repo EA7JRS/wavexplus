@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 #pragma once
 #include <stdint.h>
 int flash_read(uint32_t addr, void *buf, uint32_t len);	// the data flash, read only

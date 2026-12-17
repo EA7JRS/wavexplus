@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the start-up picture and jingle (the WaveX ones, as the UV-32 has them: the antenna, three waves going
 // out with four rising notes, the name), and the little message chime. Sound through the modem's prompt FIFO (the
 // path digital voice takes), sine notes made here at 8 kHz.

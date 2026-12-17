@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modifications Copyright (C) 2026 Manuel - EA7JRS
 # The Settings rows kept at x[151..] (1.3) and the one-time move from x[230..] (where the waypoints are).
 # Needs build/sim (make sim). SIM_POKE sets saved bytes before the first screen, SIM_DUMP prints them at the end.
 sim=${SIM:-build/sim}; fails=0; n=0

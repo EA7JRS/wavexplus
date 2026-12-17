@@ -1,3 +1,4 @@
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // M17: m17tx -> 8 kHz audio -> the receiver (fsk4): frames, voice, the LSF from the LICH (EA7JRS: and its GNSS META)
 #include <stdio.h>
 #include <string.h>

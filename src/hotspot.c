@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the MMDVM hotspot (hotspot.h). The protocol as MMDVMHost speaks it (RadioFoundry's mmdvm-protocol.md
 // and core/hotspot, MIT, were the reference); the bursts are whole 264-bit frames on the host side, so heard bursts
 // are rebuilt (sync / EMB with the embedded LC for voice, BPTC and slot type for data: src/rf/) and host bursts are

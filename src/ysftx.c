@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: YSF transmit, DN (V/D mode 2) at 4800 symbols/s on the physical layer. A header (FI 0, two DCH1:
 // CSD1 = destination + source, CSD2 = downlink + uplink), communication frames FN 0..7 (FT 7) with the DCH2 by frame
 // number (0 destination, 1 source, 2 downlink, 3 uplink, 4-7 blank) and five AMBE+2 voice frames each, then a

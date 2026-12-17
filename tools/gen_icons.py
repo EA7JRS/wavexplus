@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Modifications Copyright (C) 2026 Manuel - EA7JRS
 # WaveX DM-32 app icons, drawn here at 8x and scaled down: 4-bit coverage masks, white on the tile colour.
 import math, sys
 from PIL import Image, ImageDraw

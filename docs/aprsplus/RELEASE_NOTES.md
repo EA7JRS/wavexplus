@@ -1,4 +1,32 @@
-# WAVE-X+ 2.0.0 · release notes · notas de la versión
+# WAVE-X+ 2.0.3 · release notes · notas de la versión
+
+*WaveX 1.6 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+
+Files · Ficheros: `wavexplus-dm32-2.0.3.bin`, `wavexplus-dm32-2.0.3-baofeng.bin` and the installer `wavexplus-dm32-2.0.3-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+
+> Built and checked on the PC (tests and simulator); not yet tried on a radio. · Compilado y comprobado en el PC (pruebas y simulador); aún sin probar en una radio.
+
+## English
+
+- **Stack fix (update from 2.0.2):** 2.0.2 left less stack than the firmware needs (2 KB short by the call graphs), which can hang the radio, above all transmitting in the digital modes. The Scope's waterfall (4 bits a point) and the Pager's page view now take 4.3 KB less RAM: the stack fits with 2.2 KB to spare, and the CI fails when it does not.
+- **App screen:** in A-Z order as it comes (Settings > Display & sound > App order: A-Z or Classic). **COMPASS** (the compass and GO TO, out of the GPS app) and **WIRES-X** (out of DV) have tiles of their own. SCAN and CLOCK are off the screen; Scan stays on the keys.
+- **Home screen:** `#` steps VFO → MR (the memory channels) → SCAN → VFO; Back or PTT stops a scan where it is. The name line says **VFO-A / VFO-B** and shows the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS). The VFO's own scan is on a key (Settings > Keys > Scan).
+- **TX range** (Settings > Zones & region): Ham as it comes; Wide lets PTT transmit over 136-174 and 420-470 MHz, never on 406 MHz, the marine DSC channel or the AIS ones. What the radio sends by itself stays on the amateur bands. Outside the amateur bands a licence is needed, and the radio is not type-approved as a marine or PMR446 set.
+- Underneath: WaveX 1.6. Settings kept in the fork's record `LPS9` (an older record is taken over).
+- About 1 KB of flash is left.
+
+## Español
+
+- **Arreglo de la pila (actualiza desde la 2.0.2):** la 2.0.2 dejaba menos pila de la que el firmware necesita (2 KB de menos según el grafo de llamadas), lo que puede colgar la radio, sobre todo al transmitir en los modos digitales. La cascada del Scope (4 bits por punto) y la página del buscapersonas ocupan ahora 4,3 KB menos de RAM: la pila cabe con 2,2 KB de margen, y la CI falla si no cabe.
+- **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (la brújula y GO TO, fuera de la app GPS) y **WIRES-X** (fuera de DV) tienen icono propio. SCAN y CLOCK salen de la pantalla; el escaneo sigue en las teclas.
+- **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre dice **VFO-A / VFO-B** y muestra el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS). El escaneo propio del VFO queda en una tecla (*Settings > Keys > Scan*).
+- **TX range** (*Settings > Zones & region*): Ham de serie; Wide permite el PTT en 136-174 y 420-470 MHz, nunca en 406 MHz, el canal LSD marino ni los de AIS. Lo que la radio emite por sí sola sigue en bandas de aficionado. Fuera de ellas hace falta licencia, y la radio no está homologada como equipo marino ni PMR446.
+- Por debajo: WaveX 1.6. Ajustes guardados en el registro propio `LPS9` (un registro anterior se conserva).
+- Queda cerca de 1 KB de flash libre.
+
+---
+
+# WAVE-X+ 2.0.0
 
 *WaveX 1.5 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 

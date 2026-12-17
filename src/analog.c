@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: FM signalling, integer arithmetic.
 //  DTMF decode: Goertzel at the eight tones over 205-sample blocks (25.6 ms); a digit is one low and one high tone
 //  each well over the other tones of its group and over the block's energy share, twist within 8 dB, the same digit

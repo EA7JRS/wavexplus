@@ -1,4 +1,4 @@
-# TX/RX Frequency & Mode Reference — Baofeng DM-32UV (WAVE-X+ 2.0.1)
+# TX/RX Frequency & Mode Reference — Baofeng DM-32UV (WAVE-X+ 2.0.3)
 
 ## 1. Hardware & IARU Policy Frequency Coverage (`src/rf.c`)
 
@@ -6,9 +6,9 @@
 |---|---|---|---|
 | **16.000 – 108.000 MHz** | Yes (RX) | Blocked | No TX PA stage below 136 MHz. FM (25/12.5 kHz), **SSB** (USB; labeled LSB < 10 MHz), **CW** (700 Hz sidetone), and WFM broadcast (87.5–108 MHz with RDS). |
 | **108.000 – 137.000 MHz** | Yes (AM Only) | Blocked | Automatic **AM** demodulation across the full civil VHF airband (`108–136.975 MHz`) and VOR beacons, with exact **`8.33k`** step (`25000 / 3 Hz`, 0 Hz drift). |
-| **137.000 – 174.000 MHz** | Yes (RX) | IARU Region TX | **PA Hardware:** 136–174 MHz. **IARU Policy:** R1 `144.0–146.0 MHz`; R2/R3 `144.0–148.0 MHz`. **Marine VHF (`156.000–162.025 MHz`):** RX Only. |
+| **137.000 – 174.000 MHz** | Yes (RX) | IARU Region TX | **PA Hardware:** 136–174 MHz. **IARU Policy:** R1 `144.0–146.0 MHz`; R2/R3 `144.0–148.0 MHz`. **Marine VHF (`156.000–162.025 MHz`):** RX only. With Settings > Zones & region > TX range > Wide, PTT transmits over `136–174 MHz`, except DSC channel 70 (`156.525`) and AIS (`161.975`, `162.025`). |
 | **174.000 – 400.000 MHz** | Yes (RX) | Blocked* | *Building with `-DWAVEX_TX220` enables `222.0–225.0 MHz` (IARU Region 2). |
-| **400.000 – 470.000 MHz** | Yes (RX) | IARU Region TX | **PA Hardware:** 400–470 MHz. **IARU Policy:** R1/R3 `430.0–440.0 MHz`; R2 `420.0–450.0 MHz`. **Hard TX Lockouts:** `406.0–406.1 MHz` (Cospas-Sarsat) and `446.0–446.2 MHz` (PMR446). |
+| **400.000 – 470.000 MHz** | Yes (RX) | IARU Region TX | **PA Hardware:** 400–470 MHz. **IARU Policy:** R1/R3 `430.0–440.0 MHz`; R2 `420.0–450.0 MHz`. **Hard TX lockout:** `406.0–406.1 MHz` (Cospas-Sarsat). PMR446 (`446.0–446.2 MHz`): RX only as it comes. With TX range > Wide, PTT transmits over `420–470 MHz`. |
 | **470.000 – 740.000 MHz** | Yes (RX) | Blocked | Continuous standard RX coverage; receive-only. |
 | **740.000 – 1300.000 MHz** | RX Wide Receive | Blocked | Requires *Settings > Scan & more > Wide receive* (includes 23 cm band: `1240–1300 MHz`). |
 

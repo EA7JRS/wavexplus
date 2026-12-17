@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: P25 Phase 1. A frame opens with the 24-symbol sync (5575F5FF77FF) and the NID (NAC 12 bits, DUID 4);
 // voice comes in LDU1 / LDU2 (DUID 5 / A), 864 symbols, 180 ms, nine IMBE code words of 144 bits each. A code word:
 // four Golay (23,12) words (the last three scrambled from the first's data), three Hamming (15,11) words (scrambled),

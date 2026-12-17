@@ -1,3 +1,4 @@
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 #include "../src/board.h"
 #include <stdlib.h>
 // WaveX DM-32 simulator: stand-ins for the radio chips and the data flash, with a few fake signals.

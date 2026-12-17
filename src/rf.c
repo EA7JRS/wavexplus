@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the FD6818 receiver. Three-wire bus on GPIO, receive set-up, squelch, signal level, CTCSS, air band AM
 // and the speaker path. Receive only: the PA selects and the PA drive stay off here.
 //

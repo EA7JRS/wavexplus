@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: decoded digital voice to the speaker, through the modem's prompt FIFO (DMR, NXDN, P25)
 #pragma once
 #include <stdint.h>

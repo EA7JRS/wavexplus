@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32 drawing: straight to the panel (no frame buffer), RGB565. Text and icons are 4-bit coverage blended
 // over a known background colour. The same code draws the simulator's picture on a PC.
 #pragma once

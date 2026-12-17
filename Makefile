@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Modifications Copyright (C) 2026 Manuel - EA7JRS
 # WaveX for the Baofeng DM-32
 #   make            firmware: build/wavex-dm32.bin (raw image for 0x0300C000) and build/wavex-dm32-baofeng.bin
 #   make sim        the PC simulator: build/sim

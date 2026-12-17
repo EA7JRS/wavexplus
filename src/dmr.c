@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: DMR Tier II voice on the HR_C7000's layer 2.
 //  Receive: the chip deframes bursts; the system interrupt keeps each voice burst (27 bytes, three AMBE frames) and
 //  each header's LC; the main loop decodes the frames (ambe.c) and the codec (codec.c) into a sample queue, and a 2 ms
