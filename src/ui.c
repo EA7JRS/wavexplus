@@ -152,6 +152,7 @@ static const char *const v_cwpaddle[] = { "P1/P2", "SK1/SK2", "P1/P2 rev", "SK1/
 static const char *const v_cwhang[] = { "0.8 s", "0.5 s", "1.0 s", "1.5 s", "2.0 s" };
 static const char *const v_apporder[] = { "A-Z", "Classic" };	// EA7JRS: Settings > App order
 static uint8_t app_az; static int nvis;	// (the app grid, below)
+static uint8_t wx_tile;		// EA7JRS: WIRES-X opened from its own tile, not from DV
 static const char *const v_txrange[] = { "Ham", "Wide" };	// EA7JRS: Settings > TX range (rf.c rf_tx_wide)
 static const uint16_t cwhang_ms[] = { 800, 500, 1000, 1500, 2000 };
 static const uint32_t step_hz[] = { 2500, 5000, 6250, 12500, 25000, 8333 };
@@ -1365,7 +1366,8 @@ static const app_t apps[] = {
 	{ "MARINE", IC_ANCHOR, C_BLUE, A_MARINE },	// EA7JRS: DSC, the distress beacons and AIS
 	{ "MESSAGES", IC_MAIL, C_GREEN, A_MSGS },	// EA7JRS: the inbox, APRS messages, the Pager, Text
 	{ "BANDS", IC_RADIO, C_CYAN, A_BANDS },		// EA7JRS: band selector with Band Stacking (17m..23cm)
-	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },	// EA7JRS: the compass and GO TO, out of the GPS app
+	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },
+	{ "WIRES-X", IC_ROOMS, C_ORANGE, A_WIRESX },	// EA7JRS: WIRES-X from the app screen too (it stays in DV)	// EA7JRS: the compass and GO TO, out of the GPS app
 };
 static const app_t dock[] = {
 	{ "CALL", IC_PHONE, C_GREEN, A_CALL }, { "TEXT", IC_CHAT, C_PURPLE, A_TEXT }, { "RADIO", IC_RADIO, C_BLUE, A_NONE },
@@ -1471,7 +1473,7 @@ static void apps_key(int k)
 	if (k == K_OK) {
 		if (app_i == NV + 3) { screen = S_SETTINGS; set_grp = set_par = -1; set_i = set_top = 0; settings_draw(); }
 		else if (app_i == NV + 2) { screen = S_HOME; home_draw(); }	// RADIO: back home
-		else open_app(app_i < NV ? APP(app_i).id : dock[app_i - NV].id);
+		else { open_app(app_i < NV ? APP(app_i).id : dock[app_i - NV].id); wx_tile = app_id == A_WIRESX; }	// (EA7JRS: Back from WIRES-X: to the app screen)
 		return;
 	}
 	if (k >= K_1 && k <= K_9) {
@@ -3779,7 +3781,7 @@ static void app_key(int k)
 		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_CLONE || app_id == A_SMETER || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
-		if (app_id == A_WIRESX) { if (!wiresx_back()) group_back(A_WIRESX); return; }
+		if (app_id == A_WIRESX) { if (!wiresx_back()) { if (wx_tile) app_leave(); else group_back(A_WIRESX); } return; }
 		if (app_id == A_GW) { if (!gw_back()) group_back(A_GW); return; }
 		if (app_id == A_SSDV || app_id == A_SSTV) { open_app(A_IMAGES); return; }	// EA7JRS: back to Images
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine

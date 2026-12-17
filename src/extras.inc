@@ -60,7 +60,7 @@ static void group_open(int i)
 	int a = group_rows[group_of()][i].app;
 	int g = group_of();
 	if (a == A_APRS && g == 1 && settings[SET_PORT].v != PORT_NMEA) toast("AIS: Settings > Cable = NMEA out");
-	open_app(a);
+	open_app(a); wx_tile = 0;
 	if (g == 3) { msg_from = 1; if (a == A_APRS) aprs_open_msgs(); }	// (EA7JRS: MESSAGES; APRS on its messages)
 }
 
