@@ -4218,7 +4218,7 @@ static const char *const grp_name[] = {
 	"CTCSS", "DCS"
 };
 static const uint8_t grp_icon[] = {
-	IC_RADIO, IC_FM, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_SSTV,
+	IC_RADIO, IC_FM, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_IMAGE,
 	IC_WEATHER, IC_TOOLS, IC_SCAN, IC_RADIO, IC_ZONES, IC_RADIO
 };
 static const color_t grp_color[] = {
