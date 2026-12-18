@@ -38,7 +38,14 @@ gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
 - **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM se guardaban en los mismos bytes que varias filas de Ajustes (de *Roger level* a *AIS alarm*: paso de SSB, KISS, NMEA...) y que el canal *Auto* de DSC: guardar una memoria podía cambiar esos ajustes, y al encender los ajustes pisaban las memorias. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar (no eran fiables); los ajustes se conservan. Si alguno de esos ajustes quedó cambiado, revísalo una vez.
 - **App DV: fila «DV modes».** Abre la misma lista de modos de voz digital que la tecla SK1 (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); desde un canal pasa al VFO en su frecuencia y pone el modo. Atrás vuelve a la app DV.
 - **Numeración propia.** WAVE-X+ ya no indica una versión de WaveX: *About* muestra «Base: WaveX», y la pantalla de error, el registro y el modo hotspot dicen WAVE-X+ y su versión. El crédito a WaveX y sus avisos se conservan.
-- Sin más cambios respecto a la 2.0.4. Comprobada en el PC (pruebas y simulador), no en una radio.
+- **Marine CH, corregida y ampliada** (según la tabla de canales del Apéndice 18 de la UIT y las listas de un portátil marino actual):
+  - Corregido: los canales 11, 12, 14, 87 y 88 son símplex (se escuchaban 4,6 MHz más arriba); en los canales dúplex se emite en la frecuencia de barco, no en la de costera; 75 y 76 a 1 W; el canal 70 es solo DSC (sin voz); 87 y 88 ya no se rotulan como AIS.
+  - Grupos de canales **INT / USA / CAN** (tecla `0`; de serie USA en la Región 2 e INT en el resto), con los canales de cuatro cifras (1019, 2019...), los de solo recepción, M1 y M2 de las marinas británicas y WX 8 a 10.
+  - **Tri-watch**: canal 16 y canal 9 por turno en el lado B (`*` elige la vigilancia).
+  - **Favoritos** (tecla `5`, se guardan) y **escaneo de favoritos** con el 16 vigilado (tecla `9`; cualquier tecla lo para).
+  - La emisión en banda marina sigue cerrada de serie (*TX range > Ham*).
+- **De WaveX 1.6 y 1.7:** sin cola de ruido al cerrarse el silenciador en FM; D-STAR corta al acabar la llamada y recibe señales con la polaridad invertida; voz digital (DMR, NXDN, C4FM) +12 dB con limitador; KISS no emite en canales de solo recepción, AM, SSB ni CW.
+- Lo demás, sin cambios respecto a la 2.0.4. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.4
 

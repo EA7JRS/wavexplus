@@ -107,6 +107,7 @@ int main(void)
 	check("ch 16: 156.800, ch 72: 156.625 (simplex)", dsc_ch_hz(16) == 156800000 && dsc_ch_hz(72) == 156625000);
 	check("ch 26: a ship hears 161.900 (duplex)", dsc_ch_hz(26) == 161900000);
 	check("ch 1078: 156.925 simplex, 2078: 161.525", dsc_ch_hz(1078) == 156925000 && dsc_ch_hz(2078) == 161525000);
+	check("ch 11, 12, 14, 87, 88: simplex", dsc_ch_hz(11) == 156550000 && dsc_ch_hz(12) == 156600000 && dsc_ch_hz(14) == 156700000 && dsc_ch_hz(87) == 157375000 && dsc_ch_hz(88) == 157425000);
 	check("ch 70: 156.525; 30 is not a channel", dsc_ch_hz(70) == DSC_CH70_HZ && !dsc_ch_hz(30));
 	k = indiv(m); dsc_parse(m, k, &c);
 	check("an individual call to 224123450: for 224123450", dsc_for_me(&c, 224123450, 0, 0, 0));

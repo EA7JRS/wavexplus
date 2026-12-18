@@ -21,8 +21,8 @@
 | GPS | ATGM336H GNSS module on the board (GPS, GLONASS, BeiDou, Galileo; QZSS and NavIC as "other"), NMEA 0183 |
 | Programming cable | UART0, 115200 8N1 (K1 plug) |
 | Program flash | 0xDC000 = 901 120 bytes for the firmware |
-| Firmware size | 893 144 bytes of the 901 120 available: about 8 KB free |
-| RAM for the stack | 5 840 bytes free; deepest call chain plus deepest interrupt 3 980 bytes; margin 1 860 bytes (`tools/stack_depth.sh`) |
+| Firmware size | 896 948 bytes of the 901 120 available: about 4 KB free |
+| RAM for the stack | 5 756 bytes free; deepest call chain plus deepest interrupt 3 980 bytes; margin 1 776 bytes (`tools/stack_depth.sh`) |
 
 ## 2. Frequencies and power
 

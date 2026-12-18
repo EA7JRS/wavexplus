@@ -4878,6 +4878,7 @@ void ui_key(int k)
 		if ((!(pm & 1) && (k == K_P1 || k == K_P2)) || ((pm & 1) && (k == K_SK1 || k == K_SK2))) return;
 	}
 	idle_key_ms = 0; led_emerg_rx = 0;
+	mar_scan = 0;		// (EA7JRS: a key ends the marine favourites scan)
 	radio_wake();
 	if (screen == S_PIN) { pin_key(k); return; }
 	if (screen == S_PC) { if (pc_fin) pc_leave(); return; }	// 1.3.1: a key while the PC works does nothing; after, back
@@ -5012,6 +5013,7 @@ void ui_demo_banner(void) { text_banner("HI FROM THE UV-32, HOW ARE YOU DOING TO
 void ui_tick(uint32_t ms)
 {
 	pc_tick();
+	marine_tick(ms);
 	if (settings[SET_THEME].v == 8 || settings[SET_THEME].v == 10) { static uint16_t t; static uint8_t had_gps; uint8_t hg = (uint8_t)(gps.fix && gps.year); if (hg && !had_gps) auto_theme_was = 0; had_gps = hg; if (++t >= 3000 || !auto_theme_was) { t = 0; int d = sun_up(); if (d + 1 != auto_theme_was) { auto_theme_was = (uint8_t)(d + 1); gfx_theme(settings[SET_THEME].v == 8 ? (d ? 3 : 0) : (d ? 9 : 10)); ui_redraw(); } } }
 	{ static uint32_t up_ms; if (up_ms < 2000 && (up_ms += ms) >= 2000 && settings[SET_SCANBOOT].v && !radio_scanning() && screen == S_HOME) { radio_scan(1); home_live(); } }	// Scan at start
 	static uint32_t sec_acc, redraw_acc;

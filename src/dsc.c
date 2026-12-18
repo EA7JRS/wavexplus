@@ -89,7 +89,8 @@ uint32_t dsc_ch_hz(int ch)
 	if (ch >= 1 && ch <= 28) hz = 156000000u + 50000u * (uint32_t)ch;
 	else if (ch >= 60 && ch <= 88) hz = 156025000u + 50000u * (uint32_t)(ch - 60);
 	else return 0;
-	static const uint8_t simplex[] = { 6, 8, 9, 10, 13, 15, 16, 17, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77 };
+	// (EA7JRS: 11, 12 and 14, port operations, and 87 and 88 since AIS took their coast frequencies, are simplex too)
+	static const uint8_t simplex[] = { 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 87, 88 };
 	int sx = 0; for (unsigned i = 0; i < sizeof simplex; i++) if (simplex[i] == ch) sx = 1;
 	if (coast == 2 || (!coast && !sx)) hz += 4600000u;
 	return hz;

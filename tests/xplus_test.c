@@ -99,5 +99,19 @@ int main(void)
 	xplus()[XP_FMP] = 0x6A; xplus()[XP_N - 1] = 0x15; xplus_save();
 	RESTART();
 	check("  and the presets saved and read back", xplus()[XP_FMP] == 0x6A && xplus()[XP_N - 1] == 0x15 && xplus()[XP_NB] == 1);
+	// EA7JRS: the 82-byte record ("LPSB", 2.0.5) taken over into the 93 (the marine favourites, none), and the 61-byte
+	// one ("LPS7"), whose sum sits on a word after an odd count of bytes
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NB_]; uint32_t sum; } ob = { 0x4253504Cu, 3, { 0 }, 0 };
+	ob.b[XP_FMP] = 0x6A; ob.b[XP_NB_ - 1] = 0x15; h = 2166136261u ^ 3; for (int i = 0; i < XP_NB_; i++) h = (h ^ ob.b[i]) * 16777619u; ob.sum = h;
+	memcpy(mem[1], &ob, sizeof ob);
+	RESTART();
+	check("the 82-byte record taken over, the FM presets kept, no marine favourites", xplus()[XP_FMP] == 0x6A && xplus()[XP_NB_ - 1] == 0x15 && xplus()[XP_MARFAV] == 0 && xplus()[XP_N - 1] == 0);
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_N7]; uint32_t sum; } o7 = { 0x3753504Cu, 2, { 0 }, 0 };
+	o7.b[XP_LANG] = 2; o7.b[XP_N7 - 1] = 4; h = 2166136261u ^ 2; for (int i = 0; i < XP_N7; i++) h = (h ^ o7.b[i]) * 16777619u; o7.sum = h;
+	memcpy(mem[0], &o7, sizeof o7);
+	RESTART();
+	check("the 61-byte record taken over", xplus()[XP_LANG] == 2 && xplus()[XP_N7 - 1] == 4 && xplus()[XP_N - 1] == 0);
 	return fails != 0;
 }

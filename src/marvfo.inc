@@ -1,41 +1,99 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
-// WaveX DM-32: Marine VHF channels (CH 01..28, CH 60..88) on VFO A with Dual Watch target on VFO B
-// (CH 16, DSC Ch 70, EPIRB 406 MHz, AIS/SART). Included by ui.c.
+// WaveX DM-32: Marine VHF channels by group (INT, USA, CAN) on VFO A with a watch on VFO B (CH 16, DSC Ch 70,
+// EPIRB 406 MHz, AIS/SART, or 16 and 09 in turn: tri-watch), favourites and their scan. Included by ui.c.
 
-#define NMAR_CH 57		// ITU Marine VHF: 01..28 (28) + 60..88 (29)
-static int mar_sel = 15;	// default to CH 16 (index 15)
-static uint8_t mar_b_mode;	// VFO B watch: 0 CH 16, 1 DSC 70, 2 EPIRB 406, 3 AIS/SART
-static uint8_t mar_lock[2];	// 1 = rotary Up/Down steps by ITU Marine CH number on side A (0) / B (1)
+// EA7JRS: the channels by group, as marine radios have them (ITU-R RR Appendix 18 and M.1084; the USA and Canada
+// groups as Icom's IC-M94D lists them). A channel: its number, 1xxx the ship's frequency used simplex, 2xxx the coast
+// station's frequency, heard only; M_LO: 1 W only in this group; M_RX: receive only. 3076 is the UK's M2 (161.425
+// simplex), 1037 its M1 (157.850); 4008..4010 the weather channels 8 to 10 (1 to 7 are in the Weather app)
+#define M_LO 0x8000u
+#define M_RX 0x4000u
+static const uint16_t mar_int[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 | M_LO, 16, 17 | M_LO, 18, 19, 1019, 2019, 20, 1020, 2020,
+	21, 22, 23, 24, 25, 26, 27, 28, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70 | M_RX, 71, 72, 73, 74, 75 | M_LO, 76 | M_LO, 77, 78, 1078, 2078,
+	79, 1079, 2079, 80, 81, 82, 83, 84, 85, 86, 87, 88, 1037, 3076 };
+static const uint16_t mar_usa[] = { 1001, 1005, 6, 1007, 8, 9, 10, 11, 12, 13 | M_LO, 14, 15 | M_RX, 16, 17 | M_LO, 1018, 1019, 20, 1020, 1021, 1022,
+	1023, 24, 25, 26, 27, 28, 1063, 1065, 1066, 67 | M_LO, 68, 69, 70 | M_RX, 71, 72, 73, 74, 77 | M_LO, 1078, 1079, 1080, 1081, 1082, 1083, 84, 85, 86,
+	87, 88, 4008, 4009, 4010 };
+static const uint16_t mar_can[] = { 1, 2, 3, 1004, 1005, 6, 1007, 8, 9, 10, 11, 12, 13 | M_LO, 14, 15 | M_LO, 16, 17 | M_LO, 1018, 1019, 20 | M_LO, 1021,
+	2021, 1022, 23, 2023, 24, 25, 2025, 26, 27, 28, 2028, 60, 1061, 1062, 1063, 64, 1064, 1065 | M_LO, 1066 | M_LO, 67, 68, 69, 70 | M_RX, 71, 72, 73, 74,
+	75 | M_LO, 76 | M_LO, 77 | M_LO, 1078, 1079, 1080, 1081, 1082, 1083, 2083, 84, 85, 86, 87, 88, 4008, 4009, 4010 };
+static const struct { const char *name; const uint16_t *ch; uint8_t n; } mar_grp[3] = {
+	{ "INT", mar_int, sizeof mar_int / 2 }, { "USA", mar_usa, sizeof mar_usa / 2 }, { "CAN", mar_can, sizeof mar_can / 2 } };
+static uint8_t mar_g = 0xFF;	// the group in use (0xFF: not chosen yet: by the region, INT or USA)
+static int mar_sel;
+static uint8_t mar_b_mode;	// VFO B watch: 0 CH 16, 1 DSC 70, 2 EPIRB 406, 3 AIS/SART, 4 tri-watch (16 and 09 in turn)
+static uint8_t mar_lock[2];	// 1 = rotary Up/Down steps by marine channel on side A (0) / B (1)
+static uint8_t mar_scan;	// the favourites are being scanned on side A (channel 16 watched on B)
+static uint32_t mar_scan_ms;
 
-static const struct { const char *name; uint32_t hz; } mar_b_opts[4] = {
+static const struct { const char *name; uint32_t hz; } mar_b_opts[5] = {
 	{ "CH 16",     156800000u },
 	{ "DSC 70",    156525000u },
 	{ "EPIRB 406", 406031000u },
 	{ "AIS/SART",  161975000u },
+	{ "TRI 16+09", 156800000u },
 };
-
-static int mar_ch_of_idx(int i) { return i < 28 ? i + 1 : 60 + (i - 28); }
+static int mar_n(void) { if (mar_g > 2) mar_g = (uint8_t)(ui_region() == 2 ? 1 : 0); return mar_grp[mar_g].n; }
+static uint16_t mar_code(int i) { int n = mar_n(); return mar_grp[mar_g].ch[i >= 0 && i < n ? i : 0]; }
+static uint32_t mar_ship(int base) { return base == 37 ? 157850000u : dsc_ch_hz(1000 + base); }
+static uint32_t mar_rx_of(uint16_t c)
+{
+	static const uint32_t wx[3] = { 161650000u, 161775000u, 163275000u };
+	int n = c & 0xFFF;
+	if (n >= 4008) return wx[(n - 4008) % 3];
+	if (n == 3076) return 161425000u;
+	if (n >= 2000) return mar_ship(n - 2000) + 4600000u;
+	return n >= 1000 ? mar_ship(n - 1000) : dsc_ch_hz(n);
+}
+static uint32_t mar_tx_of(uint16_t c)	// where a ship sends on it (0: receive only)
+{
+	int n = c & 0xFFF;
+	if ((c & M_RX) || n >= 4008 || (n >= 2000 && n < 3000)) return 0;
+	return n == 3076 ? 161425000u : mar_ship(n % 1000);
+}
 static int mar_idx_of_hz(uint32_t hz)
 {
-	for (int i = 0; i < NMAR_CH; i++) if (dsc_ch_hz(mar_ch_of_idx(i)) == hz) return i;
+	int n = mar_n();
+	if (mar_sel < n && mar_rx_of(mar_code(mar_sel)) == hz) return mar_sel;	// (20 and 2020 are heard on one frequency: the one chosen)
+	for (int i = 0; i < n; i++) if (mar_rx_of(mar_code(i)) == hz) return i;
 	return -1;
 }
-static const char *mar_role(int ch)
+static char *mar_put_ch(char *p, uint16_t c)	// "CH 16", "CH 1019", "M1", "WX 8"
+{
+	int n = c & 0xFFF;
+	if (n == 1037 || n == 3076) { *p++ = 'M'; *p++ = n == 1037 ? '1' : '2'; *p = 0; return p; }
+	if (n >= 4008) { p = put_s(p, "WX "); return put_u(p, (uint32_t)(n - 4000), 1, ' '); }
+	p = put_s(p, "CH "); return put_u(p, (uint32_t)n, 2, '0');
+}
+static const char *mar_role(int ch)	// what the channel is for (Appendix 18's notes; 09: marinas in Spain and much of Europe)
 {
 	switch (ch) {
 	case 6:  return "Safety";
+	case 8:  return "Ship-Ship";
 	case 9:  return "Call";
+	case 10: return "SAR";
+	case 11: case 12: case 14: return "Port";
 	case 13: return "Bridge";
+	case 15: case 17: return "On board";
 	case 16: return "Distress";
 	case 67: return "Safety";
 	case 70: return "DSC";
 	case 72: return "Ship-Ship";
+	case 73: return "SAR";
+	case 75: case 76: return "Guard 1W";
 	case 77: return "Ship-Ship";
-	case 87: return "AIS-1";
-	case 88: return "AIS-2";
 	}
 	return 0;
+}
+// a channel marked as a favourite: a bit a channel number (its 1xxx and 2xxx forms with it), kept in the fork's record
+static int mar_fav(uint16_t c) { int b = (c & 0xFFF) % 100; return b >= 1 && b <= 88 && (xplus()[XP_MARFAV + (b >> 3)] >> (b & 7) & 1); }
+static void mar_tune(int i, int b_too)	// channel i of the group on side A (and the watch on B)
+{
+	uint16_t c = mar_code(i); uint32_t rx = mar_rx_of(c), tx = mar_tx_of(c);
+	mar_sel = i;
+	if (b_too) radio_marine_vfo(rx, tx, (c & M_LO) != 0, mar_b_opts[mar_b_mode].hz, mar_b_mode == 4 ? 156450000u : 0, rx != mar_b_opts[mar_b_mode].hz);
+	else radio_marine_ch(rx, tx, (c & M_LO) != 0);
 }
 // Friendly Marine label for VFO A / VFO B on the home screen (CH 01..CH 88, CH 70 DSC, EPIRB 406, AIS/SART)
 static int marine_hz_label(uint32_t hz, char *out)
@@ -45,49 +103,49 @@ static int marine_hz_label(uint32_t hz, char *out)
 	if (hz == 162025000u) { put_s(out, "AIS-2 SART"); return 1; }
 	int idx = mar_idx_of_hz(hz);
 	if (idx < 0) return 0;
-	int ch = mar_ch_of_idx(idx);
-	char *p = put_s(out, "CH ");
-	p = put_u(p, (uint32_t)ch, 2, '0');
+	uint16_t c = mar_code(idx); int ch = c & 0xFFF;
+	char *p = mar_put_ch(out, c);
 	if (ch == 70) put_s(p, " DSC");
 	else if (ch == 16) put_s(p, " DISTR");
+	else if (!mar_tx_of(c)) put_s(p, " RX");
 	return 1;
 }
 static void marvfo_row(int i, char *a, char *b)
 {
-	int ch = mar_ch_of_idx(i);
-	uint32_t hz = dsc_ch_hz(ch);
-	char *p = put_s(a, "CH "); p = put_u(p, (uint32_t)ch, 2, '0');
-	const char *r = mar_role(ch);
+	uint16_t c = mar_code(i); int ch = c & 0xFFF;
+	char *p = mar_put_ch(a, c);
+	const char *r = ch < 100 ? mar_role(ch) : ch >= 2000 && ch < 3000 ? "RX only" : ch == 1037 || ch == 3076 ? "Marina UK" : 0;
+	if (!r && (c & M_RX)) r = "RX only";
+	if (!r && (c & M_LO)) r = "1W";
+	if (mar_fav(c)) p = put_s(p, " *");
 	if (r) { p = put_s(p, " "); put_s(p, r); }
-	put_freq(b, hz, 3);
+	put_freq(b, mar_rx_of(c), 3);
 }
 static void marvfo_draw(void)
 {
-	char hint[48], *p = put_s(hint, "B:");
-	p = put_s(p, mar_b_opts[mar_b_mode].name);
-	put_s(p, radio_marine_low(-1) ? "  #:1W  OK:tune" : "  #:5W  OK:tune");	// (EA7JRS: # Low 1 W / 5 W; channels 15 and 17 always 1 W)
+	char hint[56], *p = put_s(hint, "0:"); p = put_s(p, mar_grp[mar_g > 2 ? 0 : mar_g].name);
+	p = put_s(p, " *:"); p = put_s(p, mar_b_opts[mar_b_mode].name);
+	put_s(p, radio_marine_low(-1) ? " #:1W 5:fav 9:scan" : " #:5W 5:fav 9:scan");	// (# Low 1 W / 5 W; 5 favourite; 9 scan them; 0 the group)
 	list_draw("Marine CH", hint);
 }
 static void marvfo_open(void)
 {
 	int cur = mar_idx_of_hz(rv.hz);
 	if (cur >= 0) mar_sel = cur;
-	list_set(NMAR_CH, mar_sel, marvfo_row);
+	else if (mar_sel >= mar_n() || !mar_sel) { mar_sel = 0; for (int i = 0; i < mar_n(); i++) if ((mar_code(i) & 0xFFF) == 16) mar_sel = i; }	// (channel 16 to start)
+	list_set(mar_n(), mar_sel, marvfo_row);
 	lst_small = 1;
 	marvfo_draw();
 }
 static void marvfo_apply(void)
 {
-	int ch = mar_ch_of_idx(mar_sel);
-	uint32_t hz_a = dsc_ch_hz(ch);
-	uint32_t hz_b = mar_b_opts[mar_b_mode].hz;
 	settings[SET_MODE].v = 0; *slot(SET_MODE) = 0;
-	radio_marine_vfo(hz_a, hz_b, hz_a != hz_b);
+	mar_tune(mar_sel, 1);
 	mar_lock[0] = 1;
 	mar_lock[1] = (uint8_t)(mar_b_mode == 0 || mar_b_mode == 1);
 	screen = S_HOME;
 	home_draw();
-	char t[48], *p = put_s(t, "A:CH "); p = put_u(p, (uint32_t)ch, 2, '0');
+	char t[48], *p = put_s(t, "A:"); p = mar_put_ch(p, mar_code(mar_sel));
 	p = put_s(p, "  B:"); put_s(p, mar_b_opts[mar_b_mode].name);
 	toast(t);
 }
@@ -97,13 +155,26 @@ static int marine_step(int dir)
 	int side = side_b_now() ? 1 : 0;
 	if (!mar_lock[side]) return 0;
 	if (!radio_is_vfo()) { mar_lock[side] = 0; return 0; }
-	int cur = mar_idx_of_hz(rv.hz);
+	int cur = mar_idx_of_hz(rv.hz), n = mar_n();
 	if (cur < 0) { mar_lock[side] = 0; return 0; }
-	int next = (cur + (dir > 0 ? 1 : NMAR_CH - 1)) % NMAR_CH;
-	mar_sel = next;
-	radio_vfo(dsc_ch_hz(mar_ch_of_idx(next)));
+	mar_scan = 0;
+	mar_tune((cur + (dir > 0 ? 1 : n - 1)) % n, 0);
 	home_live();
 	return 1;
+}
+// The favourites scanned on side A, with the watch on B going on (channel 16: a priority scan): on to the next one
+// every 300 ms while nothing is heard, 3 s after a signal goes. Any key on the home screen stops it (ui_key)
+static void marine_tick(uint32_t ms)
+{
+	if (!mar_scan) return;
+	if (screen != S_HOME || !radio_is_vfo() || side_b_now() || !mar_lock[0] || rv.tx) { mar_scan = 0; return; }
+	if (rv.dual == 2 || radio_on_b()) return;		// (B is being looked at, or heard)
+	if (rf.open) { mar_scan_ms = 3000; return; }
+	if (mar_scan_ms > ms) { mar_scan_ms -= ms; return; }
+	mar_scan_ms = 300;
+	int n = mar_n(), cur = mar_idx_of_hz(rv.hz);
+	for (int k = 1; k <= n; k++) { int i = (cur + k) % n; if (mar_fav(mar_code(i)) && mar_tx_of(mar_code(i)) != 156525000u) { mar_tune(i, 0); home_live(); return; } }
+	mar_scan = 0;
 }
 static void marvfo_key(int k)
 {
@@ -111,10 +182,28 @@ static void marvfo_key(int k)
 	mar_sel = lst_i;
 	if (k == K_HASH) { radio_marine_low(!radio_marine_low(-1)); marvfo_draw(); return; }	// EA7JRS: Low 1 W / 5 W
 	if (k == K_P1 || k == K_P2 || k == K_STAR) {
-		mar_b_mode = (uint8_t)((mar_b_mode + ((k == K_P1 || k == K_STAR) ? 3 : 1)) % 4);
+		mar_b_mode = (uint8_t)((mar_b_mode + ((k == K_P1 || k == K_STAR) ? 4 : 1)) % 5);
 		marvfo_draw();
 		return;
 	}
-	if (k >= K_1 && k <= K_4) { mar_b_mode = (uint8_t)(k - K_1); marvfo_draw(); return; }
+	if (k == K_0) {		// the group: INT, USA, CAN; on the channel of the same number, or 16
+		int was = mar_code(mar_sel) & 0xFFF, at = -1, c16 = 0;
+		mar_g = (uint8_t)((mar_g + 1) % 3);
+		for (int i = 0; i < mar_n(); i++) { int c = mar_code(i) & 0xFFF; if (c == was) at = i; if (c == 16) c16 = i; }
+		list_set(mar_n(), at >= 0 ? at : c16, marvfo_row); lst_small = 1; mar_sel = lst_i;
+		marvfo_draw(); return;
+	}
+	if (k == K_5) {		// a favourite, or not
+		int b = (mar_code(mar_sel) & 0xFFF) % 100;
+		if (b >= 1 && b <= 88) { xplus()[XP_MARFAV + (b >> 3)] ^= (uint8_t)(1u << (b & 7)); xplus_later(); }
+		marvfo_draw(); return;
+	}
+	if (k == K_9) {		// scan the favourites, channel 16 watched
+		int any = 0; for (int i = 0; i < mar_n(); i++) any |= mar_fav(mar_code(i));
+		if (!any) { toast("No favourites: 5 marks one"); return; }
+		if (mar_b_mode != 0 && mar_b_mode != 4) mar_b_mode = 0;
+		marvfo_apply(); mar_scan = 1; mar_scan_ms = 300; toast("Favourites scan, CH 16 watched");
+		return;
+	}
 	if (k == K_OK) marvfo_apply();
 }

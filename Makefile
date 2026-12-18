@@ -155,6 +155,7 @@ test: sim
 	sh tests/msgalert_test.sh
 	sh tests/dmrplus_test.sh
 	sh tests/dscapp_test.sh
+	sh tests/marine_test.sh
 	sh tests/nmeaout_test.sh
 	sh tests/aprsfreq_test.sh
 	gcc -O2 -w -DYSFTX_TEST -Isrc -o build/wiresx_test tests/wiresx_test.c src/ysf_gps.c src/ysftx.c src/ambe.c src/golay_soft.c src/conceal.c src/p25fec.c -lm
