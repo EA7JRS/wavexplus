@@ -125,13 +125,40 @@ def write_inc(path, items):
         f.write("\t\tif (cur < id) lo = mid + 1; else hi = mid - 1;\n")
         f.write("\t}\n\treturn 0;\n}\n")
 
+# EA7JRS 2.0.7: guards for the unattended run (the weekly workflow). --strict: a source that did not answer stops the
+# update (the table would lose that source's rows). --min-keep: the new table against the one in the tree; one that
+# shrinks below that share of it is not written.
+def old_count(inc_path):
+    try:
+        with open(inc_path, encoding="utf-8") as f:
+            for _ in range(4):
+                m = re.match(r"//\s*(\d+)\s", f.readline())
+                if m:
+                    return int(m.group(1))
+    except OSError:
+        pass
+    return 0
+
+def guard(args, failed, new_n):
+    if args.strict and failed:
+        print(f"[ERROR] --strict: no answer from {', '.join(failed)}; table left as it was.", file=sys.stderr)
+        sys.exit(2)
+    old = old_count(args.inc)
+    if args.min_keep > 0 and old and new_n < old * args.min_keep:
+        print(f"[ERROR] the table would shrink from {old} to {new_n} rows (--min-keep {args.min_keep}); left as it was.", file=sys.stderr)
+        sys.exit(3)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--inc", default="src/echolink_db.inc")
     ap.add_argument("--out-dir", default="data")
     ap.add_argument("--csv", action="append", default=[], help="Optional local EchoLink CSV(s)")
     ap.add_argument("--offline", action="store_true")
+    ap.add_argument("--strict", action="store_true", help="Stop if any live source fails")
+    ap.add_argument("--min-keep", type=float, default=0.0, help="Refuse a table below this share of the old one's rows (0.9)")
     args = ap.parse_args()
+    failed = []
 
     merged = {}
     for nid, nm, desc in SEED_CONFS:
@@ -145,6 +172,7 @@ def main():
             print(f"[OK] EchoLink live conferences: {len(rows)} rows")
         except Exception as e:
             print(f"[WARN] EchoLink live fetch ({ECHOLINK_CONF_URL}): {e}", file=sys.stderr)
+            failed.append("EchoLink")
 
     for path in args.csv:
         rows = load_csv(path)
@@ -153,6 +181,7 @@ def main():
         print(f"[OK] EchoLink CSV ({path}): {len(rows)} rows")
 
     items = [merged[k] for k in sorted(merged.keys())]
+    guard(args, failed, len(items))
     write_inc(args.inc, items)
     os.makedirs(args.out_dir, exist_ok=True)
     csv_out = os.path.join(args.out_dir, "wavex_echolink_conferences.csv")

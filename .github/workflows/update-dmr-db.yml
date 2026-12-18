@@ -1,6 +1,9 @@
 # Copyright (C) 2026 Manuel - EA7JRS
 name: Update DMR Talkgroups Database
 
+# EA7JRS 2.0.7: the weekly update no longer goes straight to main. A source that does not answer or a table that
+# shrinks stops it; the firmware is built and tested with the new table (it must fit the flash); what passes is
+# offered as a pull request from the branch db/dmr-talkgroups.
 on:
   schedule:
     - cron: '0 4 * * 1'   # Every Monday at 04:00 UTC
@@ -8,29 +11,64 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   update-tgs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Fetch live APIs (BrandMeister, ADN, TGIF, FreeSTAR, DMR-MARC)
-        run: python3 tools/update_dmr_db.py --inc src/tgs_db.inc --out-dir data
+        run: python3 tools/update_dmr_db.py --inc src/tgs_db.inc --out-dir data --strict --min-keep 0.9
       - name: Verify generated Flash table
         run: |
           gcc -O2 -Wall -Wextra -Werror -o /tmp/tgs_test tests/tgs_test.c
           /tmp/tgs_test
-      - name: Commit updated database if changed
+      - name: Anything new?
+        id: diff
+        run: |
+          git add src/tgs_db.inc data/wavex_talkgroups_unified.csv data/wavex_talkgroups_spain_ea.csv
+          if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; echo "No Talkgroup changes."; else echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Install build dependencies
+        if: steps.diff.outputs.changed == 'yes'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git curl xz-utils m4 bison autoconf automake libtool python3 openssl
+      - name: Cache C-SKY toolchain
+        if: steps.diff.outputs.changed == 'yes'
+        id: cache-tc
+        uses: actions/cache@v4
+        with:
+          path: ~/tc/csky-elf
+          key: csky-elf-toolchain-v1
+      - name: Build C-SKY toolchain if not cached
+        if: steps.diff.outputs.changed == 'yes' && steps.cache-tc.outputs.cache-hit != 'true'
+        run: J=$(nproc) CFLAGS="-O2 -std=gnu17" bash tools/build-csky-toolchain.sh
+      # the firmware with the new table: it must fit the flash (the link fails if not), pass the tests and leave the stack its room
+      - name: Build and test the firmware with the new table
+        if: steps.diff.outputs.changed == 'yes'
+        run: |
+          make TC="$HOME/tc/csky-elf/bin/csky-elf-"
+          PATH="$HOME/tc/csky-elf/bin:$PATH" sh tools/stack_depth.sh
+          make test
+          ls -l build/wavex-dm32.bin
+      - name: Offer it as a pull request
+        if: steps.diff.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/tgs_db.inc data/wavex_talkgroups_unified.csv data/wavex_talkgroups_spain_ea.csv
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(dmr): update Talkgroups DB (BM/ADN/TGIF/FreeSTAR/DMR-MARC)"
-            git push
+          git checkout -B db/dmr-talkgroups
+          git commit -m "chore(dmr): update Talkgroups DB (BM/ADN/TGIF/FreeSTAR/DMR-MARC)"
+          git push --force origin db/dmr-talkgroups
+          SIZE=$(stat -c %s build/wavex-dm32.bin)
+          if [ -z "$(gh pr list --head db/dmr-talkgroups --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head db/dmr-talkgroups --title "chore(dmr): update Talkgroups DB (BM/ADN/TGIF/FreeSTAR/DMR-MARC)" \
+              --body "Weekly update of the Talkgroup table. Every source answered; the firmware builds with it ($SIZE of 901120 bytes) and \`make test\` passes. Merging it starts the build of main."
           else
-            echo "No Talkgroup changes."
+            echo "The pull request of db/dmr-talkgroups is already open: updated."
           fi

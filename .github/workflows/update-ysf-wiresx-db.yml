@@ -1,6 +1,9 @@
 # Copyright (C) 2026 Manuel - EA7JRS
 name: Update YSF & WIRES-X Rooms Database
 
+# EA7JRS 2.0.7: the weekly update no longer goes straight to main. A source that does not answer or a table that
+# shrinks stops it; the firmware is built and tested with the new table (it must fit the flash); what passes is
+# offered as a pull request from the branch db/ysf-wiresx.
 on:
   schedule:
     - cron: '30 4 * * 1'   # Every Monday at 04:30 UTC
@@ -8,29 +11,64 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   update-ysf-wiresx:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Fetch Pi-Star YSF Reflectors & Yaesu WIRES-X Active IDs
-        run: python3 tools/update_ysf_wiresx_db.py --inc src/ysf_wiresx_db.inc --out-dir data
+        run: python3 tools/update_ysf_wiresx_db.py --inc src/ysf_wiresx_db.inc --out-dir data --strict --min-keep 0.9
       - name: Verify generated Flash table
         run: |
           gcc -O2 -Wall -Wextra -Werror -o /tmp/ysf_db_test tests/ysf_db_test.c
           /tmp/ysf_db_test
-      - name: Commit updated database if changed
+      - name: Anything new?
+        id: diff
+        run: |
+          git add src/ysf_wiresx_db.inc data/wavex_ysf_reflectors.csv data/wavex_wiresx_rooms.csv data/wavex_ysf_wiresx_unified.csv
+          if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; echo "No YSF / WIRES-X changes."; else echo "changed=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Install build dependencies
+        if: steps.diff.outputs.changed == 'yes'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git curl xz-utils m4 bison autoconf automake libtool python3 openssl
+      - name: Cache C-SKY toolchain
+        if: steps.diff.outputs.changed == 'yes'
+        id: cache-tc
+        uses: actions/cache@v4
+        with:
+          path: ~/tc/csky-elf
+          key: csky-elf-toolchain-v1
+      - name: Build C-SKY toolchain if not cached
+        if: steps.diff.outputs.changed == 'yes' && steps.cache-tc.outputs.cache-hit != 'true'
+        run: J=$(nproc) CFLAGS="-O2 -std=gnu17" bash tools/build-csky-toolchain.sh
+      # the firmware with the new table: it must fit the flash (the link fails if not), pass the tests and leave the stack its room
+      - name: Build and test the firmware with the new table
+        if: steps.diff.outputs.changed == 'yes'
+        run: |
+          make TC="$HOME/tc/csky-elf/bin/csky-elf-"
+          PATH="$HOME/tc/csky-elf/bin:$PATH" sh tools/stack_depth.sh
+          make test
+          ls -l build/wavex-dm32.bin
+      - name: Offer it as a pull request
+        if: steps.diff.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/ysf_wiresx_db.inc data/wavex_ysf_reflectors.csv data/wavex_wiresx_rooms.csv data/wavex_ysf_wiresx_unified.csv
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(ysf): update YSF Reflectors & WIRES-X Active IDs"
-            git push
+          git checkout -B db/ysf-wiresx
+          git commit -m "chore(ysf): update YSF Reflectors & WIRES-X Active IDs"
+          git push --force origin db/ysf-wiresx
+          SIZE=$(stat -c %s build/wavex-dm32.bin)
+          if [ -z "$(gh pr list --head db/ysf-wiresx --state open --json number --jq '.[].number')" ]; then
+            gh pr create --base main --head db/ysf-wiresx --title "chore(ysf): update YSF Reflectors & WIRES-X Active IDs" \
+              --body "Weekly update of the YSF / WIRES-X table. Every source answered; the firmware builds with it ($SIZE of 901120 bytes) and \`make test\` passes. Merging it starts the build of main."
           else
-            echo "No YSF/WIRES-X changes."
+            echo "The pull request of db/ysf-wiresx is already open: updated."
           fi
