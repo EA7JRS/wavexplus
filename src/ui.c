@@ -602,7 +602,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_TRUNK:
 		if (restoring) { settings[i].v = 0; break; }	// never on by itself at power-on: the channel decides
 		{
-			uint32_t tg = rv.mode == 2 ? radio_p25_tg() : (rv.mode == 3 || rv.mode == 4) ? (saved.nxdn_tg ? saved.nxdn_tg : 1) : rv.tg;
+			uint32_t tg = rv.mode == 2 ? radio_p25_tg() : (rv.mode == 3 || rv.mode == 4) ? radio_nxdn_tg() : rv.tg;
 			radio_trunk_filter(v == 2 ? (uint16_t)tg : 0);
 			if (!radio_trunk(v > 0)) { settings[i].v = 0; toast("Trunking: tune a DMR, NXDN or P25 control channel"); }
 			else toast(v ? "Trunking: following calls from this control channel" : "Trunking off");
@@ -1285,7 +1285,8 @@ static void home_side_b(void)
 		if (dstar.text[0]) put_s(t, dstar.text); else if (dstar.ur[0]) { p = put_s(t, "UR "); put_s(p, dstar.ur); } else { p = put_s(t, "My call "); put_s(p, saved.call[0] ? saved.call : "not set"); }
 		SB_FIT(&f_small, 14, B_Y + 46, t, rv.rx ? C_TEXT : C_DIM);
 	} else if (sm == 3 || sm == 4) {	// NXDN: the caller from the VCALL
-		p = put_s(t, rv.rx ? "NXDN CALL   RAN " : "NXDN   RAN "); put_u(p, nxdn.ran, 1, ' ');
+		p = put_s(t, rv.rx ? "NXDN CALL   RAN " : "NXDN   RAN "); p = put_u(p, rv.rx ? nxdn.ran : (uint32_t)radio_nxdn_ran(), 1, ' ');	// (EA7JRS: idle: the RAN this channel sends)
+		if (rv.rx && nxdn_ran_only && nxdn.ran != nxdn_ran_only) put_s(p, " (not ours)");	// (EA7JRS: shown, not played)
 		SB_FIT(&f_small, 14, B_Y + 6, t, rv.rx ? C_GREEN : C_DIM);
 		if (nxdn.ids) { p = put_s(t, nxdn.group ? "TG " : "To "); if (nxdn.group) put_tg(p, TGN_NXDN, nxdn.dst); else put_u(p, nxdn.dst, 1, ' '); }
 		else put_s(t, rv.rx ? "Voice" : "Listening");
@@ -4669,7 +4670,7 @@ void ui_clean_start(void)	// a personal build kept clean (radio.c): the VFO's of
 #endif
 // ARS, the automatic repeater shift: the usual repeater split of a VFO frequency, as an index of the Offset row's
 // values (0: none), by the band plan of the region. Region 1 (the IARU plan): 2 m outputs 145.600-145.7875 MHz,
-// -600 kHz; 70 cm outputs 438.650-439.425 MHz, -7.6 MHz, and 430.025-430.375 MHz, +1.6 MHz (where a country uses
+// -600 kHz; 70 cm outputs 438.650-439.425 MHz, -7.6 MHz, 434.600-434.9875 MHz, -1.6 MHz, and 430.025-430.375 MHz, +1.6 MHz (where a country uses
 // them). Region 2, the US plan: 145.1-145.5 and 146.61-147.0 MHz -600 kHz, 147.0-147.4 MHz +600 kHz, 442-445 MHz
 // +5 MHz, 447-450 MHz -5 MHz. Region 3: only the 2 m splits it shares with the US plan (146.61-147.4 MHz, as in
 // Australia and New Zealand); its 70 cm splits differ from country to country.
@@ -4679,6 +4680,7 @@ static int auto_offs(int region, uint32_t hz)
 		if (hz >= 145600000 && hz < 145800000) return 2;	// -600k
 		if (hz >= 438650000 && hz < 439437500) return 6;	// -7.6M
 		if (hz >= 430025000 && hz < 430387500) return 7;	// +1.6M
+		if (hz >= 434600000 && hz < 434993750) return 8;	// -1.6M (EA7JRS 2.0.7: the Region 1 standard pair, inputs 433.000-433.375)
 		return 0;
 	}
 	if (hz >= 146610000 && hz < 147000000) return 2;	// -600k

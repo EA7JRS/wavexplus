@@ -615,6 +615,15 @@ static void tune_to(uint32_t hz, int wide, uint16_t tone)
 // 1.4 (GitHub uv32 #115): the air band (108-136 MHz) is AM only, the radio hears it as AM in any mode: no digital
 // decoder runs there (a VFO left on NXDN and typed to 111.1111 showed NXDN calls and popped on the noise)
 static int force_fm, fm_was_dual;	// EA7JRS: an app that decodes from the FM audio is open (SSTV, SSDV, Distress beacons)
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): an NXDN channel's own talk group and RAN (its talk group and colour
+// code fields, as a DMR channel's): a channel a talk group, as NXDN radios are programmed. The talk group, 1-65535,
+// else the radio's (Contacts); the RAN, 1-63, sent and the only one played, else the radio's sent and any played.
+// The VFO: the radio's
+static int digital_now(void);
+static const chan_t *nx_ch(void) { const chan_t *c = vfo ? 0 : zone_chan(zone, idx); return c && (c->digital == 2 || c->digital == 4) ? c : 0; }
+static int nx_ran_of(const chan_t *c) { return c->cc >= 1 && c->cc <= 63 ? c->cc : 0; }
+uint16_t radio_nxdn_tg(void) { const chan_t *c = nx_ch(); return (uint16_t)(c && c->tg >= 1 && c->tg <= 65535 ? c->tg : saved.nxdn_tg ? saved.nxdn_tg : 1); }
+int radio_nxdn_ran(void) { const chan_t *c = nx_ch(); int r = c ? nx_ran_of(c) : 0; return r ? r : saved.nxdn_ran ? saved.nxdn_ran : 1; }
 static int digital_now(void)	// 1 DMR, 2 NXDN, 3 P25, 4 NXDN 9600
 {
 	if (force_fm) return 0;		// (EA7JRS: the channel's digital mode waits; it took the receiver and the audio)
@@ -1002,7 +1011,7 @@ static void tune(void)
 		voice_init();
 		tap_mode = digital_now() == 7 ? 8 : digital_now() == 8 ? 9 : digital_now();	// (tap 7 is WaveX TEXT)
 		if (tap_mode == 3) p25_start(); else if (tap_mode == 6) ysf_start();
-		else if (tap_mode == 8) m17_start(); else if (tap_mode == 9) dstar_start(); else nxdn_start_rate(tap_mode == 4);
+		else if (tap_mode == 8) m17_start(); else if (tap_mode == 9) dstar_start(); else { nxdn_start_rate(tap_mode == 4); nxdn_ran_only = (uint8_t)(nx_ch() ? nx_ran_of(nx_ch()) : 0); }
 		rf.hz = hz;
 		view();
 		return;
@@ -1423,10 +1432,12 @@ int radio_ptt(int down)
 		return 1;
 	}
 	if (digital_now() == 2 || digital_now() == 4) {	// NXDN: AMBE+2 voice, the physical layer
+		// EA7JRS: no transmission with an ID that isn't yours (it went out as unit 1 with none set)
+		if (!saved.nxdn_id) { why = "Set your NXDN ID\n(Contacts)"; return 0; }
 		if (!codec_ready()) { why = "No voice codec installed"; return 0; }
 		voice_stop();
-		nxdntx_cfg_t c = { saved.nxdn_id ? saved.nxdn_id : 1, gw_once && gw_tg ? (uint16_t)gw_tg : saved.nxdn_tg ? saved.nxdn_tg : 1, 1,
-				   saved.nxdn_ran ? saved.nxdn_ran : 1, (uint8_t)(digital_now() == 4) };
+		nxdntx_cfg_t c = { saved.nxdn_id, gw_once && gw_tg ? (uint16_t)gw_tg : radio_nxdn_tg(), 1,
+				   (uint8_t)radio_nxdn_ran(), (uint8_t)(digital_now() == 4) };
 		gw_once = 0;
 		nxdntx_start(&c);
 		if (!phy_tx_begin(hz, power_now(), digital_now() == 4 ? 2400 : 1050, 0x5F, nxdntx_chunk, nxdntx_pcm)) {

@@ -1,4 +1,4 @@
-# Tabla de Frecuencias TX/RX y Modos Disponibles — Baofeng DM-32UV (WAVE-X+ 2.0.6)
+# Tabla de Frecuencias TX/RX y Modos Disponibles — Baofeng DM-32UV (WAVE-X+ 2.0.7)
 
 ## 1. Cobertura de Frecuencias por Hardware y Política IARU (`src/rf.c`)
 
