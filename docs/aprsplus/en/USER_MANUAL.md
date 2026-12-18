@@ -318,6 +318,10 @@ Notes: SSB is received as USB only (LSB is refused). The radio's transmit limits
 | P25 / NXDN | the talk group is the reflector; 9999 unlinks, 10 parrot |
 | DMR | As G4KLX's DMRGateway (Pi-Star) takes them. **BrandMeister / TGIF**: *Unlink TGs* (private call 4000), *TG status* (5000), *Parrot* (9990). **DMR+**: type 4001-4999, OK links; *DMR+ status*, *DMR+ unlink*; *Gateway prefix* (DMRGateway's PCRewrite: 8 sends 84370). Talk on **TG9, TS2**. **XLX** (DMRGateway's [XLX Network], Base 64000): *XLX reflector* (type 950: a private call to 68950), then *XLX module* (A-Z: 64001-64026), *XLX status* (65000, a voice prompt), *XLX unlink* (64000). Talk on **TG 6**, on the XLX slot of the gateway (TS1 in its .ini; a simplex hotspot works on TS2) |
 
+**NXDN (2.0.7).** Without its own NXDN ID (Contacts) the radio does not transmit on NXDN: "Set your NXDN ID (Contacts)". Each NXDN channel has its talk group (Talk group, 1-65535; 0: the radio's) and its **RAN** (the row that is Color code on DMR; 1-63): the one sent and the only one that opens the speaker; a call with another RAN is shown "(not ours)" and stays silent. RAN 0 ("Radio's"): the radio's is sent and any is heard. On the VFO, the radio's talk group and RAN.
+
+**70 cm, Region 1 (2.0.7).** With ARS the VFO puts -1.6 MHz on the repeater outputs 434.600-434.9875 (besides -7.6 MHz on 438.650-439.425 and +1.6 MHz on 430.025-430.375); a -2 MHz repeater: Offset > Custom. On 432.500-433.600 and 434.000-435.000 the band plan has 12 kHz channels: with Width: Wide the radio does not send FM there ("Band plan: FM wide (25 kHz): the plan says 12 kHz"); with Width: Narrow it does. The same as on 2 m.
+
 ## 12. Distress beacons (406 MHz)
 
 <img src="../img/b406_list.png" width="200" alt="406 MHz beacons"> <img src="../img/b406_card.png" width="200" alt="A beacon's card">

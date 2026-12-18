@@ -320,6 +320,10 @@ Notas: la BLU solo se recibe en USB (LSB se rechaza). Los límites de emisión d
 | P25 / NXDN | el grupo de conversación es el reflector; 9999 desenlaza, 10 loro |
 | DMR | Como lo espera DMRGateway de G4KLX (Pi-Star). **BrandMeister / TGIF**: *Unlink TGs* (llamada privada a 4000), *TG status* (5000), *Parrot* (9990). **DMR+**: escribe 4001-4999, OK enlaza; *DMR+ status*, *DMR+ unlink*; *Gateway prefix* (el PCRewrite de DMRGateway: 8 envía 84370). Se habla en **TG9, TS2**. **XLX** (el [XLX Network] de DMRGateway, Base 64000): *XLX reflector* (escribe 950: llamada privada a 68950), luego *XLX module* (A-Z: 64001-64026), *XLX status* (65000, un mensaje de voz), *XLX unlink* (64000). Se habla en **TG 6**, en el slot XLX de la pasarela (TS1 en su .ini; un hotspot símplex trabaja en TS2) |
 
+**NXDN (2.0.7).** Sin el ID propio de NXDN (*Contacts*) la radio no emite en NXDN: «Set your NXDN ID (Contacts)». Cada canal NXDN lleva su grupo (*Talk group*, 1 a 65535; 0: el de la radio) y su **RAN** (la fila que en DMR es *Color code*; 1 a 63): es el que se emite y el único que abre el altavoz; una llamada con otro RAN se muestra «(not ours)» y no suena. Con RAN 0 («Radio's») se emite el de la radio y se oye cualquiera. En el VFO, el grupo y el RAN de la radio.
+
+**70 cm, Región 1 (2.0.7).** Con *ARS* el VFO pone −1,6 MHz en las salidas de repetidor de 434,600–434,9875 (además de −7,6 MHz en 438,650–439,425 y +1,6 MHz en 430,025–430,375); un repetidor de −2 MHz, con *Offset > Custom*. En 432,500–433,600 y 434,000–435,000 el plan de bandas da canales de 12 kHz: con *Width: Wide* la radio no emite FM ahí («Band plan: FM wide (25 kHz): the plan says 12 kHz»); con *Width: Narrow*, sí. Lo mismo que en 2 m.
+
 ## 12. Radiobalizas de 406 MHz
 
 <img src="../img/b406_list.png" width="200" alt="Radiobalizas de 406 MHz"> <img src="../img/b406_card.png" width="200" alt="Ficha de una baliza">
