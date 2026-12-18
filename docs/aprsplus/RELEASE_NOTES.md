@@ -1,10 +1,16 @@
-# WAVE-X+ 2.0.4 · release notes · notas de la versión
+# WAVE-X+ 2.0.5 · release notes · notas de la versión
 
 *WaveX 1.6 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.4.bin`, `wavexplus-dm32-2.0.4-baofeng.bin` and the installer `wavexplus-dm32-2.0.4-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin` and the installer `wavexplus-dm32-2.0.5-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.5
+
+- **Fix: the FM radio's presets.** The FM app's 10 presets were kept in the same bytes as several Settings rows (Roger level to AIS alarm: SSB step, KISS, NMEA...) and as Marine DSC's Auto channel: saving a preset could change those settings, and at power-on the settings wrote over the presets. They are now kept in the firmware's own record. **Saved FM presets are lost once** on updating (they were not reliable); settings are kept. If one of those settings was left changed, check it once.
+- **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM compartían bytes con varias filas de Ajustes (de Roger level a AIS alarm) y con el canal Auto de DSC. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar; los ajustes se conservan.
+- Nothing else changed from 2.0.4, listed below · Sin más cambios respecto a la 2.0.4, que sigue abajo. Checked on the PC, not on a radio · Comprobada en el PC, no en una radio.
 
 ## English
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Modifications Copyright (C) 2026 Manuel - EA7JRS
-// WaveX DM-32: FM radio presets. 10 slots in FMP_BYTES bytes (1.5: saved.x[166..177]): 9 bits each, the frequency in
+// WaveX DM-32: FM radio presets. 10 slots in FMP_BYTES bytes (xplus.h XP_FMP; they were at saved.x[166..177], over Settings rows): 9 bits each, the frequency in
 // 100 kHz less 649 (650..1080 is 1..431), 0 empty. Kept packed: slot n is empty from the first empty one on, so a list
 // is just 0..count-1.
 #pragma once

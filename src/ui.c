@@ -2568,10 +2568,10 @@ static void fm_draw_part(int full)
 	}
 	if (fm_list) {	// the presets, two columns of five
 		if (full) gfx_round(CARD_X, 54, CARD_W, 190, 14, C_CARD, C_BG);
-		int n = fmp_count(saved.x + 166);
+		int n = fmp_count(xplus() + XP_FMP);
 		if (!n) gfx_text_c(&f_small, SAFE_W / 2, 138, "No presets: # saves one", C_DIM, C_CARD);
 		for (int i = 0; i < n; i++) {
-			int f = fmp_get(saved.x + 166, i);
+			int f = fmp_get(xplus() + XP_FMP, i);
 			p = put_u(t, (uint32_t)(i + 1), 1, ' '); p = put_s(p, "  "); p = put_u(p, (uint32_t)f / 10, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)f % 10, 1, '0'); *p = 0;
 			gfx_text(&f_small, CARD_X + 14 + i / 5 * 110, 66 + i % 5 * 30, t, i == fm_sel ? C_ORANGE : (uint32_t)f * 100 == fm_khz ? C_GREEN : C_TEXT, C_CARD);
 		}
@@ -4122,13 +4122,13 @@ static void app_key(int k)
 		}
 		if (fm_n && k == K_STAR) { fm_n--; fm_draw_part(0); return; }	// *: delete a digit
 		if (fm_list) {	// the presets: Up/Down pick, OK or a digit tunes, * deletes, Back closes
-			int n = fmp_count(saved.x + 166);
+			int n = fmp_count(xplus() + XP_FMP);
 			if (k >= K_1 && k <= K_9 + 0 && k - K_1 < n) fm_sel = k - K_1, k = K_OK;
 			if (k == K_0 && n == FMP_N) fm_sel = 9, k = K_OK;
 			if (k == K_UP || k == K_DOWN) { if (n) fm_sel = (fm_sel + (k == K_UP ? n - 1 : 1)) % n; }
-			else if (k == K_STAR && n) { fmp_del(saved.x + 166, fm_sel); if (fm_sel && fm_sel >= n - 1) fm_sel--; settings_dirty(); }
+			else if (k == K_STAR && n) { fmp_del(xplus() + XP_FMP, fm_sel); if (fm_sel && fm_sel >= n - 1) fm_sel--; xplus_later(); }
 			else if (k == K_OK && n) {
-				fm_khz = (uint32_t)fmp_get(saved.x + 166, fm_sel) * 100; fm_list = 0;
+				fm_khz = (uint32_t)fmp_get(xplus() + XP_FMP, fm_sel) * 100; fm_list = 0;
 				if (!fm_on) fm_toggle(); else bcast_tune(fm_khz);
 				saved.fm_khz = fm_khz; settings_dirty(); fm_draw_part(1); return;
 			}
@@ -4136,8 +4136,8 @@ static void app_key(int k)
 		}
 		if (k == K_STAR) { fm_list = 1; fm_sel = 0; fm_draw_part(1); return; }
 		if (k == K_HASH) {
-			int r = fmp_add(saved.x + 166, fm_khz);
-			if (r > 0) settings_dirty();
+			int r = fmp_add(xplus() + XP_FMP, fm_khz);
+			if (r > 0) xplus_later();	// (EA7JRS: in the fork's own record; saved.x[166..177] are Settings rows)
 			toast(r > 0 ? "Saved as a preset" : r < 0 ? "Already a preset" : "Presets full (10)");
 			return;
 		}

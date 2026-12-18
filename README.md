@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.4)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.5)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,24 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.4-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.4-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.5-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.5-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.4-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.5-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.4-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.5
+
+- **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM se guardaban en los mismos bytes que varias filas de Ajustes (de *Roger level* a *AIS alarm*: paso de SSB, KISS, NMEA...) y que el canal *Auto* de DSC: guardar una memoria podía cambiar esos ajustes, y al encender los ajustes pisaban las memorias. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar (no eran fiables); los ajustes se conservan. Si alguno de esos ajustes quedó cambiado, revísalo una vez.
+- Sin más cambios respecto a la 2.0.4. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.4
 
@@ -133,7 +138,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.4"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.5"
 ```
 
 ---

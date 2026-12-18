@@ -88,5 +88,16 @@ int main(void)
 	RESTART();
 	check("flush: written at once (power off)", xplus()[XP_SIDE] == 3);
 	printf(fails ? "xplus_test: %d of %d failed\n" : "xplus_test: all %d passed\n", fails ? fails : n, n);
+	// EA7JRS: the 70-byte record ("LPSA", 2.0.4) taken over into the 82 (the FM radio presets, empty to start)
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NA]; uint32_t sum; } oa = { 0x4153504Cu, 7, { 0 }, 0 };
+	oa.b[XP_LANG] = 1; oa.b[XP_NB] = 1; h = 2166136261u ^ 7; for (int i = 0; i < XP_NA; i++) h = (h ^ oa.b[i]) * 16777619u; oa.sum = h;
+	memcpy(mem[0], &oa, sizeof oa);
+	RESTART();
+	{ int z = 1; for (int i = XP_FMP; i < XP_N; i++) z &= xplus()[i] == 0;
+	  check("the 70-byte record taken over, no FM presets", xplus()[XP_LANG] == 1 && xplus()[XP_NB] == 1 && z); }
+	xplus()[XP_FMP] = 0x6A; xplus()[XP_N - 1] = 0x15; xplus_save();
+	RESTART();
+	check("  and the presets saved and read back", xplus()[XP_FMP] == 0x6A && xplus()[XP_N - 1] == 0x15 && xplus()[XP_NB] == 1);
 	return fails != 0;
 }
