@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.7 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.0.8 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.0.7 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.8 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -344,5 +344,16 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas).
 | RAN por canal | editor de canales, *RAN* | El RAN de un canal NXDN (1 a 63): se emite y es el único que suena; 0: el de la radio y se oye cualquiera |
 | Desplazamiento automático en 70 cm | VFO, 434,600–434,9875 | Pone −1,6 MHz (Región 1) |
 | Ancho por segmento en 70 cm | PTT en FM | La FM ancha no se emite donde el plan da 12 kHz (432,500–433,600 y 434,000–435,000) |
+
+Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
+
+## 13. Novedades de la 2.0.8
+
+| Función | Dónde | Qué hace |
+|---|---|---|
+| Tono lateral CW | *Settings > Channel > CW sidetone* | El manipulador en el altavoz mientras se emite: Off, Low, Mid, High; la nota de *CW pitch* |
+| Práctica CW | *Settings > Channel > CW practice* | El PTT y las palas solo suenan; no se emite |
+| Primer elemento entero | Modo CW | El tiempo de arranque del transmisor ya no se le quita al primer punto o raya |
+| Las dos palas a la vez | Manipulador yámbico | P1 + P2 o SK1 + SK2 apretadas juntas se leen las dos |
 
 Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).

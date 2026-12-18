@@ -1,10 +1,28 @@
-# WAVE-X+ 2.0.7 · release notes · notas de la versión
+# WAVE-X+ 2.0.8 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.7.bin`, `wavexplus-dm32-2.0.7-baofeng.bin` and the installer `wavexplus-dm32-2.0.7-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.8.bin`, `wavexplus-dm32-2.0.8-baofeng.bin` and the installer `wavexplus-dm32-2.0.8-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.8
+
+**English**
+
+- **CW: what the first test on a radio asked for (ZP5DXS):** a **sidetone** (Settings > Channel > CW sidetone: Off, Low, Mid, High; Off to start): the key in the speaker while sending, at the CW pitch row's note (600, 700 or 800 Hz), 4 ms edges; **CW practice**: PTT and the paddles only sound the tone, no carrier, on any frequency; **the first element goes out whole**: the transmitter takes a while to come up and that time came off the first dit or dash; with the keyer the element now starts once the carrier is up, with PTT as a straight key the carrier is let go that much later; **both paddles at once**: the key scan gave one key, so a squeeze was read as one paddle; now both are read (P1 + P2 or SK1 + SK2).
+- The rest as in 2.0.7. Checked on the PC (tests and simulator), not on a radio: whether the speaker sounds while the radio transmits, and whether P1 and P2 read well together (they share a keypad column), only a radio can tell.
+
+**Español**
+
+- **CW: lo pedido en la primera prueba en radio (ZP5DXS):**
+  - **Tono lateral** (*Settings > Channel > CW sidetone*: Off, Low, Mid, High; viene en Off): el manipulador se oye en el altavoz mientras se emite, con la nota de *CW pitch* (600, 700 u 800 Hz) y flancos de 4 ms. El volumen general es el del mando.
+  - **Práctica sin emitir** (*CW practice*): el PTT y las palas solo hacen sonar el tono; no sale portadora, en ninguna frecuencia.
+  - **El primer elemento sale entero.** Arrancar el transmisor tarda, y ese tiempo se le quitaba al primer punto o raya. Con el manipulador electrónico el elemento empieza a contar cuando la portadora ya está arriba; con el PTT como vertical, la portadora se suelta ese mismo tiempo más tarde.
+  - **Las dos palas a la vez.** La lectura de teclas daba una sola, así que apretar las dos (el «squeeze» de los modos yámbicos) se leía como una. Ahora se leen las dos: P1 + P2 o SK1 + SK2.
+- Lo demás, como en la 2.0.7. Comprobada en el PC (pruebas y simulador), no en una radio: que el altavoz suene mientras la radio emite, y que P1 y P2 se lean bien juntas (comparten columna del teclado), solo se sabrá en la radio.
+
+# WAVE-X+ 2.0.7
 
 ## 2.0.7
 

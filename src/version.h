@@ -2,4 +2,4 @@
 // Modifications Copyright (C) 2026 Manuel - EA7JRS
 #pragma once
 #define WAVEX_VERSION "1.6"		// the WaveX protocol level the PC pages and the cable read (not shown: WAVE-X+ has its own numbering)
-#define WAVEXPLUS_VERSION "2.0.7"	// EA7JRS: WAVE-X+, this fork
+#define WAVEXPLUS_VERSION "2.0.8"	// EA7JRS: WAVE-X+, this fork

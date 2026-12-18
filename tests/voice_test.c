@@ -98,6 +98,28 @@ int main(void)
 		{ uint32_t h = head; voice_beep_level(0); voice_tone(f); check("beeps at Mid (to start): half", q[h & (N - 1)] == 500); }	// EA7JRS (OE1PNN bug 33)
 		{ uint32_t h = head; voice_beep_level(1); voice_tone(f); check("beeps at Low: a quarter", q[h & (N - 1)] == 250); }
 	}
+	{	// EA7JRS 2.0.8: the CW sidetone (voice_side)
+		on(0); head = tail = 0;
+		voice_side(0, 700, 2); check("sidetone: key up and nothing playing: nothing starts", !playing && head == 0);
+		voice_side(1, 700, 2);
+		check("sidetone: key down: 80 ms queued and playing at once", playing && head - tail == 640);
+		check("  it starts from nothing (4 ms up)", q[0] == 0 && rms_out(0, 16) < rms_out(100, 160) / 2);
+		{ int zc = 0; for (int i = 101; i < 501; i++) zc += (q[i - 1] < 0) != (q[i] < 0); check("  700 Hz", zc >= 68 && zc <= 72); }	// 400 samples: 35 cycles
+		check("  Mid: 8128 at the peaks", fabs(rms_out(100, 400) * sqrt(2) - 8128) < 300);
+		drain(10);	// 20 ms on: the queue is topped up, the tone goes on in step
+		{ uint32_t h = head; voice_side(1, 700, 2); check("  kept 80 ms ahead as it plays", head - tail == 640 && head > h);
+		  int mx = 0, j = 0; for (uint32_t i = h - 300; i < h - 2; i++) { int d = q[(i + 1) & (N - 1)] - q[i & (N - 1)]; if (d < 0) d = -d; if (d > mx) mx = d; }
+		  for (uint32_t i = h - 2; i < h + 2; i++) { int d = q[(i + 1) & (N - 1)] - q[i & (N - 1)]; if (d < 0) d = -d; if (d > j) j = d; }
+		  check("  no step where the new part joins", j <= mx); }
+		{ uint32_t t = tail; voice_side(0, 700, 2);
+		  check("sidetone: key up: silent 10 ms later (not 80)", rms_out((int)t + 80, 400) == 0 && rms_out((int)t, 48) > 3000);
+		  check("  fading over 4 ms", rms_out((int)t + 48, 32) > 500 && rms_out((int)t + 48, 32) < rms_out((int)t, 48)); }
+		{ uint32_t t = tail; voice_side(1, 700, 3);
+		  check("sidetone: key down again: heard 6 ms later, High twice Mid", rms_out((int)t + 48, 8) < 2000 && fabs(rms_out((int)t + 100, 400) * sqrt(2) - 16256) < 600); }
+		voice_side(1, 600, 1); voice_side(0, 600, 1); drain(400);
+		check("  the queue never ran dry into a gap", gaps == 1);
+		on(0);
+	}
 	printf("voice_test: %s\n", fails ? "FAILED" : "all passed");
 	return fails != 0;
 }

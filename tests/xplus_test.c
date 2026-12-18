@@ -113,5 +113,15 @@ int main(void)
 	memcpy(mem[0], &o7, sizeof o7);
 	RESTART();
 	check("the 61-byte record taken over", xplus()[XP_LANG] == 2 && xplus()[XP_N7 - 1] == 4 && xplus()[XP_N - 1] == 0);
+	// EA7JRS 2.0.8: the 93-byte record ("LPSC", 2.0.5 to 2.0.7) taken over into the 95 (CW sidetone and practice, off)
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NC]; uint32_t sum; } oc = { 0x4353504Cu, 4, { 0 }, 0 };
+	oc.b[XP_FMP] = 0x6A; oc.b[XP_MARFAV + 2] = 0x01; oc.b[XP_NC - 1] = 0x80; h = 2166136261u ^ 4; for (int i = 0; i < XP_NC; i++) h = (h ^ oc.b[i]) * 16777619u; oc.sum = h;
+	memcpy(mem[0], &oc, sizeof oc);
+	RESTART();
+	check("the 93-byte record taken over: presets and marine favourites kept, CW sidetone and practice off", xplus()[XP_FMP] == 0x6A && xplus()[XP_MARFAV + 2] == 0x01 && xplus()[XP_NC - 1] == 0x80 && xplus()[XP_CWSIDE] == 0 && xplus()[XP_CWPRAC] == 0);
+	xplus()[XP_CWSIDE] = 2; xplus()[XP_CWPRAC] = 1; xplus_save();
+	RESTART();
+	check("  and the two saved and read back", xplus()[XP_CWSIDE] == 2 && xplus()[XP_CWPRAC] == 1 && xplus()[XP_FMP] == 0x6A);
 	return fails != 0;
 }

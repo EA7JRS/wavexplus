@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.7)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.8)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,28 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.7-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.7-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.8-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.8-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.7-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.8-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.7-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.8-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.8
+
+- **CW: lo pedido en la primera prueba en radio (ZP5DXS):**
+  - **Tono lateral** (*Settings > Channel > CW sidetone*: Off, Low, Mid, High; viene en Off): el manipulador se oye en el altavoz mientras se emite, con la nota de *CW pitch* (600, 700 u 800 Hz) y flancos de 4 ms. El volumen general es el del mando.
+  - **Práctica sin emitir** (*CW practice*): el PTT y las palas solo hacen sonar el tono; no sale portadora, en ninguna frecuencia.
+  - **El primer elemento sale entero.** Arrancar el transmisor tarda, y ese tiempo se le quitaba al primer punto o raya. Con el manipulador electrónico el elemento empieza a contar cuando la portadora ya está arriba; con el PTT como vertical, la portadora se suelta ese mismo tiempo más tarde.
+  - **Las dos palas a la vez.** La lectura de teclas daba una sola, así que apretar las dos (el «squeeze» de los modos yámbicos) se leía como una. Ahora se leen las dos: P1 + P2 o SK1 + SK2.
+- Lo demás, como en la 2.0.7. Comprobada en el PC (pruebas y simulador), no en una radio: que el altavoz suene mientras la radio emite, y que P1 y P2 se lean bien juntas (comparten columna del teclado), solo se sabrá en la radio.
 
 ## Novedades de la 2.0.7
 
@@ -169,7 +178,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.7"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.8"
 ```
 
 ---

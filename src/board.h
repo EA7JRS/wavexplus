@@ -28,6 +28,7 @@ uint32_t board_ticks(void);	// 84 MHz free-running count (84 per microsecond)
 extern uint32_t board_sys_mhz, board_uart_div;	// 1.1.1: the clock found at start-up and the cable's divisor
 #define TICK_MS 84000u		// board_ticks per millisecond
 void dbg_puts(const char *s);
+int keys_pads(void);		// EA7JRS: the CW paddles held at the last scan, both at once: bit 0 P1, 1 P2, 2 SK1, 3 SK2
 int keys_scan(void);		// the key held now (K_*), K_NONE if none
 int battery_mv(void);		// pack voltage from the ADC
 int adc_poll(int ch);		// 1.5: a channel of the ADC without waiting (VOX: channel 1, the mic level), -1 not ready

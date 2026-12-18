@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.7 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.0.8 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.0.7 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.8 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -344,5 +344,16 @@ Everything in this table is checked on the PC only (tests).
 | A RAN a channel | channel editor, RAN | An NXDN channel's RAN (1-63): sent, and the only one played; 0: the radio's, any played |
 | Automatic repeater shift on 70 cm | VFO, 434.600-434.9875 | Puts -1.6 MHz (Region 1) |
 | Segment width on 70 cm | PTT on FM | Wide FM is not sent where the plan says 12 kHz (432.500-433.600 and 434.000-435.000) |
+
+Everything in this table is checked on the PC only (tests and simulator).
+
+## 13. New in 2.0.8
+
+| Function | Where | What it does |
+|---|---|---|
+| CW sidetone | Settings > Channel > CW sidetone | The key in the speaker while sending: Off, Low, Mid, High; the CW pitch row's note |
+| CW practice | Settings > Channel > CW practice | PTT and the paddles only sound; nothing is sent |
+| The first element whole | Mode CW | The transmitter's start-up time no longer comes off the first dit or dash |
+| Both paddles at once | Iambic keyer | P1 + P2 or SK1 + SK2 held together are both read |
 
 Everything in this table is checked on the PC only (tests and simulator).

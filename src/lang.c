@@ -44,6 +44,8 @@ static const tr_ent_t TR_TBL[] = {
 	{{ "CW speed",            "Velocidad CW",        "Velocitat CW",        "Velocidade CW",       "Vitesse CW",         "Velocità CW",        "CW-Tempo" }},
 	{{ "CW paddles",          "Palas CW",            "Pales CW",            "Pás CW",              "Palettes CW",        "Palette CW",         "CW-Paddles" }},
 	{{ "CW break-in",         "Retardo CW",          "Retard CW",           "Atraso CW",           "Délai CW",           "Ritardo CW",         "CW-Haltezeit" }},
+	{{ "CW sidetone",         "Tono lateral CW",     "To lateral CW",       "Tom lateral CW",      "Écoute locale CW",   "Tono laterale CW",   "CW-Mithörton" }},
+	{{ "CW practice",         "Práctica CW",         "Pràctica CW",         "Prática CW",          "Exercice CW",        "Esercizio CW",       "CW-Übung" }},
 	{{ "Straight",            "Vertical (PTT)",      "Vertical (PTT)",      "Vertical (PTT)",      "Droit (PTT)",        "Verticale (PTT)",    "Gerade (PTT)" }},
 	{{ "Iambic A",            "Yámbico A",           "Iàmbic A",            "Iâmbico A",           "Iambique A",         "Giambico A",         "Iambisch A" }},
 	{{ "Iambic B",            "Yámbico B",           "Iàmbic B",            "Iâmbico B",           "Iambique B",         "Giambico B",         "Iambisch B" }},

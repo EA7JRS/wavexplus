@@ -130,7 +130,7 @@ const char *rf_tx_why(uint32_t hz)	// (EA7JRS: as rf.c, for the sim)
 	return "TX synthesizer did not lock\nTry again (Radio check counts it)";
 }
 void rf_tx_off(void) { sim_tx = 0; }
-void rf_cw_next(int on) { (void)on; } void rf_cw_key(int down) { (void)down; } int rf_cw_keyed(void) { return 0; }
+void rf_cw_next(int on) { (void)on; } void rf_cw_key(int down) { extern int sim_cwkey; sim_cwkey = down != 0; } int rf_cw_keyed(void) { extern int sim_cwkey; return sim_cwkey; }
 int rf_transmitting(void) { return sim_tx; }
 uint16_t rf_tx_drive(void) { return 0; }
 void c7_init(uint8_t c) {}
@@ -255,7 +255,11 @@ int sim_checks; int dmr_send_check(uint32_t tx_hz, int power, uint32_t dst, int 
 nxdn_state_t nxdn;
 uint8_t nxdn_ran_only;
 void nxdn_start(void) {} void nxdn_samples(const int16_t *x, int n) {} void nxdn_poll(void) {}
-void c7_tap(int on) {} void voice_init(void) {} void voice_stop(void) {}
+// EA7JRS: the CW sidetone and the carrier's key as the tests see them (sim.c "cwrun"): sim_side 0 off, else 1 + down
+int sim_side, sim_side_hz, sim_side_lvl, sim_cwkey, sim_pads;
+int keys_pads(void) { return sim_pads; }
+void voice_side(int down, uint32_t hz, int lvl) { sim_side = 1 + (down != 0); sim_side_hz = (int)hz; sim_side_lvl = lvl; }
+void c7_tap(int on) {} void voice_init(void) {} void voice_stop(void) { sim_side = 0; }
 void rf_dmr(int on, uint32_t hz) {}
 #include "../src/p25.h"
 p25_state_t p25;

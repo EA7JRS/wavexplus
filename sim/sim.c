@@ -360,6 +360,21 @@ int main(int argc, char **argv)
 				continue;
 			}
 			if (!strcmp(t, "bootlogo")) { void boot_logo(void); boot_logo(); continue; }	// EA7JRS: pictures: the start-up screen
+			// EA7JRS: tests of the CW key: "pads:N" the paddles held (bit 0 P1, 1 P2, 2 SK1, 3 SK2); "cwrun:ms" lets that long
+			// pass in 10 ms ticks and prints the carrier's key (or, with no transmitter up, the sidetone's) as runs of
+			// ticks, down then up in turn ("8,8,24," a dit, a gap, a dash); "side" the sidetone: "-" off, else hz and level
+			if (!strncmp(t, "pads:", 5)) { extern int sim_pads; sim_pads = atoi(t + 5); continue; }
+			if (!strcmp(t, "side")) { extern int sim_side, sim_side_hz, sim_side_lvl; if (sim_side) printf("%d/%d|", sim_side_hz, sim_side_lvl); else printf("-|"); continue; }
+			if (!strncmp(t, "cwrun:", 6)) {
+				extern int sim_side, sim_cwkey; int was = 1, run = 0, any = 0;
+				for (int ms = 0; ms < atoi(t + 6); ms += 10) {
+					radio_tick(10); ui_tick(10);
+					int k = rv.tx ? sim_cwkey : sim_side == 2;
+					if (k != was) { if (any || run) printf("%d,", run); any = 1; run = 0; was = k; }
+					run++;
+				}
+				printf("|"); continue;
+			}
 			if (!strncmp(t, "setv:", 5)) { void ui_demo_set(int, int); int i = atoi(t + 5); const char *c = strchr(t, ','); ui_demo_set(i, c ? atoi(c + 1) : 0); for (int ms = 0; ms < 300; ms += 10) { radio_tick(10); ui_tick(10); } continue; }	// EA7JRS: tests: a Settings row set (setv:row,value)
 			if (!strncmp(t, "wxlist:", 7)) {	// EA7JRS: a node's rooms arrived in the WIRES-X tool: "wxlist:n,total[,cut]"
 				extern ysf_wx_list_t *ysf_wx_list; int n = 0, tot = 0, cut = 0; sscanf(t + 7, "%d,%d,%d", &n, &tot, &cut);

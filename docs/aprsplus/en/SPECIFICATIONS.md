@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.7 for the Baofeng DM-32: specifications
+# WAVE-X+ 2.0.8 for the Baofeng DM-32: specifications
 
-*Firmware WAVE-X+ 2.0.7 (derived from WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
+*Firmware WAVE-X+ 2.0.8 (derived from WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
 
 [Español](../es/ESPECIFICACIONES.md) · [Functions](FUNCTIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -21,8 +21,8 @@
 | GPS | ATGM336H GNSS module on the board (GPS, GLONASS, BeiDou, Galileo; QZSS and NavIC as "other"), NMEA 0183 |
 | Programming cable | UART0, 115200 8N1 (K1 plug) |
 | Program flash | 0xDC000 = 901 120 bytes for the firmware |
-| Firmware size | 898 528 bytes of the 901 120 available: about 3 KB free |
-| RAM for the stack | 5 596 bytes free; deepest call chain plus deepest interrupt 3 980 bytes; margin 1 616 bytes (`tools/stack_depth.sh`) |
+| Firmware size | 899 448 bytes of the 901 120 available: about 1.6 KB free |
+| RAM for the stack | 5 532 bytes free; deepest call chain plus deepest interrupt 3 980 bytes; margin 1 552 bytes (`tools/stack_depth.sh`) |
 
 ## 2. Frequencies and power
 
@@ -264,7 +264,7 @@ Settings rows (91 rows, `NSET <= 91`) are kept in `saved` as WaveX 1.5 keeps the
 | `x[176]` | (About's row: never written) |
 | `x[177]` | bit 0: Marine DSC's Auto channel; bits 4-7: the DMR+ gateway prefix |
 | `x[178..187]` | WaveX 1.5: the SAME county codes (four of 20 bits) |
-| flash `FLASH_XPLUS` / `FLASH_XPLUS2` (0xFBC000 / 0xFBD000) | the fork's own record (`src/xplus.c`), "LPSC" + count, 93 bytes, two sectors used in turn, the newest good one read (the older records, "LPS2" to "LPSB", and the one-sector "PLUS" one are taken over; bytes 70-81: the FM radio's 10 presets; 82-92: the favourite marine channels, a bit a channel): the two MMSIs (LE u32, bytes 0-7), the custom APRS frequency (12-15), Settings rows 91-94 (bytes 8-11): SSB filter, AM filter, FM narrow, RX DSP; rows 95-102 (bytes 16-23): Dual hold, Dual TX, Msg window, Beep level; bytes 24-47: the other side's own Settings rows (mode, squelch, step, SSB step, width, offset, ARS, TX / RX CTCSS and DCS, colour code, slot, talk group, power), its typed offset and talk group, and 0xB2 once set. A swap of sides is saved 3 s after the last one (one write for a run of swaps) |
+| flash `FLASH_XPLUS` / `FLASH_XPLUS2` (0xFBC000 / 0xFBD000) | the fork's own record (`src/xplus.c`), "LPSD" + count, 95 bytes, two sectors used in turn, the newest good one read (the older records, "LPS2" to "LPSB", and the one-sector "PLUS" one are taken over; bytes 70-81: the FM radio's 10 presets; 82-92: the favourite marine channels, a bit a channel): the two MMSIs (LE u32, bytes 0-7), the custom APRS frequency (12-15), Settings rows 91-94 (bytes 8-11): SSB filter, AM filter, FM narrow, RX DSP; rows 95-102 (bytes 16-23): Dual hold, Dual TX, Msg window, Beep level; bytes 24-47: the other side's own Settings rows (mode, squelch, step, SSB step, width, offset, ARS, TX / RX CTCSS and DCS, colour code, slot, talk group, power), its typed offset and talk group, and 0xB2 once set. A swap of sides is saved 3 s after the last one (one write for a run of swaps) |
 | flash `FLASH_INBOX` / `FLASH_INBOX2` (0xFBE000 / 0xFBF000) | MESSAGES > Inbox kept over power-off (`src/inbox.c`): "INX1", count, the 16 entries (kind, date and time, read or not, from, text), FNV-1a sum; two sectors used in turn, written a minute after a change and at power-off |
 | crash log `stack_low` | the least stack ever left over under 256 bytes (0xFFFF none), kept over a restart (`main.c` stack_watch) |
 | flash `FLASH_APRS` | the APRS record: 1.5's layout, `eai` in its spare byte and `eai_code` after the group (a 1.5 record is taken over) |
@@ -277,7 +277,7 @@ make -j2              # build/wavex-dm32.bin
 make sim              # build/sim, the radio on the PC
 sh wasm/build.sh      # the simulator for the web page
 make test             # every test (about 15 minutes)
-python3 tools/make_flasher.py "WAVE-X+ 2.0.7"   # the web installer
+python3 tools/make_flasher.py "WAVE-X+ 2.0.8"   # the web installer
 ```
 
 `tests/` holds one test per function (e.g. `cat_test.c`, `dsc_test.c`, `b406_test.c`, `dvdata_test.c`, `aprs_core_test.c`, `tnc_cd_test.c`). `tools/stack_depth.sh` adds up the deepest call chain from GCC's call graphs.
