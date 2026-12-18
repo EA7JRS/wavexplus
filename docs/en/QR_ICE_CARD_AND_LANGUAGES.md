@@ -1,4 +1,4 @@
-# Contact QR / ICE Card, 8.33 kHz Airband, FM Filters & Multi-Language UI — WAVE-X+ 2.0.3
+# Contact QR / ICE Card, 8.33 kHz Airband, FM Filters & Multi-Language UI — WAVE-X+ 2.0.4
 
 ## 1. Contact QR (`MECARD:`) & ICE Emergency Card
 - **Reusable QR Engine (`src/qr.h`, `src/qr.c`):** ISO/IEC 18004 Versions 1–6 (byte mode, ECC-L, up to 134 bytes), full 8-mask penalty evaluation, integer-scaled scanline rendering with ≥ 2-module quiet zone, and **0 B static RAM**.

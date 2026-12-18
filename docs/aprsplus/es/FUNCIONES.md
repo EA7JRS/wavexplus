@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.3 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.0.4 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.0.3 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.4 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -290,3 +290,21 @@ App Weather, cuatro páginas (P1/P2): **NOAA** (siete canales con un S-metro cad
 ---
 
 [![PayPal](https://img.shields.io/badge/PayPal-donar-00457C?logo=paypal&logoColor=white)](https://paypal.me/ea7jrs) APRS+ es gratuito; un donativo a EA7JRS ayuda a comprar radios de prueba.
+
+## 9. Novedades de la 2.0.4
+
+| Función | Dónde | Qué hace |
+|---|---|---|
+| AIR | app AIR | Banda aérea 108–137 MHz en AM, solo escucha. `#` paso 25 / 8,33 kHz (por entrada y por región), `*` filtro de AM, OK sintoniza |
+| PMR GMRS | app PMR GMRS | Canales PMR446, FRS y GMRS con su ancho, paso y tope de potencia; FRS / GMRS solo emiten en Región 2 |
+| Potencia por servicio | automático | ~0,5 W (estimado) en PMR446 y FRS 8–14; 1 W en marítimos 15 y 17; 1 W / 5 W con `#` en el resto de marítimos |
+| Filtro de AM Auto | *Settings > Channel > AM filter* | 3,0 kHz con paso de 25 kHz; 2,5 kHz y canal de 6,25 kHz con paso de 8,33 kHz |
+| NR2 | *RX DSP > + NR2 / Notch+NR2* | Reducción de ruido espectral (256 muestras, media ventana solapada); retrasa 32 ms |
+| CW filter / CW pitch | *Settings > Channel* | 225 / 100 / 500 Hz; 700 / 600 / 800 Hz |
+| DSP AGC / Blanker | *Settings > FM* | AGC de audio en AM, SSB y CW (x0,25 a x16); supresor de impulsos de hasta 1,5 ms |
+| APRS 1200 | automático | Filtro de fase lineal en el receptor: más tramas, sobre todo con señal débil |
+| Busy lock | *Settings > Channel* | Off / Carrier / Own code (código de color propio en DMR, silenciador abierto en FM) |
+| Scope | app SCOPE | Marcas de los canales de la zona y su nombre; línea «SQ» del silenciador |
+| Tools | app TOOLS | Cinco grupos con `#` / `*`; pantalla *DSP now* |
+
+Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).

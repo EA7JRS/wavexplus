@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.3 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.0.4 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.3 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.4 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 
@@ -31,7 +31,7 @@
 
 ## 1. Install
 
-1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.3-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.4-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
@@ -83,7 +83,7 @@ In the DUAL app, `Up` / `Down` pick the other side's channel (or VFO step) and `
 
 OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bottom row: CALL, TEXT, RADIO (home), SETUP (Settings).
 
-<img src="../img/apps.png" width="200" alt="Apps, page 1">
+<img src="../img/apps.png" width="200" alt="Apps, page 1"> <img src="../img/air.png" width="200" alt="AIR"> <img src="../img/pmr_gmrs.png" width="200" alt="PMR GMRS">
 
 | Page | Apps |
 |---|---|
@@ -374,7 +374,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 **Mode CW (A1A)**, experimental: SK1 from FM, then 3 in the Analog list, or Settings > Mode = CW. The radio receives as SSB 700 Hz below the dial, so a carrier on the dial gives a 700 Hz note; the Morse decoder reads it and the home card shows the text and the speed. **PTT is a straight key**: the carrier comes up keyed while you hold it (5 ms soft edges) and stays up 0.8 s after the last element, then the radio listens again. The Morse app (`#`), the CW beacon and the fox send A1A too. It transmits only where the IARU band plan has CW (Region 1: 144.000 – 144.400 and 432.000 – 432.400 MHz, not the beacon segments; the CW beacon and the fox are automatic, so not there either). ARTS stays FM. On the bench before the air: how much carrier is left with the key up, the spectrum of the edges, the frequency (Settings > trim). The receiver has no sideband filter: a signal 1.4 kHz away gives the same note.
 
 
-<img src="../img/tools.png" width="200" alt="Tools">
+<img src="../img/tools.png" width="200" alt="Tools"> <img src="../img/dsp_now.png" width="200" alt="DSP now">
 
 | Tool | Use |
 |---|---|

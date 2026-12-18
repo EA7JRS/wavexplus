@@ -11,14 +11,14 @@ Every official **WAVE-X+** build published from `EA7JRS/wavexplus` ships with tw
 ```bash
 # OpenSSL (Linux / macOS / MSYS2 / Git Bash)
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.3-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.3-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.4-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.4-baofeng.bin.sig
 
 # Repository helper script
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.3-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.4-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # Sigstore attestation via GitHub CLI
-gh attestation verify wavexplus-dm32-2.0.3-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.4-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Hardware note:** the stock Baofeng DM-32UV bootloader (`BFUV32-V2`) does not support user-enrolled Secure Boot keys. Always verify the signature on your PC or in the web installer **before** flashing the radio.
