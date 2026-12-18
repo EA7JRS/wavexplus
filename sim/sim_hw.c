@@ -111,15 +111,16 @@ static int sim_reg; void rf_tx_region(int r) { sim_reg = r; }	// (as rf.c, EA7JR
 int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value) { if (tx_policy_ok(hz, 0)) { sim_tx = 1; return 1; } return 0; }
 int tx_policy(void) { return 0; }
 int region_ham(int region, uint32_t hz);
-static int sim_wide; void rf_tx_wide(int on) { sim_wide = on != 0; }	// (EA7JRS: Settings > TX range, as rf.c)
+static int sim_txwide; void rf_tx_wide(int on) { sim_txwide = on != 0; }	// (EA7JRS: Settings > TX range, as rf.c)
 static int sim_sea_no(uint32_t hz) { return (hz > 156512500u && hz < 156537500u) || (hz > 161962500u && hz < 162037500u); }
-int tx_policy_ok(uint32_t hz, int digital) { if (sim_wide) return ((hz >= 136000000u && hz <= 174000000u) || (hz >= 420000000u && hz <= 470000000u)) && !sim_sea_no(hz); if (sim_reg >= 1 && sim_reg <= 3) return region_ham(sim_reg, hz); (void)digital; if (hz >= 446000000 && hz <= 446200000) return 0; return (hz >= 144000000 && hz <= 148000000) || (hz >= 420000000 && hz <= 450000000) || (hz >= 222000000 && hz <= 225000000); }	// (as rf.c: no PMR446, no GMRS)
+static int sim_gmrs_no(uint32_t hz) { return sim_reg != 2 && ((hz >= 462537500u && hz <= 462737500u) || (hz >= 467537500u && hz <= 467737500u)); }	// (as rf.c)
+int tx_policy_ok(uint32_t hz, int digital) { if (sim_txwide) return ((hz >= 136000000u && hz <= 174000000u) || (hz >= 420000000u && hz <= 470000000u)) && !sim_sea_no(hz) && !sim_gmrs_no(hz); if (sim_reg >= 1 && sim_reg <= 3) return region_ham(sim_reg, hz); (void)digital; if (hz >= 446000000 && hz <= 446200000) return 0; return (hz >= 144000000 && hz <= 148000000) || (hz >= 420000000 && hz <= 450000000) || (hz >= 222000000 && hz <= 225000000); }	// (as rf.c: no PMR446, no GMRS)
 const char *rf_tx_why(uint32_t hz)	// (EA7JRS: as rf.c, for the sim)
 {
 	if (hz >= 406000000u && hz <= 406100000u) return "406.0-406.1 MHz: distress\nbeacons, never transmitted";
 	if (!((hz >= 136000000u && hz <= 174000000u) || (hz >= 400000000u && hz <= 470000000u))) return hz < 136000000u ? "No transmitter below 136 MHz\nTX: 136-174, 400-470 MHz" : "No transmitter on this frequency\nTX: 136-174, 400-470 MHz";
 	if (!tx_policy_ok(hz, 0)) {
-		if (sim_wide) return sim_sea_no(hz) ? "Marine DSC / AIS channel:\nnever transmitted" : "Outside the TX range\nTX: 136-174, 420-470 MHz";
+		if (sim_txwide) return sim_sea_no(hz) ? "Marine DSC / AIS channel:\nnever transmitted" : sim_gmrs_no(hz) ? "GMRS / FRS: receive only\noutside Region 2" : "Outside the TX range\nTX: 136-174, 420-470 MHz";
 		if (hz >= 156000000u && hz <= 162025000u) return "Marine VHF: receive only\n(not a type-approved marine radio)";
 		if (hz >= 446000000u && hz <= 446200000u) return "PMR446: receive only\n(not an amateur band)";
 		static const char *const r[4] = { "Not an amateur band\nTX: 144-148, 420-450 MHz", "Not amateur in Region 1\nTX: 144-146, 430-440 MHz",
