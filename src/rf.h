@@ -19,6 +19,7 @@ typedef struct {
 	uint8_t carrier;	// 1.2.1: a signal is there (the squelch's own decision, before the tone or code is asked)
 	uint16_t sub;		// 1.2.1: the chip's status word (0x0C) at the last look, with a receive tone or code set
 	uint16_t sub_n, sub_found, sub_tail;	// looks with a carrier since the tune, and how many had "found" / "tail"
+	uint16_t ste_n;		// (WaveX 1.7) times the squelch shut at once on a carrier that went (no tail of noise)
 } rf_status_t;
 extern rf_status_t rf;
 

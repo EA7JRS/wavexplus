@@ -4492,7 +4492,7 @@ static void about_draw(void)
 	p = put_s(cpu, "CK803S");
 	if (board_sys_mhz) { p = put_s(p, " "); p = put_u(p, board_sys_mhz, 1, ' '); put_s(p, " MHz"); }
 	const char *const row[7][2] = { { "Radio:", "Baofeng DM-32UV" }, { "CPU:", cpu }, { "Firmware:", "WAVE-X+ " WAVEXPLUS_VERSION },
-		{ "Base:", "WaveX " VERSION }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
+		{ "Base:", "WaveX" }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
 	for (int i = 0; i < 7; i++) {
 		gfx_text_r(&f_small, 76, 162 + 18 * i, row[i][0], C_DIM, C_BG);
 		gfx_text(&f_small, 82, 162 + 18 * i, row[i][1], C_TEXT, C_BG);
@@ -4859,12 +4859,12 @@ void ui_crash_screen(uint32_t vec, uint32_t pc)
 	const color_t bk = RGB(0, 0, 0), dim = RGB(170, 180, 190);
 	char t[80], *p;
 	gfx_fill(0, 0, 240, 320, bk);
-	gfx_text_c(&f_med, SAFE_W / 2, 56, "WaveX stopped", RGB(255, 69, 58), bk);
+	gfx_text_c(&f_med, SAFE_W / 2, 56, "WAVE-X+ stopped", RGB(255, 69, 58), bk);
 	p = put_s(t, "Error "); p = put_u(p, vec, 1, ' '); p = put_s(p, " at ");
 	for (int i = 28; i >= 0; i -= 4) *p++ = hx[(pc >> i) & 15];
 	*p = 0;
 	gfx_text_c(&f_small, SAFE_W / 2, 104, t, RGB(255, 255, 255), bk);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 130, "WaveX " WAVEX_VERSION, dim, bk);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 130, "WAVE-X+ " WAVEXPLUS_VERSION, dim, bk);
 	gfx_text_c(&f_small, SAFE_W / 2, 170, "Turn the radio off", RGB(255, 255, 255), bk);
 	gfx_text_c(&f_small, SAFE_W / 2, 192, "and on again", RGB(255, 255, 255), bk);
 	gfx_text_c(&f_tiny, SAFE_W / 2, 240, "A photo of this screen helps", dim, bk);
@@ -4878,6 +4878,7 @@ void ui_key(int k)
 		if ((!(pm & 1) && (k == K_P1 || k == K_P2)) || ((pm & 1) && (k == K_SK1 || k == K_SK2))) return;
 	}
 	idle_key_ms = 0; led_emerg_rx = 0;
+	mar_scan = 0;		// (EA7JRS: a key ends the marine favourites scan)
 	radio_wake();
 	if (screen == S_PIN) { pin_key(k); return; }
 	if (screen == S_PC) { if (pc_fin) pc_leave(); return; }	// 1.3.1: a key while the PC works does nothing; after, back
@@ -5012,6 +5013,7 @@ void ui_demo_banner(void) { text_banner("HI FROM THE UV-32, HOW ARE YOU DOING TO
 void ui_tick(uint32_t ms)
 {
 	pc_tick();
+	marine_tick(ms);
 	if (settings[SET_THEME].v == 8 || settings[SET_THEME].v == 10) { static uint16_t t; static uint8_t had_gps; uint8_t hg = (uint8_t)(gps.fix && gps.year); if (hg && !had_gps) auto_theme_was = 0; had_gps = hg; if (++t >= 3000 || !auto_theme_was) { t = 0; int d = sun_up(); if (d + 1 != auto_theme_was) { auto_theme_was = (uint8_t)(d + 1); gfx_theme(settings[SET_THEME].v == 8 ? (d ? 3 : 0) : (d ? 9 : 10)); ui_redraw(); } } }
 	{ static uint32_t up_ms; if (up_ms < 2000 && (up_ms += ms) >= 2000 && settings[SET_SCANBOOT].v && !radio_scanning() && screen == S_HOME) { radio_scan(1); home_live(); } }	// Scan at start
 	static uint32_t sec_acc, redraw_acc;

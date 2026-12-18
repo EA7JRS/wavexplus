@@ -129,6 +129,8 @@ test: sim
 	./build/dstar_lock_test
 	gcc -O2 -w -DDSTAR_TEST -Isrc -o build/dstar_air_test tests/dstar_air_test.c src/dstar.c src/fsk4.c src/golay_soft.c src/dprs.c src/ax25.c src/fx25.c src/il2p.c src/mbe/*.c -lm
 	./build/dstar_air_test -c
+	gcc -O2 -w -Isrc -o build/dstar_end_test tests/dstar_end_test.c src/dstar.c src/fsk4.c src/golay_soft.c src/dprs.c src/ax25.c src/fx25.c src/il2p.c src/mbe/*.c -lm
+	./build/dstar_end_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/dmr_gps_test tests/dmr_gps_test.c src/dmr_gps.c
 	./build/dmr_gps_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/dlog_test tests/dlog_test.c src/dlog.c src/dlog_watch.c
@@ -153,6 +155,7 @@ test: sim
 	sh tests/msgalert_test.sh
 	sh tests/dmrplus_test.sh
 	sh tests/dscapp_test.sh
+	sh tests/marine_test.sh
 	sh tests/nmeaout_test.sh
 	sh tests/aprsfreq_test.sh
 	gcc -O2 -w -DYSFTX_TEST -Isrc -o build/wiresx_test tests/wiresx_test.c src/ysf_gps.c src/ysftx.c src/ambe.c src/golay_soft.c src/conceal.c src/p25fec.c -lm

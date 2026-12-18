@@ -1,6 +1,6 @@
 # WAVE-X+ 2.0.5 · release notes · notas de la versión
 
-*WaveX 1.6 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin` and the installer `wavexplus-dm32-2.0.5-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
@@ -11,7 +11,11 @@ Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin
 - **Fix: the FM radio's presets.** The FM app's 10 presets were kept in the same bytes as several Settings rows (Roger level to AIS alarm: SSB step, KISS, NMEA...) and as Marine DSC's Auto channel: saving a preset could change those settings, and at power-on the settings wrote over the presets. They are now kept in the firmware's own record. **Saved FM presets are lost once** on updating (they were not reliable); settings are kept. If one of those settings was left changed, check it once.
 - **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM compartían bytes con varias filas de Ajustes (de Roger level a AIS alarm) y con el canal Auto de DSC. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar; los ajustes se conservan.
 - **DV app: a "DV modes" row.** It opens the mode button's list of digital voice modes (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); on a channel it goes to the VFO on its frequency and sets the mode. Back returns to the DV app · **App DV: fila «DV modes»**, la misma lista que la tecla SK1; Atrás vuelve a la app DV.
-- Nothing else changed from 2.0.4, listed below · Sin más cambios respecto a la 2.0.4, que sigue abajo. Checked on the PC, not on a radio · Comprobada en el PC, no en una radio.
+- **Its own numbering.** WAVE-X+ no longer names a WaveX version: About shows "Base: WaveX", and the error screen, the log and the hotspot mode say WAVE-X+ and its version. The credit to WaveX and its notices stay · **Numeración propia**: ya no se indica una versión de WaveX; el crédito a WaveX se conserva.
+- **Marine CH, fixed and extended** (ITU-R RR Appendix 18's table and a current marine handheld's lists). Fixed: channels 11, 12, 14, 87 and 88 are simplex (they were heard 4.6 MHz up); on duplex channels PTT sends on the ship's frequency, not the coast station's; 75 and 76 at 1 W; channel 70 is DSC only (no voice); 87 and 88 no longer named AIS. New: channel groups INT / USA / CAN (key 0; USA to start in Region 2, INT elsewhere) with the four-digit channels, the receive-only ones, the UK's M1 and M2 and WX 8-10; tri-watch (16 and 09 in turn on side B); favourites (key 5, kept) and their scan with 16 watched (key 9). Marine transmit stays closed as it comes (TX range > Ham).
+- **From WaveX 1.6 and 1.7:** no noise tail when the FM squelch shuts on a strong carrier that goes; D-STAR ends at the call's end and hears a signal the other way up; digital voice (DMR, NXDN, C4FM) +12 dB with a limiter; KISS does not key receive-only, AM, SSB or CW.
+- **Marine CH** corregida y ampliada (símplex 11/12/14/87/88, emisión en frecuencia de barco, 75/76 a 1 W, canal 70 solo DSC; grupos INT/USA/CAN, tri-watch, favoritos y su escaneo) · **De WaveX 1.6 y 1.7:** sin cola de silenciador, fin de llamada D-STAR, voz digital +12 dB, KISS.
+- The rest unchanged from 2.0.4, listed below · Sin más cambios respecto a la 2.0.4, que sigue abajo. Checked on the PC, not on a radio · Comprobada en el PC, no en una radio.
 
 ## English
 
@@ -24,7 +28,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin
 - **Scope**: a green tick at each channel of the zone in the window, its name under the marker; a dotted "SQ" line about where the squelch holds.
 - **Tools** in five groups (`#` / `*` jump between them) and a new screen, **DSP now**: what the receiver is doing to the signal at this moment.
 - **TX range > Wide** now starts at 137 MHz (136-137 MHz is aeronautical band).
-- Underneath: WaveX 1.6. Settings kept in the fork's record `LPSA` (an older record is taken over, the four new rows as they come).
+- Settings kept in the fork's record `LPSA` (an older record is taken over, the four new rows as they come).
 - About 8 KB of flash are left; the stack fits with 1.9 KB to spare.
 
 ## Español
@@ -38,14 +42,14 @@ Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin
 - **Scope**: marca verde en cada canal de la zona dentro de la ventana y su nombre bajo el marcador; línea punteada «SQ» con el nivel aproximado del silenciador.
 - **Tools** en cinco grupos (`#` / `*` saltan de uno a otro) y pantalla nueva **DSP now**: lo que el receptor hace con la señal en este momento.
 - **TX range > Wide** empieza ahora en 137 MHz (136-137 MHz es banda aeronáutica).
-- Por debajo: WaveX 1.6. Ajustes guardados en el registro propio `LPSA` (un registro anterior se conserva, con las cuatro filas nuevas en su valor de serie).
+- Ajustes guardados en el registro propio `LPSA` (un registro anterior se conserva, con las cuatro filas nuevas en su valor de serie).
 - Quedan unos 8 KB de flash libres; la pila cabe con 1,9 KB de margen.
 
 ---
 
 # WAVE-X+ 2.0.3
 
-*WaveX 1.6 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 Files · Ficheros: `wavexplus-dm32-2.0.3.bin`, `wavexplus-dm32-2.0.3-baofeng.bin` and the installer `wavexplus-dm32-2.0.3-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
@@ -58,7 +62,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.3.bin`, `wavexplus-dm32-2.0.3-baofeng.bin
 - **Home screen:** `#` steps VFO → MR (the memory channels) → SCAN → VFO; Back or PTT stops a scan where it is. The name line says **VFO-A / VFO-B** and shows the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS). The VFO's own scan is on a key (Settings > Keys > Scan).
 - **TX range** (Settings > Zones & region): Ham as it comes; Wide lets PTT transmit over 136-174 and 420-470 MHz, never on 406 MHz, the marine DSC channel or the AIS ones. What the radio sends by itself stays on the amateur bands. Outside the amateur bands a licence is needed, and the radio is not type-approved as a marine or PMR446 set.
 - **Start-up and About:** the start-up screen shows WaveX's antenna and waves (drawn, not a picture: 13 KB of flash back) over the WAVE-X+ name, and *DM-32*. About shows the same emblem and name and the radio's data in rows (radio, CPU, firmware, base, build date, radio ID, licence); the donation QR and its lines are gone.
-- Underneath: WaveX 1.6. Settings kept in the fork's record `LPS9` (an older record is taken over).
+- Settings kept in the fork's record `LPS9` (an older record is taken over).
 - About 15 KB of flash are left.
 
 ## Español
@@ -68,7 +72,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.3.bin`, `wavexplus-dm32-2.0.3-baofeng.bin
 - **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre dice **VFO-A / VFO-B** y muestra el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS). El escaneo propio del VFO queda en una tecla (*Settings > Keys > Scan*).
 - **TX range** (*Settings > Zones & region*): Ham de serie; Wide permite el PTT en 136-174 y 420-470 MHz, nunca en 406 MHz, el canal LSD marino ni los de AIS. Lo que la radio emite por sí sola sigue en bandas de aficionado. Fuera de ellas hace falta licencia, y la radio no está homologada como equipo marino ni PMR446.
 - **Arranque y About:** la pantalla de arranque muestra la antena y las ondas de WaveX (dibujadas, ya no una imagen: 13 KB de flash recuperados) sobre el nombre WAVE-X+, y *DM-32*. About muestra el mismo emblema y nombre y los datos de la radio en filas (radio, CPU, firmware, base, fecha de compilación, ID de la radio, licencia); el QR de donativo y sus líneas ya no están.
-- Por debajo: WaveX 1.6. Ajustes guardados en el registro propio `LPS9` (un registro anterior se conserva).
+- Ajustes guardados en el registro propio `LPS9` (un registro anterior se conserva).
 - Quedan unos 15 KB de flash libres.
 
 ---

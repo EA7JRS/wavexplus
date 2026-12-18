@@ -194,7 +194,7 @@ static void frame(const uint8_t *b, int len)
 	hotspot_view.host = 1;
 	switch (cmd) {
 	case 0x00: {					// GET_VERSION
-		static const char d[] = "MMDVM WaveX DM-32 " WAVEX_VERSION " (DMR simplex, TS2)";
+		static const char d[] = "MMDVM WAVE-X+ DM-32 " WAVEXPLUS_VERSION " (DMR simplex, TS2)";
 		uint8_t o[60]; o[0] = 1; memcpy(o + 1, d, sizeof d - 1);
 		send(0x00, o, (int)sizeof d);
 		return;

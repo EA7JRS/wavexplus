@@ -378,6 +378,7 @@ static int nx_tx;			// NXDN, the same
 static int on_b;			// dual watch: side B on the receiver right now (EA7JRS: its whole state, A kept in sa)
 static uint8_t no_tune;			// EA7JRS: the other side being set up: tune() and remember() wait
 static uint32_t dual_ms;
+static uint32_t mar_rxo, mar_low_hz, tri_hz;	// EA7JRS (marine channels): the receive-only one tuned, the one held at 1 W, the second frequency watched
 static int tonefind_on;			// the Tone app is listening for a CTCSS tone or DCS code on the flat audio (tap 11)
 static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat discriminator audio (tap 13)
 static int dsc_on;			// EA7JRS: Marine DSC: channel 70 calls from the flat audio (tap 14)
@@ -568,7 +569,7 @@ void radio_b_back(void) { if (on_b || b_peek) { int p = b_peek; b_back(1); if (p
 void radio_sat_clear(void) { sat_b_name[0] = 0; }
 void radio_side_swap(void)	// * on the home screen: the other side is the one in use now
 {
-	sat_b_name[0] = 0;
+	sat_b_name[0] = 0; tri_hz = 0;
 	if (on_b) { on_b = 0; b_peek = 0; sb = sa; }	// B on the receiver already: it stays, A is the other now
 	else { b_peek = 0; side_t t; side_get(&t); if (sb.set) side_put(&sb); sb = t; }
 	tune(); remember(); view();
@@ -1041,7 +1042,8 @@ int radio_svc_gmrs(int on) { int was = svc_gmrs; svc_gmrs = (uint8_t)(on != 0); 
 int radio_marine_low(int set) { if (set >= 0) mar_low = (uint8_t)(set != 0); return mar_low; }
 int radio_svc_cap(uint32_t hz)
 {
-	if (hz >= 156000000u && hz <= 162025000u) return hz == 156750000u || hz == 156850000u || mar_low ? 0 : 1;
+	// (1 W: channels 15 and 17, the two beside channel 16 (75, 76), and what its channel group says: 13, 67, 77...)
+	if (hz >= 156000000u && hz <= 162025000u) return hz == 156750000u || hz == 156850000u || hz == 156775000u || hz == 156825000u || hz == mar_low_hz || mar_low ? 0 : 1;
 	if (hz >= 446000000u && hz <= 446200000u) return -1;		// (0.5 W, estimated: cal.c)
 	int lo = hz >= 462537500u && hz <= 462737500u, hi = hz >= 467537500u && hz <= 467737500u;
 	if (lo || hi) {
@@ -1194,17 +1196,25 @@ void radio_split_live(uint32_t rx, uint32_t tx, uint16_t tone)	// glitch-free Do
 	}
 	radio_split(rx, tx, tone);
 }
-void radio_marine_vfo(uint32_t rx_a, uint32_t rx_b, int dual_on)	// Marine CH on VFO A, watch target (CH 16 / DSC / EPIRB / AIS) on VFO B
+// EA7JRS: a marine channel on the VFO in use: what a ship hears and where it sends (4.6 MHz below on the duplex
+// channels; 0: receive only), and whether its channel group holds it at 1 W
+void radio_marine_ch(uint32_t rx, uint32_t tx, int low)
+{
+	vfo = 1; vfo_hz = rx; vfo_offset = tx ? (int32_t)tx - (int32_t)rx : 0; vfo_tone = 0; vfo_rtone = 0; vfo_wide = 1;
+	vfo_dmr = 0; vfo_ssb = 0; vfo_am = 0; vfo_cw = 0; rpt_mode = 0;
+	mar_rxo = tx ? 0 : rx; mar_low_hz = low ? tx : 0;
+	tune(); view(); changed = 1;
+}
+// Marine CH on VFO A, watch target (CH 16 / DSC / EPIRB / AIS) on VFO B; tri: a second frequency watched in turn (0: none)
+void radio_marine_vfo(uint32_t rx_a, uint32_t tx_a, int low, uint32_t rx_b, uint32_t tri, int dual_on)
 {
 	if (on_b || b_peek) b_back(0);
 	sat_b_name[0] = 0;
 	memset(&sb, 0, sizeof sb);
 	sb.vfo = 1; sb.hz = rx_b; sb.step = 25000; sb.ssb_step = ssb_step; sb.wide = 1;
 	sb.power = (uint8_t)power; sb.sq = rv.sq; sb.set = 1;
-	vfo = 1; vfo_hz = rx_a; vfo_offset = 0; vfo_tone = 0; vfo_rtone = 0; vfo_wide = 1;
-	vfo_dmr = 0; vfo_ssb = 0; vfo_am = 0; vfo_cw = 0; rpt_mode = 0;
-	dual = dual_on ? 1 : 0; b_dry = 0; dual_ms = 0;
-	tune(); side_view(&sb); view(); changed = 1;
+	dual = dual_on ? 1 : 0; b_dry = 0; dual_ms = 0; tri_hz = tri;
+	radio_marine_ch(rx_a, tx_a, low); side_view(&sb); view();
 }
 void radio_sat_vfo(uint32_t rx, uint32_t tx, uint16_t tone, const char *name)	// VFO A = RX downlink, VFO B = TX uplink
 {
@@ -1333,6 +1343,9 @@ int radio_ptt(int down)
 	else if (busylock && (rf.open || rf.carrier)) { why = "Channel busy"; return 0; }	// 1.2.1: a carrier with another tone is busy too
 	if (vfo && vfo_ssb) { why = "SSB is receive only"; return 0; }
 	if (vfo && vfo_am) { why = "AM is receive only"; return 0; }
+	// EA7JRS (marine channels): channel 70 is for DSC alone, and a coast station's frequency is only heard
+	if (!digital_now() && radio_tx_hz() == 156525000u) { why = "CH 70: DSC only\n(no voice)"; return 0; }
+	if (vfo && mar_rxo && vfo_hz == mar_rxo) { why = "Receive only channel"; return 0; }
 	if (!vfo && zone_chan(zone, idx)->am) { why = zone_chan(zone, idx)->am == 2 ? "SSB is receive only" : "AM is receive only"; return 0; }	// 1.1.3
 	if (!vfo && !zone_chan(zone, idx)->tx) { why = "Receive-only channel\n(no TX frequency set)"; return 0; }
 	{ int k = next_kind ? next_kind : digital_now() ? BP_DV : vfo && vfo_cw ? BP_CW : BP_FM, au = next_auto, fr = next_free;
@@ -1624,7 +1637,7 @@ static void scan_next(void)
 void radio_scan(int on) { scanning = on; scan_ms = 0; scan_heard = 0; if (on) scan_peek(); else tune(); }
 
 // ---- dual watch: a look at side B every 300 ms while A is quiet ----
-void radio_dual(int on) { if (!on) b_back(0); dual = on; b_peek = 0; dual_ms = 0; b_dry = 0; tune(); view(); }
+void radio_dual(int on) { if (!on) { b_back(0); tri_hz = 0; } dual = on; b_peek = 0; dual_ms = 0; b_dry = 0; tune(); view(); }
 // EA7JRS (issue #88: SSTV heard on other radios, not here): while an app decodes the FM audio, the receiver stays in FM
 // on its frequency: a VFO left in DMR or another digital mode took the audio (the modem has the receiver), and dual
 // watch or a scan hopping away turned the decoders off. All back as they were when the app closes
@@ -2121,6 +2134,8 @@ int radio_kiss_raw(const uint8_t *f, int n)
 {
 	uint32_t hz = radio_tx_hz();
 	if (txing || digital_now() || rf.open || scanning) return 0;
+	// (from WaveX 1.7: as PTT refuses them: a receive-only channel, AM, SSB; and CW here)
+	if (vfo ? vfo_ssb || vfo_am || vfo_cw : !zone_chan(zone, idx)->tx || zone_chan(zone, idx)->am) return 0;
 	if (!radio_duty_ok() || !plan_ok(hz, BP_DATA, 1)) return 0;
 	if (!rf_tx_on(hz, radio_wide(), power_now(), 0, 0)) return 0;
 	delay_ms(150);
@@ -2226,6 +2241,7 @@ static void dv_tick(uint32_t ms)
 // the side on the receiver (Settings > Scan & more > Dual TX). Not while scanning, trunking, roaming on a hotspot ----
 static void b_look(void)
 {
+	if (tri_hz && sb.vfo) { uint32_t t = sb.hz; sb.hz = tri_hz; tri_hz = t; side_view(&sb); }	// (EA7JRS: tri-watch: the two in turn)
 	uint32_t hz = side_rx(&sb);
 	tap_stop(); if (dmr_active()) dmr_stop();
 	rf_ssb(0); rf_am(side_mode(&sb) == 10);
