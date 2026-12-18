@@ -10,6 +10,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin
 
 - **Fix: the FM radio's presets.** The FM app's 10 presets were kept in the same bytes as several Settings rows (Roger level to AIS alarm: SSB step, KISS, NMEA...) and as Marine DSC's Auto channel: saving a preset could change those settings, and at power-on the settings wrote over the presets. They are now kept in the firmware's own record. **Saved FM presets are lost once** on updating (they were not reliable); settings are kept. If one of those settings was left changed, check it once.
 - **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM compartían bytes con varias filas de Ajustes (de Roger level a AIS alarm) y con el canal Auto de DSC. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar; los ajustes se conservan.
+- **DV app: a "DV modes" row.** It opens the mode button's list of digital voice modes (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); on a channel it goes to the VFO on its frequency and sets the mode. Back returns to the DV app · **App DV: fila «DV modes»**, la misma lista que la tecla SK1; Atrás vuelve a la app DV.
 - Nothing else changed from 2.0.4, listed below · Sin más cambios respecto a la 2.0.4, que sigue abajo. Checked on the PC, not on a radio · Comprobada en el PC, no en una radio.
 
 ## English

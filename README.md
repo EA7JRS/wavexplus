@@ -36,6 +36,7 @@ gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
 ## Novedades de la 2.0.5
 
 - **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM se guardaban en los mismos bytes que varias filas de Ajustes (de *Roger level* a *AIS alarm*: paso de SSB, KISS, NMEA...) y que el canal *Auto* de DSC: guardar una memoria podía cambiar esos ajustes, y al encender los ajustes pisaban las memorias. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar (no eran fiables); los ajustes se conservan. Si alguno de esos ajustes quedó cambiado, revísalo una vez.
+- **App DV: fila «DV modes».** Abre la misma lista de modos de voz digital que la tecla SK1 (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); desde un canal pasa al VFO en su frecuencia y pone el modo. Atrás vuelve a la app DV.
 - Sin más cambios respecto a la 2.0.4. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.4

@@ -2768,7 +2768,7 @@ static uint8_t pick_an, pick_last[2];		// the list open (1 Analog, 0 DV); the ro
 static const mode_row_t *pick_rows(void) { return pick_an ? an_rows : dv_rows; }
 static int pick_n(void) { return pick_an ? 4 : 7; }
 static void dv_row(int i, char *a, char *b) { a[0] = (char)('1' + i); a[1] = a[2] = ' '; put_s(a + 3, pick_rows()[i].name); b[0] = 0; }
-static void mode_pick(int analog) { pick_an = (uint8_t)analog; lst_row = 0; open_app(A_DVMODE); }
+static void mode_pick(int analog) { pick_an = (uint8_t)analog; dv_from = 0; lst_row = 0; open_app(A_DVMODE); }
 static void dvmode_draw(void)
 {
 	if (lst_row != dv_row || lst_n != pick_n()) list_set(pick_n(), pick_last[pick_an], dv_row);
@@ -2784,6 +2784,12 @@ static void dvmode_key(int k)
 	if (k == K_OK || (k >= K_1 && k < K_1 + pick_n())) {
 		int i = k == K_OK ? lst_i : k - K_1;
 		pick_last[pick_an] = (uint8_t)i;
+		if (!radio_is_vfo()) {		// EA7JRS: from the DV app on a channel: the VFO on its frequency first, as the mode button does
+			if (rv.scan) radio_scan(0);
+			vfo_clean();
+			radio_set_dmr(0, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
+			radio_toggle_vfo();
+		}
 		settings[SET_MODE].v = pick_rows()[i].mode; settings_apply(SET_MODE);
 		screen = S_HOME; home_draw();
 	}
@@ -3787,7 +3793,7 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_FM && fm_n) { fm_n = 0; fm_draw_part(0); return; }
 	if (k == K_BACK && app_id == A_P25 && p25_editing) { p25_editing = 0; p25_draw(0); return; }
 	if (app_id == A_DVMODE && k != K_BACK) { dvmode_key(k); return; }	// EA7JRS: the mode button's digital voice list
-	if (k == K_BACK && app_id == A_DVMODE) { screen = S_HOME; home_draw(); return; }
+	if (k == K_BACK && app_id == A_DVMODE) { if (dv_from && !pick_an) { dv_from = 0; group_back(A_DVMODE); return; } screen = S_HOME; home_draw(); return; }
 	if (k == K_BACK && app_id == A_INBOX && inbox_back()) return;	// EA7JRS
 	if (k == K_BACK && app_id == A_RECENT && rec_view >= 0) { rec_view = -1; gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG); status_bar(); recent_draw(); return; }	// EA7JRS: the card, back to the list
 	if (k == K_BACK && app_id == A_FM && fm_from_key) { fm_from_key = 0; screen = S_HOME; home_draw(); return; }
