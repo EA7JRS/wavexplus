@@ -4492,7 +4492,7 @@ static void about_draw(void)
 	p = put_s(cpu, "CK803S");
 	if (board_sys_mhz) { p = put_s(p, " "); p = put_u(p, board_sys_mhz, 1, ' '); put_s(p, " MHz"); }
 	const char *const row[7][2] = { { "Radio:", "Baofeng DM-32UV" }, { "CPU:", cpu }, { "Firmware:", "WAVE-X+ " WAVEXPLUS_VERSION },
-		{ "Base:", "WaveX " VERSION }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
+		{ "Base:", "WaveX" }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
 	for (int i = 0; i < 7; i++) {
 		gfx_text_r(&f_small, 76, 162 + 18 * i, row[i][0], C_DIM, C_BG);
 		gfx_text(&f_small, 82, 162 + 18 * i, row[i][1], C_TEXT, C_BG);
@@ -4859,12 +4859,12 @@ void ui_crash_screen(uint32_t vec, uint32_t pc)
 	const color_t bk = RGB(0, 0, 0), dim = RGB(170, 180, 190);
 	char t[80], *p;
 	gfx_fill(0, 0, 240, 320, bk);
-	gfx_text_c(&f_med, SAFE_W / 2, 56, "WaveX stopped", RGB(255, 69, 58), bk);
+	gfx_text_c(&f_med, SAFE_W / 2, 56, "WAVE-X+ stopped", RGB(255, 69, 58), bk);
 	p = put_s(t, "Error "); p = put_u(p, vec, 1, ' '); p = put_s(p, " at ");
 	for (int i = 28; i >= 0; i -= 4) *p++ = hx[(pc >> i) & 15];
 	*p = 0;
 	gfx_text_c(&f_small, SAFE_W / 2, 104, t, RGB(255, 255, 255), bk);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 130, "WaveX " WAVEX_VERSION, dim, bk);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 130, "WAVE-X+ " WAVEXPLUS_VERSION, dim, bk);
 	gfx_text_c(&f_small, SAFE_W / 2, 170, "Turn the radio off", RGB(255, 255, 255), bk);
 	gfx_text_c(&f_small, SAFE_W / 2, 192, "and on again", RGB(255, 255, 255), bk);
 	gfx_text_c(&f_tiny, SAFE_W / 2, 240, "A photo of this screen helps", dim, bk);

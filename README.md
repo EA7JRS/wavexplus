@@ -37,6 +37,7 @@ gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
 
 - **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM se guardaban en los mismos bytes que varias filas de Ajustes (de *Roger level* a *AIS alarm*: paso de SSB, KISS, NMEA...) y que el canal *Auto* de DSC: guardar una memoria podía cambiar esos ajustes, y al encender los ajustes pisaban las memorias. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar (no eran fiables); los ajustes se conservan. Si alguno de esos ajustes quedó cambiado, revísalo una vez.
 - **App DV: fila «DV modes».** Abre la misma lista de modos de voz digital que la tecla SK1 (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); desde un canal pasa al VFO en su frecuencia y pone el modo. Atrás vuelve a la app DV.
+- **Numeración propia.** WAVE-X+ ya no indica una versión de WaveX: *About* muestra «Base: WaveX», y la pantalla de error, el registro y el modo hotspot dicen WAVE-X+ y su versión. El crédito a WaveX y sus avisos se conservan.
 - Sin más cambios respecto a la 2.0.4. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.4
@@ -148,7 +149,7 @@ python3 tools/make_flasher.py "WAVE-X+ 2.0.5"
 
 **WAVE-X+ · Copyright (C) 2026 Manuel - EA7JRS.**
 
-WAVE-X+ se basa en [WaveX DM-32](https://github.com/uv32-wavex/wavex-dm32) (ahora WaveX 1.6), de sus autores, y conserva sus avisos. El código de terceros (Codec 2, vocoders MBE / IMBE, símbolos APRS y otros) mantiene el copyright y la licencia de sus autores, indicados en cada archivo.
+WAVE-X+ se basa en [WaveX DM-32](https://github.com/uv32-wavex/wavex-dm32), de sus autores, y conserva sus avisos. El código de terceros (Codec 2, vocoders MBE / IMBE, símbolos APRS y otros) mantiene el copyright y la licencia de sus autores, indicados en cada archivo.
 
 Distribuido bajo licencia **GNU General Public License v3.0 o posterior (`GPL-3.0-or-later`)**; ver [`LICENSE`](LICENSE). Se entrega sin garantía de ningún tipo.
 

@@ -1,6 +1,6 @@
 # WAVE-X+ 2.0.5 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.5 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.5 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 

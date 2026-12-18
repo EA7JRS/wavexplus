@@ -151,7 +151,7 @@ static void clone_draw(void)
 {
 	app_title("Clone to radio");
 	empty_card_at(52, IC_DUAL, C_TEAL, "Copy to another DM-32", "Settings and channels go over", "a radio-to-radio clone cable");
-	gfx_text_c(&f_tiny, SAFE_W / 2, 220, "Other radio: WaveX " VERSION, C_DIM, C_BG);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 220, "Other radio: WAVE-X+ or WaveX", C_DIM, C_BG);
 	gfx_text_c(&f_tiny, SAFE_W / 2, 236, "turned on, Cable = PC link", C_DIM, C_BG);
 	gfx_text_c(&f_tiny, SAFE_W / 2, 252, "It keeps its own IDs, keys, PIN", C_DIM, C_BG);
 	gfx_text_c(&f_tiny, SAFE_W / 2, 276, "OK: send   Back: leave", C_DIM, C_BG);

@@ -1,6 +1,6 @@
 # WAVE-X+ 2.0.5 for the Baofeng DM-32: specifications
 
-*Firmware WAVE-X+ 2.0.5 (WaveX 1.6 + APRS+) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
+*Firmware WAVE-X+ 2.0.5 (derived from WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
 
 [Español](../es/ESPECIFICACIONES.md) · [Functions](FUNCTIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -21,7 +21,7 @@
 | GPS | ATGM336H GNSS module on the board (GPS, GLONASS, BeiDou, Galileo; QZSS and NavIC as "other"), NMEA 0183 |
 | Programming cable | UART0, 115200 8N1 (K1 plug) |
 | Program flash | 0xDC000 = 901 120 bytes for the firmware |
-| Firmware size | 893 168 bytes of the 901 120 available: about 8 KB free |
+| Firmware size | 893 144 bytes of the 901 120 available: about 8 KB free |
 | RAM for the stack | 5 840 bytes free; deepest call chain plus deepest interrupt 3 980 bytes; margin 1 860 bytes (`tools/stack_depth.sh`) |
 
 ## 2. Frequencies and power
