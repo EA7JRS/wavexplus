@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.3)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.4)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,28 +19,39 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.3-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.3-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.4-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.4-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.3-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.4-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.3-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.4-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
 
-## Novedades de la 2.0.3
+## Novedades de la 2.0.4
+
+> Compilada y comprobada en el PC (pruebas y simulador). Nada de esta versión está probado aún en una radio; el nivel de ~0,5 W, el filtro de AM *Auto* y el DSP nuevo son experimentales.
+
+- **AIR** (app nueva, solo escucha): banda aérea 108–137 MHz en AM con sus frecuencias comunes (121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV, COM, ACARS, VDL2). `#` elige el paso (25 / 8,33 kHz; de serie 8,33 en la Región 1 salvo Canarias, y siempre 25 kHz en emergencia, SAR, NAV, ACARS y VDL2, según el Reglamento (UE) 2023/1771) y `*` el filtro de AM. Nunca se emite en esta banda.
+- **PMR GMRS** (app nueva): canales de PMR446, FRS y GMRS (con sus pares de repetidor). La potencia se limita sola por servicio: ~0,5 W en PMR446 y FRS 8–14, 1 W en los canales marítimos 15 y 17, y 1 W / 5 W con `#` en el resto de marítimos. FRS y GMRS solo emiten en la Región 2.
+- **Filtro de AM Auto** (*Settings > Channel > AM filter*): 3,0 kHz con paso de 25 kHz y 2,5 kHz con filtro de canal de 6,25 kHz con paso de 8,33 kHz.
+- **DSP de recepción ampliado** (con *RX DSP* encendido): reducción de ruido espectral *NR2*, *CW filter* (225 / 100 / 500 Hz) y *CW pitch* (700 / 600 / 800 Hz), *DSP AGC* para AM, SSB y CW, *Blanker* de impulsos y voz de 300–2500 Hz en AM a 8,33 kHz.
+- **APRS a 1200 recibe mejor**: filtro de fase lineal tras los correladores. CD de pruebas de WA8LMF, pistas 1–4: 980, 940, 100 y 99 tramas (antes 976, 935, 100 y 100), y bastantes más tramas con señal débil.
+- **Busy lock** de tres niveles (*Off / Carrier / Own code*): en DMR, *Own code* solo bloquea una llamada con el código de color del canal (ETSI TS 102 361-1, 5.2.1.6).
+- **Scope**: marca verde en cada canal de la zona que cae en la ventana, con su nombre bajo el marcador, y línea «SQ» con el nivel aproximado del silenciador.
+- **Tools** en cinco grupos (`#` / `*` saltan de grupo) y pantalla nueva **DSP now** con lo que el receptor hace en este momento.
+- **TX range > Wide** empieza en 137 MHz (136–137 MHz es banda aeronáutica).
+
+### De la 2.0.3
 
 - **Arreglo de la pila:** la 2.0.2 dejaba menos pila de la necesaria (riesgo de cuelgues al transmitir en digital). La cascada del *Scope* y la página del buscapersonas ocupan ahora 4,3 KB menos de RAM, y la integración continua falla si la pila no cabe.
 - **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (brújula y GO TO) y **WIRES-X** tienen icono propio; SCAN y CLOCK salen de la pantalla.
 - **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
-- **AIR** (app nueva, solo escucha): banda aérea 108–137 MHz en AM con sus frecuencias comunes (121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV, COM, ACARS, VDL2); `#` elige el paso (25 / 8,33 kHz; de serie 8,33 en la Región 1 salvo Canarias, y siempre 25 kHz en emergencia, SAR, NAV, ACARS y VDL2, según el Reglamento (UE) 2023/1771), `*` el filtro de AM (1,7 / 2,5 / 3,0 kHz o *Auto*, nuevo: según el paso, más estrecho en los canales de 8,33 kHz) y *OK* sintoniza el VFO. Nunca se emite en esta banda.
-- **DSP de recepción ampliado** (con *RX DSP* encendido; experimental): reducción de ruido espectral *NR2*, *CW filter* (225 / 100 / 500 Hz) y *CW pitch* (700 / 600 / 800 Hz), *DSP AGC* para AM, SSB y CW, *Blanker* de impulsos y filtro de voz de 300–2500 Hz en AM a 8,33 kHz.
-- **TX range** (*Settings > Zones & region*): *Ham* de serie; *Wide* permite el PTT en 137–174 y 420–470 MHz (ver «Cumplimiento normativo»).
 
 Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.md).
 
@@ -122,7 +133,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.3"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.4"
 ```
 
 ---

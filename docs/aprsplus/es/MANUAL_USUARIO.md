@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.3 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.4 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.3 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.4 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,7 +33,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.3-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.4-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
@@ -85,7 +85,7 @@ En la app *DUAL*, `Up` / `Down` eligen el canal (o el paso del VFO) del otro lad
 
 OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back* vuelve. La fila de abajo: CALL, TEXT, RADIO (inicio) y SETUP (ajustes).
 
-<img src="../img/apps.png" width="200" alt="Apps, página 1">
+<img src="../img/apps.png" width="200" alt="Apps, página 1"> <img src="../img/air.png" width="200" alt="AIR"> <img src="../img/pmr_gmrs.png" width="200" alt="PMR GMRS">
 
 | Página | Apps |
 |---|---|
@@ -376,7 +376,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 **Modo CW (A1A)**, experimental: SK1 desde FM y 3 en la lista *Analog mode*, o *Settings > Mode = CW*. La radio recibe como SSB 700 Hz por debajo del dial, así que una portadora en el dial da una nota de 700 Hz; el decodificador Morse la lee y la tarjeta de inicio muestra el texto y la velocidad. **El PTT es un manipulador vertical**: la portadora sale mientras lo mantienes (flancos suaves de 5 ms) y sigue arriba 0,8 s tras el último elemento; luego la radio vuelve a escuchar. La app *Morse* (`#`), la baliza CW y el zorro también emiten en A1A. Solo emite donde el plan de banda de la IARU tiene CW (Región 1: 144,000 – 144,400 y 432,000 – 432,400 MHz, fuera de los tramos de balizas; la baliza CW y el zorro son automáticos, así que tampoco ahí). ARTS sigue en FM. En banco antes de salir al aire: cuánta portadora queda con el manipulador arriba, el espectro de los flancos, la frecuencia (*Settings > trim*). El receptor no tiene filtro de banda lateral: una señal a 1,4 kHz da la misma nota.
 
 
-<img src="../img/tools.png" width="200" alt="Tools">
+<img src="../img/tools.png" width="200" alt="Tools"> <img src="../img/dsp_now.png" width="200" alt="DSP now">
 
 | Herramienta | Uso |
 |---|---|

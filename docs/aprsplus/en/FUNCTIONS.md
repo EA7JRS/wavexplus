@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.3 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.0.4 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.0.3 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.4 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -290,3 +290,21 @@ Weather app, four pages (P1/P2): **NOAA** (seven channels with an S-meter each, 
 ---
 
 [![PayPal](https://img.shields.io/badge/PayPal-donate-00457C?logo=paypal&logoColor=white)](https://paypal.me/ea7jrs) APRS+ is free; a donation to EA7JRS helps with test radios.
+
+## 9. New in 2.0.4
+
+| Function | Where | What it does |
+|---|---|---|
+| AIR | AIR app | The air band, 108–137 MHz, AM, receive only. `#` step 25 / 8.33 kHz (by entry and by region), `*` AM filter, OK tunes |
+| PMR GMRS | PMR GMRS app | PMR446, FRS and GMRS channels with their width, step and power cap; FRS / GMRS transmit only in Region 2 |
+| Power by service | automatic | ~0.5 W (an estimate) on PMR446 and FRS 8–14; 1 W on marine 15 and 17; 1 W / 5 W with `#` on the other marine channels |
+| AM filter Auto | Settings > Channel > AM filter | 3.0 kHz with the 25 kHz step; 2.5 kHz and the 6.25 kHz channel filter with the 8.33 kHz step |
+| NR2 | RX DSP > + NR2 / Notch+NR2 | Spectral noise reduction (256 samples, half overlapped); 32 ms of delay |
+| CW filter / CW pitch | Settings > Channel | 225 / 100 / 500 Hz; 700 / 600 / 800 Hz |
+| DSP AGC / Blanker | Settings > FM | Audio AGC in AM, SSB and CW (x0.25 to x16); impulse blanker up to 1.5 ms |
+| APRS 1200 | automatic | A linear-phase filter in the receiver: more frames, above all on weak signals |
+| Busy lock | Settings > Channel | Off / Carrier / Own code (own colour code in DMR, open squelch in FM) |
+| Scope | SCOPE app | The zone's channels marked and named; the squelch "SQ" line |
+| Tools | TOOLS app | Five groups with `#` / `*`; the DSP now screen |
+
+Everything in this table has been checked on the PC only (tests and simulator).

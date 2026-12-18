@@ -1,4 +1,42 @@
-# WAVE-X+ 2.0.3 · release notes · notas de la versión
+# WAVE-X+ 2.0.4 · release notes · notas de la versión
+
+*WaveX 1.6 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+
+Files · Ficheros: `wavexplus-dm32-2.0.4.bin`, `wavexplus-dm32-2.0.4-baofeng.bin` and the installer `wavexplus-dm32-2.0.4-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+
+> Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## English
+
+- **AIR** (new app, receive only): the VHF air band, 108-137 MHz, AM, with its common frequencies (121.500 emergency, 123.100 SAR, 123.450 air to air, NAV, COM, ACARS, VDL2). `#` picks the step (25 / 8.33 kHz; 8.33 by default in Region 1 outside the Canaries; emergency, SAR, NAV, ACARS and VDL2 always 25 kHz, by Regulation (EU) 2023/1771), `*` the AM filter. The radio never transmits on this band.
+- **PMR GMRS** (new app): the PMR446, FRS and GMRS channels (and GMRS's repeater pairs). Power is capped by service: about 0.5 W on PMR446 and FRS 8-14, 1 W on marine channels 15 and 17, 1 W / 5 W with `#` on the other marine channels. FRS and GMRS transmit only in Region 2. The radio is not type-approved for PMR446, FRS, GMRS or marine use.
+- **AM filter Auto** (Settings > Channel): 3.0 kHz with the 25 kHz step, 2.5 kHz with the 6.25 kHz channel filter with the 8.33 kHz step.
+- **RX DSP** (with RX DSP on): spectral noise reduction NR2 (in the test, noise alone 15 dB down and a voice-like signal in noise 6.5 dB cleaner; it delays the audio 32 ms), CW filter (225 / 100 / 500 Hz) and CW pitch (700 / 600 / 800 Hz), DSP AGC for AM, SSB and CW, an impulse Blanker, and a 300-2500 Hz voice filter in AM with the 8.33 kHz step.
+- **APRS 1200 receive**: the tones' difference smoothed by a linear-phase filter. WA8LMF TNC Test CD at 8 kHz, tracks 1-4: 980, 940, 100, 99 frames (976, 935, 100, 100 before); in noise, clearly more frames (AX.25 38 of 40 where it was 25).
+- **Busy lock**: Off / Carrier (as On before) / Own code. Own code: in DMR only a call with the channel's colour code blocks PTT (ETSI TS 102 361-1, 5.2.1.6); in FM only the open squelch.
+- **Scope**: a green tick at each channel of the zone in the window, its name under the marker; a dotted "SQ" line about where the squelch holds.
+- **Tools** in five groups (`#` / `*` jump between them) and a new screen, **DSP now**: what the receiver is doing to the signal at this moment.
+- **TX range > Wide** now starts at 137 MHz (136-137 MHz is aeronautical band).
+- Underneath: WaveX 1.6. Settings kept in the fork's record `LPSA` (an older record is taken over, the four new rows as they come).
+- About 8 KB of flash are left; the stack fits with 1.9 KB to spare.
+
+## Español
+
+- **AIR** (app nueva, solo escucha): banda aérea de VHF, 108-137 MHz, AM, con sus frecuencias comunes (121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV, COM, ACARS, VDL2). `#` elige el paso (25 / 8,33 kHz; de serie 8,33 en la Región 1 salvo Canarias; emergencia, SAR, NAV, ACARS y VDL2 siempre a 25 kHz, según el Reglamento (UE) 2023/1771) y `*` el filtro de AM. La radio no emite nunca en esta banda.
+- **PMR GMRS** (app nueva): canales de PMR446, FRS y GMRS (y los pares de repetidor de GMRS). La potencia se limita por servicio: unos 0,5 W en PMR446 y FRS 8-14, 1 W en los canales marítimos 15 y 17, y 1 W / 5 W con `#` en los demás marítimos. FRS y GMRS solo emiten en la Región 2. La radio no está homologada para PMR446, FRS, GMRS ni uso marítimo.
+- **Filtro de AM Auto** (*Settings > Channel*): 3,0 kHz con paso de 25 kHz y 2,5 kHz con el filtro de canal de 6,25 kHz con paso de 8,33 kHz.
+- **RX DSP** (con *RX DSP* encendido): reducción de ruido espectral NR2 (en la prueba, ruido solo 15 dB abajo y una voz simulada con ruido 6,5 dB más limpia; retrasa el audio 32 ms), *CW filter* (225 / 100 / 500 Hz) y *CW pitch* (700 / 600 / 800 Hz), *DSP AGC* para AM, SSB y CW, *Blanker* de impulsos y filtro de voz de 300-2500 Hz en AM con paso de 8,33 kHz.
+- **Recepción de APRS a 1200**: la diferencia de tonos suavizada con un filtro de fase lineal. CD de pruebas de WA8LMF a 8 kHz, pistas 1-4: 980, 940, 100 y 99 tramas (antes 976, 935, 100 y 100); con ruido, claramente más tramas (AX.25 38 de 40 donde eran 25).
+- **Busy lock**: *Off / Carrier* (lo que antes era *On*) */ Own code*. *Own code*: en DMR solo bloquea el PTT una llamada con el código de color del canal (ETSI TS 102 361-1, 5.2.1.6); en FM solo el silenciador abierto.
+- **Scope**: marca verde en cada canal de la zona dentro de la ventana y su nombre bajo el marcador; línea punteada «SQ» con el nivel aproximado del silenciador.
+- **Tools** en cinco grupos (`#` / `*` saltan de uno a otro) y pantalla nueva **DSP now**: lo que el receptor hace con la señal en este momento.
+- **TX range > Wide** empieza ahora en 137 MHz (136-137 MHz es banda aeronáutica).
+- Por debajo: WaveX 1.6. Ajustes guardados en el registro propio `LPSA` (un registro anterior se conserva, con las cuatro filas nuevas en su valor de serie).
+- Quedan unos 8 KB de flash libres; la pila cabe con 1,9 KB de margen.
+
+---
+
+# WAVE-X+ 2.0.3
 
 *WaveX 1.6 + APRS+ for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
