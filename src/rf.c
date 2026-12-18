@@ -298,7 +298,9 @@ void rf_ssb(int on) { want_ssb = on; }
 // still, 6.25 kHz (receive only; transmit keeps its own). Experimental: the FD6818 has no datasheet
 static uint8_t ssb_flt, am_flt, fm_nrw;
 void rf_rx_filters(int ssb, int am, int fm_narrower) { ssb_flt = (uint8_t)ssb; am_flt = (uint8_t)am; fm_nrw = (uint8_t)(fm_narrower != 0); }
-static uint16_t flt_reg(int idx) { static const uint16_t r[3] = { 0x0048, 0x2048, 0x3048 }; return r[idx >= 0 && idx < 3 ? idx : 0]; }	// 1.7, 2.5, 3.0 kHz
+// (index 3, AM only: 2.5 kHz with the 6.25 kHz channel filter, for the air band's 8.33 kHz channels, whose neighbour is
+// 8.33 kHz away: the 12.5 kHz channel filter of the others lets it through)
+static uint16_t flt_reg(int idx) { static const uint16_t r[4] = { 0x0048, 0x2048, 0x3048, 0x2058 }; return r[idx >= 0 && idx < 4 ? idx : 0]; }	// 1.7, 2.5, 3.0 kHz, 2.5 kHz / 6.25
 static uint16_t rx43(int am, int wide)
 {
 	if (want_ssb) return flt_reg(ssb_flt);

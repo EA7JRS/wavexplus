@@ -209,7 +209,7 @@ The [zone editor](https://wavexradio.com/dm32/zones) makes zones and channels, i
 
 <kbd>&#35;</kbd> on the home screen steps VFO, MR (the memory channels) and SCAN, then back to the VFO. The scan stops on a signal; <kbd>Back</kbd> or <kbd>PTT</kbd> stops it where it is. The VFO's own scan is on a key (Settings \> Keys \> Scan).
 
-The **AIR** app lists the parts of the VHF air band (108–137 MHz, AM) and its common frequencies, to listen: <kbd>&#35;</kbd> picks the step (25 or 8.33 kHz), <kbd>*</kbd> the width, <kbd>OK</kbd> tunes the VFO in AM. The radio never transmits there.
+The **AIR** app lists the parts of the VHF air band (108–137 MHz, AM) and its common frequencies, to listen: <kbd>&#35;</kbd> picks the step (25 or 8.33 kHz; 8.33 by default in Region 1 outside the Canaries, always 25 kHz on emergency, SAR, NAV, ACARS and VDL2), <kbd>*</kbd> the AM filter (1.7 / 2.5 / 3.0 kHz or Auto, by the step), <kbd>OK</kbd> tunes the VFO in AM. The radio never transmits there.
 
 The **PMR GMRS** app lists the PMR446, FRS and GMRS channels (and GMRS's repeater pairs): <kbd>&#35;</kbd> changes the service, <kbd>OK</kbd> tunes the VFO with its width, step and power cap. The radio caps the power by service, whatever is asked for: marine 5 W (1 W on channels 15 and 17, or with <kbd>&#35;</kbd> in Marine CH), PMR446 about 0.5 W, FRS 1 W (about 0.5 W on 8-14), GMRS 5 W on 1-7, about 0.5 W on 8-14 and High on 15-22 and the repeaters. The 0.5 W level is an estimate, not yet measured (shown with ~). Transmitting there needs TX range \> Wide; GMRS and FRS transmit only in Region 2 (the Americas). The name line says VFO-A or VFO-B, and at its right the repeater shift (+ / -) and the tone in use (T, TSQ, SQL, DCS).
 

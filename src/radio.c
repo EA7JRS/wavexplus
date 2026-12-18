@@ -396,7 +396,6 @@ int radio_zone(void) { return zone; }
 int radio_index(void) { return idx; }
 int radio_is_vfo(void) { return vfo; }
 uint32_t radio_step_hz(void) { return step_hz; }
-void radio_set_step(uint32_t hz) { step_hz = hz; }
 int radio_wide(void) { return vfo ? vfo_wide : zone_chan(zone, idx)->wide; }
 uint16_t radio_tone(void) { return vfo ? vfo_rtone : zone_chan(zone, idx)->rx_tone; }
 uint16_t radio_tx_tone(void) { return vfo ? vfo_tone : zone_chan(zone, idx)->tx_tone; }
@@ -427,6 +426,7 @@ void radio_set_ssb_agc(int fast) { rf_ssb_agc(fast); }
 void radio_set_dev_trim(int mode, int pct) { if (mode < 0 || mode >= 4) return; dev_trim[mode] = (int8_t)(pct < -30 ? -30 : pct > 30 ? 30 : pct); }
 int radio_dev_trim(int mode) { return mode >= 0 && mode < 4 ? dev_trim[mode] : 0; }
 static uint8_t r_up;			// radio_init done (a Settings row applied at power-on comes before)
+void radio_set_step(uint32_t hz) { int was = step_hz == 8333u; step_hz = hz; if (r_up && flt_am == 3 && was != (hz == 8333u)) tune(); }	// (EA7JRS: AM filter Auto follows the step)
 void radio_rx_filters(int ssb, int am, int fmn) { flt_ssb = (uint8_t)ssb; flt_am = (uint8_t)am; flt_fmn = (uint8_t)fmn; if (r_up) tune(); }
 static uint32_t base_rx(void) { return vfo ? vfo_hz : zone_chan(zone, idx)->rx; }
 static uint32_t base_tx(void) { return vfo ? (uint32_t)((int32_t)vfo_hz + vfo_offset) : zone_chan(zone, idx)->tx; }
@@ -1019,7 +1019,8 @@ static void tune(void)
 	if (dmr_active()) dmr_stop();
 	// 1.1.3: a channel can receive AM or SSB on any frequency (am 1 / 2), as the VFO's Mode SSB does
 	{ const chan_t *c = vfo ? 0 : zone_chan(zone, idx); rf_ssb(vfo ? vfo_ssb || vfo_cw : c->am == 2); rf_am(vfo ? vfo_am : c->am == 1); }
-	rf_rx_filters(vfo && vfo_cw ? 0 : flt_ssb, flt_am, flt_fmn);	// (EA7JRS)
+	// (EA7JRS: AM filter Auto, 3: by the step, the 8.33 kHz channels of the air band the narrow one, the others 3.0 kHz)
+	rf_rx_filters(vfo && vfo_cw ? 0 : flt_ssb, flt_am < 3 ? flt_am : step_hz == 8333u ? 3 : 2, flt_fmn);
 	if (vfo && vfo_cw) tune_to(rx_now() - CW_PITCH, 0, 0);	// (EA7JRS: CW)
 	else if (vfo && vfo_ssb) tune_to((uint32_t)((int32_t)rx_now() + ssb_pll_off()), 0, 0);	// USB/LSB BFO offset
 	else if (vfo) tune_to(rx_now(), vfo_wide, vfo_rtone);
