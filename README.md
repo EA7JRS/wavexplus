@@ -44,6 +44,7 @@ gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
   - **Tri-watch**: canal 16 y canal 9 por turno en el lado B (`*` elige la vigilancia).
   - **Favoritos** (tecla `5`, se guardan) y **escaneo de favoritos** con el 16 vigilado (tecla `9`; cualquier tecla lo para).
   - La emisión en banda marina sigue cerrada de serie (*TX range > Ham*).
+- **Alertas NOAA / SAME:** un código propio acabado en 000 vale para todo el estado, el código 000000 enviado vale para cualquier zona, y un código de evento nuevo que la tabla no conoce se muestra por su tipo (Warning, Watch, Emergency, Statement) y suena igual. La tabla ya tenía los 53 códigos de evento que publica el NWS, con sus mismos nombres.
 - **De WaveX 1.6 y 1.7:** sin cola de ruido al cerrarse el silenciador en FM; D-STAR corta al acabar la llamada y recibe señales con la polaridad invertida; voz digital (DMR, NXDN, C4FM) +12 dB con limitador; KISS no emite en canales de solo recepción, AM, SSB ni CW.
 - Lo demás, sin cambios respecto a la 2.0.4. Comprobada en el PC (pruebas y simulador), no en una radio.
 
