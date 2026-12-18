@@ -2121,6 +2121,8 @@ int radio_kiss_raw(const uint8_t *f, int n)
 {
 	uint32_t hz = radio_tx_hz();
 	if (txing || digital_now() || rf.open || scanning) return 0;
+	// (from WaveX 1.7: as PTT refuses them: a receive-only channel, AM, SSB; and CW here)
+	if (vfo ? vfo_ssb || vfo_am || vfo_cw : !zone_chan(zone, idx)->tx || zone_chan(zone, idx)->am) return 0;
 	if (!radio_duty_ok() || !plan_ok(hz, BP_DATA, 1)) return 0;
 	if (!rf_tx_on(hz, radio_wide(), power_now(), 0, 0)) return 0;
 	delay_ms(150);

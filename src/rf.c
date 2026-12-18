@@ -129,6 +129,7 @@ static uint32_t cur_hz;
 static int cur_am, cur_wide, open_now, forced_mute;
 static uint16_t cur_tone;
 static uint8_t sq_over;	// polls the noise has been over the threshold while open (the squelch tail)
+static int16_t sq_pk;		// (WaveX 1.7) the level while open, its peak falling 3 dB a poll (the squelch tail: a carrier that went)
 static int settle;		// readings to skip after a tune: the noise reading needs ~40 ms
 static int am_i = AM_TOP, am_hold;
 static uint16_t am_prev, saved_4a = 0xFFFF;
@@ -530,6 +531,18 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 	}
 	else if (want || !open_now) sq_over = 0;
 	else if (++sq_over < (cur_am ? 16 : 12)) want = 1;		// 240 ms FM / 320 ms AM tail
+	// From WaveX 1.7 (its GitHub #125: the squelch tail): the hold above is for a weak or fading station; a carrier that
+	// was well over the empty channel's level and is now down at it, with the noise saying nothing is there, has gone:
+	// the speaker shuts at once instead of playing a quarter of a second of noise. A weak station (never 12 dB over)
+	// keeps the hold; Monitor (sq 0), AM and SSB are left as they were. A strong carrier (24 dB or more over the floor)
+	// whose level has fallen 20 dB or more under its peak to within 16 dB of the floor, the noise well into the empty
+	// channel's, has gone too (the level sinks slowly after a close transmitter lets go)
+	int q0 = quiet_db[qs];
+	if (sq && open_now && !cur_am && !cur_ssb && q0 && noise >= thr &&
+	    ((sq_pk >= q0 + 12 && dbm <= q0 + 4) || (sq_pk >= q0 + 24 && dbm <= sq_pk - 20 && dbm <= q0 + 16 && noise >= thr + 6))) {
+		want = 0; sq_over = 12; rf.ste_n++;
+	}
+	sq_pk = (int16_t)(open_now && dbm < sq_pk - 3 ? sq_pk - 3 : dbm);
 	int open = want && (tone_ok || monitor) && !forced_mute;
 	if (open != open_now) { open_now = open; speaker(open); }
 	rf.open = (uint8_t)open;

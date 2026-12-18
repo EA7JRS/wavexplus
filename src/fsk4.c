@@ -50,7 +50,7 @@ int (*fsk4_pre)(const int8_t *sym, int n);
 int fsk4_pre_syms;
 void fsk4_start(const fsk4_cfg_t *cfg)
 {
-	c = cfg; state = 0; misses = 0; wr = 0; cur_len = cfg->frame_syms; head_done = 0; fsk4_pre = 0; fsk4_pre_syms = 0;
+	c = cfg; state = 0; misses = 0; wr = 0; cur_len = cfg->frame_syms; head_done = 0; lock_pol = 0; fsk4_pre = 0; fsk4_pre_syms = 0;	// (WaveX 1.6: no mode's polarity carried into the next)
 	memset(hist, 0, sizeof hist);
 	s1 = s2 = 0;
 	for (int k = 0; k < c->nsync; k++) { s1 += c->sync[k]; s2 += c->sync[k] * c->sync[k]; }
@@ -228,6 +228,7 @@ static void sample(int16_t v)
 		if (f < 0) { sync_at--; f += 256; }
 		sync_fr = f;
 		state = 1; misses = 0; slot = 0; fsk4_syncs++; start_ok = 1;
+		lock_pol = (int8_t)(cc < 0 ? -1 : 1);	// (WaveX 1.6) the polarity of the sync just found: D-STAR's checks go by it (a signal the other way up never found the second sync and played no voice)
 		cur_len = c->frame_syms; head_done = 0;
 		if (fsk4_pre && fsk4_pre_syms) pre_slice();	// (EA7JRS)
 		return;

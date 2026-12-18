@@ -160,7 +160,23 @@ int main(void)
 		check(N("no tone: 07=0470, 07=21CE, 51=0000 (the stock firmware's)"), wrote(n0, 0x07, 0x0470) >= 0 && wrote(n0, 0x07, 0x21CE) >= 0 && last(n0, 0x51) == 0, logstr(n0));
 		carrier(); polls(3);
 		check(N("no tone: the carrier opens"), rf.open, "");
-		quiet(); polls(40);
+		// From WaveX 1.7 (its GitHub #125): the squelch tail. A strong carrier that goes shuts the speaker at the next
+		// look; a weak station that fades keeps the quarter-second hold; Monitor stays open
+		quiet(); polls(1);
+		check(N("a strong carrier gone: shut at the next look (no tail of noise)"), !rf.open && rf.ste_n >= 1, "");
+		polls(40);
+		regs[0x65] = 30; regs[0x67] = 98; polls(3);		// a weak station: noise 30 (under 37), the level 1 dB over the floor
+		int w1 = rf.open; regs[0x65] = 55; regs[0x67] = 96; polls(1);
+		int w2 = rf.open; polls(12);
+		check(N("a weak station fading out keeps the hold, then shuts"), w1 && w2 && !rf.open, "");
+		carrier(); for (int i = 0; i < 3; i++) rf_poll(-1);
+		quiet(); rf_poll(-1);
+		check(N("Monitor: open on the empty channel after a carrier"), rf.open, "");
+		polls(40);
+		carrier(); polls(3); regs[0x65] = 55; regs[0x67] = 150; polls(1);
+		int s1 = rf.open; regs[0x67] = 120; polls(1);
+		check(N("a level that sinks over a few looks: held while well over the floor, shut within 16 dB of it"), s1 && !rf.open, "");
+		polls(40);
 
 		// ---- 1.3 test6: section B's DMR receive set-ups (rf_dmr_b_set). The DMR entry leaves the power-on frequency
 		// control alone; set-up 1 (the stock firmware's) ends on 47=0140 after the receiver is on, set-up 3 on 47=6943

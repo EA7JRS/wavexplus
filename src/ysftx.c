@@ -159,8 +159,14 @@ static void voice_frame(void)
 	fn = (fn + 1) & 7;
 }
 
+// From WaveX 1.7 (its GitHub #168: "barely audible" on the networks): the mic's PCM reaches the AMBE+2 encoder about
+// 13 dB low; +12 dB with the peak limiter (miclimit.h, header only), as P25 has had
+#include "mbe/miclimit.h"
+static miclimit_t mic_lim;
+#define MIC_GAIN_Q8 1019u	/* +12 dB */
 void ysftx_start(const ysftx_cfg_t *cfg)
 {
+	miclimit_reset(&mic_lim, MIC_GAIN_Q8);
 	c = *cfg; ft_now = 7; bn_now = bt_now = 0; dt_n = 0;
 	if (c.gps) ysf_gps_encode(c.lat, c.lon, 0, gps_b);
 	q_head = q_tail = q_last = 0; f_head = f_tail = 0; p_head = p_tail = 0;
@@ -187,6 +193,7 @@ void ysftx_poll(void)
 		static int16_t pcm[CODEC_FRAME];
 		for (int i = 0; i < CODEC_FRAME; i++) pcm[i] = pend[(p_tail + (uint32_t)i) & 1023];
 		WX_SYNC(); p_tail += CODEC_FRAME;
+		miclimit_block(&mic_lim, MIC_GAIN_Q8, pcm, pcm, CODEC_FRAME);
 		codec_encode(pcm, fq[f_head % FQ]);
 		WX_SYNC(); f_head++;
 	}

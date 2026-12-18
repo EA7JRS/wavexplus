@@ -157,6 +157,16 @@ static void voice_bits(int from)
 	WX_SYNC(); vq_h++;
 }
 static int confirmed;
+static uint8_t noisy, faded;	// (WaveX 1.6) voice frames in a row the error correction all but gave up on; the voice stopped by them
+// From WaveX 1.6: D-STAR's end pattern where the next frame would be, as dstartx sends it (55 55 55 55 C8 7A, least
+// significant bit first: 32 bits of 1010, then 0001 0011 0101 1110); four of the 48 may be wrong
+static int is_end(int at)
+{
+	static const uint8_t e[6] = { 0x55, 0x55, 0x55, 0x55, 0xC8, 0x7A };
+	int bad = 0;
+	for (int i = 0; i < 48 && bad <= 4; i++) bad += gl(sfb, at + i) != ((e[i >> 3] >> (i & 7)) & 1);
+	return bad <= 4;
+}
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): what came before the first data sync of a transmission: its frame sync
 // (15 bits), the radio header (660 bits) and the first voice frame (72 bits). A header with a good FCS shows the
 // callsigns at once and proves the lock, so the voice plays from that first frame on, not from the second superframe
@@ -172,7 +182,7 @@ static int pre(const int8_t *s, int n)
 	for (int i = 0; i < 660; i++) pl(air, i, s[15 + i] > 0);
 	if (!dstar_header_decode_soft(air, fsk4_rel_of(s) + 15, h)) return 0;	// (each bit's sureness: soft decision)
 	hdr_apply(h); dstar.rf_headers++; dstar.headers++;
-	lock_n = fsk4_syncs; chunk = 0; confirmed = 1;
+	lock_n = fsk4_syncs; chunk = 0; confirmed = 1; noisy = 0; faded = 0;
 	dstar.active = 1; last_t = board_ticks();
 	for (int i = 0; i < 72; i++) pl(sfb, i, s[675 + i] > 0);	// the first voice frame, as frame 21 of a superframe before
 	voice_bits(0);
@@ -181,14 +191,21 @@ static int pre(const int8_t *s, int n)
 }
 static void frame(const int8_t *s, int n)
 {
-	if (fsk4_syncs != lock_n) { lock_n = fsk4_syncs; chunk = 0; confirmed = 0; }
+	if (fsk4_syncs != lock_n) { lock_n = fsk4_syncs; chunk = 0; confirmed = 0; noisy = 0; faded = 0; }
 	// noise matches the 24-symbol sync now and then: nothing plays until a second sync turns up a superframe later
-	if (chunk == 2 && fsk4_next_ok == 1) confirmed = 1;	// (EA7JRS: a sync found in full, not a weak one where it must be)
+	// (EA7JRS: a sync found in full, not a weak one where it must be). WaveX 1.6: after noise stopped the voice, with the
+	// lock still held, a weak one where it must be brings it back (a full one is slow to come on a poor signal)
+	if (chunk == 2 && (fsk4_next_ok == 1 || (fsk4_next_ok == 2 && faded))) { if (!confirmed) noisy = 0; confirmed = 1; faded = 0; }
 	for (int i = 0; i < 672; i++) pl(sfb, 672 * chunk + i, s[i] > 0);
-	if (chunk == 0 && confirmed) { dstar.active = 1; last_t = board_ticks(); }
-	int lo = 672 * chunk, hi = lo + 672;
+	int lo = 672 * chunk, hi = lo + 672, end_at = -1;
+	// From WaveX 1.6: the call's end pattern in this chunk (where a frame would start): the frames before it play, then
+	// the call stops at once. It went on through four missed superframes, the noise played as voice: a burble after
+	// every PTT up
+	if (confirmed) for (int f = 1; f <= 21 && end_at < 0; f++) { int at = 24 + 96 * (f - 1); if (at >= lo && at < hi && is_end(at)) end_at = at; }
+	if (chunk == 0 && confirmed && end_at < 0) { dstar.active = 1; last_t = board_ticks(); }
 	for (int f = 1; f <= 21; f++) {		// 21: frame 0's voice of the next superframe, just before its sync
 		int at = 24 + 96 * (f - 1);
+		if (end_at >= 0 && at >= end_at) { confirmed = 0; dstar.active = 0; fsk4_resync(); return; }	// over; hunt for the next
 		if (at >= lo && at < hi && confirmed) voice_bits(at);
 		if (f <= 20 && at + 72 >= lo && at + 72 < hi) { uint8_t b[3] = { 0 }; for (int i = 0; i < 24; i++) pl(b, i, gl(sfb, at + 72 + i)); slow(b, f); }
 	}
@@ -213,6 +230,11 @@ void dstar_poll(void)
 		static int16_t pcm[MBE_FRAME_LEN];
 		uint8_t errs;
 		if (mbe2400_dec_frame(&dmem, vq[vq_t % VQ3], &errs, pcm)) dstar.bad_voice++;
+		// From WaveX 1.6: six frames in a row that only decode with five or more corrections, or not at all: the carrier
+		// went (its end pattern unheard) or a deep fade. None of it plays, nor what is queued behind it, until a sync
+		// turns up again
+		noisy = (uint8_t)(MBE2400_ERRS_BAD(errs) || MBE2400_ERRS_C0(errs) + MBE2400_ERRS_C1(errs) >= 5 ? noisy + 1 : 0);
+		if (noisy >= 6) { noisy = 0; if (confirmed) faded = 1; confirmed = 0; WX_SYNC(); vq_t = vq_h; break; }
 		voice_out(pcm); dstar.voice++;
 		WX_SYNC(); vq_t++;
 	}

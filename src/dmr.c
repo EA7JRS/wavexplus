@@ -735,6 +735,11 @@ static void ts_isr(void)
 }
 
 // ---- the mic, 80 samples every 10 ms ----
+// From WaveX 1.7 (its GitHub #168: "barely audible" on the networks): the mic's PCM reaches the AMBE+2 encoder about
+// 13 dB low; +12 dB with the peak limiter (miclimit.h, header only), as P25 has had
+#include "mbe/miclimit.h"
+static miclimit_t mic_lim;
+#define MIC_GAIN_Q8 1019u	/* +12 dB */
 #define MQ 1024
 static int16_t micq[MQ];
 static volatile uint32_t mic_head, mic_tail;
@@ -857,7 +862,7 @@ int dmr_tx(int on, uint32_t tx_hz, int power, uint32_t dst, int group, uint32_t 
 		ambe_decode(silence, silence_bits);
 		tx_lc[3] = (uint8_t)(dst >> 16); tx_lc[4] = (uint8_t)(dst >> 8); tx_lc[5] = (uint8_t)dst;
 		tx_lc[6] = (uint8_t)(src >> 16); tx_lc[7] = (uint8_t)(src >> 8); tx_lc[8] = (uint8_t)src;
-		tq_head = tq_tail = 0; mic_head = mic_tail = 0;
+		tq_head = tq_tail = 0; mic_head = mic_tail = 0; miclimit_reset(&mic_lim, MIC_GAIN_Q8);
 		tx_state = T_HDR1; tx_n = 0; parity = 0; tx_want_end = 0;
 		C7(0x080) |= 1u << 4;			// mic PCM to the CPU
 		want_ts_tx = want_ts ? want_ts : 1; tx_failed = 0; wake_try = 0; data_mode = 0;
@@ -1203,6 +1208,7 @@ void dmr_poll(void)
 			static uint8_t bits[49];
 			for (int i = 0; i < CODEC_FRAME; i++) pcm[i] = micq[(mic_tail + (uint32_t)i) & (MQ - 1)];
 			WX_SYNC(); mic_tail += CODEC_FRAME;
+			miclimit_block(&mic_lim, MIC_GAIN_Q8, pcm, pcm, CODEC_FRAME);
 			codec_encode(pcm, bits);
 			uint8_t *q = tq[tq_head % TQ]; memset(q, 0, 9);
 			for (int i = 0; i < 49; i++) if (bits[i]) q[i >> 3] |= (uint8_t)(0x80 >> (i & 7));
