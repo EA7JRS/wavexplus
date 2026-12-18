@@ -126,7 +126,7 @@ static void bands_row(int i, char *a, char *b)
 	if (d->nsub > 1) { p = put_s(p, " ["); p = put_s(p, band_mode_lbl(sl->mode, sl->side)); *p++ = ']'; *p = 0; }
 	else { p = put_s(p, " "); put_s(p, band_mode_lbl(sl->mode, sl->side)); }
 	p = put_freq(b, sl->hz, 3);
-	if (d->tx == 1 || (d->tx == 2 && settings[SET_TXRANGE].v)) put_s(p, " TX");
+	if (d->tx == 1 || (d->tx == 2 && settings[SET_TXRANGE].v && (d->svc < 3 || ui_region() == 2))) put_s(p, " TX");	// (GMRS / FRS: Region 2 only)
 }
 static void bands_draw(void)
 {
@@ -141,7 +141,7 @@ static void bands_draw(void)
 		}
 		put_s(p, d->nsub == 3 ? "  1-3" : "  1-2");
 	} else {
-		put_s(hint, d->tx == 1 ? "OK: tune VFO (TX/RX band)" : d->tx ? "OK: tune (TX: TX range Wide)" : "OK: tune VFO (RX only)");
+		put_s(hint, d->tx == 1 ? "OK: tune VFO (TX/RX band)" : d->svc >= 3 && ui_region() != 2 ? "OK: tune (RX only outside R2)" : d->tx ? "OK: tune (TX: TX range Wide)" : "OK: tune VFO (RX only)");
 	}
 	list_draw("Bands", hint);
 }

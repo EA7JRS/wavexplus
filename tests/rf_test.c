@@ -278,6 +278,14 @@ int main(void)
 	// EA7JRS: Settings > TX range: 136-174 and 420-470 MHz with PTT, whatever the region; never 406 MHz, 400-420, the
 	// marine DSC channel nor AIS; Off again, as before
 	rf_tx_region(1); rf_tx_wide(1);
+	check("TX range on, Region 1: the GMRS / FRS channels heard only (462.5625, 462.700, 467.5625, 467.725); 461.000, 468.000 yes",
+	      !tx_policy_ok(462562500u, 0) && !tx_policy_ok(462700000u, 0) && !tx_policy_ok(467562500u, 0) && !tx_policy_ok(467725000u, 0)
+	      && tx_policy_ok(461000000u, 0) && tx_policy_ok(468000000u, 0), "");
+	rf_tx_region(2);
+	check("TX range on, Region 2: the GMRS / FRS channels yes", tx_policy_ok(462562500u, 0) && tx_policy_ok(467725000u, 0), "");
+	rf_tx_region(0);
+	check("TX range on, region not known: the GMRS / FRS channels heard only", !tx_policy_ok(462562500u, 0), "");
+	rf_tx_region(1);
 	check("TX range on: 155.000, 156.800 (ch 16), 173.900, 425.000, 446.00625, 469.900 yes",
 	      tx_policy_ok(155000000u, 0) && tx_policy_ok(156800000u, 0) && tx_policy_ok(173900000u, 0) && tx_policy_ok(425000000u, 1)
 	      && tx_policy_ok(446006250u, 0) && tx_policy_ok(469900000u, 0) && tx_policy_ok(145500000u, 0), "");
