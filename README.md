@@ -39,6 +39,7 @@ gh attestation verify wavexplus-dm32-2.0.3-baofeng.bin --repo EA7JRS/wavexplus
 - **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (brújula y GO TO) y **WIRES-X** tienen icono propio; SCAN y CLOCK salen de la pantalla.
 - **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
 - **AIR** (app nueva, solo escucha): banda aérea 108–137 MHz en AM con sus frecuencias comunes (121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV, COM, ACARS, VDL2); `#` elige el paso (25 / 8,33 kHz; de serie 8,33 en la Región 1 salvo Canarias, y siempre 25 kHz en emergencia, SAR, NAV, ACARS y VDL2, según el Reglamento (UE) 2023/1771), `*` el filtro de AM (1,7 / 2,5 / 3,0 kHz o *Auto*, nuevo: según el paso, más estrecho en los canales de 8,33 kHz) y *OK* sintoniza el VFO. Nunca se emite en esta banda.
+- **DSP de recepción ampliado** (con *RX DSP* encendido; experimental): reducción de ruido espectral *NR2*, *CW filter* (225 / 100 / 500 Hz) y *CW pitch* (700 / 600 / 800 Hz), *DSP AGC* para AM, SSB y CW, *Blanker* de impulsos y filtro de voz de 300–2500 Hz en AM a 8,33 kHz.
 - **TX range** (*Settings > Zones & region*): *Ham* de serie; *Wide* permite el PTT en 137–174 y 420–470 MHz (ver «Cumplimiento normativo»).
 
 Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.md).

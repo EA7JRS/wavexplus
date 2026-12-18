@@ -411,7 +411,8 @@ static int vfo_am;			// 1.3: the VFO receives AM wherever it is (Mode = AM): rec
 // EA7JRS: Mode CW: receives as SSB tuned 700 Hz below the dial (the carrier on the dial gives a 700 Hz note, read by
 // the Morse decoder) and sends A1A, an unmodulated carrier keyed on and off (rf_cw_key); band plan kind BP_CW
 static int vfo_cw;
-#define CW_PITCH 700u
+static uint16_t cw_pitch = 700;	// (EA7JRS: Settings > CW pitch)
+#define CW_PITCH cw_pitch
 int radio_cw(void) { return vfo && vfo_cw; }
 // EA7JRS: the analog receive filters (Settings): SSB and AM 0 1.7, 1 2.5, 2 3.0 kHz; FM narrower 6.25 kHz. CW keeps 1.7
 static uint8_t flt_ssb, flt_am, flt_fmn;
@@ -427,6 +428,7 @@ void radio_set_dev_trim(int mode, int pct) { if (mode < 0 || mode >= 4) return; 
 int radio_dev_trim(int mode) { return mode >= 0 && mode < 4 ? dev_trim[mode] : 0; }
 static uint8_t r_up;			// radio_init done (a Settings row applied at power-on comes before)
 void radio_set_step(uint32_t hz) { int was = step_hz == 8333u; step_hz = hz; if (r_up && flt_am == 3 && was != (hz == 8333u)) tune(); }	// (EA7JRS: AM filter Auto follows the step)
+void radio_cw_pitch(int i) { static const uint16_t p[3] = { 700, 600, 800 }; cw_pitch = p[i >= 0 && i < 3 ? i : 0]; if (r_up && vfo && vfo_cw) tune(); }	// (EA7JRS)
 void radio_rx_filters(int ssb, int am, int fmn) { flt_ssb = (uint8_t)ssb; flt_am = (uint8_t)am; flt_fmn = (uint8_t)fmn; if (r_up) tune(); }
 static uint32_t base_rx(void) { return vfo ? vfo_hz : zone_chan(zone, idx)->rx; }
 static uint32_t base_tx(void) { return vfo ? (uint32_t)((int32_t)vfo_hz + vfo_offset) : zone_chan(zone, idx)->tx; }
@@ -1898,7 +1900,7 @@ static void pump(uint32_t ms)
 	if (want & DEC_SSTV) sstv_samples(buf, n);
 	if ((want & DEC_AUDIO) && rf.open) net_audio(buf, n);	// only while the squelch is open
 	if (want & DEC_SIG) an_samples(buf, n);
-	if ((want & DEC_DSP) && rf.open && dec_on) { static int16_t d[256]; memcpy(d, buf, (size_t)n * 2); int dm = (vfo && vfo_cw) ? 1 : ((vfo && vfo_ssb) || (!vfo && zone_chan(zone, idx)->am == 2)) ? 2 : ((vfo && vfo_am) || rf.am) ? 3 : 0; adsp_run(d, n, dm); voice_feed(d, n); }	// (EA7JRS)
+	if ((want & DEC_DSP) && rf.open && dec_on) { static int16_t d[256]; memcpy(d, buf, (size_t)n * 2); int dm = (vfo && vfo_cw) ? 1 : ((vfo && vfo_ssb) || (!vfo && zone_chan(zone, idx)->am == 2)) ? 2 : ((vfo && vfo_am) || rf.am) ? (step_hz == 8333u ? 4 : 3) : 0; adsp_run(d, n, dm); voice_feed(d, n); }	// (EA7JRS)
 	if (want & DEC_SAME) same_samples(buf, n);
 	if (want & DEC_TEXT) wxtext_samples_hp(buf, n);
 	}

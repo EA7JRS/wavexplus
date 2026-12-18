@@ -4,6 +4,7 @@
 // taken away) and the noise reduction (a note in white noise comes out cleaner).
 #include <stdio.h>
 #include <math.h>
+#include <string.h>
 #include <stdlib.h>
 #include "../src/adsp.h"
 static int fails;
@@ -100,6 +101,113 @@ int main(void)
 			if (f >= 15) for (int i = 0; i < 160; i++) so += (double)b[i] * b[i];
 		}
 		check("AM HP: 80 Hz cut > 18 dB", 10 * log10(so / si + 1e-12) < -18.0);
+	}
+	// ---- EA7JRS: NR2 (spectral), the CW widths and pitches, the blanker, the AGC, AM on 8.33 kHz channels ----
+	{	// the same note in noise as above, and a "voice" (three notes coming and going at 4 Hz) in noise
+		double snr[3];
+		for (int pass = 0; pass < 3; pass++) {
+			static int16_t b[160]; double ph = 0, c = 0, sn = 0, tot = 0, l1 = 0, l2 = 0; int cnt = 0; rs = 7;
+			adsp_set(pass == 0 ? ADSP_CLEAN : pass == 1 ? ADSP_NR : ADSP_NR2);
+			for (int f = 0; f < 400; f++) {
+				for (int i = 0; i < 160; i++) { double n = gauss() * 2200; l1 += 0.75 * (n - l1); l2 += 0.75 * (l1 - l2); b[i] = (int16_t)(2000 * sin(ph + 2 * M_PI * 800 / 8000 * i) + l2); }
+				adsp_run(b, 160, 0);
+				if (f >= 300) for (int i = 0; i < 160; i++) { double t = ph + 2 * M_PI * 800 / 8000 * i; c += b[i] * cos(t); sn += b[i] * sin(t); tot += (double)b[i] * b[i]; cnt++; }
+				ph += 2 * M_PI * 800 / 8000 * 160;
+			}
+			double tone = 2 * (c * c + sn * sn) / cnt;
+			snr[pass] = 10 * log10(tone / (tot - tone));
+		}
+		printf("     a note in noise: SNR %.1f dB Clean, %.1f dB NR, %.1f dB NR2\n", snr[0], snr[1], snr[2]);
+		// (no check: a note that never stops is noise to NR2, by design; NR and the CW filter are for it)
+	}
+	{	// noise alone goes down; a clean signal comes out as it went in (128 samples later)
+		static int16_t b[160], in[64000], out[64000]; double l1 = 0, l2 = 0, pi = 0, po = 0; rs = 3;
+		adsp_set(ADSP_NR2);
+		for (int f = 0; f < 400; f++) {
+			for (int i = 0; i < 160; i++) { double n = gauss() * 1500; l1 += 0.75 * (n - l1); l2 += 0.75 * (l1 - l2); b[i] = (int16_t)l2; if (f >= 300) pi += l2 * l2; }
+			adsp_run(b, 160, 0);
+			if (f >= 300) for (int i = 0; i < 160; i++) po += (double)b[i] * b[i];
+		}
+		printf("     NR2: noise alone %.1f dB\n", 10 * log10(po / pi));
+		check("NR2: noise alone at least 12 dB down", 10 * log10(po / pi) < -12);
+		adsp_set(ADSP_NR2);
+		for (int i = 0; i < 64000; i++) { { double t = i / 8000.0, e = sin(2 * M_PI * 2 * t), w = 1 + 0.08 * sin(2 * M_PI * 0.7 * t); if (e < 0) e = 0;	/* syllables of 250 ms, pauses of 250 ms, the pitch wandering */
+			in[i] = (int16_t)(e * (3000 * sin(2 * M_PI * 310 * w * t) + 2000 * sin(2 * M_PI * 930 * w * t) + 1200 * sin(2 * M_PI * 2170 * w * t))); } }
+		for (int f = 0; f < 400; f++) { memcpy(b, in + f * 160, sizeof b); adsp_run(b, 160, 0); memcpy(out + f * 160, b, sizeof b); }
+		double e = 0, p = 0;
+		for (int i = 16000; i < 60000; i++) { double d = out[i + 256] - in[i]; e += d * d; p += (double)in[i] * in[i]; }
+		printf("     NR2: a clean voice-like signal: what changed is %.1f dB below it\n", 10 * log10(e / p));
+		check("NR2: a clean signal kept (the change 20 dB below it)", 10 * log10(e / p) < -20);
+		// the same in noise: the error against the clean one, with and without
+		double er[3];
+		for (int pass = 0; pass < 3; pass++) {
+			l1 = l2 = 0; rs = 11; adsp_set(pass == 1 ? ADSP_NR2 : pass ? ADSP_NR : ADSP_CLEAN); e = 0;
+			for (int f = 0; f < 400; f++) {
+				for (int i = 0; i < 160; i++) { double n = gauss() * 1200; l1 += 0.75 * (n - l1); l2 += 0.75 * (l1 - l2); b[i] = (int16_t)(in[f * 160 + i] + l2); }
+				adsp_run(b, 160, 0); memcpy(out + f * 160, b, sizeof b);
+			}
+			for (int i = 16000; i < 60000; i++) { double d = out[i + (pass == 1 ? 256 : 0)] - in[i]; e += d * d; }
+			er[pass] = 10 * log10(p / e);
+		}
+		printf("     the voice-like signal in noise, against the clean one: %.1f dB Clean, %.1f dB NR, %.1f dB NR2\n", er[0], er[2], er[1]);
+		check("NR2: the voice-like signal in noise at least 5 dB closer to the clean one", er[1] - er[0] > 5);
+	}
+	{
+		adsp_cw(1, 0); double a = tone_gain(700), b2 = tone_gain(600), c2 = tone_gain(800);
+		printf("     CW 100 Hz: 700 Hz %.1f dB, 600 Hz %.1f dB, 800 Hz %.1f dB\n", a, b2, c2);
+		check("CW filter 100 Hz: the note passes, 100 Hz either side at least 8 dB down", fabs(a) < 1 && b2 < -8 && c2 < -8);
+		adsp_cw(2, 0); a = tone_gain(700); b2 = tone_gain(500); c2 = tone_gain(1500);
+		printf("     CW 500 Hz: 700 Hz %.1f dB, 500 Hz %.1f dB, 1.5 kHz %.1f dB\n", a, b2, c2);
+		check("CW filter 500 Hz: the note and 500 Hz pass (3 dB), 1.5 kHz at least 10 dB down", fabs(a) < 1 && b2 > -3.5 && c2 < -10);
+		adsp_cw(0, 1); a = tone_gain(600); b2 = tone_gain(700);
+		adsp_cw(0, 2); c2 = tone_gain(800);
+		check("CW pitch: 600 and 800 Hz pass on theirs", fabs(a) < 1 && fabs(c2) < 1 && b2 < -2);
+		adsp_cw(0, 0);
+	}
+	{	// the blanker: a quiet note with a 3-sample click every 50 ms
+		double pk[2];
+		for (int pass = 0; pass < 2; pass++) {
+			static int16_t b[160]; int n = 0; pk[pass] = 0;
+			adsp_opts(pass, 0); adsp_set(ADSP_CLEAN);
+			for (int f = 0; f < 100; f++) {
+				for (int i = 0; i < 160; i++, n++) { b[i] = (int16_t)(1500 * sin(2 * M_PI * 440 * n / 8000)); if (n % 400 < 3) b[i] = 28000; }
+				adsp_run(b, 160, 0);
+				if (f >= 20) for (int i = 0; i < 160; i++) if (abs(b[i]) > pk[pass]) pk[pass] = abs(b[i]);
+			}
+		}
+		printf("     blanker: the largest sample %.0f without, %.0f with\n", pk[0], pk[1]);
+		check("blanker: the clicks gone (the note's own peak left)", pk[0] > 20000 && pk[1] < 1700);
+		adsp_opts(0, 0);
+	}
+	{	// the AGC: a weak and a strong AM signal toward the same level
+		double lv[2];
+		for (int pass = 0; pass < 2; pass++) {
+			static int16_t b[160]; int n = 0; lv[pass] = 0;
+			adsp_opts(0, 1); adsp_set(ADSP_CLEAN);
+			for (int f = 0; f < 150; f++) {
+				for (int i = 0; i < 160; i++, n++) b[i] = (int16_t)((pass ? 24000 : 700) * sin(2 * M_PI * 1000 * n / 8000));
+				adsp_run(b, 160, 3);
+				if (f >= 100) for (int i = 0; i < 160; i++) if (abs(b[i]) > lv[pass]) lv[pass] = abs(b[i]);
+			}
+		}
+		printf("     AGC: a 700 peak comes out at %.0f, a 24000 one at %.0f\n", lv[0], lv[1]);
+		check("AGC: weak and strong within 2 dB of 8000", fabs(20 * log10(lv[0] / 8000)) < 2 && fabs(20 * log10(lv[1] / 8000)) < 2);
+		adsp_opts(0, 0);
+	}
+	{	// AM on 8.33 kHz channels: 300-2500 Hz
+		double g[3]; static const double hz[3] = { 1000, 80, 3400 };
+		for (int k = 0; k < 3; k++) {
+			static int16_t b[160]; double si = 0, so = 0; int n = 0;
+			adsp_set(ADSP_CLEAN);
+			for (int f = 0; f < 50; f++) {
+				for (int i = 0; i < 160; i++, n++) { b[i] = (int16_t)(8000 * sin(2 * M_PI * hz[k] * n / 8000)); if (f >= 20) si += (double)b[i] * b[i]; }
+				adsp_run(b, 160, 4);
+				if (f >= 20) for (int i = 0; i < 160; i++) so += (double)b[i] * b[i];
+			}
+			g[k] = 10 * log10(so / si + 1e-12);
+		}
+		printf("     AM 8.33: 1 kHz %.1f dB, 80 Hz %.1f dB, 3.4 kHz %.1f dB\n", g[0], g[1], g[2]);
+		check("AM 8.33 kHz: 1 kHz flat, 80 Hz and 3.4 kHz cut", g[0] > -1 && g[1] < -18 && g[2] < -10);
 	}
 	printf("adsp_test: %s\n", fails ? "FAILED" : "all passed");
 	return fails != 0;

@@ -180,7 +180,8 @@ static const char *const v_light[] = { "10 s", "30 s", "1 min", "5 min", "Always
 static const char *const v_onoff[] = { "Off", "On" };
 static const char *const v_flt[] = { "1.7 kHz", "2.5 kHz", "3.0 kHz", "Auto" };	// EA7JRS: SSB and AM receive filters
 static const char *const v_fmn[] = { "12.5k", "6.25k" };	// EA7JRS: FM narrow receive
-static const char *const v_adsp[] = { "Off", "Clean", "+ Notch", "+ NR", "Notch+NR" };	// EA7JRS: adsp.c
+static const char *const v_adsp[] = { "Off", "Clean", "+ Notch", "+ NR", "Notch+NR", "+ NR2", "Notch+NR2" };
+static const char *const v_cwflt[] = { "225 Hz", "100 Hz", "500 Hz" }, *const v_cwpitch[] = { "700 Hz", "600 Hz", "800 Hz" };	// EA7JRS: adsp.c	// EA7JRS: adsp.c
 static const char *const v_dhold[] = { "3 s", "5 s", "10 s", "Short", "1 s" };	// EA7JRS: dual watch, B kept after it goes quiet (point 31)
 static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
@@ -321,7 +322,7 @@ static const uint32_t tg_ids[] = { 91, 93, 3100, 92, 95, 8, 9, 2, 310, 311, 9990
 enum { SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_TONE, SET_DCS, SET_CC, SET_TS, SET_TG, SET_POWER, SET_TOT, SET_ROGER, SET_BUSY, SET_MIC,
        SET_LIGHT, SET_GPS, SET_TZ, SET_HOURS, SET_VOX, SET_DECODE, SET_MDC, SET_PERMIT, SET_PORT, SET_TRUNK, SET_ROAM, SET_TEXTBG, SET_BOOTSND, SET_THEME, SET_AUTOLOCK, SET_PIN, SET_DLEVEL, SET_APO, SET_LATCH, SET_CALLCH, SET_SCANRES, SET_SCANBOOT, SET_BTRIM, SET_AUTOOFS, SET_WIDERX, SET_SHAREPOS, SET_SK2, SET_TRIM, SET_BRIGHT, SET_DIM, SET_ENDBEEP,
        SET_SCANALL, SET_PRIOW, SET_SAVER, SET_SLEEP, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_TALIAS, SET_SK1K, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, SET_WDOG,
-       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, NSET };	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
+       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, NSET };	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
 // EA7JRS: the rows as they start, in flash; the working copy (settings[]) is made at power-on (ui_init). It was
 // initialised data, copied from flash into .data, which is full (past 3072 bytes the vectors' alignment takes 1 KB of stack)
 static setting_t settings[NSET];
@@ -423,7 +424,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_SSBFLT] = { "SSB filter", IC_SCOPE, C_YELLOW, 3, v_flt, 0 },
 	[SET_AMFLT] = { "AM filter", IC_SCOPE, C_YELLOW, 4, v_flt, 0 },	// (Auto: by the step, air.inc)
 	[SET_FMNRW] = { "FM narrow", IC_FM, C_PINK, 2, v_fmn, 0 },
-	[SET_ADSP] = { "RX DSP", IC_SCOPE, C_TEAL, 5, v_adsp, 0 },
+	[SET_ADSP] = { "RX DSP", IC_SCOPE, C_TEAL, 7, v_adsp, 0 },
 	[SET_DHOLD] = { "Dual hold", IC_RADIO, C_TEAL, 5, v_dhold, 0 },	// EA7JRS: xplus bytes 16.., ui slot
 	[SET_DTX] = { "Dual TX", IC_RADIO, C_TEAL, 2, v_dtx, 0 },
 	[SET_MSGPOP] = { "Msg window", IC_MAIL, C_GREEN, 5, v_msgpop, 0 },
@@ -438,6 +439,10 @@ static const setting_t settings_rom[NSET] = {
 	[SET_CWPADDLE] = { "CW paddles", IC_RADIO, C_ORANGE, 4, v_cwpaddle, 0 },
 	[SET_CWHANG] = { "CW break-in", IC_RADIO, C_ORANGE, 5, v_cwhang, 0 },
 	[SET_APPORDER] = { "App order", IC_SETTINGS, C_BLUE, 2, v_apporder, 0 },	// EA7JRS: xplus[XP_APPORDER]
+	[SET_CWFLT] = { "CW filter", IC_SCOPE, C_YELLOW, 3, v_cwflt, 0 },	// EA7JRS: xplus[XP_CWFLT] on: with RX DSP on (adsp.c)
+	[SET_CWPITCH] = { "CW pitch", IC_SCOPE, C_YELLOW, 3, v_cwpitch, 0 },
+	[SET_DSPAGC] = { "DSP AGC", IC_SCOPE, C_TEAL, 2, v_onoff, 0 },
+	[SET_NB] = { "Blanker", IC_SCOPE, C_TEAL, 2, v_onoff, 0 },
 	[SET_TXRANGE] = { "TX range", IC_RADIO, C_RED, 2, v_txrange, 0 },	// EA7JRS: xplus[XP_TXRANGE]; Ham bands as it comes
 };
 // The IARU region for the band plan of what sends by itself: the one chosen, or (Auto) the one of the GPS position,
@@ -485,7 +490,7 @@ static void region_update(void)
 	if (reg_last && reg_last != r) aprs_region_sync(0);
 	reg_last = r;
 }
-_Static_assert(NSET <= 110, "no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c)");
+_Static_assert(NSET <= 114, "no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c)");
 static uint8_t *slot(int i) { if (i >= SET_TXRANGE) return &xplus()[XP_TXRANGE + i - SET_TXRANGE]; if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG]; if (i >= 95) return &xplus()[XP_ROWS2 + i - 95]; if (i >= 91) return &xplus()[8 + i - 91];	// (EA7JRS: the fork's own sector)
 	return i < 19 ? &saved.v[i] : i < 28 ? &saved.x[32 + i] : i < 40 ? &saved.x[160 + i] : i < 65 ? &saved.x[165 + i] : &saved.x[86 + i]; }	// 1.3: rows 65 and up at x[151..187] (they ran into the waypoints at x[230..253])	// (x[200..204]: the PIN)	// where row i is kept (x[64..121] are taken)
 // 1.5: the new features' few bytes, packed (saved.x has 41 left): x[41..50] and, from x[187] down, x[166..187]. The
@@ -604,7 +609,9 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_PORT: port_set_mode(v); if (!restoring) toast(v == PORT_HOTSPOT ? "Hotspot: start MMDVMHost / Pi-Star on the cable" : v == PORT_KISS ? "KISS TNC (KISS on: APRS or this channel)" : v == PORT_CAT ? "CAT on: hamlib model 2014" : v == PORT_NMEA ? "GPS sentences out of the cable" : v == PORT_LOG ? "Debug log: 115200 8N1, any terminal" : v == PORT_DRATS ? "D-RATS: a D-STAR channel, 115200 8N1" : "PC link: the WaveX PC page can connect"); break;
 	case SET_VOX: case SET_DECODE: case SET_MDC: case SET_PERMIT: analog_apply(); break;
 	case SET_LANG: lang_set(v); break;
-	case SET_APPORDER: app_az = !v; nvis = -1; break;	// EA7JRS (the grid is laid out again: vis_init)
+	case SET_APPORDER: app_az = !v; nvis = -1; break;
+	case SET_CWFLT: case SET_CWPITCH: adsp_cw(settings[SET_CWFLT].v, settings[SET_CWPITCH].v); if (i == SET_CWPITCH) radio_cw_pitch(v); break;	// EA7JRS
+	case SET_DSPAGC: case SET_NB: adsp_opts(settings[SET_NB].v, settings[SET_DSPAGC].v); break;	// EA7JRS (the grid is laid out again: vis_init)
 	case SET_TXRANGE: rf_tx_wide(v); if (!restoring && v) toast("137-174 420-470: by licence"); break;	// EA7JRS
 	case SET_CWKEYER: case SET_CWWPM: cwkeyer_config(settings[SET_CWKEYER].v, cwwpm_val[settings[SET_CWWPM].v % 8]); break;
 	case SET_THEME: auto_theme_was = 0; gfx_theme(v == 8 ? (sun_up() ? 3 : 0) : v == 9 ? 8 : v == 17 ? 15 : v >= 10 ? aprs_theme(v) : v); if (!restoring) theme_redraw = 1; break;	// Auto & APRS+ auto follow sun_up()
@@ -4256,11 +4263,11 @@ static const color_t grp_color[] = {
 	C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY
 };
 static const int8_t grp_rows[][22] = {
-	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, -1 },
+	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_CWFLT, SET_CWPITCH, -1 },
 #ifdef WAVEX_VOX
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_VOX, SET_MDC, SET_DTMFLEAD, -1 },
 #else
-	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_FMNRW, SET_ADSP, SET_MDC, SET_DTMFLEAD, -1 },
+	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, SET_DGRX, -1 },
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
