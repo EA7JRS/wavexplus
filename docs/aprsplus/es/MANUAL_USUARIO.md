@@ -90,12 +90,28 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 | Página | Apps |
 |---|---|
 | 1 | APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM, GPS |
-| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, PAGER, RECENT, REPEAT, SAT, SCOPE |
-| 3 | SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT, SAT |
+| 3 | SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
 
 Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal).
 
 **Pantalla principal.** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
+
+**PMR GMRS (canales de PMR446, FRS y GMRS).** Tres listas: PMR446 (16 canales), FRS (22) y GMRS (22 y sus 8 pares de repetidor, +5 MHz). `#` cambia de servicio; *OK* sintoniza el VFO con su ancho, paso de 12,5 kHz y límite de potencia. Cada fila muestra la frecuencia, la potencia máxima y el ancho (N estrecho, W ancho). En *BANDS* también están GMRS y FRS.
+
+**Límites de potencia por servicio.** La radio los aplica según la frecuencia, también en los canales memorizados y aunque se pida más potencia:
+
+| Servicio | Límite de la radio |
+|---|---|
+| Marina, canales 15 y 17 | 1 W |
+| Marina, resto | 5 W, o 1 W con `#` en *Marine CH* |
+| PMR446 | 1 W |
+| FRS | 1 W |
+| GMRS 1-7 | 5 W |
+| GMRS 8-14 | 1 W |
+| GMRS 15-22 y repetidores | High |
+
+La radio no tiene un nivel de 0,5 W: su mínimo es Low, 1 W, **el doble de lo que permiten PMR446 y los canales 8-14 de FRS / GMRS**. Emitir en estos servicios exige *TX range > Wide* y cumplir las normas de cada uno; el DM-32UV no está homologado para PMR446, FRS, GMRS ni el servicio marítimo (PMR446 y FRS exigen además antena fija). GMRS y FRS son servicios de Estados Unidos; en España esas frecuencias no son de uso libre. Sintonizadas a mano con el VFO, las frecuencias de 462 / 467 MHz se tratan como FRS (1 W).
 
 ## 4. Ajustes
 

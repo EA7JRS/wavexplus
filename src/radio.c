@@ -1028,7 +1028,32 @@ static void tune(void)
 }
 // 1.1.3: a channel's own squelch and power (0 there: the radio's settings)
 static int sq_now(void) { if (!vfo) { const chan_t *c = zone_chan(zone, idx); if (c->sq) return c->sq - 1; } return rv.sq; }
-static int power_now(void) { if (!vfo) { const chan_t *c = zone_chan(zone, idx); if (c->power) return c->power - 1; } return power; }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the most power each service's channels get, whatever the level asked
+// for (0 Low 1 W, 1 Mid 5 W, 2 High; the radio has no 0.5 W level, so where a service asks for 0.5 W it is Low):
+// marine VHF 5 W (a handheld's; Low with the Marine app's # key), its channels 15 and 17 always 1 W; PMR446 Low; the
+// FRS / GMRS channels Low as FRS, and as GMRS (the app or the band chosen) 5 W on the 462 MHz interstitials, Low on
+// the 467 MHz ones and High on the main channels and the repeater inputs
+static uint8_t svc_gmrs, mar_low;
+int radio_svc_gmrs(int on) { int was = svc_gmrs; svc_gmrs = (uint8_t)(on != 0); return was; }
+int radio_marine_low(int set) { if (set >= 0) mar_low = (uint8_t)(set != 0); return mar_low; }
+int radio_svc_cap(uint32_t hz)
+{
+	if (hz >= 156000000u && hz <= 162025000u) return hz == 156750000u || hz == 156850000u || mar_low ? 0 : 1;
+	if (hz >= 446000000u && hz <= 446200000u) return 0;
+	int lo = hz >= 462537500u && hz <= 462737500u, hi = hz >= 467537500u && hz <= 467737500u;
+	if (lo || hi) {
+		if (!svc_gmrs) return 0;
+		int inter = (hz - (lo ? 462550000u : 467550000u)) % 25000u != 0;
+		return inter ? (hi ? 0 : 1) : 2;
+	}
+	return 2;
+}
+static int power_now(void)
+{
+	int lv = power, cap = radio_svc_cap(radio_tx_hz());
+	if (!vfo) { const chan_t *c = zone_chan(zone, idx); if (c->power) lv = c->power - 1; }
+	return lv > cap ? cap : lv;
+}
 // EA7JRS: the power going out, estimated in mW (the radio can't measure it): the level in use (the channel's own, else
 // the radio's) by the factory calibration's points as cal_drive uses them: Low about 1 W, Mid about 5 W, High 5 W as
 // rated, or the PA's top if chosen (about 9 W on VHF, 8 W on UHF); without calibration about 1-2 W; 1.25 m at most Mid

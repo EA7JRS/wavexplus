@@ -88,12 +88,28 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 | Page | Apps |
 |---|---|
 | 1 | APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM, GPS |
-| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, RECENT, REPEAT, SAT, SCOPE |
-| 3 | SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT, SAT |
+| 3 | SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
 
 In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen).
 
 **Home screen.** `#` steps VFO → MR (the memory channels) → SCAN → VFO; Back or PTT stops a scan where it is. `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
+
+**PMR GMRS (the PMR446, FRS and GMRS channels).** Three lists: PMR446 (16 channels), FRS (22) and GMRS (22 and its 8 repeater pairs, +5 MHz). `#` changes the service; OK tunes the VFO with its width, 12.5 kHz step and power cap. Each row shows the frequency, the most power and the width (N narrow, W wide). BANDS has GMRS and FRS too.
+
+**Power caps by service.** The radio applies them by frequency, on memory channels too and whatever power is asked for:
+
+| Service | The radio's cap |
+|---|---|
+| Marine, channels 15 and 17 | 1 W |
+| Marine, the rest | 5 W, or 1 W with `#` in Marine CH |
+| PMR446 | 1 W |
+| FRS | 1 W |
+| GMRS 1-7 | 5 W |
+| GMRS 8-14 | 1 W |
+| GMRS 15-22 and repeaters | High |
+
+The radio has no 0.5 W level: its lowest is Low, 1 W, **twice what PMR446 and channels 8-14 of FRS / GMRS allow**. Transmitting on these services needs TX range > Wide and each service's rules; the DM-32UV is not type-approved for PMR446, FRS, GMRS or the maritime service (PMR446 and FRS also ask for a fixed antenna). GMRS and FRS are services of the United States. Tuned by hand on the VFO, the 462 / 467 MHz frequencies are taken as FRS (1 W).
 
 ## 4. Settings
 

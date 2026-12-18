@@ -10,25 +10,29 @@ typedef struct {
 	uint32_t lo, hi;
 	uint8_t nsub;		// 1..3 band-stacking slots
 	uint8_t def_sub;	// initial active slot
-	uint8_t tx;		// 1: TX-capable band
+	uint8_t tx;		// 1: TX-capable band; 2 (EA7JRS): with Settings > TX range > Wide
 	band_slot_t init[3];
+	uint8_t svc;		// EA7JRS: a service with its own width, step and power cap (radio_svc_cap): 1 marine, 2 PMR446, 3 GMRS, 4 FRS
 } band_def_t;
 
 static const band_def_t band_defs[] = {
-	{ "17m HF",    18068000u,  18168000u, 2, 1, 0, { {  18080000u, 11, 0 }, {  18130000u,  9, 1 }, { 0, 0, 0 } } },
-	{ "15m HF",    21000000u,  21450000u, 2, 1, 0, { {  21050000u, 11, 0 }, {  21200000u,  9, 1 }, { 0, 0, 0 } } },
-	{ "12m HF",    24890000u,  24990000u, 2, 1, 0, { {  24900000u, 11, 0 }, {  24940000u,  9, 1 }, { 0, 0, 0 } } },
-	{ "11m CB",    26965000u,  27405000u, 3, 2, 0, { {  27005000u, 11, 0 }, {  27385000u,  9, 1 }, {  27185000u, 0, 0 } } },
-	{ "10m HF",    28000000u,  29700000u, 3, 1, 0, { {  28050000u, 11, 0 }, {  28500000u,  9, 1 }, {  29600000u, 0, 0 } } },
-	{ "8m",        40660000u,  40700000u, 2, 1, 0, { {  40675000u, 11, 0 }, {  40680000u,  9, 1 }, { 0, 0, 0 } } },
-	{ "6m",        50000000u,  54000000u, 3, 1, 0, { {  50090000u, 11, 0 }, {  50150000u,  9, 1 }, {  51510000u, 0, 0 } } },
-	{ "4m",        70000000u,  70500000u, 3, 1, 0, { {  70050000u, 11, 0 }, {  70200000u,  9, 1 }, {  70450000u, 0, 0 } } },
-	{ "Air AM",   108000000u, 137000000u, 1, 0, 0, { { 121500000u, 10, 0 }, { 0, 0, 0 },           { 0, 0, 0 } } },
-	{ "2m VHF",   144000000u, 148000000u, 3, 0, 1, { { 145500000u,  0, 0 }, { 144050000u, 11, 0 }, { 144300000u, 9, 1 } } },
-	{ "Marine",   156000000u, 162025000u, 1, 0, 0, { { 156800000u,  0, 0 }, { 0, 0, 0 },           { 0, 0, 0 } } },
-	{ "70cm UHF", 420000000u, 450000000u, 3, 0, 1, { { 433500000u,  0, 0 }, { 432050000u, 11, 0 }, { 432200000u, 9, 1 } } },
-	{ "PMR446",   446000000u, 446200000u, 1, 0, 0, { { 446006250u,  0, 0 }, { 0, 0, 0 },           { 0, 0, 0 } } },
-	{ "23cm",    1240000000u,1300000000u, 3, 1, 0, { {1296050000u, 11, 0 }, {1269000000u,  9, 1 }, {1297500000u, 0, 0 } } },
+	{ "17m HF",    18068000u,  18168000u, 2, 1, 0, { {  18080000u, 11, 0 }, {  18130000u,  9, 1 }, { 0, 0, 0 } }, 0 },
+	{ "15m HF",    21000000u,  21450000u, 2, 1, 0, { {  21050000u, 11, 0 }, {  21200000u,  9, 1 }, { 0, 0, 0 } }, 0 },
+	{ "12m HF",    24890000u,  24990000u, 2, 1, 0, { {  24900000u, 11, 0 }, {  24940000u,  9, 1 }, { 0, 0, 0 } }, 0 },
+	{ "11m CB",    26965000u,  27405000u, 3, 2, 0, { {  27005000u, 11, 0 }, {  27385000u,  9, 1 }, {  27185000u, 0, 0 } }, 0 },
+	{ "10m HF",    28000000u,  29700000u, 3, 1, 0, { {  28050000u, 11, 0 }, {  28500000u,  9, 1 }, {  29600000u, 0, 0 } }, 0 },
+	{ "8m",        40660000u,  40700000u, 2, 1, 0, { {  40675000u, 11, 0 }, {  40680000u,  9, 1 }, { 0, 0, 0 } }, 0 },
+	{ "6m",        50000000u,  54000000u, 3, 1, 0, { {  50090000u, 11, 0 }, {  50150000u,  9, 1 }, {  51510000u, 0, 0 } }, 0 },
+	{ "4m",        70000000u,  70500000u, 3, 1, 0, { {  70050000u, 11, 0 }, {  70200000u,  9, 1 }, {  70450000u, 0, 0 } }, 0 },
+	{ "Air AM",   108000000u, 137000000u, 1, 0, 0, { { 121500000u, 10, 0 }, { 0, 0, 0 },           { 0, 0, 0 } }, 0 },
+	{ "2m VHF",   144000000u, 148000000u, 3, 0, 1, { { 145500000u,  0, 0 }, { 144050000u, 11, 0 }, { 144300000u, 9, 1 } }, 0 },
+	{ "Marine",   156000000u, 162025000u, 1, 0, 2, { { 156800000u,  0, 0 }, { 0, 0, 0 },           { 0, 0, 0 } }, 1 },
+	{ "70cm UHF", 420000000u, 450000000u, 3, 0, 1, { { 433500000u,  0, 0 }, { 432050000u, 11, 0 }, { 432200000u, 9, 1 } }, 0 },
+	{ "PMR446",   446000000u, 446200000u, 1, 0, 2, { { 446006250u,  0, 0 }, { 0, 0, 0 },           { 0, 0, 0 } }, 2 },
+	{ "23cm",    1240000000u,1300000000u, 3, 1, 0, { {1296050000u, 11, 0 }, {1269000000u,  9, 1 }, {1297500000u, 0, 0 } }, 0 },
+	// EA7JRS: GMRS and FRS share their channels (last, so the bands above keep their places): the one chosen sets the cap
+	{ "GMRS",    462550000u, 467725000u, 1, 0, 2, { { 462562500u,  0, 0 }, { 0, 0, 0 },           { 0, 0, 0 } }, 3 },
+	{ "FRS",     462550000u, 467725000u, 1, 0, 2, { { 462562500u,  0, 0 }, { 0, 0, 0 },           { 0, 0, 0 } }, 4 },
 };
 #define NBANDS ((int)(sizeof band_defs / sizeof band_defs[0]))
 
@@ -91,6 +95,12 @@ static void band_apply(int b, int sub_override)
 	settings[SET_MODE].v = sl->mode; *slot(SET_MODE) = sl->mode;
 	if (sl->mode == 9) radio_set_ssb_side(sl->side);
 	radio_set_dmr(sl->mode, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
+	if (band_defs[b].svc) {		// EA7JRS: the service's width and step; GMRS or FRS for the power cap
+		int w = band_defs[b].svc == 1 || band_defs[b].svc == 3, st = band_defs[b].svc == 1 ? 4 : 3;
+		settings[SET_BW].v = (uint8_t)w; *slot(SET_BW) = (uint8_t)w; settings_apply(SET_BW);
+		settings[SET_STEP].v = (uint8_t)st; *slot(SET_STEP) = (uint8_t)st; settings_apply(SET_STEP);
+		if (band_defs[b].svc >= 3) radio_svc_gmrs(band_defs[b].svc == 3);
+	}
 	radio_vfo(sl->hz);
 	if (screen == S_HOME) home_draw();
 	char t[48], *p = put_s(t, band_defs[b].name);
@@ -116,7 +126,7 @@ static void bands_row(int i, char *a, char *b)
 	if (d->nsub > 1) { p = put_s(p, " ["); p = put_s(p, band_mode_lbl(sl->mode, sl->side)); *p++ = ']'; *p = 0; }
 	else { p = put_s(p, " "); put_s(p, band_mode_lbl(sl->mode, sl->side)); }
 	p = put_freq(b, sl->hz, 3);
-	if (d->tx) put_s(p, " TX");
+	if (d->tx == 1 || (d->tx == 2 && settings[SET_TXRANGE].v)) put_s(p, " TX");
 }
 static void bands_draw(void)
 {
@@ -131,7 +141,7 @@ static void bands_draw(void)
 		}
 		put_s(p, d->nsub == 3 ? "  1-3" : "  1-2");
 	} else {
-		put_s(hint, d->tx ? "OK: tune VFO (TX/RX band)" : "OK: tune VFO (RX only)");
+		put_s(hint, d->tx == 1 ? "OK: tune VFO (TX/RX band)" : d->tx ? "OK: tune (TX: TX range Wide)" : "OK: tune VFO (RX only)");
 	}
 	list_draw("Bands", hint);
 }
