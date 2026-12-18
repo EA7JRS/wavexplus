@@ -1,3 +1,4 @@
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WIRES-X loop test: our request frames decode as Data FR; a node-style reply parses into ysf.wx_*
 #include <stdio.h>
 #include <string.h>

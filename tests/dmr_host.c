@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32 host test: the DMR driver (src/dmr.c) and the modem's color code set-up (src/c7000.c) on the PC, against
 // a model of the registers they touch and of the interrupts they get. No radio and no chip: it checks the driver's own
 // logic (what it writes, in which order, and when it gives up or starts again), not what the HR_C7000 makes of it.

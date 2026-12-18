@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: POCSAG pager decoding (512, 1200 and 2400 baud) from the flat discriminator audio; the page list FLEX (flex.c) shares
 #pragma once
 #include <stdint.h>

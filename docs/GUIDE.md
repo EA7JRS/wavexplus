@@ -99,7 +99,7 @@ While you transmit: <kbd>SK1</kbd> sends a 1750 Hz burst (repeater access), and 
 | Change the mode | On the VFO, press <kbd>SK1</kbd> until the mode pill shows it, or Settings \> Channel \> Mode. A channel brings its own mode. |
 | Type a frequency | On the VFO, type up to seven digits: <kbd>1</kbd><kbd>4</kbd><kbd>6</kbd><kbd>5</kbd><kbd>2</kbd> then <kbd>&#35;</kbd> is 146.5200 MHz. |
 | Type a channel number | On a channel, type the number; it goes when it cannot get longer, or press <kbd>&#35;</kbd>. <kbd>&#42;</kbd> turns it into a frequency. |
-| Scan and skip | <kbd>&#35;</kbd> starts and stops. While scanning, <kbd>&#42;</kbd> skips a channel until power-off; <kbd>&#42;</kbd> again within 3 s leaves it out for good. |
+| VFO, memories, scan | <kbd>&#35;</kbd> steps VFO, MR (the memory channels), SCAN and back to the VFO; <kbd>Back</kbd> or <kbd>PTT</kbd> stops a scan where it is. While scanning, <kbd>&#42;</kbd> skips a channel until power-off; <kbd>&#42;</kbd> again within 3 s leaves it out for good. |
 | Change the squelch | <kbd>P1</kbd> lower, <kbd>P2</kbd> higher. |
 | Monitor | Hold <kbd>&#42;</kbd> for 0.8 s. Again to stop. |
 | Lock the keys | Hold <kbd>Back</kbd> for 1.5 s. Again to unlock. |
@@ -207,7 +207,7 @@ The [zone editor](https://wavexradio.com/dm32/zones) makes zones and channels, i
 <tr><td align="center" valign="top" width="220"><img src="guide/home_scan.png" width="200" alt="Scanning: the SCAN pill."><br><sub>Scanning: the SCAN pill.</sub></td><td align="center" valign="top" width="220"><img src="guide/chlist_skip.png" width="200" alt="A channel left out of scans: skip."><br><sub>A channel left out of scans: skip.</sub></td></tr>
 </table>
 
-<kbd>&#35;</kbd> on the home screen starts and stops the scan (or the SCAN app, <kbd>OK</kbd>). It stops on a signal.
+<kbd>&#35;</kbd> on the home screen steps VFO, MR (the memory channels) and SCAN, then back to the VFO. The scan stops on a signal; <kbd>Back</kbd> or <kbd>PTT</kbd> stops it where it is. The VFO's own scan is on a key (Settings \> Keys \> Scan). The name line says VFO-A or VFO-B, and at its right the repeater shift (+ / -) and the tone in use (T, TSQ, SQL, DCS).
 
 - <kbd>Up</kbd> / <kbd>Down</kbd>: on to the next one, that way.
 - <kbd>&#42;</kbd>: skip this channel until the radio is turned off ("Skipped. \* again: for good"); <kbd>&#42;</kbd> again within 3 s leaves it out for good.

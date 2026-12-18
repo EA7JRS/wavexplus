@@ -1,3 +1,4 @@
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // Host test for src/rf.c: the FD6818's bus is decoded from the pin calls, so every register write and read of a
 // receive tune, a squelch pass and a transmission can be checked against the stock firmware's words.
 //   gcc -O1 -Isrc -o build/rf_test tests/rf_test.c && build/rf_test

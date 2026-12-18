@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.3)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,17 +19,28 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.1-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.1-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.3-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.3-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.1-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.3-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.1-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.3-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
-> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (`LPS5 → LPS6`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
+> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
+
+---
+
+## Novedades de la 2.0.3
+
+- **Arreglo de la pila:** la 2.0.2 dejaba menos pila de la necesaria (riesgo de cuelgues al transmitir en digital). La cascada del *Scope* y la página del buscapersonas ocupan ahora 4,3 KB menos de RAM, y la integración continua falla si la pila no cabe.
+- **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (brújula y GO TO) y **WIRES-X** tienen icono propio; SCAN y CLOCK salen de la pantalla.
+- **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
+- **TX range** (*Settings > Zones & region*): *Ham* de serie; *Wide* permite el PTT en 136–174 y 420–470 MHz (ver «Cumplimiento normativo»).
+
+Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.md).
 
 ---
 
@@ -78,8 +89,9 @@ gh attestation verify wavexplus-dm32-2.0.1-baofeng.bin --repo EA7JRS/wavexplus
 ## Cumplimiento normativo y política de frecuencias
 
 El hardware anfitrión **Baofeng DM-32UV** cuenta con las certificaciones oficiales **CE RED 2014/53/EU (Certificado BACL n.º B2507035)** y **FCC ID `2AJGM-DM32UV`**. WAVE-X+ implementa bloqueos de transmisión por software alineados con los planes de banda **IARU Región 1, 2 y 3**:
-- **Bloqueos estrictos permanentes:** `406.0–406.1 MHz` (socorro Cospas-Sarsat), banda aérea AM (`108–137 MHz`), VHF marina (`156.000–162.025 MHz`) y PMR446 (`446.0–446.2 MHz`).
-- **TX por región IARU:** R1 `144–146 / 430–440 MHz`, R2 `144–148 / 420–450 MHz`, R3 `144–148 / 430–440 MHz`.
+- **Bloqueos permanentes:** `406.0–406.1 MHz` (socorro Cospas-Sarsat), banda aérea AM (`108–137 MHz`), el canal LSD marino 70 (`156.525 MHz`) y los de AIS (`161.975` y `162.025 MHz`).
+- **TX por región IARU (de serie, *TX range > Ham*):** R1 `144–146 / 430–440 MHz`, R2 `144–148 / 420–450 MHz`, R3 `144–148 / 430–440 MHz`. VHF marina y PMR446: solo recepción.
+- **TX range > Wide** (*Settings > Zones & region*, apagado de serie): el PTT emite en `136–174` y `420–470 MHz`, el margen del equipo. Lo que la radio emite por sí sola (APRS, baliza CW, señal de emergencia, SSTV) sigue solo en bandas de aficionado. **Emitir fuera de las bandas de aficionado exige la licencia o autorización correspondiente y es responsabilidad de quien lo activa; el DM-32UV no está homologado como equipo marino ni PMR446.**
 
 La documentación oficial de certificación y los planes de banda se encuentran en [`docs/compliance/`](docs/compliance/).
 
@@ -107,11 +119,17 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.1"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.3"
 ```
 
 ---
 
-## Licencia
+## Copyright y licencia
 
-Distribuido bajo licencia **GNU General Public License v3.0 o posterior (`GPL-3.0-or-later`)**.
+**WAVE-X+ · Copyright (C) 2026 Manuel - EA7JRS.**
+
+WAVE-X+ se basa en [WaveX DM-32](https://github.com/uv32-wavex/wavex-dm32) (ahora WaveX 1.6), de sus autores, y conserva sus avisos. El código de terceros (Codec 2, vocoders MBE / IMBE, símbolos APRS y otros) mantiene el copyright y la licencia de sus autores, indicados en cada archivo.
+
+Distribuido bajo licencia **GNU General Public License v3.0 o posterior (`GPL-3.0-or-later`)**; ver [`LICENSE`](LICENSE). Se entrega sin garantía de ningún tipo.
+
+Si te resulta útil, puedes apoyar el proyecto: [![Donar con PayPal](https://img.shields.io/badge/Donar-PayPal-00457C?logo=paypal)](https://paypal.me/ea7jrs)

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the programming cable's serial port (UART0, 115200 8N1) while WaveX runs. One of three jobs
 // (Settings > Cable port, saved.x[101]):
 //   0 PC link: the WaveX PC page (settings, channels, keys, the boot screen) - request and answer, the PC asks

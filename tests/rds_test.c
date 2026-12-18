@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // RDS groups into the name, text and PI code (src/rds.c): a strong steady station, a weaker one that misses pieces and
 // only corrects its PI blocks, a name that scrolls (with and without a radio text), 2B text, block E ignored.
 //   cc -Isrc -o t tests/rds_test.c src/rds.c && ./t

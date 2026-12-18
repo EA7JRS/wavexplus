@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the FD6818 receiver (rf.c) and the RDA5807 broadcast FM receiver (bcast.c)
 #pragma once
 #include <stdint.h>

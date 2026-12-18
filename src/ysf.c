@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: Yaesu System Fusion (C4FM) receive: DN (V/D mode 2, AMBE+2 through the codec) and VW (full-rate IMBE
 // through the P25 vocoder). Format facts (Yaesu "Amateur Radio Digital Standards" 1.02, as MMDVMHost and
 // DM32-nxdn-p25 implement them):

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: POCSAG 512, 1200 and 2400 baud. Fork: the decoder of the RT-950 port (md_pocsag.c of Portsdown 4,
 // after HTMOD's Pocsag.java) in integers. The radio feeds it the flat discriminator audio (radio.c, tap 10): the
 // speaker audio it had before has the chip's 300 Hz high pass, which takes most of a 512 baud signal away.

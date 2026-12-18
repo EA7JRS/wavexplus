@@ -953,8 +953,17 @@ static void home_name(void)
 	else if (fm_on) put_s(t, "FM RADIO ON");
 	else if (rv.tx) put_s(t, rv.vox ? "VOX TX" : "TX");
 	else if (rv.ch) put_s(t, rv.name);
-	else if (!marine_hz_label(rv.hz, t)) put_s(t, "VFO");	// 1.2: VOX says it keyed (Discord)
-	gfx_text_box(&f_med, 14, NAME_Y, 180, 22, 0, 0, t, rv.tx ? C_RED : rv.dual == 2 ? C_ORANGE : fm_on ? C_PINK : C_TEXT, C_CARD);
+	else if (!marine_hz_label(rv.hz, t)) put_s(t, (side_b_now() ^ (rv.dual == 2)) ? "VFO-B" : "VFO-A");	// 1.2: VOX says it keyed (Discord)	// (EA7JRS: which VFO)
+	// EA7JRS: at the right of the name, the repeater shift (+ / -) and, in FM, the tone in use: T (sent), TSQ (sent
+	// and listened for), DCS; left out when the name has no room for them
+	const char *sh = !rv.tx && !fm_on && rv.tx_hz && rv.tx_hz != rv.hz ? (rv.tx_hz > rv.hz ? "+" : "-") : "";
+	uint16_t txt = rv.tx_hz ? radio_tx_tone() : 0, rxt = rv.tone;
+	const char *tn = fm_on || rv.mode || rv.am ? "" : (txt | rxt) & 0x8000 ? "DCS" : txt && rxt ? "TSQ" : txt ? "T" : rxt ? "SQL" : "";
+	int tw = tn[0] ? gfx_text_w(&f_small, tn) : 0, sw = sh[0] ? gfx_text_w(&f_med, sh) + 6 : 0;
+	gfx_item_t it[3] = { { &f_med, 14, NAME_Y, rv.tx ? C_RED : rv.dual == 2 ? C_ORANGE : fm_on ? C_PINK : C_TEXT, t },
+		{ &f_small, (int16_t)(186 - tw), NAME_Y + 4, C_CYAN, tn }, { &f_med, (int16_t)(186 - tw - sw), NAME_Y, sh[0] == '+' ? C_GREEN : C_ORANGE, sh } };
+	int room = 14 + gfx_text_w(&f_med, t) + 8 <= 186 - tw - sw;
+	gfx_text_panel(14, NAME_Y, 180, 22, C_CARD, it, room ? (sh[0] ? 3 : tn[0] ? 2 : 1) : 1);
 	gfx_round(194, NAME_Y + 5, 12, 12, 6, rv.tx ? C_RED : rv.rx ? C_GREEN : C_CARD, C_CARD);
 }
 
@@ -1449,7 +1458,6 @@ int ui_demo_offs(void) { return settings[SET_OFFS].v; }	// tests: the Offset row
 const char *ui_demo_screen(void);	// EA7JRS: tests: what is on the screen (alert.inc's title, or the app)
 void ui_demo_set(int i, int v) { if (i < 0 || i >= NSET) return; screen = S_SETTINGS; settings_draw(); settings[i].v = (uint8_t)v; *slot(i) = (uint8_t)v; settings_apply(i); }	// EA7JRS: tests: a Settings row picked, as on the radio
 static void about_draw(void);
-#include "qr_donate.h"	// (EA7JRS: About's donation QR)
 void ui_demo_open(int i)
 {
 	if (i == 999) { screen = S_ABOUT; about_draw(); return; }	// tests: the About screen (EA7JRS)
@@ -4440,42 +4448,26 @@ static void settings_key(int k)
 	if (set_grp >= 0 && (set_id(old) == SET_TZ || set_id(set_i) == SET_TZ || set_id(old) == SET_TRIM || set_id(set_i) == SET_TRIM || set_id(old) == SET_VOX || set_id(set_i) == SET_VOX)) set_hint();
 }
 
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): About: WaveX's antenna and waves, the WAVE-X+ word and the radio's
+// data in rows (the radio ID from its factory calibration, to match backup files to radios: GitHub #27)
 static void about_draw(void)
 {
 	gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG);
 	status_bar();
-	{	// EA7JRS: the donation QR code (paypal.me/ea7jrs, src/qr_donate.h), 3 pixels a module on white
-		const int s = 3, q = (QR_N + 4) * s, x0 = (SAFE_W - q) / 2, y0 = 34;
-		gfx_fill(x0, y0, q, q, C_WHITE);
-		for (int y = 0; y < QR_N; y++) for (int x = 0; x < QR_N; x++)
-			if (qr_donate[y] >> x & 1) gfx_fill(x0 + (x + 2) * s, y0 + (y + 2) * s, s, s, RGB(0, 0, 0));
+	boot_emblem(SAFE_W / 2, 76, 56);
+	boot_word(119);
+	char id[12], cpu[24], *p = id;
+	uint32_t v = cal_radio_id();
+	if (v) { for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 15]; *p = 0; } else put_s(p, "-");
+	p = put_s(cpu, "CK803S");
+	if (board_sys_mhz) { p = put_s(p, " "); p = put_u(p, board_sys_mhz, 1, ' '); put_s(p, " MHz"); }
+	const char *const row[7][2] = { { "Radio:", "Baofeng DM-32UV" }, { "CPU:", cpu }, { "Firmware:", "WAVE-X+ " WAVEXPLUS_VERSION },
+		{ "Base:", "WaveX " VERSION }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
+	for (int i = 0; i < 7; i++) {
+		gfx_text_r(&f_small, 76, 162 + 18 * i, row[i][0], C_DIM, C_BG);
+		gfx_text(&f_small, 82, 162 + 18 * i, row[i][1], C_TEXT, C_BG);
 	}
-	{ int w1 = gfx_text_w(&f_big, "WAVE-X"), w2 = gfx_text_w(&f_big, "+"), x = SAFE_W / 2 - (w1 + w2) / 2;
-	  gfx_text(&f_big, x, 128, "WAVE-X", C_TEXT, C_BG); gfx_text(&f_big, x + w1, 128, "+", RGB(0x00, 0xE6, 0x76), C_BG); }
-	gfx_text_c(&f_small, SAFE_W / 2, 158, "by EA7JRS  -  WaveX " VERSION, C_DIM, C_BG);
-	gfx_text_c(&f_med, SAFE_W / 2, 182, "Version " WAVEXPLUS_VERSION, C_TEXT, C_BG);
-	gfx_text_c(&f_small, SAFE_W / 2, 210, "Donate: paypal.me/ea7jrs", C_CYAN, C_BG);
-	{	// 1.2: the radio ID (from its factory calibration), to match backup files to radios (GitHub #27)
-		char t[80], *p = put_s(t, "Radio ID ");
-		uint32_t id = cal_radio_id();
-		if (id) { for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(id >> (4 * i)) & 15]; *p = 0; } else put_s(p, "-");
-		gfx_text_c(&f_small, SAFE_W / 2, 236, t, C_DIM, C_BG);
-	}
-	{	// EA7JRS: the processor, its clock, whether it runs DSP / FPU instructions (tried on the radio) and its ID words
-		static const char hx[] = "0123456789ABCDEF";
-		uint32_t w[4], ext = board_cpu_ext(); char t[64], *p = put_s(t, "CPU ");
-		board_cpuid(w);
-		if (board_sys_mhz) { p = put_u(p, board_sys_mhz, 1, ' '); p = put_s(p, " MHz  "); }
-		p = put_s(p, ext & 1 ? "DSP yes  " : "DSP no  "); put_s(p, ext & 2 ? "FPU yes" : "FPU no");
-		gfx_text_c(&f_tiny, SAFE_W / 2, 254, t, ext & 3 ? C_GREEN : C_DIM, C_BG);
-		for (int l = 0; l < 2; l++) {
-			p = t;
-			for (int i = 2 * l; i < 2 * l + 2; i++) { if (i & 1) *p++ = ' '; for (int k = 28; k >= 0; k -= 4) *p++ = hx[(w[i] >> k) & 15]; }
-			*p = 0;
-			gfx_text_c(&f_tiny, SAFE_W / 2, 267 + 13 * l, t, C_DIM, C_BG);
-		}
-	}
-	gfx_text_c(&f_small, SAFE_W / 2, 292, "Back: Settings", C_DIM, C_BG);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 291, "Back: Settings", C_DIM, C_BG);
 }
 
 // ---- dispatch ----
@@ -4744,7 +4736,13 @@ static void home_key(int k)
 		home_pills();
 		if (radio_sq_now() != rv.sq) toast("This channel has its own squelch");	// 1.1.3: per-channel squelch wins
 		return;
-	case K_HASH: radio_scan(!radio_scanning()); home_live(); return;	// # scans (the SCAN pill shows it), as on the UV-32
+	case K_HASH:			// EA7JRS: # steps VFO > MR (the memory channels) > SCAN > VFO (it only turned the scan on and off); Back or
+		// PTT stops a scan where it is; the VFO's own scan is on the keys (Settings > Keys > Scan)
+		if (rv.scan) { if (radio_is_vfo()) radio_scan(0); else mode_button(); }
+		else if (radio_is_vfo() && chan_zone() >= 0) { to_channels(); toast("MR"); }
+		else radio_scan(1);		// (the SCAN pill shows it)
+		home_live(); return;
+	case K_BACK: if (rv.scan) { radio_scan(0); home_live(); } return;	// EA7JRS: Back stops the scan where it is (as PTT does)
 	case K_STAR:
 		if (rv.scan) {		// *: this one out until power-off; * again within 3 s: for good (1.3)
 			if (skip_ms < 3000) { skip_ms = 999999; toast(radio_scan_skip_last() ? "Left out of scans for good" : "Skipped until off only"); return; }

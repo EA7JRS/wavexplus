@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: a 4-level FSK demodulator for the receive audio tap (8 kHz): NXDN (2400 symbols/s) and P25 (4800)
 #pragma once
 #include <stdint.h>

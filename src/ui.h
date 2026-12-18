@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32 user interface: the iPhone-style home card, the app grid with its dock, Settings and the apps.
 #pragma once
 #include <stdint.h>

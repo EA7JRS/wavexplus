@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modifications Copyright (C) 2026 Manuel - EA7JRS
 # Channel mode (1.3) on the PC (needs build/sim): zones ticked in the ZONES app are a ring that Up / Down run through
 # on the home screen and that Settings > Scan > "My zones" scans. "who" prints the channel the radio is on.
 # The channel area is made here: zones A (3 channels), B (2), C (none), D (2); a zone's tick is bit 0 of byte 20 of

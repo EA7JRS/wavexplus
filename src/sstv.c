@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: SSTV receive. A C port of the PicoSSTV decoder (Copyright (c) 2025 Jonathan P Dawson, MIT
 // licence) as the RT-950 port (Sarsat) uses it, with that port's additions: a start on noise given up after 8 lines,
 // another mode's line syncs twice in a row starting a new picture. Changed for this radio: 8 kHz in (it was 15 kHz:

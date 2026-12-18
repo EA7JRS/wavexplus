@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the start-up picture and jingle (the WaveX ones, as the UV-32 has them: the antenna, three waves going
 // out with four rising notes, the name), and the little message chime. Sound through the modem's prompt FIFO (the
 // path digital voice takes), sine notes made here at 8 kHz.
@@ -46,6 +47,7 @@ static void finish(void)		// let the queue play out, then the speaker off
 
 #define CX (SAFE_W / 2)
 #define CY 120
+#define EY 98		// (EA7JRS: the start-up emblem's centre: the dot)
 // a ring: the top half of a disc in a colour with the inside cleared (the waves over the antenna)
 static void half_disc(int cx, int cy, int r, color_t c)
 {
@@ -57,8 +59,8 @@ static void half_disc(int cx, int cy, int r, color_t c)
 static void dot(void) { half_disc(CX, CY, 8, C_YELLOW); for (int dy = 1; dy <= 8; dy++) { int dx = 0; while ((dx + 1) * (dx + 1) + dy * dy <= 64) dx++; gfx_fill(CX - dx, CY + dy, 2 * dx + 1, 1, C_YELLOW); } }
 static void wave(int r, color_t c) { half_disc(CX, CY, r, c); half_disc(CX, CY, r - 6, C_BG); dot(); }
 
-// EA7JRS: the WAVE-X+ logo (src/logo_wavexplus.h, tools/make_logo.py: the emblem and the word, 21 KB of flash, a
-// palette each) over the subtitle and "by EA7JRS"; the jingle goes without WaveX's waves (they would land on it)
+// EA7JRS: the start-up screen: WaveX's antenna and waves, drawn (emblem, below), the "WAVE-X+" word (a picture,
+// src/logo_wavexplus.h, 7 KB) over the subtitle and the radio's model; the jingle goes without WaveX's waves (they would land on it)
 #include "logo_wavexplus.h"
 static void logo_draw(int y0, int w, int h, const uint16_t *pal, const uint8_t *x0, const uint8_t *n, const uint8_t *px)
 {
@@ -69,11 +71,38 @@ static void logo_draw(int y0, int w, int h, const uint16_t *pal, const uint8_t *
 		gfx_row(CX - w / 2 + x0[y], y0 + y, line, n[y]);
 	}
 }
+// EA7JRS: the emblem over the word: WaveX's own, the antenna and its three waves, as its logo has them (a white
+// tapered mast on its foot, a red dot, the arcs in green, blue and light blue); drawn, not a picture (13 KB less flash)
+static void arc(int cx, int ey, int r, int t, color_t c)
+{
+	for (int dy = 0; dy <= r; dy++) {
+		int o = 0, in = 0, a = dy * 11 / 4;		// the arc ends 20 degrees over the horizon
+		while ((o + 1) * (o + 1) + dy * dy <= r * r) o++;
+		if (dy < r - t) while ((in + 1) * (in + 1) + dy * dy <= (r - t) * (r - t)) in++; else in = -1;
+		if (a < o) o = a;
+		if (o <= in) continue;
+		if (in < 0) { gfx_fill(cx - o, ey - dy, 2 * o + 1, 1, c); continue; }
+		gfx_fill(cx - o, ey - dy, o - in, 1, c); gfx_fill(cx + in + 1, ey - dy, o - in, 1, c);
+	}
+}
+// (cx, ey): the dot's centre; pc: its size in per cent (100: the start-up screen's, 78 pixels to the outer wave)
+void boot_emblem(int cx, int ey, int pc)
+{
+#define Z(v) ((v) * pc / 100)
+	const color_t wh = RGB(0xF2, 0xF4, 0xF7);
+	arc(cx, ey, Z(78), Z(8), RGB(0x66, 0xD0, 0xFF)); arc(cx, ey, Z(56), Z(8), RGB(0x0A, 0x84, 0xFF)); arc(cx, ey, Z(34), Z(8), RGB(0x34, 0xC7, 0x59));
+	int h = Z(56), r = Z(9);
+	for (int y = 0; y < h; y++) { int w = Z(5) + y * Z(9) / (h - 1); gfx_fill(cx - w, ey + r - 1 + y, 2 * w + 1, 1, wh); }	// the mast
+	gfx_fill(cx - Z(19), ey + r - 1 + h, 2 * Z(19) + 1, Z(7), wh);	// its foot
+	for (int dy = -r; dy <= r; dy++) { int dx = 0; while ((dx + 1) * (dx + 1) + dy * dy <= r * r) dx++; gfx_fill(cx - dx, ey + dy, 2 * dx + 1, 1, RGB(0xFF, 0x4B, 0x1F)); }	// the dot
+#undef Z
+}
+void boot_word(int y) { logo_draw(y, WORD_W, WORD_H, word_pal, word_x0, word_n, word_px); }	// the "WAVE-X+" word, centred
 void boot_logo(void)
 {
 	gfx_clear(C_BG);
-	logo_draw(6, EMB_W, EMB_H, emb_pal, emb_x0, emb_n, emb_px);
-	logo_draw(186, WORD_W, WORD_H, word_pal, word_x0, word_n, word_px);
+	boot_emblem(CX, EY, 100);
+	boot_word(186);
 	{	// RADIO . APRS+ . DATA NETWORK, the brand sheet's subtitle, with its dots
 		static const char *const w[3] = { "RADIO", "APRS+", "DATA NETWORK" };
 		int gap = 12, tw = 2 * gap, x;
@@ -84,11 +113,11 @@ void boot_logo(void)
 			if (i < 2) { gfx_fill(x + gap / 2 - 1, 243, 3, 3, RGB(0xA8, 0xB4, 0xC4)); x += gap; }
 		}
 	}
-	gfx_text_c(&f_small, CX, 256, "by EA7JRS", RGB(0x00, 0xE6, 0x76), C_BG);
+	gfx_text_c(&f_small, CX, 262, "DM-32", RGB(0x00, 0xE6, 0x76), C_BG);
 	gfx_text_c(&f_tiny, CX, 286, WAVEXPLUS_VERSION, C_SEP, C_BG);
-	gfx_fill(CX - 38, 304, 25, 3, RGB(0xFF, 0x1E, 0x4E));	// the brand's magenta, green and cyan
-	gfx_fill(CX - 13, 304, 26, 3, RGB(0x00, 0xE6, 0x76));
-	gfx_fill(CX + 13, 304, 25, 3, RGB(0x00, 0xD2, 0xFF));
+	gfx_fill(CX - 41, 303, 24, 4, RGB(0xFF, 0x1E, 0x6E));	// the brand's magenta, green and blue, apart
+	gfx_fill(CX - 12, 303, 24, 4, RGB(0x00, 0xE6, 0x76));
+	gfx_fill(CX + 17, 303, 24, 4, RGB(0x1E, 0x9B, 0xFF));
 	backlight(1);
 }
 

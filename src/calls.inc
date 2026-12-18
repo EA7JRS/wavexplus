@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the Call app (included by ui.c). A phone-style private DMR call to another WaveX radio by its DMR ID:
 // a keypad to type the number, Recents, a ringing screen on both sides and an in-call screen with a timer.
 // The ring, answer, decline and end go as short private DMR texts ("#WXC R/A/D/E"); the voice is a private call to

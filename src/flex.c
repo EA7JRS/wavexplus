@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: FLEX, receive only, 1600 bps 2-level FSK (P2000). Written from multimon-ng's demod_flex.c (the sync,
 // frame information word, interleaving, vector and message words) and demod_flex_next.c (fragments, groups); each
 // part below says which. 3200/6400 bps and 4-level frames are skipped, as are numeric pages and long addresses.

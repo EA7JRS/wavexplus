@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the cable's serial port (port.h). Receive by interrupt into a ring; send by polling, after the line has
 // been quiet (RadioFoundry gotchas.md 16.5: on the DM-32 the RX line is the PTT line, and both ends driving it at once
 // latched the pad).

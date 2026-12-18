@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: M17 (m17.h). Written from the M17 specification; the tables (puncture patterns, the randomizer, the
 // Golay matrix) are the specification's. Codec 2 3200 in integer arithmetic (src/c2, LGPL-2.1).
 #include "m17.h"

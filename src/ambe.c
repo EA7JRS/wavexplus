@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: the DMR AMBE+2 frame. Parameter bits 0-11 in C0, an extended Golay (24,12) word; bits 12-23 in C1, a
 // Golay (23,12) word scrambled by a sequence seeded from C0's data; bits 24-34 in C2 and 35-48 in C3, unprotected.
 // Code word bits are sent in order C0..C3, most significant first; the n-th goes to air bit 4 (n mod 18) + n / 18.

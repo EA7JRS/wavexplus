@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.0 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.3 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.0 (WaveX 1.5 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.3 (WaveX 1.6 + APRS+). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,11 +33,11 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Descarga `firmware/wavexplus-dm32-2.0.0-installer.html` del repositorio y ábrelo en Chrome o Edge (tienen Web Serial).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.3-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
-Al encender, la radio muestra el logo de **WAVE-X+** (WaveX y APRS LoRa+ juntos), *Radio · APRS+ · Data network* y *by EA7JRS*. Una imagen propia puesta desde la página del PC ocupa su lugar.
+Al encender, la radio muestra la antena y las ondas de WaveX sobre el nombre **WAVE-X+**, *Radio · APRS+ · Data network* y *DM-32*. Una imagen propia puesta desde la página del PC ocupa su lugar.
 
 <img src="../img/boot.png" width="200" alt="Pantalla de arranque: el logo de WAVE-X+">
 
@@ -89,9 +89,13 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 
 | Página | Apps |
 |---|---|
-| 1 | DV (P25 trunking, Reflectors, WIRES-X, DMR check), SCOPE, SCAN, CONTACTS, ZONES, CHANNELS, RECENT, APRS, SAT |
-| 2 | WEATHER, REPEAT, FM, PAGER, DUAL, CLOCK, SIGNALS, HUNT, TOOLS |
-| 3 | GPS, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES |
+| 1 | APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM, GPS |
+| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, PAGER, RECENT, REPEAT, SAT, SCOPE |
+| 3 | SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+
+Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal).
+
+**Pantalla principal.** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
 
 ## 4. Ajustes
 

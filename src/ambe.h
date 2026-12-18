@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: AMBE+2 frames as DMR carries them: 72 bits on air (four code words, interleaved) <-> 49 voice bits
 #pragma once
 #include <stdint.h>

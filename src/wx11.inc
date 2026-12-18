@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // ---- WaveX DM-32 1.1: key actions and long presses, the channel editor, Find, your zones on the radio, the
 // weather alert screen, the sleep timer, the satellite pass alarm, Tools > GPS track and Freq counter (EA7JRS: VOR ident taken out).
 // Included by ui.c just before the key handling.

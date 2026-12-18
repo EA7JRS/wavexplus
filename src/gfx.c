@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 #include "gfx.h"
 
 color_t gfx_pal[9] = { RGB(0, 0, 0), RGB(28, 28, 30), RGB(44, 44, 46), RGB(58, 58, 60), RGB(255, 255, 255), RGB(142, 142, 147), RGB(58, 58, 60), RGB(255, 255, 255), RGB(255, 255, 255) };

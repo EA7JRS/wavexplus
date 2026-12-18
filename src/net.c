@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// Modifications Copyright (C) 2026 Manuel - EA7JRS
 // WaveX DM-32: a tiny IP host on the cable. PPP (RFC 1661/1662: HDLC-like framing, FCS-16, LCP, IPCP RFC 1332),
 // IPv4 with ICMP echo, and a small TCP (passive opens only, a few connections, go-back-N retransmits) that serves
 // the status page (port 80) and rigctld (port 4532). Everything runs in the main loop (port_poll).
