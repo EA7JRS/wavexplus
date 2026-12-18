@@ -2518,14 +2518,14 @@ static void fm_draw_rds(int full)
 	char a[80], b[80], *p;
 	bcast_rds(&ps, &rt);
 	if (settings[SET_TZ].v > 7) call = "";	// 1.3: call letters come out of the PI code only in the US (its time zones)
-	char pst[9]; int n = 0; for (int i = 0; i < 8 && ps[i]; i++) pst[n++] = ps[i]; while (n && pst[n - 1] == ' ') n--; pst[n] = 0;
+	char pst[17]; int n = 0; for (int i = 0; i < 16 && ps[i]; i++) pst[n++] = ps[i]; while (n && pst[n - 1] == ' ') n--; pst[n] = 0;	// (EA7JRS: UTF-8: an accented letter is two bytes)
 	const char *pss = pst; while (*pss == ' ') pss++;
 	a[0] = b[0] = 0;
 	if (fm_on) {
 		if (call[0] && pss[0] && !memcmp(pss, call, strlen(call))) put_s(a, pss);	// the name already starts with the letters
 		else if (call[0]) { p = put_s(a, call); if (pss[0]) { p = put_s(p, "  "); put_s(p, pss); } }
 		else put_s(a, pss);
-		char ar[33], ti[33];		// EA7JRS: RT+ gives the artist and the title: shown as such
+		char ar[40], ti[40];		// EA7JRS: RT+ gives the artist and the title: shown as such
 		if (rds_rtplus(4, ar, sizeof ar) && rds_rtplus(1, ti, sizeof ti)) { p = put_s(b, ar); p = put_s(p, " - "); put_s(p, ti); b[47] = 0; }
 		else { strncpy(b, rt, 47); b[47] = 0; }
 		n = (int)strlen(b); while (n && b[n - 1] == ' ') b[--n] = 0;
@@ -2647,6 +2647,8 @@ static void fm_rds_tick(uint32_t ms)
 	int ta = rds_ta();
 	if (ta && !ta_was) toast_c("Traffic news", C_ORANGE);
 	ta_was = ta;
+	// EA7JRS: programme type 31, Alarm (EN 50067 annex F): an emergency announcement is on the air: said once
+	{ static uint8_t al_was; uint8_t al = (uint8_t)(rds_pty() == 31); if (al && !al_was) { toast_c("RDS ALARM\nEmergency announcement", C_RED); } al_was = al; }
 	{ int i = rds_on_traffic(); const rds_on_t *o = rds_on(i);
 	  if (o) { char t[40], *p = put_s(t, "Traffic: "); for (int k = 0; k < 8 && o->ps[k] != ' '; k++) *p++ = o->ps[k];
 	    uint8_t f = o->mapped ? o->mapped : o->af;

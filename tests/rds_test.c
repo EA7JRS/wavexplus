@@ -87,6 +87,25 @@ int main(void)
 	g2b(pi1, 0, 0, "XY");
 	CHECK(!rds_text()[0], "A/B flipped: the old text gone, got '%s'", rds_text());
 
+	// EA7JRS: the RDS character set (EN 50067 annex E): 0x8A is N with a tilde, 0x82 e acute, 0xB9 the opening
+	// question mark; a letter the screen cannot draw (0xCB, C caron) comes as its plain one
+	rds_reset();
+	{ const char nm[9] = { 'E', 'S', 'P', 'A', (char)0x8A, 'A', ' ', ' ', 0 };
+	  for (int pass = 0; pass < 3; pass++) for (int s = 0; s < 4; s++) g0(0, pi1, s, nm);
+	  CHECK(!strcmp(rds_name(), "ESPA\xC3\x91" "A  "), "the name with its N tilde, got '%s'", rds_name());
+	  const char tx[13] = { (char)0xB9, 'Q', 'U', (char)0x82, ' ', (char)0xCB, 'A', 'S', '?', '\r', ' ', ' ', 0 };
+	  for (int pass = 0; pass < 2; pass++) for (int s = 0; s < 3; s++) g2a(pi1, s, 0, tx);
+	  CHECK(!strcmp(rds_text(), "\xC2\xBFQU\xC3\xA9 CAS?"), "the text with its accents, got '%s'", rds_text()); }
+	// EA7JRS: AF code 250: an LF / MF frequency follows, not a VHF one (3.2.1.6); 31 is the alarm programme type
+	rds_reset();
+	{ uint32_t k[8];
+	  // (as a station sends them: a pair a group, the list in turn: 3 follow + 88.5; 89.5 + filler; LF/MF follows + MF 16)
+	  static const uint16_t c3[3] = { 0xE30A, 0x14CD, 0xFA10 };
+	  for (int pass = 0; pass < 2; pass++) for (int i = 0; i < 3; i++) rds_group(0, pi1, (uint16_t)(31 << 5 | i), c3[i], (uint16_t)(0x2020 + pass));
+	  int n = rds_af(k, 8);
+	  CHECK(n == 2 && k[0] == 88500 && k[1] == 89500, "AF: a list sent in turn is taken, and the MF frequency after code 250 is not a VHF one (%d: %u %u)", n, (unsigned)k[0], (unsigned)k[1]);
+	  CHECK(rds_pty() == 31, "programme type 31 (alarm): %d", rds_pty()); }
+
 	// 8. block E (bit 4 of the chip's register 0x0B) changes nothing
 	rds_reset();
 	for (int s = 0; s < 4; s++) for (int pass = 0; pass < 3; pass++) rds_group(0x0010, pi1, (uint16_t)s, 0x4142, 0x4344);

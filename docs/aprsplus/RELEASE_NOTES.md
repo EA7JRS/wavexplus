@@ -1,10 +1,24 @@
-# WAVE-X+ 2.0.5 · release notes · notas de la versión
+# WAVE-X+ 2.0.6 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin` and the installer `wavexplus-dm32-2.0.5-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.6.bin`, `wavexplus-dm32-2.0.6-baofeng.bin` and the installer `wavexplus-dm32-2.0.6-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.6
+
+**English**
+
+- **The FM radio's RDS, by EN 50067:** accented letters (the RDS character set of annex E has á, é, í, ó, ú, ñ, ü, ç, ¿ and ¡ at codes that were shown as spaces: "ESPA A") in the station's name, the radio text and the title / artist, the ones the screen cannot draw as their plain letter; alternative frequencies taken when a pair comes again among the last eight (it had to come in two groups running, which a list of more than two frequencies never does: no list, no automatic change), and the LF / MF frequency after code 250 no longer taken for a VHF one; programme type 31 (Alarm) says "RDS ALARM" in red.
+- The rest as in 2.0.5. Checked on the PC (tests and simulator), not on a radio.
+
+**Español**
+
+- **RDS de la radio FM, según EN 50067:** letras acentuadas (á, é, í, ó, ú, ñ, ü, ç, ¿, ¡) en el nombre, el radiotexto y el título / artista, que salían como espacios; lista de frecuencias alternativas que ahora sí se llena cuando la emisora manda las parejas por turno, y la frecuencia de onda larga o media tras el código 250 ya no se toma por una de FM; aviso «RDS ALARM» con el tipo de programa 31.
+- Lo demás, como en la 2.0.5. Comprobada en el PC (pruebas y simulador), no en una radio.
+
+# WAVE-X+ 2.0.5
 
 ## 2.0.5
 
