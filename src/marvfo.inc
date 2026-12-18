@@ -65,7 +65,7 @@ static void marvfo_draw(void)
 {
 	char hint[48], *p = put_s(hint, "B:");
 	p = put_s(p, mar_b_opts[mar_b_mode].name);
-	put_s(p, "  P1/2:B  1-4  OK:tune");
+	put_s(p, radio_marine_low(-1) ? "  #:1W  OK:tune" : "  #:5W  OK:tune");	// (EA7JRS: # Low 1 W / 5 W; channels 15 and 17 always 1 W)
 	list_draw("Marine CH", hint);
 }
 static void marvfo_open(void)
@@ -109,7 +109,8 @@ static void marvfo_key(int k)
 {
 	if (list_key(k)) { mar_sel = lst_i; marvfo_draw(); return; }
 	mar_sel = lst_i;
-	if (k == K_P1 || k == K_P2 || k == K_STAR || k == K_HASH) {
+	if (k == K_HASH) { radio_marine_low(!radio_marine_low(-1)); marvfo_draw(); return; }	// EA7JRS: Low 1 W / 5 W
+	if (k == K_P1 || k == K_P2 || k == K_STAR) {
 		mar_b_mode = (uint8_t)((mar_b_mode + ((k == K_P1 || k == K_STAR) ? 3 : 1)) % 4);
 		marvfo_draw();
 		return;

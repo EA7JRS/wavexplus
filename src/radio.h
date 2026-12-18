@@ -239,6 +239,9 @@ void radio_tx_kind(int kind, int automatic);	// EA7JRS: the next radio_ptt's kin
 void radio_b406(int on);		// EA7JRS: Distress beacons: 406 MHz beacons from the tap (b406.c)
 void radio_dsc(int on);			// EA7JRS: Marine DSC: channel 70 calls from the tap (dsc.c)
 int radio_tx_level(void);		// EA7JRS: the power level in use (0 Low, 1 Mid, 2 High): the channel's own, else the radio's
+int radio_svc_cap(uint32_t hz);		// EA7JRS: the most power a service's channel gets (0 Low, 1 Mid, 2 High): marine, PMR446, FRS, GMRS
+int radio_svc_gmrs(int on);		// EA7JRS: the 462 / 467 MHz channels as GMRS (1) or FRS (0); returns what it was
+int radio_marine_low(int set);		// EA7JRS: marine VHF at Low (1) or 5 W (0); < 0 reads
 int radio_tx_mw(void);			// EA7JRS: the power going out (estimated from the level and the calibration), mW
 int radio_duty_ok(void);		// EA7JRS: under 50 % on the air in the last 6 minutes (else why says so)
 uint32_t radio_duty_ms(void);		// ms on the air in the last 6 minutes
