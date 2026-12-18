@@ -207,7 +207,9 @@ The [zone editor](https://wavexradio.com/dm32/zones) makes zones and channels, i
 <tr><td align="center" valign="top" width="220"><img src="guide/home_scan.png" width="200" alt="Scanning: the SCAN pill."><br><sub>Scanning: the SCAN pill.</sub></td><td align="center" valign="top" width="220"><img src="guide/chlist_skip.png" width="200" alt="A channel left out of scans: skip."><br><sub>A channel left out of scans: skip.</sub></td></tr>
 </table>
 
-<kbd>&#35;</kbd> on the home screen steps VFO, MR (the memory channels) and SCAN, then back to the VFO. The scan stops on a signal; <kbd>Back</kbd> or <kbd>PTT</kbd> stops it where it is. The VFO's own scan is on a key (Settings \> Keys \> Scan). The name line says VFO-A or VFO-B, and at its right the repeater shift (+ / -) and the tone in use (T, TSQ, SQL, DCS).
+<kbd>&#35;</kbd> on the home screen steps VFO, MR (the memory channels) and SCAN, then back to the VFO. The scan stops on a signal; <kbd>Back</kbd> or <kbd>PTT</kbd> stops it where it is. The VFO's own scan is on a key (Settings \> Keys \> Scan).
+
+The **PMR GMRS** app lists the PMR446, FRS and GMRS channels (and GMRS's repeater pairs): <kbd>&#35;</kbd> changes the service, <kbd>OK</kbd> tunes the VFO with its width, step and power cap. The radio caps the power by service, whatever is asked for: marine 5 W (1 W on channels 15 and 17, or with <kbd>&#35;</kbd> in Marine CH), PMR446 and FRS 1 W, GMRS 5 W on 1-7, 1 W on 8-14 and High on 15-22 and the repeaters. It has no 0.5 W level. Transmitting there needs TX range \> Wide. The name line says VFO-A or VFO-B, and at its right the repeater shift (+ / -) and the tone in use (T, TSQ, SQL, DCS).
 
 - <kbd>Up</kbd> / <kbd>Down</kbd>: on to the next one, that way.
 - <kbd>&#42;</kbd>: skip this channel until the radio is turned off ("Skipped. \* again: for good"); <kbd>&#42;</kbd> again within 3 s leaves it out for good.
