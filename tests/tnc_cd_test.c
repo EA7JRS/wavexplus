@@ -8,6 +8,7 @@
 // 976, track 2 (the same with de-emphasis) 935, track 3 (100 Mic-E bursts) 100, track 4 (a mobile, 25 minutes) 100,
 // with one or two bits put right (ax25.c fix_bits; 949, 918, 100, 90 without; 954 and 751 before the slicer on the
 // high-passed audio; RadioFoundry's demodulator: 962, 802, 100, 90).
+// With the FIR smoothing of the tones' difference (afsk.c, 18 December 2026): 980, 940, 100, 99.
 // Dire Wolf 1.8's atest, same 8 kHz files: 978, 927, 100, 99 (at 44.1 kHz: 1005 and 982 on tracks 1 and 2).
 #include <stdio.h>
 #include <stdlib.h>

@@ -16,6 +16,7 @@ static const int16_t sintab[64] = { 0,1606,3196,4756,6270,7723,9102,10393,11585,
 
 static int32_t mi[WIN], mq[WIN], si[WIN], sq[WIN];
 static int32_t smi, smq, ssi, ssq, lp, hi, lo;
+static int32_t dz[4][2];	// EA7JRS: the last two differences of each reading (the smoothing below)
 static int32_t mpk, spk, lp2, hi2, lo2;	// EA7JRS: each tone against its own level (the third slicer)
 // EA7JRS: the same correlators on the audio high-passed at 1 kHz (two first-order stages), read each tone against its
 // own level, for the third slicer. Audio under the tones (a receiver's hum, a voice channel's low end) leaks into the
@@ -92,7 +93,7 @@ void afsk_init(afsk_frame_fn cb)
 	pk_until = pk_at = now; pk_gap = 999; pk_sh = pk_run = pk_prev = 0; pk_done = 1;
 	memset(mi, 0, sizeof mi); memset(mq, 0, sizeof mq); memset(si, 0, sizeof si); memset(sq, 0, sizeof sq);
 	smi = smq = ssi = ssq = lp = hi = lo = 0; pm = ps = 0; widx = 0;
-	mpk = spk = lp2 = hi2 = lo2 = 0;
+	mpk = spk = lp2 = hi2 = lo2 = 0; memset(dz, 0, sizeof dz);
 	memset(hmi, 0, sizeof hmi); memset(hmq, 0, sizeof hmq); memset(hsi, 0, sizeof hsi); memset(hsq, 0, sizeof hsq);
 	hsmi = hsmq = hssi = hssq = hlp = hhi = hlo = 0; hx[0] = hx[1] = hy[0] = hy[1] = 0; hmpk = hspk = hlp2 = hhi2 = hlo2 = 0;
 	memset(seen, 0, sizeof seen);
@@ -116,7 +117,12 @@ void afsk_samples(const int16_t *x, int n)
 		// are averaged from the middle slicer's decisions
 		int32_t am = smi < 0 ? -smi : smi, bm = smq < 0 ? -smq : smq, as = ssi < 0 ? -ssi : ssi, bs = ssq < 0 ? -ssq : ssq;
 		int32_t m = am > bm ? am + bm / 2 : bm + am / 2, s = as > bs ? as + bs / 2 : bs + as / 2;
-		lp += (m - s - lp) >> 1;
+		// EA7JRS: the difference smoothed by a three-sample FIR (1 2 1: the same delay at every frequency, about the
+		// noise bandwidth of before) instead of a one-pole low pass, here and in the three below. WA8LMF TNC Test CD at
+		// 8 kHz, tracks 1-4: 980, 940, 100, 99 (976, 935, 100, 100 before); in the noise of tests/aprs_test.c, of 40:
+		// AX.25 38 at 0.6 (25), FX.25/16 32 at 0.7 (10), IL2P 25 at 0.7 (7). A sine table read between its points for
+		// the correlators (instead of its 64 steps) changed nothing (976, 932, 100, 101): left as it was
+		lp = (m - s + 2 * dz[0][0] + dz[0][1]) >> 2; dz[0][1] = dz[0][0]; dz[0][0] = m - s;
 		int32_t mid = (hi + lo) / 2, q = (hi - lo) / 8;
 		if (lp > mid) hi += (lp - hi) >> 5; else lo += (lp - lo) >> 5;
 		// EA7JRS: each tone against its own recent peak (a quarter of the way up at once, down by 1/512 a sample:
@@ -127,7 +133,7 @@ void afsk_samples(const int16_t *x, int n)
 		if (m > mpk) mpk += (m - mpk) >> 2; else mpk -= mpk >> 9;
 		if (s > spk) spk += (s - spk) >> 2; else spk -= spk >> 9;
 		int32_t mn = mpk > 16 ? (m << 12) / mpk : 0, sn = spk > 16 ? (s << 12) / spk : 0;	// (m, s < 2^16: fits)
-		lp2 += (mn - sn - lp2) >> 1;
+		lp2 = (mn - sn + 2 * dz[1][0] + dz[1][1]) >> 2; dz[1][1] = dz[1][0]; dz[1][0] = mn - sn;
 		int32_t mid2 = (hi2 + lo2) / 2;
 		if (lp2 > mid2) hi2 += (lp2 - hi2) >> 5; else lo2 += (lp2 - lo2) >> 5;
 		// EA7JRS: the high-passed audio through its own correlators and levels
@@ -141,12 +147,12 @@ void afsk_samples(const int16_t *x, int n)
 		{
 			int32_t a1 = hsmi < 0 ? -hsmi : hsmi, b1 = hsmq < 0 ? -hsmq : hsmq, a2 = hssi < 0 ? -hssi : hssi, b2 = hssq < 0 ? -hssq : hssq;
 			int32_t hm = a1 > b1 ? a1 + b1 / 2 : b1 + a1 / 2, hs = a2 > b2 ? a2 + b2 / 2 : b2 + a2 / 2;
-			hlp += (hm - hs - hlp) >> 1;
+			hlp = (hm - hs + 2 * dz[2][0] + dz[2][1]) >> 2; dz[2][1] = dz[2][0]; dz[2][0] = hm - hs;
 			if (hlp > (hhi + hlo) / 2) hhi += (hlp - hhi) >> 5; else hlo += (hlp - hlo) >> 5;
 			if (hm > hmpk) hmpk += (hm - hmpk) >> 2; else hmpk -= hmpk >> 9;
 			if (hs > hspk) hspk += (hs - hspk) >> 2; else hspk -= hspk >> 9;
 			int32_t hmn = hmpk > 16 ? (hm << 12) / hmpk : 0, hsn = hspk > 16 ? (hs << 12) / hspk : 0;
-			hlp2 += (hmn - hsn - hlp2) >> 1;
+			hlp2 = (hmn - hsn + 2 * dz[3][0] + dz[3][1]) >> 2; dz[3][1] = dz[3][0]; dz[3][0] = hmn - hsn;
 			if (hlp2 > (hhi2 + hlo2) / 2) hhi2 += (hlp2 - hhi2) >> 5; else hlo2 += (hlp2 - hlo2) >> 5;
 		}
 		for (int j = 0; j < AFSK_SLICERS; j++) {
