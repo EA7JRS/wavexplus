@@ -1,45 +1,55 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
 // WAVE-X+: the VHF air band (108-137 MHz, AM), to listen: its parts and the frequencies that are the same everywhere,
-// on the VFO in AM with the step (25 or 8.33 kHz) and the width chosen here. Never transmitted on (rf.c). The
+// on the VFO in AM with the step (25 or 8.33 kHz) and the AM filter chosen here. Never transmitted on (rf.c). The
 // frequencies of each airport and control centre differ: tune them from here with the step. Included by ui.c.
 
-static const struct { const char *name; uint32_t hz; } air_ch[] = {
-	{ "Emergency",   121500000u },		// the guard frequency
-	{ "SAR",         123100000u },		// search and rescue, auxiliary
-	{ "Air to air",  123450000u },
-	{ "NAV VOR/ILS", 108000000u },		// 108-117.975: beacons and landing aids
-	{ "COM tower",   118000000u },		// 118-137: voice
-	{ "COM ground",  121700000u },
-	{ "COM area",    127000000u },
-	{ "ACARS",       131725000u },		// data
-	{ "ACARS 2",     131525000u },
-	{ "ACARS 3",     131825000u },
-	{ "VDL 2",       136975000u },		// data
+static const struct { const char *name; uint32_t hz; uint8_t k25; } air_ch[] = {	// k25: stays at 25 kHz (EU 2023/1771, art. 3 septies)
+	{ "Emergency",   121500000u, 1 },		// the guard frequency
+	{ "SAR",         123100000u, 1 },		// search and rescue, auxiliary
+	{ "Air to air",  123450000u, 0 },
+	{ "NAV VOR/ILS", 108000000u, 1 },		// 108-117.975: beacons and landing aids (50 kHz apart)
+	{ "COM tower",   118000000u, 0 },		// 118-137: voice
+	{ "COM ground",  121700000u, 0 },
+	{ "COM area",    127000000u, 0 },
+	{ "ACARS",       131725000u, 1 },		// data
+	{ "ACARS 2",     131525000u, 1 },
+	{ "ACARS 3",     131825000u, 1 },
+	{ "VDL 2",       136975000u, 1 },		// data
 };
 #define NAIR ((int)(sizeof air_ch / sizeof air_ch[0]))
 static int air_sel;
-static uint8_t air_833, air_narrow;	// the step (0 25 kHz, 1 8.33 kHz) and the width (0 wide, 1 narrow) OK tunes with
+static uint8_t air_833, air_user, air_flt = 3;	// the step (0 25 kHz, 1 8.33 kHz; chosen with #, or the place's), the AM filter (3 Auto)
+// Voice is on 8.33 kHz channels in ICAO's European region, but not in the Canaries' flight information region (the same
+// article); elsewhere 25 kHz. The Canaries: a box round the islands, 27-30 N, 13-19 W (the region itself is far larger)
+static int air_default833(void)
+{
+	int32_t la = gps.fix ? gps.lat_e5 : saved.last_lat, lo = gps.fix ? gps.lon_e5 : saved.last_lon;
+	if (ui_region() != 1) return 0;
+	if (la != 0x7FFFFFFF && la >= 2700000 && la <= 3000000 && lo >= -1900000 && lo <= -1300000) return 0;
+	return 1;
+}
+static int air_step833(int i) { return air_833 && !air_ch[i].k25; }
 static void air_row(int i, char *a, char *b) { put_s(a, air_ch[i].name); put_freq(b, air_ch[i].hz, 3); }
 static void air_draw(void)
 {
+	static const char *const f[] = { "1.7k", "2.5k", "3.0k", "Auto" };
 	char hint[48], *p = put_s(hint, "#:");
-	p = put_s(p, air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, air_narrow ? "Narrow" : "Wide"); put_s(p, "  OK:tune  RX");
+	p = put_s(p, air_ch[air_sel].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK  RX");
 	list_draw("Air band", hint);
 }
-static void air_open(void) { list_set(NAIR, air_sel, air_row); lst_small = 1; air_draw(); }
+static void air_open(void) { if (!air_user) air_833 = (uint8_t)air_default833(); list_set(NAIR, air_sel, air_row); lst_small = 1; air_draw(); }
 static void air_key(int k)
 {
-	if (list_key(k)) { air_sel = lst_i; air_draw(); return; }
-	air_sel = lst_i;
-	if (k == K_HASH) { air_833 ^= 1; air_draw(); return; }
-	if (k == K_STAR || k == K_P1 || k == K_P2) { air_narrow ^= 1; air_draw(); return; }
+	if (list_key(k) || lst_i != air_sel) { air_sel = lst_i; air_draw(); return; }	// (the hint shows the row's step)
+	if (k == K_HASH) { air_833 ^= 1; air_user = 1; air_draw(); return; }
+	if (k == K_STAR || k == K_P1 || k == K_P2) { air_flt = (uint8_t)((air_flt + 1) & 3); air_draw(); return; }	// the AM filter (Width does nothing in AM)
 	if (k != K_OK) return;
 	vfo_clean();
 	settings[SET_MODE].v = 10; *slot(SET_MODE) = 10;		// AM
 	radio_set_dmr(10, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
-	settings[SET_BW].v = (uint8_t)!air_narrow; *slot(SET_BW) = settings[SET_BW].v; settings_apply(SET_BW);
-	settings[SET_STEP].v = air_833 ? 5 : 4; *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
+	settings[SET_AMFLT].v = air_flt; *slot(SET_AMFLT) = air_flt; settings_apply(SET_AMFLT);
+	settings[SET_STEP].v = air_step833(air_sel) ? 5 : 4; *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
 	settings_dirty();
 	radio_vfo(air_ch[air_sel].hz);
 	screen = S_HOME; home_draw();

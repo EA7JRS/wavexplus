@@ -178,7 +178,7 @@ static const char *const v_dgid[] = { "All", "01", "02", "03", "04", "05", "06",
 _Static_assert(sizeof v_dgid / sizeof v_dgid[0] == 100, "DG-ID 00-99");
 static const char *const v_light[] = { "10 s", "30 s", "1 min", "5 min", "Always" };
 static const char *const v_onoff[] = { "Off", "On" };
-static const char *const v_flt[] = { "1.7 kHz", "2.5 kHz", "3.0 kHz" };	// EA7JRS: SSB and AM receive filters
+static const char *const v_flt[] = { "1.7 kHz", "2.5 kHz", "3.0 kHz", "Auto" };	// EA7JRS: SSB and AM receive filters
 static const char *const v_fmn[] = { "12.5k", "6.25k" };	// EA7JRS: FM narrow receive
 static const char *const v_adsp[] = { "Off", "Clean", "+ Notch", "+ NR", "Notch+NR" };	// EA7JRS: adsp.c
 static const char *const v_dhold[] = { "3 s", "5 s", "10 s", "Short", "1 s" };	// EA7JRS: dual watch, B kept after it goes quiet (point 31)
@@ -421,7 +421,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_ABOUT] = { "About", IC_RADIO, C_GRAY, 0, 0, 0 },
 	// EA7JRS: the analog receive filters and the analog DSP (rf.c rx43, adsp.c)
 	[SET_SSBFLT] = { "SSB filter", IC_SCOPE, C_YELLOW, 3, v_flt, 0 },
-	[SET_AMFLT] = { "AM filter", IC_SCOPE, C_YELLOW, 3, v_flt, 0 },
+	[SET_AMFLT] = { "AM filter", IC_SCOPE, C_YELLOW, 4, v_flt, 0 },	// (Auto: by the step, air.inc)
 	[SET_FMNRW] = { "FM narrow", IC_FM, C_PINK, 2, v_fmn, 0 },
 	[SET_ADSP] = { "RX DSP", IC_SCOPE, C_TEAL, 5, v_adsp, 0 },
 	[SET_DHOLD] = { "Dual hold", IC_RADIO, C_TEAL, 5, v_dhold, 0 },	// EA7JRS: xplus bytes 16.., ui slot
