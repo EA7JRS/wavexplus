@@ -2,12 +2,23 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_SMETER, T_WAYPT, T_DTMF, T_NET, T_TRACK, T_FCOUNT, T_FIND, T_REF, T_LIGHT, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, NTOOL };
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_SMETER, T_WAYPT, T_DTMF, T_NET, T_TRACK, T_FCOUNT, T_FIND, T_REF, T_LIGHT, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, NTOOL };
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
 	"S-meter", "Waypoints", "DTMF dialer", "Network", "GPS track", "Freq counter", "Find channel", "Reference", "Flashlight", "Save VFO", "Clone to radio", "Radio check",
-	"About WaveX" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)
+	"About WaveX", "DSP now" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
+// order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
+// the row's place in the list; tool_at(tool_i) which tool it is
+static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_SMETER, T_GRAPH, T_FCOUNT, T_CHECK, T_DSP,
+	T_WAYPT, T_TRACK,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_REF, T_LIGHT, T_ABOUT };
+static const uint8_t tool_g0[] = { 0, 5, 10, 12, 14, NTOOL };	// where each group starts
+static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
+#define NTGRP 5
+static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOL ? i : 0]; }
+static int tool_grp(int i) { int g = 0; while (g < NTGRP - 1 && i >= tool_g0[g + 1]) g++; return g; }
 static void tool_row(int i, char *a, char *b)
 {
+	i = tool_at(i);
 	put_s(a, tr(tool_name[i]));
 	if (i == T_REV) put_s(b, radio_repeater_mode_get() == 1 ? "On" : "Off");
 	else if (i == T_TALK) put_s(b, radio_repeater_mode_get() == 2 ? "On" : "Off");
@@ -16,11 +27,38 @@ static void tool_row(int i, char *a, char *b)
 static void tools_list(void) { list_set(NTOOL, tool_i, tool_row); }
 static void tools_draw(void)
 {
-	char t[80], *p = put_s(t, "Battery ");
-	if (rv.battery_mv) { p = put_fix(p, rv.battery_mv / 10, 2); p = put_s(p, " V, "); p = put_u(p, rv.battery, 1, ' '); put_s(p, "%"); }
-	else put_s(p, "--");
+	char t[80], *p = put_s(t, tool_gname[tool_grp(lst_i)]);
+	p = put_s(p, "  #*: group  ");
+	if (rv.battery_mv) { p = put_fix(p, rv.battery_mv / 10, 2); p = put_s(p, " V "); p = put_u(p, rv.battery, 1, ' '); put_s(p, "%"); }
 	list_draw("Tools", t);
 }
+
+// ---- EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): Tools > DSP now: what the receiver is doing to this signal, in
+// one place (the rows are in three Settings groups). The mode as the radio has it now; the AM filter with what
+// Auto came to; a row that does not act in this mode, or with RX DSP off, in brackets ----
+static int dsp_kind(void) { return rv.mode == 11 ? 1 : rv.mode == 9 ? 2 : rv.am || rv.mode == 10 ? 3 : rv.mode && rv.mode != 5 ? 4 : 0; }	// 0 FM, 1 CW, 2 SSB, 3 AM, 4 digital
+static void dsp_val(char *b, const char *v, int acts) { if (!acts) *b++ = '('; b = put_s(b, v); if (!acts) put_s(b, ")"); }
+static void dsp_row(int i, char *a, char *b)
+{
+	static const char *const nm[] = { "Mode", "RX DSP", "Noise red.", "Notch", "DSP AGC", "Blanker", "AM filter", "SSB filter", "CW filter", "CW pitch", "FM narrow" };
+	static const char *const kd[] = { "FM", "CW", "SSB", "AM", "Digital" };
+	int k = dsp_kind(), d = settings[SET_ADSP].v, on = d && k != 4, am = settings[SET_AMFLT].v;
+	put_s(a, nm[i]);
+	switch (i) {
+	case 0: put_s(b, kd[k]); break;
+	case 1: dsp_val(b, d ? "On" : "Off", k != 4); break;
+	case 2: dsp_val(b, d == 3 || d == 4 ? "NR" : d >= 5 ? "NR2" : "Off", on && k != 1); break;
+	case 3: dsp_val(b, d == 2 || d == 4 || d == 6 ? "On" : "Off", on && k != 1); break;
+	case 4: dsp_val(b, settings[SET_DSPAGC].v ? "On" : "Off", on && k); break;
+	case 5: dsp_val(b, settings[SET_NB].v ? "On" : "Off", on); break;
+	case 6: dsp_val(b, am < 3 ? v_flt[am] : settings[SET_STEP].v == 5 ? "2.5k 8.33" : "3.0 kHz", k == 3); break;
+	case 7: dsp_val(b, v_flt[settings[SET_SSBFLT].v % 3], k == 2); break;
+	case 8: dsp_val(b, v_cwflt[settings[SET_CWFLT].v % 3], on && k == 1); break;
+	case 9: dsp_val(b, v_cwpitch[settings[SET_CWPITCH].v % 3], k == 1); break;
+	default: dsp_val(b, settings[SET_FMNRW].v ? "On" : "Off", k == 0 && !settings[SET_BW].v); break;
+	}
+}
+static void dsp_open(void) { list_set(11, 0, dsp_row); lst_small = 1; list_draw("DSP now", "( ): not acting in this mode"); }
 
 // ---- EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): three home tiles that gather apps. IMAGES: SSTV (receive and
 // send) and SSDV (FSK packet images); MARINE: Marine DSC (channel 70), the distress beacons (406 MHz, 121.5 homing)

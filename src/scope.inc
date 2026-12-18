@@ -71,8 +71,34 @@ static void scope_restart(void)
 	for (int i = 0; i < SCOPE_N; i++) sc_hold[i] = sc_cur[i] = -160;
 	sc_have = 0; wf_n = 0; sc_ref = -1;
 }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the zone's channels that fall in the window, a green tick over the
+// spectrum at each (its name under the marker); and about where the squelch holds, a dotted green line: the level
+// rf.c keeps an open squelch open at, over this window's own noise floor (FM: 6 + 2 dB a step; AM: -105 dBm + 2 dB a
+// step). The FM squelch opens by the noise reading, not by level, so it is a guide, not the exact point
+static uint8_t sc_ch[SCOPE_N];		// 0 none, or the channel's position in the zone + 1 (the first 255)
+static uint32_t sc_ch_at, sc_ch_step; static int16_t sc_ch_zone = -1;
+static void scope_marks(void)
+{
+	uint32_t lo = sc_hz(0), st = scope_step();
+	int z = radio_zone(), n = zone_len(z);
+	if (lo == sc_ch_at && st == sc_ch_step && z == sc_ch_zone) return;
+	sc_ch_at = lo; sc_ch_step = st; sc_ch_zone = (int16_t)z;
+	memset(sc_ch, 0, sizeof sc_ch);
+	for (int i = 0; i < n && i < 255; i++) {
+		uint32_t hz = zone_chan(z, i)->rx;
+		if (hz + st / 2 < lo) continue;
+		uint32_t k = (hz + st / 2 - lo) / st;
+		if (k < SCOPE_N && !sc_ch[k]) sc_ch[k] = (uint8_t)(i + 1);
+	}
+}
+static int sc_sq_dbm(void)	// about where the squelch holds, or 0: none to show
+{
+	if (!rv.sq || !sc_have) return 0;
+	return rf_is_am(scope_center()) ? -105 + 2 * rv.sq : sc_noise + 6 + 2 * rv.sq;
+}
 static void scope_bars(void)
 {
+	scope_marks();
 	for (int i = 0; i < SCOPE_N; i++) {
 		int d = sc_cur[i], y = sc_y(d), x = SC_X + i * SC_W, s = sc_seg(d);
 		gfx_fill(x, SC_Y, SC_W, y - SC_Y, C_CARD);
@@ -91,6 +117,14 @@ static void scope_bars(void)
 	int ny = sc_y(sc_noise);
 	if (ny > SC_Y && ny < SC_Y + SC_H) {
 		for (int i = 0; i < SCOPE_N; i += 2) if (sc_y(sc_cur[i]) > ny) gfx_fill(SC_X + i * SC_W, ny, 2, 1, C_GRAY);
+	}
+	for (int i = 0; i < SCOPE_N; i++) if (sc_ch[i]) gfx_fill(SC_X + i * SC_W, SC_Y, SC_W, 4, C_GREEN);	// (EA7JRS: the channels)
+	int qd = sc_sq_dbm(), qy = qd ? sc_y(qd) : 0;
+	if (qd && qy > SC_Y + 6 && qy < SC_Y + SC_H - 2) {
+		for (int i = 0; i < SCOPE_N; i += 3) if (sc_y(sc_cur[i]) > qy) gfx_fill(SC_X + i * SC_W, qy, 2, 1, C_GREEN);
+		static const uint8_t sq_px[2][5] = { { 7, 8, 6, 1, 14 }, { 6, 9, 9, 10, 5 } };	// "SQ", 4 x 5
+		for (int c = 0; c < 2; c++) for (int r = 0; r < 5; r++) for (int k = 0; k < 4; k++)
+			if (sq_px[c][r] >> (3 - k) & 1) gfx_fill(SC_X + SCOPE_N * SC_W - 11 + c * 5 + k, qy - 7 + r, 1, 1, C_GREEN);
 	}
 	if (sc_ref >= 0 && sc_ref < SCOPE_N) {		// differential reference marker (cyan)
 		int rx = SC_X + sc_ref * SC_W;
@@ -142,6 +176,11 @@ static void scope_info(void)
 		*p++ = dd < 0 ? '-' : '+'; p = put_u(p, (uint32_t)(dd < 0 ? -dd : dd), 1, ' ');
 		if (rf_atten_on()) put_s(p, " ATT");
 		gfx_text_c(&f_tiny, SAFE_W / 2, 234, t, C_CYAN, C_BG);
+		return;
+	}
+	if (sc_ch[sc_mk]) {		// (EA7JRS: the marker on a channel of the zone: its name)
+		p = put_s(t, sc_listen ? "LISTEN  " : sc_pause ? "PAUSE  " : ""); p = put_s(p, zone_chan(radio_zone(), sc_ch[sc_mk] - 1)->name); p = put_s(p, "  +/-"); put_s(p, span_names[span_i]);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 234, t, C_GREEN, C_BG);
 		return;
 	}
 	p = put_s(t, sc_listen ? "LISTEN " : sc_pause ? "PAUSE " : "+/-"); p = put_s(p, span_names[span_i]);
