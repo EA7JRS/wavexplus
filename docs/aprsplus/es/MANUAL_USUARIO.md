@@ -105,13 +105,13 @@ Orden alfabético de serie; *Settings > Display & sound > App order > Classic* v
 |---|---|
 | Marina, canales 15 y 17 | 1 W |
 | Marina, resto | 5 W, o 1 W con `#` en *Marine CH* |
-| PMR446 | 1 W |
-| FRS | 1 W |
+| PMR446 | ~0,5 W |
+| FRS 1-7 y 15-22 | 1 W |
+| FRS y GMRS 8-14 | ~0,5 W |
 | GMRS 1-7 | 5 W |
-| GMRS 8-14 | 1 W |
 | GMRS 15-22 y repetidores | High |
 
-La radio no tiene un nivel de 0,5 W: su mínimo es Low, 1 W, **el doble de lo que permiten PMR446 y los canales 8-14 de FRS / GMRS**. Emitir en estos servicios exige *TX range > Wide* y cumplir las normas de cada uno; el DM-32UV no está homologado para PMR446, FRS, GMRS ni el servicio marítimo (PMR446 y FRS exigen además antena fija). **GMRS y FRS solo emiten con la radio en la Región 2 (América)**; en el resto, y si la región no se conoce, son solo de recepción aunque *TX range* esté en Wide: en España 462-467,5 MHz está reservado a protección pública y socorro en catástrofes (CNAF 2026, nota UN-31). Sintonizadas a mano con el VFO, las frecuencias de 462 / 467 MHz se tratan como FRS (1 W).
+El nivel de **~0,5 W es una estimación sin medir** (el 78 % de la excitación de 1 W, deducido de los puntos de 1 W y 5 W de la calibración); en pantalla lleva `~`. Hasta comprobarlo con un vatímetro puede quedar por encima o por debajo de 0,5 W. Emitir en estos servicios exige *TX range > Wide* y cumplir las normas de cada uno; el DM-32UV no está homologado para PMR446, FRS, GMRS ni el servicio marítimo (PMR446 y FRS exigen además antena fija). **GMRS y FRS solo emiten con la radio en la Región 2 (América)**; en el resto, y si la región no se conoce, son solo de recepción aunque *TX range* esté en Wide: en España 462-467,5 MHz está reservado a protección pública y socorro en catástrofes (CNAF 2026, nota UN-31). Sintonizadas a mano con el VFO, las frecuencias de 462 / 467 MHz se tratan como FRS (1 W).
 
 ## 4. Ajustes
 

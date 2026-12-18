@@ -90,6 +90,10 @@ int cal_high_full(void) { return high_full; }
 uint16_t cal_drive(uint32_t hz, int level)
 {
 	int32_t v;
+	// EA7JRS: level -1, about 0.5 W, for the services that ask for it (radio.c radio_svc_cap): 78 % of the 1 W drive,
+	// worked out from the 1 W and 5 W points (the power goes about as the drive to the 2.7), NOT measured: a wattmeter
+	// has to confirm it on the radio
+	if (level < 0) return (uint16_t)((uint32_t)cal_drive(hz, 0) * 776u / 1000u);
 	if (level >= 2 && !high_full) level = 1;
 	if (!ok) return level == 0 ? 1100 : 1408;	// no calibration: about 1-2 W at most
 	int32_t L = row(hz, 0), M = row(hz, 1), H = row(hz, 2);

@@ -1087,7 +1087,7 @@ static void home_info(void)
 {
 	char t[80], l[24], *p;		// 1.3: room for the longest line (24 was 2 short for "FM W  RX only  tx  T103.5": the radio crashed)
 	int s = rv.level > 9 ? 9 : rv.level;
-	if (rv.tx) { p = put_s(t, "TX "); p = put_s(p, v_pow[radio_tx_level()]); p = put_s(p, "  "); p = put_u(p, radio_tx_seconds(), 1, ' '); put_s(p, " s"); }	// (EA7JRS: the channel's own power too)
+	if (rv.tx) { p = put_s(t, "TX "); p = put_s(p, radio_tx_level() < 0 ? "~0.5 W" : v_pow[radio_tx_level()]); p = put_s(p, "  "); p = put_u(p, radio_tx_seconds(), 1, ' '); put_s(p, " s"); }	// (EA7JRS: the channel's own power too)
 	else {
 		p = put_s(t, "S"); p = put_u(p, (uint32_t)s, 1, '0');
 		if (rv.level > 9) { p = put_s(p, "+"); p = put_u(p, (uint32_t)(rv.level - 9) * 10, 2, '0'); }
