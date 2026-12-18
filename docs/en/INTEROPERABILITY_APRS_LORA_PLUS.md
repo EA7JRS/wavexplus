@@ -1,7 +1,7 @@
 # Interoperability Guide: WAVE-X+ (Baofeng DM-32UV) ↔ APRS-LoRa-Plus (ESP32)
 
 ## 1. RF Architecture
-- **Baofeng DM-32UV (WAVE-X+ 2.0.7):** FM/FDMA handheld built on the `FD6818 / FD6818B` RF transceiver and `HR_C7000` baseband modem (up to 4800 symbols/s). No LoRa modem and no 9600-baud FSK path.
+- **Baofeng DM-32UV (WAVE-X+ 2.0.8):** FM/FDMA handheld built on the `FD6818 / FD6818B` RF transceiver and `HR_C7000` baseband modem (up to 4800 symbols/s). No LoRa modem and no 9600-baud FSK path.
 - **APRS-LoRa-Plus (ESP32):** supports **Semtech SX1262 / SX1268 / SX127x** boards (LoRa + FSK up to 9600 bps + beacon modes) and **NiceRF SA868** FM boards such as the **LilyGO T-TWR Plus** (AFSK 1200, FSK 9600, M17, FM voice, AIS RX, and DAPNET RX).
 
 ## 2. Mode Compatibility Matrix

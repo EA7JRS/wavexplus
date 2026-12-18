@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.7 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.8 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.7 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.8 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,7 +33,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.7-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.8-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
@@ -392,6 +392,8 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 ## 16. Herramientas
 
 **Tools por grupos y Scope con canales** (EA7JRS): la lista *Tools* va ordenada en cinco grupos (Repeater, Measure, GPS, Send, System); el pie dice el grupo de la fila y `#` / `*` saltan al siguiente o al anterior. *Tools > **DSP now*** enseña en una pantalla lo que el receptor hace ahora: modo, RX DSP, reducción de ruido, Notch, DSP AGC, Blanker, filtros de AM (con lo que da *Auto*), SSB y CW, y FM narrow; entre paréntesis lo que no actúa en este modo. En **Scope**, una marca verde sobre el espectro señala cada canal de la zona que cae en la ventana y, con el marcador encima, sale su nombre; una línea verde punteada con «SQ» indica aproximadamente dónde aguanta el silenciador (el de FM abre por ruido, no por nivel: es una guía).
+
+**CW, 2.0.8.** *Settings > Channel*: **CW keyer** (Straight, Iambic A, Iambic B), **CW speed** (10 a 30 PPM), **CW paddles** (P1/P2 o SK1/SK2, normales o invertidas; apretadas las dos a la vez se leen las dos), **CW break-in** (0,5 a 2 s), **CW sidetone** (Off, Low, Mid, High: el manipulador en el altavoz mientras se emite, con la nota de *CW pitch*) y **CW practice** (el PTT y las palas solo suenan, no se emite). El primer punto o raya sale entero: el tiempo que tarda en arrancar el transmisor ya no se le quita.
 
 **Modo CW (A1A)**, experimental: SK1 desde FM y 3 en la lista *Analog mode*, o *Settings > Mode = CW*. La radio recibe como SSB 700 Hz por debajo del dial, así que una portadora en el dial da una nota de 700 Hz; el decodificador Morse la lee y la tarjeta de inicio muestra el texto y la velocidad. **El PTT es un manipulador vertical**: la portadora sale mientras lo mantienes (flancos suaves de 5 ms) y sigue arriba 0,8 s tras el último elemento; luego la radio vuelve a escuchar. La app *Morse* (`#`), la baliza CW y el zorro también emiten en A1A. Solo emite donde el plan de banda de la IARU tiene CW (Región 1: 144,000 – 144,400 y 432,000 – 432,400 MHz, fuera de los tramos de balizas; la baliza CW y el zorro son automáticos, así que tampoco ahí). ARTS sigue en FM. En banco antes de salir al aire: cuánta portadora queda con el manipulador arriba, el espectro de los flancos, la frecuencia (*Settings > trim*). El receptor no tiene filtro de banda lateral: una señal a 1,4 kHz da la misma nota.
 

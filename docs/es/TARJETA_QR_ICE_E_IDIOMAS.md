@@ -1,4 +1,4 @@
-# Tarjeta QR / ICE, Banda Aérea 8,33 kHz, Filtros FM e Idiomas — WAVE-X+ 2.0.7
+# Tarjeta QR / ICE, Banda Aérea 8,33 kHz, Filtros FM e Idiomas — WAVE-X+ 2.0.8
 
 ## 1. Tarjeta de Contacto QR (`MECARD:`) y Tarjeta ICE
 - **Motor QR (`src/qr.h`, `src/qr.c`):** codificador ISO/IEC 18004 Versiones 1–6 (modo byte, ECC-L, hasta 134 bytes) con evaluación de las 8 máscaras estándar, renderizado con escala entera, zona tranquila ≥ 2 módulos y **0 B de RAM estática**.

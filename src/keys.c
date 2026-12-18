@@ -22,23 +22,30 @@ static int cols(void)	// bit c set: column c reads low (closed)
 	return v;
 }
 
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the CW paddles, both at once (the scan gives one key: a squeeze read as
+// the first of the two, so the iambic keyer never saw both): bit 0 P1, 1 P2, 2 SK1, 3 SK2, as the last scan saw them
+static uint8_t pads;
+int keys_pads(void) { return pads; }
 int keys_scan(void)
 {
-	int key = K_NONE;
+	int key = K_NONE, pd = 0;
 	lcd_bus_off();
 	for (int r = 0; r < 5; r++) pin_out(PIN_ROW0 + r, 1);
 	delay_us(5);
 	int idle = cols();		// low with no row driven: SK1 (column 3) or SK2 (column 4)
 	if (idle & 4) key = K_SK1;
 	else if (idle & 8) key = K_SK2;
-	for (int r = 0; r < 5 && key == K_NONE; r++) {
+	pd = idle & 12;
+	for (int r = 0; r < 5 && (key == K_NONE || r < 3); r++) {
 		pin_set(PIN_ROW0 + r, 0);
 		delay_us(5);
 		int c = cols() & ~idle;
 		pin_set(PIN_ROW0 + r, 1);
-		for (int k = 0; k < 4; k++) if (c & (1 << k)) { key = matrix[r][k]; break; }
+		if (c & 1) pd |= r == 1 ? 1 : r == 2 ? 2 : 0;
+		if (key == K_NONE) for (int k = 0; k < 4; k++) if (c & (1 << k)) { key = matrix[r][k]; break; }
 	}
 	lcd_bus_on();
+	pads = (uint8_t)pd;
 	if (key == K_NONE && !pin_get(PIN_PTT)) key = K_PTT;
 	return key;
 }

@@ -125,6 +125,33 @@ void voice_tone(const int16_t *pcm)	// beeps, at their level
 	for (int i = 0; i < 160; i++) b[i] = (int16_t)(pcm[i] >> sh);
 	put(b);
 }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the CW sidetone: a tone that follows the key. Called at every tick while
+// keying lasts (voice_stop ends it): the queue is kept 80 ms ahead with the tone or with silence, and when the key
+// changes what is queued past the next 6 ms is written again, so an edge is heard within those 6 ms, not 80 ms later;
+// each edge is 4 ms long (no click). lvl 1..3. The phase runs from the key-down, so a fade-out goes on in step
+#define ST_AHEAD 640u
+static const int8_t st_sn[16] = { 0, 49, 90, 117, 127, 117, 90, 49, 0, -49, -90, -117, -127, -117, -90, -49 };
+static uint32_t st_n0, st_off; static uint8_t st_down;
+void voice_side(int down, uint32_t hz, int lvl)
+{
+	voice_init();
+	down = down != 0;
+	if (!playing && !down) return;
+	uint32_t t = tail, n = head, step = hz * 2097u;		// (the phase in 2^24 turns, 8000 a second)
+	if (!playing) st_down = 0;
+	if (down != st_down) {
+		if (n - t > 48) n = t + 48;
+		if (down) st_n0 = n; else st_off = n;
+		st_down = (uint8_t)down;
+	}
+	for (; n - t < ST_AHEAD; n++) {
+		uint32_t a = down ? n - st_n0 : n - st_off;
+		int env = down ? (a < 32 ? (int)a : 32) : (a < 32 ? 32 - (int)a : 0);
+		q[n & (N - 1)] = (int16_t)((st_sn[(((n - st_n0) * step) >> 20) & 15] * env) << lvl >> 1);
+	}
+	WX_SYNC(); head = n; last_t = board_ticks(); dry = 0;
+	on(1);
+}
 void voice_out(const int16_t *pcm)
 {
 	voice_init();

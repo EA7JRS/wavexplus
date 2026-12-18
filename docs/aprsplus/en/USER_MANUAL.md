@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.7 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.0.8 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.7 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.8 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 
@@ -31,7 +31,7 @@
 
 ## 1. Install
 
-1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.7-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.8-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
@@ -390,6 +390,8 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 ## 16. Tools
 
 **Tools in groups and Scope with channels** (EA7JRS): the *Tools* list is in five groups (Repeater, Measure, GPS, Send, System); the hint names the row's group and `#` / `*` jump to the next or the last. *Tools > **DSP now*** shows on one screen what the receiver is doing now: mode, RX DSP, noise reduction, Notch, DSP AGC, Blanker, the AM filter (with what *Auto* came to), SSB and CW filters, and FM narrow; in brackets what does not act in this mode. In **Scope**, a green tick over the spectrum marks each channel of the zone that falls in the window and, with the marker on it, its name shows; a dotted green line with "SQ" is about where the squelch holds (FM's opens by noise, not by level: it is a guide).
+
+**CW, 2.0.8.** Settings > Channel: **CW keyer** (Straight, Iambic A, Iambic B), **CW speed** (10 to 30 WPM), **CW paddles** (P1/P2 or SK1/SK2, as they are or reversed; both held at once are both read), **CW break-in** (0.5 to 2 s), **CW sidetone** (Off, Low, Mid, High: the key in the speaker while sending, at the CW pitch row's note) and **CW practice** (PTT and the paddles only sound, nothing is sent). The first dit or dash goes out whole: the time the transmitter takes to come up no longer comes off it.
 
 **Mode CW (A1A)**, experimental: SK1 from FM, then 3 in the Analog list, or Settings > Mode = CW. The radio receives as SSB 700 Hz below the dial, so a carrier on the dial gives a 700 Hz note; the Morse decoder reads it and the home card shows the text and the speed. **PTT is a straight key**: the carrier comes up keyed while you hold it (5 ms soft edges) and stays up 0.8 s after the last element, then the radio listens again. The Morse app (`#`), the CW beacon and the fox send A1A too. It transmits only where the IARU band plan has CW (Region 1: 144.000 – 144.400 and 432.000 – 432.400 MHz, not the beacon segments; the CW beacon and the fox are automatic, so not there either). ARTS stays FM. On the bench before the air: how much carrier is left with the key up, the spectrum of the edges, the frequency (Settings > trim). The receiver has no sideband filter: a signal 1.4 kHz away gives the same note.
 

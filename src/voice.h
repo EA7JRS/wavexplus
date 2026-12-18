@@ -14,5 +14,6 @@ uint32_t voice_gaps(void);		// EA7JRS: mid-call gaps in the voice since power on
 int voice_margin_ms(void);		// EA7JRS: the start margin it learned (40 .. 120 ms)
 void voice_idle_check(void);		// stops the speaker 200 ms after the last frame
 void voice_stop(void);
+void voice_side(int down, uint32_t hz, int lvl);	// EA7JRS: the CW sidetone, at every tick while keying (voice.c)
 void voice_agc(int on);			// Settings > Digital level: automatic gain on
 void voice_gain_db(int db);		// EA7JRS (#76): the fixed gain with the AGC off, -6 .. +12 dB in steps of 3

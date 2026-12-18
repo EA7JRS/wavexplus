@@ -20,7 +20,8 @@
 #define XP_MAGICA 0x4153504Cu	// "LPSA": 70 bytes (EA7JRS: Settings > CW filter, CW pitch, DSP AGC, Blanker)
 #define XP_MAGICB 0x4253504Cu	// "LPSB": 82 bytes (EA7JRS: the FM radio presets, out of saved.x[166..177])
 #define XP_MAGICC 0x4353504Cu	// "LPSC": 93 bytes (EA7JRS: the marine channels' favourites)
-#define XP_MAGICN XP_MAGICC	// the one written
+#define XP_MAGICD 0x4453504Cu	// "LPSD": 95 bytes (EA7JRS: CW sidetone, CW practice)
+#define XP_MAGICN XP_MAGICD	// the one written
 typedef struct { uint32_t magic, seq; uint8_t b[XP_N]; uint32_t sum; } xp_rec_t;
 static xp_rec_t xp;
 static uint8_t xp_read, xp_due;
@@ -31,8 +32,8 @@ static int xp_get(uint32_t addr, xp_rec_t *r)	// 1: a good record there
 {
 	if (!flash_read(addr, r, sizeof *r)) return 0;
 	if (r->magic == XP_MAGICN) return r->sum == xp_sum(r);
-	// an older, shorter record ("LPS2".."LPSB": its magic's last letter and its size): taken over, the new bytes zero
-	static const struct { uint8_t tag, n; } old[] = { { 'B', XP_NB_ }, { 'A', XP_NA }, { '9', XP_N9 }, { '8', XP_N8 }, { '7', XP_N7 }, { '6', XP_N6 }, { '5', XP_N5 }, { '4', XP_N4 }, { '3', XP_N3 }, { '2', XP_N2 } };
+	// an older, shorter record ("LPS2".."LPSC": its magic's last letter and its size): taken over, the new bytes zero
+	static const struct { uint8_t tag, n; } old[] = { { 'C', XP_NC }, { 'B', XP_NB_ }, { 'A', XP_NA }, { '9', XP_N9 }, { '8', XP_N8 }, { '7', XP_N7 }, { '6', XP_N6 }, { '5', XP_N5 }, { '4', XP_N4 }, { '3', XP_N3 }, { '2', XP_N2 } };
 	for (unsigned i = 0; i < sizeof old / sizeof old[0]; i++) if (r->magic == (0x0053504Cu | (uint32_t)old[i].tag << 24)) {
 		int n = old[i].n;
 		struct { uint32_t magic, seq; uint8_t b[XP_N + 8]; } o;		// (its sum after its n bytes)
