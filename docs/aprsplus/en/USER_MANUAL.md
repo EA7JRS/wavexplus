@@ -369,6 +369,8 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 
 ## 16. Tools
 
+**Tools in groups and Scope with channels** (EA7JRS): the *Tools* list is in five groups (Repeater, Measure, GPS, Send, System); the hint names the row's group and `#` / `*` jump to the next or the last. *Tools > **DSP now*** shows on one screen what the receiver is doing now: mode, RX DSP, noise reduction, Notch, DSP AGC, Blanker, the AM filter (with what *Auto* came to), SSB and CW filters, and FM narrow; in brackets what does not act in this mode. In **Scope**, a green tick over the spectrum marks each channel of the zone that falls in the window and, with the marker on it, its name shows; a dotted green line with "SQ" is about where the squelch holds (FM's opens by noise, not by level: it is a guide).
+
 **Mode CW (A1A)**, experimental: SK1 from FM, then 3 in the Analog list, or Settings > Mode = CW. The radio receives as SSB 700 Hz below the dial, so a carrier on the dial gives a 700 Hz note; the Morse decoder reads it and the home card shows the text and the speed. **PTT is a straight key**: the carrier comes up keyed while you hold it (5 ms soft edges) and stays up 0.8 s after the last element, then the radio listens again. The Morse app (`#`), the CW beacon and the fox send A1A too. It transmits only where the IARU band plan has CW (Region 1: 144.000 – 144.400 and 432.000 – 432.400 MHz, not the beacon segments; the CW beacon and the fox are automatic, so not there either). ARTS stays FM. On the bench before the air: how much carrier is left with the key up, the spectrum of the edges, the frequency (Settings > trim). The receiver has no sideband filter: a signal 1.4 kHz away gives the same note.
 
 

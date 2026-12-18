@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -3646,6 +3646,7 @@ static void app_draw(void)
 	case A_MARVFO: marvfo_open(); return;
 	case A_SVC: svc_open(); return;
 	case A_AIR: air_open(); return;
+	case A_DSPNOW: dsp_open(); return;
 	case A_DVMODE: dvmode_draw(); return;
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
 	case A_DSC: if (!dsc_moved) dsc_open(); else dsc_draw(); return;
@@ -3800,7 +3801,7 @@ static void app_key(int k)
 	if (k == K_BACK) {
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < 4; i++) if (group_rows[3][i].app == app_id) { list_set(4, i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
-		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_CLONE || app_id == A_SMETER || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
+		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_SMETER || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
@@ -3844,8 +3845,13 @@ static void app_key(int k)
 	case A_TOOLS:
 		if (list_key(k)) { tool_i = lst_i; tools_draw(); break; }
 		tool_i = lst_i;
+		if (k == K_HASH || k == K_STAR) {	// EA7JRS: to the next / the last group
+			int g = (tool_grp(tool_i) + (k == K_HASH ? 1 : NTGRP - 1)) % NTGRP;
+			tool_i = tool_g0[g]; tools_list(); tools_draw(); break;
+		}
 		if (k != K_OK) break;
-		switch (tool_i) {
+		switch (tool_at(tool_i)) {
+		case T_DSP: open_app(A_DSPNOW); return;
 		case T_GRAPH: open_app(A_RSSI); return;
 		case T_TONE: open_app(A_TONE); return;
 		case T_MORSE: open_app(A_MORSE); return;
@@ -3862,7 +3868,7 @@ static void app_key(int k)
 		case T_FIND: open_app(A_FIND); return;
 		case T_ABOUT: screen = S_ABOUT; ui_redraw(); return;
 		case T_REV: case T_TALK: {
-			int m = tool_i == T_REV ? 1 : 2;
+			int m = tool_at(tool_i) == T_REV ? 1 : 2;
 			if (!radio_has_split()) { toast("No repeater split here"); return; }
 			radio_repeater_mode(radio_repeater_mode_get() == m ? 0 : m);
 			list_row(tool_i);
@@ -4090,6 +4096,7 @@ static void app_key(int k)
 	case A_MARVFO: marvfo_key(k); return;
 	case A_SVC: svc_key(k); return;
 	case A_AIR: air_key(k); return;
+	case A_DSPNOW: if (list_key(k)) list_draw("DSP now", "( ): not acting in this mode"); return;
 	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS:	// EA7JRS: the four groups' lists
 		if (k == K_UP || k == K_DOWN) { list_key(k); group_draw(); break; }
 		if (k == K_OK || (k >= K_1 && k <= K_4)) { int i = k == K_OK ? lst_i : k - K_1; if (i < lst_n) group_open(i); }
