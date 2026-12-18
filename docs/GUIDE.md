@@ -209,6 +209,8 @@ The [zone editor](https://wavexradio.com/dm32/zones) makes zones and channels, i
 
 <kbd>&#35;</kbd> on the home screen steps VFO, MR (the memory channels) and SCAN, then back to the VFO. The scan stops on a signal; <kbd>Back</kbd> or <kbd>PTT</kbd> stops it where it is. The VFO's own scan is on a key (Settings \> Keys \> Scan).
 
+The **AIR** app lists the parts of the VHF air band (108–137 MHz, AM) and its common frequencies, to listen: <kbd>&#35;</kbd> picks the step (25 or 8.33 kHz), <kbd>*</kbd> the width, <kbd>OK</kbd> tunes the VFO in AM. The radio never transmits there.
+
 The **PMR GMRS** app lists the PMR446, FRS and GMRS channels (and GMRS's repeater pairs): <kbd>&#35;</kbd> changes the service, <kbd>OK</kbd> tunes the VFO with its width, step and power cap. The radio caps the power by service, whatever is asked for: marine 5 W (1 W on channels 15 and 17, or with <kbd>&#35;</kbd> in Marine CH), PMR446 about 0.5 W, FRS 1 W (about 0.5 W on 8-14), GMRS 5 W on 1-7, about 0.5 W on 8-14 and High on 15-22 and the repeaters. The 0.5 W level is an estimate, not yet measured (shown with ~). Transmitting there needs TX range \> Wide; GMRS and FRS transmit only in Region 2 (the Americas). The name line says VFO-A or VFO-B, and at its right the repeater shift (+ / -) and the tone in use (T, TSQ, SQL, DCS).
 
 - <kbd>Up</kbd> / <kbd>Down</kbd>: on to the next one, that way.
@@ -571,7 +573,7 @@ DMR texts while the radio is in DMR; otherwise texts with WaveX UV-32 and AR-5RM
 | Lock & power | Auto lock, Power-on PIN (four digits asked at power-on), Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim. |
 | Scan & more | Resume (Carrier, 5 s, Stop), Scan (This zone, My zones, All zones), Priority ch., Scan at start, Weather alert, GPS track, Pass alarm, Wide receive (to 1300 MHz, receive only), Freq trim (-5.0 to +5.0 ppm in 0.1 ppm steps), GPS, Text alerts, Cable. |
 | Keys | SK1 key, SK2 key (with Roam now), SK1 hold, SK2 hold, P1 hold, P2 hold (see [The keys](#keys)). |
-| Zones & region | WaveX zone and Old zones (shown or hidden), Time zone, Region (Auto from the GPS, or IARU Region 1, 2, 3: for what the radio sends by itself), TX range (Ham: the amateur bands of your region; Wide: PTT over 136-174 and 420-470 MHz, only where your licence allows; never on the marine DSC and AIS channels; what the radio sends by itself stays on the amateur bands), CB band (the APRS settings are in the APRS app, <kbd>9</kbd>). |
+| Zones & region | WaveX zone and Old zones (shown or hidden), Time zone, Region (Auto from the GPS, or IARU Region 1, 2, 3: for what the radio sends by itself), TX range (Ham: the amateur bands of your region; Wide: PTT over 137-174 and 420-470 MHz, only where your licence allows; never on the marine DSC and AIS channels; what the radio sends by itself stays on the amateur bands), CB band (the APRS settings are in the APRS app, <kbd>9</kbd>). |
 | About | The version and the radio's ID. |
 
 **Cable** (Scan & more): PC link (for the PC pages), Hotspot, KISS TNC, CAT, NMEA out, Network, Debug log. It must be PC link for the PC pages (Debug log and KISS TNC let them connect too).

@@ -219,10 +219,17 @@ def rooms():      # EA7JRS: the WIRES-X tile: three nodes linked (a room and its
     d.ellipse((P(15 - 1.8), P(7 - 1.8), P(15 + 1.8), P(7 + 1.8)), fill=0)
     return im
 
+def plane():      # EA7JRS: the AIR tile: an aeroplane seen from above, nose up
+    im, d = new()
+    d.rounded_rectangle((P(13), P(3), P(17), P(27)), radius=P(2), fill=255)      # the body
+    d.polygon([(P(15), P(10)), (P(28), P(18)), (P(28), P(21)), (P(15), P(17)), (P(2), P(21)), (P(2), P(18))], fill=255)   # the wings
+    d.polygon([(P(15), P(22)), (P(21), P(26)), (P(21), P(28)), (P(15), P(26.5)), (P(9), P(28)), (P(9), P(26))], fill=255)  # the tail
+    return im
+
 ICONS = [("radio", radio), ("scope", scope), ("scan", scan), ("chat", chat), ("contacts", contacts),
          ("recent", recent), ("zones", zones), ("channels", channels), ("gps", gps), ("aprs", aprs), ("sat", sat),
          ("fm", fm), ("weather", weather), ("repeat", repeat), ("tools", tools), ("settings", settings),
-         ("pager", pager), ("p25", p25), ("dual", dual), ("phone", phone), ("image", image), ("anchor", anchor), ("mail", mail), ("compass", compass), ("rooms", rooms)]
+         ("pager", pager), ("p25", p25), ("dual", dual), ("phone", phone), ("image", image), ("anchor", anchor), ("mail", mail), ("compass", compass), ("rooms", rooms), ("plane", plane)]
 
 def pack(im, s):
     b = bytearray()

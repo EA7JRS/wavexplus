@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -605,7 +605,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_VOX: case SET_DECODE: case SET_MDC: case SET_PERMIT: analog_apply(); break;
 	case SET_LANG: lang_set(v); break;
 	case SET_APPORDER: app_az = !v; nvis = -1; break;	// EA7JRS (the grid is laid out again: vis_init)
-	case SET_TXRANGE: rf_tx_wide(v); if (!restoring && v) toast("136-174 420-470: by licence"); break;	// EA7JRS
+	case SET_TXRANGE: rf_tx_wide(v); if (!restoring && v) toast("137-174 420-470: by licence"); break;	// EA7JRS
 	case SET_CWKEYER: case SET_CWWPM: cwkeyer_config(settings[SET_CWKEYER].v, cwwpm_val[settings[SET_CWWPM].v % 8]); break;
 	case SET_THEME: auto_theme_was = 0; gfx_theme(v == 8 ? (sun_up() ? 3 : 0) : v == 9 ? 8 : v == 17 ? 15 : v >= 10 ? aprs_theme(v) : v); if (!restoring) theme_redraw = 1; break;	// Auto & APRS+ auto follow sun_up()
 	case SET_DLEVEL: voice_agc(v); break;
@@ -1376,7 +1376,8 @@ static const app_t apps[] = {
 	{ "BANDS", IC_RADIO, C_CYAN, A_BANDS },		// EA7JRS: band selector with Band Stacking (17m..23cm)
 	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },
 	{ "WIRES-X", IC_ROOMS, C_ORANGE, A_WIRESX },
-	{ "PMR GMRS", IC_RADIO, C_GREEN, A_SVC },	// EA7JRS: the PMR446, FRS and GMRS channels (svc.inc)	// EA7JRS: WIRES-X, out of DV, on the app screen	// EA7JRS: the compass and GO TO, out of the GPS app
+	{ "PMR GMRS", IC_RADIO, C_GREEN, A_SVC },
+	{ "AIR", IC_PLANE, C_CYAN, A_AIR },		// EA7JRS: the air band, to listen (air.inc)	// EA7JRS: the PMR446, FRS and GMRS channels (svc.inc)	// EA7JRS: WIRES-X, out of DV, on the app screen	// EA7JRS: the compass and GO TO, out of the GPS app
 };
 static const app_t dock[] = {
 	{ "CALL", IC_PHONE, C_GREEN, A_CALL }, { "TEXT", IC_CHAT, C_PURPLE, A_TEXT }, { "RADIO", IC_RADIO, C_BLUE, A_NONE },
@@ -3492,7 +3493,7 @@ static void dmrchk_key(int k)
 	dmrchk_draw(0);
 }
 
-static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k);
+static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k);
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -3635,6 +3636,7 @@ static void app_draw(void)
 	case A_BANDS: bands_open(); return;
 	case A_MARVFO: marvfo_open(); return;
 	case A_SVC: svc_open(); return;
+	case A_AIR: air_open(); return;
 	case A_DVMODE: dvmode_draw(); return;
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
 	case A_DSC: if (!dsc_moved) dsc_open(); else dsc_draw(); return;
@@ -3736,6 +3738,7 @@ static void app_leave(void)
 #include "bands.inc"
 #include "marvfo.inc"
 #include "svc.inc"		// EA7JRS: PMR446, FRS and GMRS channels
+#include "air.inc"		// EA7JRS: the air band, to listen
 #include "calls.inc"
 
 static void app_key(int k)
@@ -4077,6 +4080,7 @@ static void app_key(int k)
 	case A_BANDS: bands_key(k); return;
 	case A_MARVFO: marvfo_key(k); return;
 	case A_SVC: svc_key(k); return;
+	case A_AIR: air_key(k); return;
 	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS:	// EA7JRS: the four groups' lists
 		if (k == K_UP || k == K_DOWN) { list_key(k); group_draw(); break; }
 		if (k == K_OK || (k >= K_1 && k <= K_4)) { int i = k == K_OK ? lst_i : k - K_1; if (i < lst_n) group_open(i); }
