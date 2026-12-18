@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.5 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.0.6 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.0.5 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.6 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -324,3 +324,13 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Alertas SAME | app Weather | Código de estado entero (SS000), 000000 para todas las zonas, códigos de evento nuevos por su tipo |
 
 Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
+
+## 11. Novedades de la 2.0.6
+
+| Función | Dónde | Qué hace |
+|---|---|---|
+| Letras acentuadas en RDS | app FM | El juego de caracteres de EN 50067 (anexo E): á, é, í, ó, ú, ñ, ü, ç, ¿, ¡ en el nombre, el radiotexto y el título / artista |
+| Frecuencias alternativas | app FM | La lista se llena cuando la emisora manda las parejas por turno; el código 250 (onda larga / media) ya no da una frecuencia de FM falsa |
+| RDS ALARM | app FM | Aviso en rojo con el tipo de programa 31 |
+
+Todo lo de esta tabla está comprobado solo en el PC (pruebas).

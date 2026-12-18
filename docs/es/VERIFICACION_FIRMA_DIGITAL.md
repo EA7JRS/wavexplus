@@ -11,14 +11,14 @@ Cada compilación oficial de **WAVE-X+** publicada desde `EA7JRS/wavexplus` incl
 ```bash
 # OpenSSL (Linux / macOS / MSYS2 / Git Bash)
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.5-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.5-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.6-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.6-baofeng.bin.sig
 
 # Script de verificación del repositorio
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.5-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.6-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # Atestación Sigstore con GitHub CLI
-gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.6-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Nota sobre el hardware:** el bootloader de fábrica del Baofeng DM-32UV (`BFUV32-V2`) no dispone de *Secure Boot* configurable por el usuario. La verificación debe realizarse en el PC o en el instalador web **antes** de escribir el binario en la radio.

@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.5 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.0.6 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.0.5 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.6 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -324,3 +324,13 @@ Everything in this table has been checked on the PC only (tests and simulator).
 | SAME alerts | Weather app | A whole-state code (SS000), 000000 for every area, new event codes by their kind |
 
 Everything in this table is checked on the PC only (tests and simulator).
+
+## 11. New in 2.0.6
+
+| Function | Where | What it does |
+|---|---|---|
+| Accented letters in RDS | FM app | EN 50067's character set (annex E): á, é, í, ó, ú, ñ, ü, ç, ¿, ¡ in the name, the radio text and the title / artist |
+| Alternative frequencies | FM app | The list fills when the station sends its pairs in turn; code 250 (LF / MF) no longer gives a false VHF frequency |
+| RDS ALARM | FM app | A red notice with programme type 31 |
+
+Everything in this table is checked on the PC only (tests).

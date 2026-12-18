@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.5)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.6)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.5-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.5-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.6-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.6-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.5-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.6-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.5-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.6-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.6
+
+- **RDS de la radio FM, según EN 50067:**
+  - **Letras acentuadas.** El juego de caracteres de RDS (anexo E) pone á, é, í, ó, ú, ñ, ü, ç, ¿ y ¡ en códigos que se mostraban como espacios («ESPA A»). Ahora se ven en el nombre de la emisora, el radiotexto y el título / artista; las letras que la pantalla no dibuja salen sin acento.
+  - **Frecuencias alternativas.** La lista solo se llenaba si la misma pareja llegaba en dos grupos seguidos, y una emisora con más de dos frecuencias las manda por turno: no había lista y el salto automático no actuaba. Ahora vale una pareja repetida entre las ocho últimas. Además, tras el código 250 viene una frecuencia de onda larga o media, que ya no se toma por una de FM.
+  - **Tipo de programa 31 (Alarm):** aviso en rojo «RDS ALARM» cuando la emisora lo activa.
+- Lo demás, como en la 2.0.5. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.5
 
@@ -148,7 +156,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.5"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.6"
 ```
 
 ---

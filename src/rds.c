@@ -17,7 +17,7 @@ static uint16_t n_groups, n_clean;		// 1.5: groups heard since the tune, and tho
 // once the same block has come twice; PTY and the flags (block B) also want two alike
 static uint8_t pty, pty_cand, tp, ta, tp_cand, ta_cand;	// pty: the type + 1, 0 not known (no initial values: .data is full to its 1 KB step)
 static uint32_t ct_prev; static uint8_t ct_new; static uint32_t ct_mjd; static uint8_t ct_h, ct_m; static int8_t ct_off;
-static uint8_t af[RDS_NAF], n_af; static uint16_t af_cand;
+static uint8_t af[RDS_NAF], n_af; static uint16_t af_cand[8]; static uint8_t af_ci;	// (the last 8 pairs seen: a station sends its list in turn, a pair a group)
 static uint8_t rtp_grp; static uint16_t rtp_c, rtp_d; static uint8_t rtp_tag[2][3];	// the RT+ group type; [type, start, length] x2
 static uint16_t pi_now;			// the last PI read clean since the last retune (an AF's check)
 static rds_on_t on[RDS_NON]; static uint8_t on_ta_i, on_ta_new; static uint16_t eon_c[2];
@@ -30,7 +30,7 @@ void rds_reset(void)
 	memset(rds_rt, 0, sizeof rds_rt); memset(rt_cand, 0, sizeof rt_cand); rt_ab = rt_b = 0;
 	pi = pi_cand = 0; pi_n = 0; g_have = 0; call[0] = 0; n_groups = n_clean = 0;
 	pty = 0; pty_cand = 0; tp = ta = tp_cand = ta_cand = 0; ct_prev = 0; ct_new = 0;
-	n_af = 0; af_cand = 0; rtp_grp = 0; rtp_c = rtp_d = 0; memset(rtp_tag, 0, sizeof rtp_tag); pi_now = 0;
+	n_af = 0; memset(af_cand, 0, sizeof af_cand); af_ci = 0; rtp_grp = 0; rtp_c = rtp_d = 0; memset(rtp_tag, 0, sizeof rtp_tag); pi_now = 0;
 	memset(on, 0, sizeof on); on_ta_i = 0; on_ta_new = 0; eon_c[0] = eon_c[1] = 0;
 }
 void rds_retuned(void) { g_have = 0; pi_now = 0; rds_have = 0; }	// EA7JRS: an AF tried: the same station, its name and lists kept
@@ -43,7 +43,7 @@ static rds_on_t *on_slot(uint16_t opi)
 	for (int i = 0; i < RDS_NON; i++) if (!on[i].pi) { memset(&on[i], 0, sizeof on[i]); on[i].pi = opi; memset(on[i].ps, ' ', 8); return &on[i]; }
 	return 0;
 }
-static char printable(int c);
+static char printable(int c); static char plain(char ch);
 static void eon(int ver_b, uint16_t B, uint16_t C, uint16_t D)
 {
 	if (!D || D == pi) return;
@@ -56,7 +56,7 @@ static void eon(int ver_b, uint16_t B, uint16_t C, uint16_t D)
 	}
 	int v = B & 15;
 	if (eon_c[0] != (uint16_t)(v << 12 ^ C) || eon_c[1] != D) { eon_c[0] = (uint16_t)(v << 12 ^ C); eon_c[1] = D; return; }	// twice alike
-	if (v <= 3) { o->ps[v * 2] = printable(C >> 8); o->ps[v * 2 + 1] = printable(C & 0xFF); o->have |= (uint8_t)(1 << v); }
+	if (v <= 3) { o->ps[v * 2] = plain(printable(C >> 8)); o->ps[v * 2 + 1] = plain(printable(C & 0xFF)); o->have |= (uint8_t)(1 << v); }
 	else if (v == 4) { if (!o->af) o->af = (uint8_t)((C >> 8) >= 1 && (C >> 8) <= 204 ? C >> 8 : (C & 0xFF) >= 1 && (C & 0xFF) <= 204 ? C & 0xFF : 0); }
 	else if (v >= 5 && v <= 8) { if ((C & 0xFF) >= 1 && (C & 0xFF) <= 204) { o->mapped = (uint8_t)(C & 0xFF); o->tn = (uint8_t)(C >> 8); } }
 	else if (v == 13) { o->pty = (uint8_t)(C >> 11); o->ta = (uint8_t)(C & 1); }
@@ -77,7 +77,33 @@ static void pi_call(uint16_t v16)
 	else return;
 	call[1] = (char)('A' + v / 676); call[2] = (char)('A' + v / 26 % 26); call[3] = (char)('A' + v % 26); call[4] = 0;
 }
-static char printable(int c) { return c >= 32 && c <= 126 ? (char)c : ' '; }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the RDS character set (EN 50067 annex E, figure E.1, the table in
+// use when no other is asked for). Codes 0x80 to 0xFF are the accented letters and signs of the EBU Latin
+// repertoire, not ASCII's: they were shown as spaces ("ESPA A"). Kept as they come and turned into UTF-8 when read
+// (rds_name, rds_text, rds_rtplus): the Latin-1 letters the screen draws, else the nearest plain letter
+static const uint8_t ebu[128] = { 0xE1, 0xE0, 0xE9, 0xE8, 0xED, 0xEC, 0xF3, 0xF2, 0xFA, 0xF9, 0xD1, 0xC7, 'S', 0xDF, 0xA1, 'J', 0xE2, 0xE4, 0xEA, 0xEB, 0xEE, 0xEF, 0xF4, 0xF6, 0xFB, 0xFC, 0xF1, 0xE7, 's', 'g', 'i', 'j', 'a', 'a', 'c', '%', 'G', 'e', 'n', 'o', 'p', 'E', 'L', '$', '<', '^', '>', 'v', 'o', '1', '2', '3', '+', 'I', 'n', 'u', 'u', 0xBF, '/', 0xB0, ' ', ' ', ' ', 'S', 0xC1, 0xC0, 0xC9, 0xC8, 0xCD, 0xCC, 0xD3, 0xD2, 0xDA, 0xD9, 'R', 'C', 'S', 'Z', 'D', 'L', 0xC2, 0xC4, 0xCA, 0xCB, 0xCE, 0xCF, 0xD4, 0xD6, 0xDB, 0xDC, 'r', 'c', 's', 'z', 'd', 'l', 0xC3, 'A', 'A', 'O', 'y', 'Y', 0xD5, 'O', 'T', 'N', 'R', 'C', 'S', 'Z', 'T', 'd', 0xE3, 'a', 'a', 'o', 'w', 'y', 0xF5, 'o', 't', 'n', 'r', 'c', 's', 'z', 't', ' ' };
+static char printable(int c) { c &= 0xFF; return (c >= 32 && c <= 126) || (c >= 0x80 && c < 0xFF) ? (char)c : ' '; }
+static char plain(char ch)	// a letter with no accent (the other networks' names, kept 8 bytes)
+{
+	uint8_t c = (uint8_t)ch;
+	if (c < 0x80) return ch;
+	c = ebu[c - 0x80];
+	if (c < 0x80) return (char)c;
+	static const char base[] = "AAAAAAACEEEEIIIIDNOOOOO OUUUUY sAAAAAAACEEEEIIIIDNOOOOO OUUUUY Y";	// Latin-1 0xC0..0xFF
+	return c >= 0xC0 ? (char)(base[c - 0xC0] | (c >= 0xE0 ? 0x20 : 0)) : c == 0xA1 ? '!' : c == 0xBF ? '?' : ' ';
+}
+static const char *utf8(const char *raw, int n, char *out, int max)
+{
+	int o = 0;
+	for (int i = 0; i < n && raw[i] && o + 2 < max; i++) {
+		uint8_t c = (uint8_t)raw[i];
+		if (c >= 0x80) c = ebu[c - 0x80];
+		if (c < 0x80) out[o++] = (char)c;
+		else { out[o++] = (char)(0xC0 | c >> 6); out[o++] = (char)(0x80 | (c & 0x3F)); }
+	}
+	out[o] = 0;
+	return out;
+}
 
 int rds_group(uint16_t blk, uint16_t A, uint16_t B, uint16_t C, uint16_t D)
 {
@@ -111,8 +137,12 @@ int rds_group(uint16_t blk, uint16_t A, uint16_t B, uint16_t C, uint16_t D)
 		if (type == 0) { uint8_t t = (uint8_t)(B >> 4 & 1); if (t == ta_cand && t != ta) { ta = t; news = 1; } ta_cand = t; }
 	}
 	if (type == 0 && !ver_b) {		// AF codes, each pair once it has come twice
-		if (C == af_cand) { af_add((uint8_t)(C >> 8)); af_add((uint8_t)C); }
-		af_cand = C;
+		// (EA7JRS: EN 50067 3.2.1.6: after code 250 comes an LF / MF frequency, not a VHF one: it was taken as one)
+		// A pair counts once it has come twice, among the last 8 pairs (EA7JRS: it had to come in two groups running,
+		// which a list of more than two frequencies, sent a pair a group in turn, never does: no AF list at all)
+		int seen = 0; for (int i = 0; i < 8; i++) seen |= af_cand[i] == C;
+		if (seen) { af_add((uint8_t)(C >> 8)); if (C >> 8 != 250) af_add((uint8_t)C); }
+		else { af_cand[af_ci] = C; af_ci = (uint8_t)((af_ci + 1) & 7); }
 	}
 	if (type == 4 && !ver_b) {		// CT: the clock time (UTC and the local offset), taken once the next one, a minute on, agrees
 		uint32_t mjd = (uint32_t)(B & 3) << 15 | C >> 1; int h = (C & 1) << 4 | D >> 12, mi = D >> 6 & 63;
@@ -178,11 +208,12 @@ int rds_group(uint16_t blk, uint16_t A, uint16_t B, uint16_t C, uint16_t D)
 // text carries the same song (then only the call letters show, as in 1.3)
 const char *rds_name(void)
 {
-	if (rds_ps[0] && !ps_dynamic) return rds_ps;
-	if (ps_ok == 15 && !(ps_dynamic && rds_rt[0])) return ps_fast;
+	static char out[17];
+	if (rds_ps[0] && !ps_dynamic) return utf8(rds_ps, 8, out, sizeof out);
+	if (ps_ok == 15 && !(ps_dynamic && rds_rt[0])) return utf8(ps_fast, 8, out, sizeof out);
 	return "";
 }
-const char *rds_text(void) { return rds_rt; }
+const char *rds_text(void) { static char out[129]; return utf8(rds_rt, 64, out, sizeof out); }
 uint16_t rds_pi(void) { return pi; }
 const char *rds_call(void) { return call; }
 void rds_counts(uint16_t *groups, uint16_t *clean) { *groups = n_groups; *clean = n_clean; }
@@ -210,10 +241,10 @@ int rds_rtplus(int type, char *out, int max)	// the RT+ item of that type (1 tit
 	for (int t = 0; t < 2; t++) {
 		if (rtp_tag[t][0] != type) continue;
 		int st = rtp_tag[t][1], n = rtp_tag[t][2] + 1;
-		if (st + n > 64 || n >= max) return 0;
-		for (int i = 0; i < n; i++) { char c = rds_rt[st + i]; if (!c) return 0; out[i] = c; }
-		while (n && out[n - 1] == ' ') n--;
-		out[n] = 0;
+		if (st + n > 64) return 0;
+		for (int i = 0; i < n; i++) if (!rds_rt[st + i]) return 0;
+		while (n && rds_rt[st + n - 1] == ' ') n--;
+		utf8(rds_rt + st, n, out, max);
 		return n > 0;
 	}
 	return 0;
