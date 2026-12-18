@@ -1029,22 +1029,23 @@ static void tune(void)
 // 1.1.3: a channel's own squelch and power (0 there: the radio's settings)
 static int sq_now(void) { if (!vfo) { const chan_t *c = zone_chan(zone, idx); if (c->sq) return c->sq - 1; } return rv.sq; }
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the most power each service's channels get, whatever the level asked
-// for (0 Low 1 W, 1 Mid 5 W, 2 High; the radio has no 0.5 W level, so where a service asks for 0.5 W it is Low):
-// marine VHF 5 W (a handheld's; Low with the Marine app's # key), its channels 15 and 17 always 1 W; PMR446 Low; the
-// FRS / GMRS channels Low as FRS, and as GMRS (the app or the band chosen) 5 W on the 462 MHz interstitials, Low on
-// the 467 MHz ones and High on the main channels and the repeater inputs
+// for (-1 about 0.5 W, an estimate not yet measured: cal.c; 0 Low 1 W, 1 Mid 5 W, 2 High):
+// marine VHF 5 W (a handheld's; Low with the Marine app's # key), its channels 15 and 17 always 1 W; PMR446 0.5 W; the
+// FRS / GMRS channels 8-14 (467 MHz) 0.5 W, the rest Low as FRS, and as GMRS (the app or the band chosen) 5 W on the
+// 462 MHz interstitials and High on the main channels and the repeater inputs
 static uint8_t svc_gmrs, mar_low;
 int radio_svc_gmrs(int on) { int was = svc_gmrs; svc_gmrs = (uint8_t)(on != 0); return was; }
 int radio_marine_low(int set) { if (set >= 0) mar_low = (uint8_t)(set != 0); return mar_low; }
 int radio_svc_cap(uint32_t hz)
 {
 	if (hz >= 156000000u && hz <= 162025000u) return hz == 156750000u || hz == 156850000u || mar_low ? 0 : 1;
-	if (hz >= 446000000u && hz <= 446200000u) return 0;
+	if (hz >= 446000000u && hz <= 446200000u) return -1;		// (0.5 W, estimated: cal.c)
 	int lo = hz >= 462537500u && hz <= 462737500u, hi = hz >= 467537500u && hz <= 467737500u;
 	if (lo || hi) {
-		if (!svc_gmrs) return 0;
 		int inter = (hz - (lo ? 462550000u : 467550000u)) % 25000u != 0;
-		return inter ? (hi ? 0 : 1) : 2;
+		if (hi && inter) return -1;	// channels 8-14: 0.5 W in both services
+		if (!svc_gmrs) return 0;
+		return inter ? 1 : 2;
 	}
 	return 2;
 }
@@ -1061,7 +1062,8 @@ int radio_tx_level(void) { int lv = power_now(); uint32_t hz = radio_tx_hz(); re
 int radio_tx_mw(void)
 {
 	int lv = radio_tx_level(); uint32_t hz = radio_tx_hz();
-	if (!cal_valid()) return lv ? 2000 : 1000;
+	if (!cal_valid()) return lv > 0 ? 2000 : 1000;
+	if (lv < 0) return 500;		// (the estimated 0.5 W of PMR446 and FRS / GMRS 8-14)
 	return lv == 0 ? 1000 : lv == 1 || !cal_high_full() ? 5000 : hz > 280000000u ? 8000 : 9000;
 }
 int radio_sq_now(void) { return sq_now(); }

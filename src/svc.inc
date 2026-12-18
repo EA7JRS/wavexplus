@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
 // WAVE-X+: the channels of the personal radio services, on the VFO: PMR446 (16), FRS (22) and GMRS (22, and its 8
-// repeater pairs, +5 MHz), each with its width, step and the power the radio caps it to (radio.c radio_svc_cap: the
-// radio has Low 1 W, Mid 5 W and High; it has no 0.5 W level, so where a service asks for 0.5 W it is Low, 1 W).
+// repeater pairs, +5 MHz), each with its width, step and the power the radio caps it to (radio.c radio_svc_cap: about
+// 0.5 W where the service asks for it, an estimate not yet measured, shown with ~; Low 1 W, Mid 5 W and High).
 // Transmitting here needs Settings > Zones & region > TX range > Wide, and the licence or the rules of each service;
 // GMRS and FRS only in Region 2 (rf.c: in Spain 462-467.5 MHz is kept for public protection, CNAF note UN-31).
 // Included by ui.c.
@@ -27,7 +27,7 @@ static void svc_row(int i, char *a, char *b)
 	p = put_freq(b, svc_hz(i), 4);
 	int was = radio_svc_gmrs(svc_sel == 2), c = radio_svc_cap(svc_tx(i));
 	radio_svc_gmrs(was);
-	p = put_s(p, c == 0 ? "  1W" : c == 1 ? "  5W" : "  Hi"); put_s(p, svc_wide(i) ? " W" : " N");
+	p = put_s(p, c < 0 ? " ~.5W" : c == 0 ? "  1W" : c == 1 ? "  5W" : "  Hi"); put_s(p, svc_wide(i) ? " W" : " N");	// (~: estimated, not measured)
 }
 static void svc_draw(void) { list_draw(svc_name[svc_sel], svc_sel && ui_region() != 2 ? "#: service  RX only outside R2" : "#: PMR446 / FRS / GMRS   OK: tune"); }	// (GMRS / FRS transmit in Region 2 only: rf.c)
 static void svc_open(void)
