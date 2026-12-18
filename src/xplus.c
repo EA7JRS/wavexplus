@@ -18,7 +18,8 @@
 #define XP_MAGIC8 0x3853504Cu	// "LPS8": 64 bytes (EA7JRS: last known hour, minute, valid flag)
 #define XP_MAGIC9 0x3953504Cu	// "LPS9": 66 bytes (EA7JRS: Settings > TX range, App order)
 #define XP_MAGICA 0x4153504Cu	// "LPSA": 70 bytes (EA7JRS: Settings > CW filter, CW pitch, DSP AGC, Blanker)
-#define XP_MAGICN XP_MAGICA	// the one written
+#define XP_MAGICB 0x4253504Cu	// "LPSB": 82 bytes (EA7JRS: the FM radio presets, out of saved.x[166..177])
+#define XP_MAGICN XP_MAGICB	// the one written
 typedef struct { uint32_t magic, seq; uint8_t b[XP_N]; uint32_t sum; } xp_rec_t;
 static xp_rec_t xp;
 static uint8_t xp_read, xp_due;
@@ -29,6 +30,12 @@ static int xp_get(uint32_t addr, xp_rec_t *r)	// 1: a good record there
 {
 	if (!flash_read(addr, r, sizeof *r)) return 0;
 	if (r->magic == XP_MAGICN) return r->sum == xp_sum(r);
+	if (r->magic == XP_MAGICA) {	// 70 bytes: taken over, no FM presets (the old ones shared their bytes with Settings rows)
+		struct { uint32_t magic, seq; uint8_t b[XP_NA]; uint32_t sum; } o;
+		if (!flash_read(addr, &o, sizeof o) || o.sum != xp_hash(2166136261u ^ o.seq, o.b, XP_NA)) return 0;
+		memset(r, 0, sizeof *r); r->magic = XP_MAGICN; r->seq = o.seq; memcpy(r->b, o.b, XP_NA); r->sum = xp_sum(r);
+		return 1;
+	}
 	if (r->magic == XP_MAGIC9) {	// 66 bytes: taken over, the four new rows as they come
 		struct { uint32_t magic, seq; uint8_t b[XP_N9]; uint32_t sum; } o;
 		if (!flash_read(addr, &o, sizeof o) || o.sum != xp_hash(2166136261u ^ o.seq, o.b, XP_N9)) return 0;

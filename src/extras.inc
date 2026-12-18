@@ -67,10 +67,12 @@ static void dsp_open(void) { list_set(11, 0, dsp_row); lst_small = 1; list_draw(
 static const struct { const char *name, *what; int app; } group_rows[4][4] = {
 	{ { "SSTV", "Receive and send pictures", A_SSTV }, { "SSDV", "Packet images (FSK)", A_SSDV }, { 0, 0, 0 }, { 0, 0, 0 } },
 	{ { "Marine DSC", "Channel 70 calls, your MMSIs", A_DSC }, { "Distress beacons", "406 MHz, 121.5 homing", A_SAR }, { "AIS ships", "In the APRS list (cable)", A_APRS }, { "Marine channels", "CH 01..88 on A, CH 16/DSC/406/SART on B", A_MARVFO } },
-	{ { "P25 trunking", "Systems, talk groups, NAC", A_P25 }, { "Reflectors", "M17, D-STAR, YSF, DMR rooms", A_GW }, { "DMR check", "Your ID on the air", A_DMRCHK }, { 0, 0, 0 } },	// (EA7JRS: WIRES-X is on the app screen now, its own tile)
+	{ { "P25 trunking", "Systems, talk groups, NAC", A_P25 }, { "Reflectors", "M17, D-STAR, YSF, DMR rooms", A_GW }, { "DMR check", "Your ID on the air", A_DMRCHK }, { "DV modes", "DMR, D-STAR, C4FM, P25, M17...", A_DVMODE } },	// (EA7JRS: WIRES-X is on the app screen now, its own tile)
 	{ { "Inbox", "Everything received, newest first", A_INBOX }, { "APRS messages", "To you, and bulletins", A_APRS }, { "Pager", "POCSAG and FLEX pages", A_PAGER },
 	  { "Text", "DMR and WaveX texts", A_TEXT } } };	// (EA7JRS: MESSAGES)
-static const uint8_t group_n[4] = { 2, 4, 3, 4 };
+static const uint8_t group_n[4] = { 2, 4, 4, 4 };
+static uint8_t dv_from;		// EA7JRS: the DV mode list opened from the DV app: Back goes back there
+static void mode_pick(int analog);	// (ui.c: the mode button's list)
 static uint8_t msg_from;		// EA7JRS: an app opened from MESSAGES: Back goes back there
 static void aprs_open_msgs(void);	// (inbox.inc)
 static int group_of(void) { return app_id == A_MARINE ? 1 : app_id == A_DV ? 2 : app_id == A_MSGS ? 3 : 0; }
@@ -98,6 +100,7 @@ static void group_open(int i)
 	int a = group_rows[group_of()][i].app;
 	int g = group_of();
 	if (a == A_APRS && g == 1 && settings[SET_PORT].v != PORT_NMEA) toast("AIS: Settings > Cable = NMEA out");
+	if (a == A_DVMODE) { mode_pick(0); dv_from = 1; return; }	// (EA7JRS: the mode button's DV list, from the DV app too)
 	open_app(a);
 	if (g == 3) { msg_from = 1; if (a == A_APRS) aprs_open_msgs(); }	// (EA7JRS: MESSAGES; APRS on its messages)
 }

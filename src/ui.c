@@ -2568,10 +2568,10 @@ static void fm_draw_part(int full)
 	}
 	if (fm_list) {	// the presets, two columns of five
 		if (full) gfx_round(CARD_X, 54, CARD_W, 190, 14, C_CARD, C_BG);
-		int n = fmp_count(saved.x + 166);
+		int n = fmp_count(xplus() + XP_FMP);
 		if (!n) gfx_text_c(&f_small, SAFE_W / 2, 138, "No presets: # saves one", C_DIM, C_CARD);
 		for (int i = 0; i < n; i++) {
-			int f = fmp_get(saved.x + 166, i);
+			int f = fmp_get(xplus() + XP_FMP, i);
 			p = put_u(t, (uint32_t)(i + 1), 1, ' '); p = put_s(p, "  "); p = put_u(p, (uint32_t)f / 10, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)f % 10, 1, '0'); *p = 0;
 			gfx_text(&f_small, CARD_X + 14 + i / 5 * 110, 66 + i % 5 * 30, t, i == fm_sel ? C_ORANGE : (uint32_t)f * 100 == fm_khz ? C_GREEN : C_TEXT, C_CARD);
 		}
@@ -2768,7 +2768,7 @@ static uint8_t pick_an, pick_last[2];		// the list open (1 Analog, 0 DV); the ro
 static const mode_row_t *pick_rows(void) { return pick_an ? an_rows : dv_rows; }
 static int pick_n(void) { return pick_an ? 4 : 7; }
 static void dv_row(int i, char *a, char *b) { a[0] = (char)('1' + i); a[1] = a[2] = ' '; put_s(a + 3, pick_rows()[i].name); b[0] = 0; }
-static void mode_pick(int analog) { pick_an = (uint8_t)analog; lst_row = 0; open_app(A_DVMODE); }
+static void mode_pick(int analog) { pick_an = (uint8_t)analog; dv_from = 0; lst_row = 0; open_app(A_DVMODE); }
 static void dvmode_draw(void)
 {
 	if (lst_row != dv_row || lst_n != pick_n()) list_set(pick_n(), pick_last[pick_an], dv_row);
@@ -2784,6 +2784,12 @@ static void dvmode_key(int k)
 	if (k == K_OK || (k >= K_1 && k < K_1 + pick_n())) {
 		int i = k == K_OK ? lst_i : k - K_1;
 		pick_last[pick_an] = (uint8_t)i;
+		if (!radio_is_vfo()) {		// EA7JRS: from the DV app on a channel: the VFO on its frequency first, as the mode button does
+			if (rv.scan) radio_scan(0);
+			vfo_clean();
+			radio_set_dmr(0, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
+			radio_toggle_vfo();
+		}
 		settings[SET_MODE].v = pick_rows()[i].mode; settings_apply(SET_MODE);
 		screen = S_HOME; home_draw();
 	}
@@ -3787,7 +3793,7 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_FM && fm_n) { fm_n = 0; fm_draw_part(0); return; }
 	if (k == K_BACK && app_id == A_P25 && p25_editing) { p25_editing = 0; p25_draw(0); return; }
 	if (app_id == A_DVMODE && k != K_BACK) { dvmode_key(k); return; }	// EA7JRS: the mode button's digital voice list
-	if (k == K_BACK && app_id == A_DVMODE) { screen = S_HOME; home_draw(); return; }
+	if (k == K_BACK && app_id == A_DVMODE) { if (dv_from && !pick_an) { dv_from = 0; group_back(A_DVMODE); return; } screen = S_HOME; home_draw(); return; }
 	if (k == K_BACK && app_id == A_INBOX && inbox_back()) return;	// EA7JRS
 	if (k == K_BACK && app_id == A_RECENT && rec_view >= 0) { rec_view = -1; gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG); status_bar(); recent_draw(); return; }	// EA7JRS: the card, back to the list
 	if (k == K_BACK && app_id == A_FM && fm_from_key) { fm_from_key = 0; screen = S_HOME; home_draw(); return; }
@@ -4122,13 +4128,13 @@ static void app_key(int k)
 		}
 		if (fm_n && k == K_STAR) { fm_n--; fm_draw_part(0); return; }	// *: delete a digit
 		if (fm_list) {	// the presets: Up/Down pick, OK or a digit tunes, * deletes, Back closes
-			int n = fmp_count(saved.x + 166);
+			int n = fmp_count(xplus() + XP_FMP);
 			if (k >= K_1 && k <= K_9 + 0 && k - K_1 < n) fm_sel = k - K_1, k = K_OK;
 			if (k == K_0 && n == FMP_N) fm_sel = 9, k = K_OK;
 			if (k == K_UP || k == K_DOWN) { if (n) fm_sel = (fm_sel + (k == K_UP ? n - 1 : 1)) % n; }
-			else if (k == K_STAR && n) { fmp_del(saved.x + 166, fm_sel); if (fm_sel && fm_sel >= n - 1) fm_sel--; settings_dirty(); }
+			else if (k == K_STAR && n) { fmp_del(xplus() + XP_FMP, fm_sel); if (fm_sel && fm_sel >= n - 1) fm_sel--; xplus_later(); }
 			else if (k == K_OK && n) {
-				fm_khz = (uint32_t)fmp_get(saved.x + 166, fm_sel) * 100; fm_list = 0;
+				fm_khz = (uint32_t)fmp_get(xplus() + XP_FMP, fm_sel) * 100; fm_list = 0;
 				if (!fm_on) fm_toggle(); else bcast_tune(fm_khz);
 				saved.fm_khz = fm_khz; settings_dirty(); fm_draw_part(1); return;
 			}
@@ -4136,8 +4142,8 @@ static void app_key(int k)
 		}
 		if (k == K_STAR) { fm_list = 1; fm_sel = 0; fm_draw_part(1); return; }
 		if (k == K_HASH) {
-			int r = fmp_add(saved.x + 166, fm_khz);
-			if (r > 0) settings_dirty();
+			int r = fmp_add(xplus() + XP_FMP, fm_khz);
+			if (r > 0) xplus_later();	// (EA7JRS: in the fork's own record; saved.x[166..177] are Settings rows)
 			toast(r > 0 ? "Saved as a preset" : r < 0 ? "Already a preset" : "Presets full (10)");
 			return;
 		}
