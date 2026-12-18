@@ -103,6 +103,9 @@ jobs:
 
   deploy-pages:
     needs: build
+    # Only from main: the github-pages environment refuses a tag, and the run of a release showed as failed
+    # although its files were attached (the installer page was already deployed by the push to main)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
