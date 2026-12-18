@@ -309,6 +309,22 @@ App Weather, cuatro páginas (P1/P2): **NOAA** (siete canales con un S-metro cad
 
 Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 
+## 10. Novedades de la 2.0.5
+
+| Función | Dónde | Qué hace |
+|---|---|---|
+| Memorias de la radio FM | app FM | Corregido: ya no comparten bytes con filas de Ajustes ni con el canal Auto de DSC; van en el registro propio del firmware. Las guardadas se pierden una vez al actualizar |
+| DV modes | app DV | La lista de modos de voz digital de la tecla SK1 (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); desde un canal pasa al VFO |
+| Numeración propia | *About*, pantalla de error, hotspot | WAVE-X+ y su versión; «Base: WaveX» sin número |
+| Marine CH | *MARINE > Marine channels* | Tabla corregida (11, 12, 14, 87, 88 símplex; emisión en frecuencia de barco; 75 y 76 a 1 W; canal 70 sin voz). Grupos INT / USA / CAN, tri-watch 16+09, favoritos y su escaneo |
+| Silenciador FM | automático | Sin cola de ruido cuando una portadora fuerte se va (de WaveX 1.7) |
+| D-STAR | automático | Corta al acabar la llamada y recibe señales con la polaridad invertida (de WaveX 1.6) |
+| Voz digital | automático | Micrófono +12 dB con limitador en DMR, NXDN y C4FM (de WaveX 1.7); se suma a *Mic TX* |
+| KISS en el canal | *Settings > Cable* | No emite en canales de solo recepción, AM, SSB ni CW |
+| Alertas SAME | app Weather | Código de estado entero (SS000), 000000 para todas las zonas, códigos de evento nuevos por su tipo |
+
+Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
+
 ## 11. Novedades de la 2.0.6
 
 | Función | Dónde | Qué hace |

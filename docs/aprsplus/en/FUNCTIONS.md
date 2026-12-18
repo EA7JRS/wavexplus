@@ -309,6 +309,22 @@ Weather app, four pages (P1/P2): **NOAA** (seven channels with an S-meter each, 
 
 Everything in this table has been checked on the PC only (tests and simulator).
 
+## 10. New in 2.0.5
+
+| Function | Where | What it does |
+|---|---|---|
+| FM radio presets | FM app | Fixed: they no longer share bytes with Settings rows nor with DSC's Auto channel; kept in the firmware's own record. Saved ones are lost once on updating |
+| DV modes | DV app | The mode button's list of digital voice modes (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); on a channel it goes to the VFO |
+| Its own numbering | About, error screen, hotspot | WAVE-X+ and its version; "Base: WaveX" with no number |
+| Marine CH | MARINE > Marine channels | The table put right (11, 12, 14, 87, 88 simplex; PTT on the ship's frequency; 75 and 76 at 1 W; no voice on 70). Groups INT / USA / CAN, tri-watch 16+09, favourites and their scan |
+| FM squelch | automatic | No noise tail when a strong carrier goes (from WaveX 1.7) |
+| D-STAR | automatic | Ends at the call's end and hears a signal the other way up (from WaveX 1.6) |
+| Digital voice | automatic | Mic +12 dB with a limiter on DMR, NXDN and C4FM (from WaveX 1.7); on top of Mic TX |
+| KISS on the channel | Settings > Cable | Does not key receive-only, AM, SSB or CW |
+| SAME alerts | Weather app | A whole-state code (SS000), 000000 for every area, new event codes by their kind |
+
+Everything in this table is checked on the PC only (tests and simulator).
+
 ## 11. New in 2.0.6
 
 | Function | Where | What it does |
