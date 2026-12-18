@@ -40,6 +40,10 @@ gh attestation verify wavexplus-dm32-2.0.7-baofeng.bin --repo EA7JRS/wavexplus
   - **Grupo propio en cada canal NXDN.** El campo *Talk group* del canal (1 a 65535) es el grupo al que llama; con 0, el de la radio (*Contacts*). Así se tiene un canal por grupo.
   - **RAN propio en cada canal NXDN.** El campo que en DMR es *Color code* se llama *RAN* en un canal NXDN (1 a 63): es el que se emite y el único que abre el altavoz; una llamada con otro RAN se muestra «(not ours)» y no suena. Con 0 («Radio's»), se emite el de la radio y se oye cualquiera. En el VFO, siempre el de la radio.
   - **Atención al actualizar:** un canal NXDN ya guardado usa desde ahora lo que tenga en esos dos campos. Revisa *Talk group* y *RAN* de tus canales NXDN (un canal recién creado trae RAN 1).
+- **70 cm según el plan de bandas de la IARU Región 1:**
+  - **Desplazamiento automático en 434,600–434,9875:** el VFO pone −1,6 MHz (entradas en 433,000–433,375), además de los −7,6 MHz de 438,650–439,425 y los +1,6 MHz de 430,025–430,375 que ya ponía. Donde el repetidor use −2 MHz, *Offset > Custom*.
+  - **Ancho por segmento:** 12 kHz en 432,500–433,600 y 434,000–435,000. Ahí la FM ancha (*Width: Wide*) no se emite y avisa «Band plan: FM wide (25 kHz): the plan says 12 kHz», como ya pasaba en 2 m; con *Width: Narrow*, como siempre. Sin límite en 430–432, 433,600–434,000 y 435–440.
+  - **Segmentos con su nombre** en los avisos: salidas y entradas de repetidor, comunicaciones digitales.
 - Lo demás, como en la 2.0.6. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.6

@@ -28,16 +28,27 @@ static const seg_t r1[] = {
 	{ 145793500, 145806000, VOICE, 0, 12, "Space communication (FM / DV)" },	// 145.800 (p)
 	{ 145806000, 146000001, ALL, 1, 12, "Satellite segment" },		// all mode; APRS by satellite 145.825
 	// 430-440 MHz (7.5)
-	{ 430000000, 432000000, ALL, 1, 0, "All modes (national planning)" },
+	// (2.0.7: the repeater and digital sub-bands by name and the widest signal of each segment, 12 or 20 kHz, from the
+	// Region 1 UHF band plan table, Novi Sad 2020 edition; the kinds allowed are as before)
+	{ 430000000, 430012500, ALL, 1, 20, "All modes (national planning)" },
+	{ 430012500, 430387500, ALL, 1, 20, "Repeater outputs (+1.6 MHz)" },	// 430.025-430.375
+	{ 430387500, 431037500, ALL, 1, 20, "Digital comms / multimode" },	// 430.400-431.025
+	{ 431037500, 432000000, ALL, 1, 20, "Repeater inputs (7.6 / 1.6 MHz)" },	// 431.050-431.975
 	{ 432000000, 432400000, BP_CW, 0, 0, "CW / SSB / beacons segment" },	// 2700 Hz (EA7JRS: CW 432.000-432.100, CW / SSB up to 432.400)
 	{ 432400000, 432490000, 0, 0, 0, "Beacons segment" },			// beacons 500 Hz
 	{ 432490000, 432500000, 0, 0, 0, "Guard (not in the plan)" },
-	{ 432500000, 433000000, ALL, 1, 0, "All modes (APRS 432.500)" },
-	{ 433000000, 433387500, VOICE, 0, 0, "Repeater inputs (FM / DV)" },
-	{ 433387500, 433600000, VOICE | BP_TONE | BP_DATA, 0, 0, "FM / DV simplex (SSTV 433.400)" },
-	{ 433600000, 435000000, ALL, 1, 0, "All modes" },				// digital communications, 434.000 experiments, LoRa
+	{ 432500000, 432587500, ALL, 1, 12, "All modes (APRS 432.500)" },
+	{ 432587500, 433000000, ALL, 1, 12, "All modes (rpt inputs, 2 MHz)" },	// 432.600-432.975
+	{ 433000000, 433387500, VOICE, 0, 12, "Repeater inputs (FM / DV)" },
+	{ 433387500, 433600000, VOICE | BP_TONE | BP_DATA, 0, 12, "FM / DV simplex (SSTV 433.400)" },
+	{ 433600000, 434000000, ALL, 1, 0, "All modes (digital comms)" },	// 434.000: digital experiments, LoRa
+	{ 434000000, 434587500, ALL, 1, 12, "All modes" },
+	{ 434587500, 434993750, ALL, 1, 12, "Repeater outputs (-1.6 / -2 MHz)" },	// 434.600-434.9875
+	{ 434993750, 435000000, ALL, 1, 12, "All modes" },
 	{ 435000000, 438000000, ALL, 1, 0, "Satellite segment" },			// satellite service; 436-438 DATV / data too
-	{ 438000000, 440000001, ALL, 1, 0, "All modes" },
+	{ 438000000, 438637500, ALL, 1, 0, "All modes (digital comms)" },
+	{ 438637500, 439437500, ALL, 1, 0, "Repeater outputs (-7.6 MHz)" },	// 438.650-439.425
+	{ 439437500, 440000001, ALL, 1, 0, "All modes (digital links)" },
 };
 #define NR1 ((int)(sizeof r1 / sizeof r1[0]))
 // Region 2: "DM" (digital modes) is data; automatic data stations (ACDS) only where the plan names them, and the

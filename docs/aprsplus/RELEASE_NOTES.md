@@ -11,6 +11,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.7.bin`, `wavexplus-dm32-2.0.7-baofeng.bin
 **English**
 
 - **NXDN, as NXDN radios are set up:** no transmission without this radio's own NXDN ID (with none set it went out as unit 1; now "Set your NXDN ID (Contacts)"); an NXDN channel's own talk group (its Talk group field, 1-65535; 0: the radio's, from Contacts), so a channel a talk group; an NXDN channel's own RAN (the field that is the colour code on DMR, named RAN there, 1-63): the one sent and the only one played, a call with another RAN shown "(not ours)" and silent; 0 ("Radio's"): the radio's sent, any played. On the VFO, the radio's. **On updating:** an NXDN channel already kept now uses what those two fields hold: check Talk group and RAN of your NXDN channels (a new channel comes with RAN 1).
+- **70 cm by the IARU Region 1 band plan:** the automatic repeater shift puts -1.6 MHz on 434.600-434.9875 (inputs 433.000-433.375), besides -7.6 MHz on 438.650-439.425 and +1.6 MHz on 430.025-430.375 (a -2 MHz repeater: Offset > Custom); the width of each segment: 12 kHz on 432.500-433.600 and 434.000-435.000, where wide FM (Width: Wide) is not sent, "Band plan: FM wide (25 kHz): the plan says 12 kHz", as on 2 m already (Width: Narrow: as before); no limit on 430-432, 433.600-434.000 and 435-440; the repeater and digital sub-bands by name in the notes.
 - The rest as in 2.0.6. Checked on the PC (tests and simulator), not on a radio.
 
 **Español**
@@ -20,6 +21,10 @@ Files · Ficheros: `wavexplus-dm32-2.0.7.bin`, `wavexplus-dm32-2.0.7-baofeng.bin
   - **Grupo propio en cada canal NXDN.** El campo *Talk group* del canal (1 a 65535) es el grupo al que llama; con 0, el de la radio (*Contacts*). Así se tiene un canal por grupo.
   - **RAN propio en cada canal NXDN.** El campo que en DMR es *Color code* se llama *RAN* en un canal NXDN (1 a 63): es el que se emite y el único que abre el altavoz; una llamada con otro RAN se muestra «(not ours)» y no suena. Con 0 («Radio's»), se emite el de la radio y se oye cualquiera. En el VFO, siempre el de la radio.
   - **Atención al actualizar:** un canal NXDN ya guardado usa desde ahora lo que tenga en esos dos campos. Revisa *Talk group* y *RAN* de tus canales NXDN (un canal recién creado trae RAN 1).
+- **70 cm según el plan de bandas de la IARU Región 1:**
+  - **Desplazamiento automático en 434,600–434,9875:** el VFO pone −1,6 MHz (entradas en 433,000–433,375), además de los −7,6 MHz de 438,650–439,425 y los +1,6 MHz de 430,025–430,375 que ya ponía. Donde el repetidor use −2 MHz, *Offset > Custom*.
+  - **Ancho por segmento:** 12 kHz en 432,500–433,600 y 434,000–435,000. Ahí la FM ancha (*Width: Wide*) no se emite y avisa «Band plan: FM wide (25 kHz): the plan says 12 kHz», como ya pasaba en 2 m; con *Width: Narrow*, como siempre. Sin límite en 430–432, 433,600–434,000 y 435–440.
+  - **Segmentos con su nombre** en los avisos: salidas y entradas de repetidor, comunicaciones digitales.
 - Lo demás, como en la 2.0.6. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 # WAVE-X+ 2.0.6

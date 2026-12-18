@@ -342,5 +342,7 @@ Everything in this table is checked on the PC only (tests).
 | NXDN ID required | PTT on NXDN | No transmission without your own ID in Contacts (it went out as unit 1) |
 | A talk group a channel | channel editor, Talk group | An NXDN channel's talk group (1-65535); 0: the radio's |
 | A RAN a channel | channel editor, RAN | An NXDN channel's RAN (1-63): sent, and the only one played; 0: the radio's, any played |
+| Automatic repeater shift on 70 cm | VFO, 434.600-434.9875 | Puts -1.6 MHz (Region 1) |
+| Segment width on 70 cm | PTT on FM | Wide FM is not sent where the plan says 12 kHz (432.500-433.600 and 434.000-435.000) |
 
 Everything in this table is checked on the PC only (tests and simulator).
