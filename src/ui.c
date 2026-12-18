@@ -1458,7 +1458,6 @@ int ui_demo_offs(void) { return settings[SET_OFFS].v; }	// tests: the Offset row
 const char *ui_demo_screen(void);	// EA7JRS: tests: what is on the screen (alert.inc's title, or the app)
 void ui_demo_set(int i, int v) { if (i < 0 || i >= NSET) return; screen = S_SETTINGS; settings_draw(); settings[i].v = (uint8_t)v; *slot(i) = (uint8_t)v; settings_apply(i); }	// EA7JRS: tests: a Settings row picked, as on the radio
 static void about_draw(void);
-#include "qr_donate.h"	// (EA7JRS: About's donation QR)
 void ui_demo_open(int i)
 {
 	if (i == 999) { screen = S_ABOUT; about_draw(); return; }	// tests: the About screen (EA7JRS)
@@ -4449,42 +4448,26 @@ static void settings_key(int k)
 	if (set_grp >= 0 && (set_id(old) == SET_TZ || set_id(set_i) == SET_TZ || set_id(old) == SET_TRIM || set_id(set_i) == SET_TRIM || set_id(old) == SET_VOX || set_id(set_i) == SET_VOX)) set_hint();
 }
 
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): About: WaveX's antenna and waves, the WAVE-X+ word and the radio's
+// data in rows (the radio ID from its factory calibration, to match backup files to radios: GitHub #27)
 static void about_draw(void)
 {
 	gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG);
 	status_bar();
-	{	// EA7JRS: the donation QR code (paypal.me/ea7jrs, src/qr_donate.h), 3 pixels a module on white
-		const int s = 3, q = (QR_N + 4) * s, x0 = (SAFE_W - q) / 2, y0 = 34;
-		gfx_fill(x0, y0, q, q, C_WHITE);
-		for (int y = 0; y < QR_N; y++) for (int x = 0; x < QR_N; x++)
-			if (qr_donate[y] >> x & 1) gfx_fill(x0 + (x + 2) * s, y0 + (y + 2) * s, s, s, RGB(0, 0, 0));
+	boot_emblem(SAFE_W / 2, 76, 56);
+	boot_word(119);
+	char id[12], cpu[24], *p = id;
+	uint32_t v = cal_radio_id();
+	if (v) { for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 15]; *p = 0; } else put_s(p, "-");
+	p = put_s(cpu, "CK803S");
+	if (board_sys_mhz) { p = put_s(p, " "); p = put_u(p, board_sys_mhz, 1, ' '); put_s(p, " MHz"); }
+	const char *const row[7][2] = { { "Radio:", "Baofeng DM-32UV" }, { "CPU:", cpu }, { "Firmware:", "WAVE-X+ " WAVEXPLUS_VERSION },
+		{ "Base:", "WaveX " VERSION }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
+	for (int i = 0; i < 7; i++) {
+		gfx_text_r(&f_small, 76, 162 + 18 * i, row[i][0], C_DIM, C_BG);
+		gfx_text(&f_small, 82, 162 + 18 * i, row[i][1], C_TEXT, C_BG);
 	}
-	{ int w1 = gfx_text_w(&f_big, "WAVE-X"), w2 = gfx_text_w(&f_big, "+"), x = SAFE_W / 2 - (w1 + w2) / 2;
-	  gfx_text(&f_big, x, 128, "WAVE-X", C_TEXT, C_BG); gfx_text(&f_big, x + w1, 128, "+", RGB(0x00, 0xE6, 0x76), C_BG); }
-	gfx_text_c(&f_small, SAFE_W / 2, 158, "by EA7JRS  -  WaveX " VERSION, C_DIM, C_BG);
-	gfx_text_c(&f_med, SAFE_W / 2, 182, "Version " WAVEXPLUS_VERSION, C_TEXT, C_BG);
-	gfx_text_c(&f_small, SAFE_W / 2, 210, "Donate: paypal.me/ea7jrs", C_CYAN, C_BG);
-	{	// 1.2: the radio ID (from its factory calibration), to match backup files to radios (GitHub #27)
-		char t[80], *p = put_s(t, "Radio ID ");
-		uint32_t id = cal_radio_id();
-		if (id) { for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(id >> (4 * i)) & 15]; *p = 0; } else put_s(p, "-");
-		gfx_text_c(&f_small, SAFE_W / 2, 236, t, C_DIM, C_BG);
-	}
-	{	// EA7JRS: the processor, its clock, whether it runs DSP / FPU instructions (tried on the radio) and its ID words
-		static const char hx[] = "0123456789ABCDEF";
-		uint32_t w[4], ext = board_cpu_ext(); char t[64], *p = put_s(t, "CPU ");
-		board_cpuid(w);
-		if (board_sys_mhz) { p = put_u(p, board_sys_mhz, 1, ' '); p = put_s(p, " MHz  "); }
-		p = put_s(p, ext & 1 ? "DSP yes  " : "DSP no  "); put_s(p, ext & 2 ? "FPU yes" : "FPU no");
-		gfx_text_c(&f_tiny, SAFE_W / 2, 254, t, ext & 3 ? C_GREEN : C_DIM, C_BG);
-		for (int l = 0; l < 2; l++) {
-			p = t;
-			for (int i = 2 * l; i < 2 * l + 2; i++) { if (i & 1) *p++ = ' '; for (int k = 28; k >= 0; k -= 4) *p++ = hx[(w[i] >> k) & 15]; }
-			*p = 0;
-			gfx_text_c(&f_tiny, SAFE_W / 2, 267 + 13 * l, t, C_DIM, C_BG);
-		}
-	}
-	gfx_text_c(&f_small, SAFE_W / 2, 292, "Back: Settings", C_DIM, C_BG);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 291, "Back: Settings", C_DIM, C_BG);
 }
 
 // ---- dispatch ----

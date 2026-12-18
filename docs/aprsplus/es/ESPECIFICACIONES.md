@@ -23,7 +23,7 @@ En la radio los menús y textos están en inglés; aquí se citan tal cual apare
 | GPS | módulo GNSS ATGM336H en placa (GPS, GLONASS, BeiDou, Galileo; QZSS y NavIC como «otros»), NMEA 0183 |
 | Cable de programación | UART0, 115200 8N1 (conector K1) |
 | Flash de programa | 0xDC000 = 901 120 bytes para el firmware |
-| Tamaño del firmware | unos 900 000 bytes de los 901 120 disponibles: queda 1 KB libre. Una función nueva necesita que antes se le haga sitio |
+| Tamaño del firmware | unos 886 000 bytes de los 901 120 disponibles: quedan unos 15 KB libres |
 | RAM para la pila | 14 680 bytes libres; la cadena de llamadas más profunda más la interrupción más profunda, 3 968 bytes; margen de 10 712 bytes (`tools/stack_depth.sh`) |
 
 ## 2. Frecuencias y potencia

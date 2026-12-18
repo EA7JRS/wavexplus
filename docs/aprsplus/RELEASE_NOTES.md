@@ -12,8 +12,9 @@ Files · Ficheros: `wavexplus-dm32-2.0.3.bin`, `wavexplus-dm32-2.0.3-baofeng.bin
 - **App screen:** in A-Z order as it comes (Settings > Display & sound > App order: A-Z or Classic). **COMPASS** (the compass and GO TO, out of the GPS app) and **WIRES-X** (out of DV) have tiles of their own. SCAN and CLOCK are off the screen; Scan stays on the keys.
 - **Home screen:** `#` steps VFO → MR (the memory channels) → SCAN → VFO; Back or PTT stops a scan where it is. The name line says **VFO-A / VFO-B** and shows the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS). The VFO's own scan is on a key (Settings > Keys > Scan).
 - **TX range** (Settings > Zones & region): Ham as it comes; Wide lets PTT transmit over 136-174 and 420-470 MHz, never on 406 MHz, the marine DSC channel or the AIS ones. What the radio sends by itself stays on the amateur bands. Outside the amateur bands a licence is needed, and the radio is not type-approved as a marine or PMR446 set.
+- **Start-up and About:** the start-up screen shows WaveX's antenna and waves (drawn, not a picture: 13 KB of flash back) over the WAVE-X+ name, and *DM-32*. About shows the same emblem and name and the radio's data in rows (radio, CPU, firmware, base, build date, radio ID, licence); the donation QR and its lines are gone.
 - Underneath: WaveX 1.6. Settings kept in the fork's record `LPS9` (an older record is taken over).
-- About 1 KB of flash is left.
+- About 15 KB of flash are left.
 
 ## Español
 
@@ -21,8 +22,9 @@ Files · Ficheros: `wavexplus-dm32-2.0.3.bin`, `wavexplus-dm32-2.0.3-baofeng.bin
 - **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (la brújula y GO TO, fuera de la app GPS) y **WIRES-X** (fuera de DV) tienen icono propio. SCAN y CLOCK salen de la pantalla; el escaneo sigue en las teclas.
 - **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre dice **VFO-A / VFO-B** y muestra el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS). El escaneo propio del VFO queda en una tecla (*Settings > Keys > Scan*).
 - **TX range** (*Settings > Zones & region*): Ham de serie; Wide permite el PTT en 136-174 y 420-470 MHz, nunca en 406 MHz, el canal LSD marino ni los de AIS. Lo que la radio emite por sí sola sigue en bandas de aficionado. Fuera de ellas hace falta licencia, y la radio no está homologada como equipo marino ni PMR446.
+- **Arranque y About:** la pantalla de arranque muestra la antena y las ondas de WaveX (dibujadas, ya no una imagen: 13 KB de flash recuperados) sobre el nombre WAVE-X+, y *DM-32*. About muestra el mismo emblema y nombre y los datos de la radio en filas (radio, CPU, firmware, base, fecha de compilación, ID de la radio, licencia); el QR de donativo y sus líneas ya no están.
 - Por debajo: WaveX 1.6. Ajustes guardados en el registro propio `LPS9` (un registro anterior se conserva).
-- Queda cerca de 1 KB de flash libre.
+- Quedan unos 15 KB de flash libres.
 
 ---
 

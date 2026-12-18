@@ -35,7 +35,7 @@
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
-At start-up the radio shows the **WAVE-X+** logo (WaveX and APRS LoRa+ together), *Radio · APRS+ · Data network* and *by EA7JRS*. A picture of your own put in by the PC page takes its place.
+At start-up the radio shows WaveX's antenna and waves over the **WAVE-X+** name, *Radio · APRS+ · Data network* and *DM-32*. A picture of your own put in by the PC page takes its place.
 
 <img src="../img/boot.png" width="200" alt="Start-up screen: the WAVE-X+ logo">
 
