@@ -102,6 +102,8 @@ void radio_split(uint32_t rx, uint32_t tx, uint16_t tone);	// VFO split (satelli
 void radio_split_live(uint32_t rx, uint32_t tx, uint16_t tone);	// glitch-free Doppler step when already tuned
 void radio_sat_vfo(uint32_t rx, uint32_t tx, uint16_t tone, const char *name);	// VFO A=RX, VFO B=TX (Doppler)
 void radio_sat_clear(void);			// clear satellite label on VFO B
+uint16_t radio_nxdn_tg(void);		// EA7JRS: the talk group and RAN an NXDN transmission uses now (the channel's own, else the radio's)
+int radio_nxdn_ran(void);
 void radio_marine_ch(uint32_t rx, uint32_t tx, int low);	// EA7JRS: a marine channel on the VFO in use (tx 0: receive only; low: 1 W)
 void radio_marine_vfo(uint32_t rx_a, uint32_t tx_a, int low, uint32_t rx_b, uint32_t tri, int dual_on);	// Marine CH on VFO A + watch target on VFO B
 void radio_set_ssb_side(int side);		// 0 DSB/Auto, 1 USB (+1.5 kHz), 2 LSB (-1.5 kHz)

@@ -33,6 +33,7 @@ static int soft_voice = 1;
 // two frames in a row that don't: noise frames that slipped through the sync search no longer play (the hiss after
 // PTT up, and the stray RAN / talk group / ID shown with nothing on the air: GitHub video IMG_0036)
 static int call_on, call_bad, released, vcall_now;
+uint8_t nxdn_ran_only;	// EA7JRS: the RAN this channel listens to (0: any): a call with another one is shown, not played
 static uint8_t ran_heard;	// shown once a call is on (a RAN from a lone SACCH of noise was shown before)
 static void call_msg(const uint8_t *m)	// VCALL (0x01) or TX_REL (0x08): source and destination
 {
@@ -183,6 +184,7 @@ void nxdn_poll(void)
 		{ extern void nxdn_test_voice(const uint8_t *b, int r, int e0); nxdn_test_voice(b, r, e0); }	// tests/dig_air_test.c
 #endif
 		if (conceal_ambe(&nxdn_conceal, b, r, e0) == CONCEAL_MUTE) memset(pcm, 0, sizeof pcm); else codec_decode(b, pcm);	// 1.4
+		if (nxdn_ran_only && nxdn.ran != nxdn_ran_only) memset(pcm, 0, sizeof pcm);	// (EA7JRS: another system's RAN: silence)
 		voice_out(pcm);
 		WX_SYNC(); vf_tail++;
 	}

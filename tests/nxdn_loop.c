@@ -6,14 +6,14 @@
 #include "../src/nxdn.h"
 #include "../src/nxdntx.h"
 #include "../src/codec.h"
-static int vout, fails;
+static int vout, vloud, fails;	// (vloud: frames that are not silence)
 int voice_room(void) { return 1; }
-void voice_out(const int16_t *p) { (void)p; vout++; }
+void voice_out(const int16_t *p) { vout++; vloud += p[0] != 0; }
 void voice_idle_check(void) {}
 static uint32_t tk; uint32_t board_ticks(void) { return tk; }
 int codec_ready(void) { return 1; }
 void codec_encode(const int16_t *pcm, uint8_t *bits) { (void)pcm; for (int i = 0; i < 49; i++) bits[i] = (uint8_t)(i & 1); }
-void codec_decode(const uint8_t *bits, int16_t *pcm) { (void)bits; memset(pcm, 0, 320); }
+void codec_decode(const uint8_t *bits, int16_t *pcm) { (void)bits; for (int i = 0; i < 160; i++) pcm[i] = 1000; }
 #define CHECK(c, ...) do { if (c) printf("ok   "); else { printf("FAIL "); fails++; } printf(__VA_ARGS__); printf("\n"); } while (0)
 static unsigned rnd = 1;
 static double gauss(void) { double s = 0; for (int i = 0; i < 12; i++) { rnd = rnd * 1103515245u + 12345u; s += (rnd >> 16) / 65536.0; } return s - 6; }
@@ -42,6 +42,15 @@ int main(void)
 	printf("     sent: %u frames, %u voice + %u silence VCH\n", nxdntx_stats.frames, nxdntx_stats.voice, nxdntx_stats.silence);
 	printf("     NXDN loopback: %u frames, %u voice, %d out, VCALL/TX_REL seen %u, src %u dst %u ran %u\n", nxdn.frames, nxdn.voice, vout, nxdn.ids, nxdn.src, nxdn.dst, nxdn.ran);
 	CHECK(nxdn.voice >= 120 && nxdn.src == 1234 && nxdn.dst == 31672 && nxdn.ran == 1, "a call comes through with its IDs, RAN and voice");
+	// EA7JRS: a channel that listens to one RAN: the same call (RAN 1) heard on a RAN 5 channel is shown, not played;
+	// on a RAN 1 channel it plays
+	for (int want = 5; want >= 1; want -= 4) {
+		nxdn_start(); nxdn_ran_only = (uint8_t)want; vout = vloud = 0;
+		for (int n = 0; n < na; n += 80) { nxdn_samples(au + n, na - n < 80 ? na - n : 80); tk += 840000; nxdn_poll(); }
+		if (want == 5) CHECK(nxdn.voice >= 120 && nxdn.src == 1234 && vloud == 0, "RAN 1 heard on a RAN 5 channel: its IDs shown, no voice played (%d of %d frames loud)", vloud, vout);
+		else CHECK(vloud >= 100, "RAN 1 heard on a RAN 1 channel: played (%d frames)", vloud);
+	}
+	nxdn_ran_only = 0;
 	// a minute of noise only: no call, no voice, nothing shown
 	nxdn_start(); vout = 0;
 	nxdn.ran = 0; uint32_t calls = 0; int was = 0;

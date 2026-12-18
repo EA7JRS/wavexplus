@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.6)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.7)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,28 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.6-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.6-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.7-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.7-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.6-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.7-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.6-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.7-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.7
+
+- **NXDN, como se programa cualquier radio NXDN:**
+  - **Sin ID propio no se emite.** Antes, sin ID de NXDN puesto, la radio salía al aire como la unidad 1. Ahora avisa «Set your NXDN ID (Contacts)».
+  - **Grupo propio en cada canal NXDN.** El campo *Talk group* del canal (1 a 65535) es el grupo al que llama; con 0, el de la radio (*Contacts*). Así se tiene un canal por grupo.
+  - **RAN propio en cada canal NXDN.** El campo que en DMR es *Color code* se llama *RAN* en un canal NXDN (1 a 63): es el que se emite y el único que abre el altavoz; una llamada con otro RAN se muestra «(not ours)» y no suena. Con 0 («Radio's»), se emite el de la radio y se oye cualquiera. En el VFO, siempre el de la radio.
+  - **Atención al actualizar:** un canal NXDN ya guardado usa desde ahora lo que tenga en esos dos campos. Revisa *Talk group* y *RAN* de tus canales NXDN (un canal recién creado trae RAN 1).
+- Lo demás, como en la 2.0.6. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.6
 
@@ -156,7 +165,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.6"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.7"
 ```
 
 ---

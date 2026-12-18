@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.6 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.0.7 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.0.6 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.7 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -334,3 +334,13 @@ Everything in this table is checked on the PC only (tests and simulator).
 | RDS ALARM | FM app | A red notice with programme type 31 |
 
 Everything in this table is checked on the PC only (tests).
+
+## 12. New in 2.0.7
+
+| Function | Where | What it does |
+|---|---|---|
+| NXDN ID required | PTT on NXDN | No transmission without your own ID in Contacts (it went out as unit 1) |
+| A talk group a channel | channel editor, Talk group | An NXDN channel's talk group (1-65535); 0: the radio's |
+| A RAN a channel | channel editor, RAN | An NXDN channel's RAN (1-63): sent, and the only one played; 0: the radio's, any played |
+
+Everything in this table is checked on the PC only (tests and simulator).

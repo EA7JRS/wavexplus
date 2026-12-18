@@ -602,7 +602,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_TRUNK:
 		if (restoring) { settings[i].v = 0; break; }	// never on by itself at power-on: the channel decides
 		{
-			uint32_t tg = rv.mode == 2 ? radio_p25_tg() : (rv.mode == 3 || rv.mode == 4) ? (saved.nxdn_tg ? saved.nxdn_tg : 1) : rv.tg;
+			uint32_t tg = rv.mode == 2 ? radio_p25_tg() : (rv.mode == 3 || rv.mode == 4) ? radio_nxdn_tg() : rv.tg;
 			radio_trunk_filter(v == 2 ? (uint16_t)tg : 0);
 			if (!radio_trunk(v > 0)) { settings[i].v = 0; toast("Trunking: tune a DMR, NXDN or P25 control channel"); }
 			else toast(v ? "Trunking: following calls from this control channel" : "Trunking off");
@@ -1285,7 +1285,8 @@ static void home_side_b(void)
 		if (dstar.text[0]) put_s(t, dstar.text); else if (dstar.ur[0]) { p = put_s(t, "UR "); put_s(p, dstar.ur); } else { p = put_s(t, "My call "); put_s(p, saved.call[0] ? saved.call : "not set"); }
 		SB_FIT(&f_small, 14, B_Y + 46, t, rv.rx ? C_TEXT : C_DIM);
 	} else if (sm == 3 || sm == 4) {	// NXDN: the caller from the VCALL
-		p = put_s(t, rv.rx ? "NXDN CALL   RAN " : "NXDN   RAN "); put_u(p, nxdn.ran, 1, ' ');
+		p = put_s(t, rv.rx ? "NXDN CALL   RAN " : "NXDN   RAN "); p = put_u(p, rv.rx ? nxdn.ran : (uint32_t)radio_nxdn_ran(), 1, ' ');	// (EA7JRS: idle: the RAN this channel sends)
+		if (rv.rx && nxdn_ran_only && nxdn.ran != nxdn_ran_only) put_s(p, " (not ours)");	// (EA7JRS: shown, not played)
 		SB_FIT(&f_small, 14, B_Y + 6, t, rv.rx ? C_GREEN : C_DIM);
 		if (nxdn.ids) { p = put_s(t, nxdn.group ? "TG " : "To "); if (nxdn.group) put_tg(p, TGN_NXDN, nxdn.dst); else put_u(p, nxdn.dst, 1, ' '); }
 		else put_s(t, rv.rx ? "Voice" : "Listening");

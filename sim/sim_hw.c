@@ -253,6 +253,7 @@ int dmr_reply_poll(uint32_t tx_hz, int power, int allowed) { (void)tx_hz; (void)
 int sim_checks; int dmr_send_check(uint32_t tx_hz, int power, uint32_t dst, int alert) { (void)tx_hz; (void)power; (void)dst; (void)alert; sim_checks++; return 1; }
 #include "../src/nxdn.h"
 nxdn_state_t nxdn;
+uint8_t nxdn_ran_only;
 void nxdn_start(void) {} void nxdn_samples(const int16_t *x, int n) {} void nxdn_poll(void) {}
 void c7_tap(int on) {} void voice_init(void) {} void voice_stop(void) {}
 void rf_dmr(int on, uint32_t hz) {}

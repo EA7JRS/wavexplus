@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.6 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.0.7 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.0.6 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.7 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -334,3 +334,13 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | RDS ALARM | app FM | Aviso en rojo con el tipo de programa 31 |
 
 Todo lo de esta tabla está comprobado solo en el PC (pruebas).
+
+## 12. Novedades de la 2.0.7
+
+| Función | Dónde | Qué hace |
+|---|---|---|
+| ID de NXDN obligatorio | PTT en NXDN | Sin ID propio en *Contacts* no se emite (antes salía como unidad 1) |
+| Grupo por canal | editor de canales, *Talk group* | El grupo de un canal NXDN (1 a 65535); 0: el de la radio |
+| RAN por canal | editor de canales, *RAN* | El RAN de un canal NXDN (1 a 63): se emite y es el único que suena; 0: el de la radio y se oye cualquiera |
+
+Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).

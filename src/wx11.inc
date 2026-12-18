@@ -132,7 +132,7 @@ static uint32_t ed_parse_mhz(const char *b)	// "14652" -> 146.520 MHz; "*" is th
 }
 static void ed_row(int i, char *a, char *b)
 {
-	put_s(a, i == EF_TG && ed_c.digital == 6 ? "DG-ID" : ef_label[i]);	// (EA7JRS, bug 46: a YSF channel's DG-ID, sent with it)
+	put_s(a, i == EF_TG && ed_c.digital == 6 ? "DG-ID" : i == EF_CC && (ed_c.digital == 2 || ed_c.digital == 4) ? "RAN" : ef_label[i]);	// (EA7JRS: an NXDN channel's RAN in its colour code field)	// (EA7JRS, bug 46: a YSF channel's DG-ID, sent with it)
 	if (ed_typing && i == lst_i) { char *p = put_s(b, ed_buf); put_s(p, "_"); return; }
 	switch (i) {
 	case EF_NAME: put_s(b, ed_c.name); break;
@@ -143,7 +143,7 @@ static void ed_row(int i, char *a, char *b)
 	case EF_RXT: put_tone(b, ed_c.rx_tone); break;
 	case EF_TXT: put_tone(b, ed_c.tx_tone); break;
 	case EF_TG: if (ed_c.digital == 6 && (!ed_c.tg || ed_c.tg > 99)) put_s(b, "Radio's"); else put_u(b, ed_c.tg, ed_c.digital == 6 ? 2 : 1, '0'); break;
-	case EF_CC: put_u(b, ed_c.cc, 1, ' '); break;
+	case EF_CC: if ((ed_c.digital == 2 || ed_c.digital == 4) && !ed_c.cc) put_s(b, "Radio's"); else put_u(b, ed_c.cc, 1, ' '); break;
 	case EF_TS: put_s(b, ed_c.ts == 2 ? "2" : "1"); break;
 	case EF_GRP: put_s(b, ed_c.group ? "Group" : "Private"); break;
 	case EF_RXG: if (!ed_c.rxg) put_s(b, "None"); else { char nm[9] = ""; char *p = put_u(b, ed_c.rxg, 1, ' '); chans_rxg(ed_c.rxg, nm, 0); if (nm[0]) { *p++ = ' '; put_s(p, nm); } } break;
@@ -177,7 +177,7 @@ static void ched_commit_typing(void)
 	}
 	uint32_t v = 0; for (int i = 0; ed_buf[i]; i++) v = v * 10 + (uint32_t)(ed_buf[i] - '0');
 	if (f == EF_TG) ed_c.tg = ed_c.digital == 6 ? (v > 99 ? 99 : v) : v > 16777215 ? 16777215 : v;	// (YSF: the DG-ID, 0 the radio's)
-	if (f == EF_CC) ed_c.cc = (uint8_t)(v > 15 ? 15 : v);
+	if (f == EF_CC) { int nx = ed_c.digital == 2 || ed_c.digital == 4; ed_c.cc = (uint8_t)(v > (nx ? 63u : 15u) ? (nx ? 63 : 15) : v); }	// (NXDN: the RAN, 0 the radio's)
 }
 static void ched_leave(int save)
 {
@@ -222,7 +222,7 @@ static void ched_key(int k)
 		case EF_WIDE: ed_c.wide = !ed_c.wide; break;
 		case EF_RXT: ed_c.rx_tone = tone_step(ed_c.rx_tone, dir); break;
 		case EF_TXT: ed_c.tx_tone = tone_step(ed_c.tx_tone, dir); break;
-		case EF_CC: ed_c.cc = (uint8_t)((ed_c.cc + dir + 16) % 16); break;
+		case EF_CC: { int m = ed_c.digital == 2 || ed_c.digital == 4 ? 64 : 16; ed_c.cc = (uint8_t)((ed_c.cc + dir + m) % m); } break;
 		case EF_TS: ed_c.ts = ed_c.ts == 2 ? 1 : 2; break;
 		case EF_GRP: ed_c.group = !ed_c.group; break;
 		case EF_NAME: case EF_RX: case EF_TX: case EF_TG: if (k == K_OK) { ed_typing = 1; ed_buf[0] = 0; mt_tap = -1; } break;

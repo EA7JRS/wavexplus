@@ -1,10 +1,28 @@
-# WAVE-X+ 2.0.6 · release notes · notas de la versión
+# WAVE-X+ 2.0.7 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.6.bin`, `wavexplus-dm32-2.0.6-baofeng.bin` and the installer `wavexplus-dm32-2.0.6-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.7.bin`, `wavexplus-dm32-2.0.7-baofeng.bin` and the installer `wavexplus-dm32-2.0.7-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.7
+
+**English**
+
+- **NXDN, as NXDN radios are set up:** no transmission without this radio's own NXDN ID (with none set it went out as unit 1; now "Set your NXDN ID (Contacts)"); an NXDN channel's own talk group (its Talk group field, 1-65535; 0: the radio's, from Contacts), so a channel a talk group; an NXDN channel's own RAN (the field that is the colour code on DMR, named RAN there, 1-63): the one sent and the only one played, a call with another RAN shown "(not ours)" and silent; 0 ("Radio's"): the radio's sent, any played. On the VFO, the radio's. **On updating:** an NXDN channel already kept now uses what those two fields hold: check Talk group and RAN of your NXDN channels (a new channel comes with RAN 1).
+- The rest as in 2.0.6. Checked on the PC (tests and simulator), not on a radio.
+
+**Español**
+
+- **NXDN, como se programa cualquier radio NXDN:**
+  - **Sin ID propio no se emite.** Antes, sin ID de NXDN puesto, la radio salía al aire como la unidad 1. Ahora avisa «Set your NXDN ID (Contacts)».
+  - **Grupo propio en cada canal NXDN.** El campo *Talk group* del canal (1 a 65535) es el grupo al que llama; con 0, el de la radio (*Contacts*). Así se tiene un canal por grupo.
+  - **RAN propio en cada canal NXDN.** El campo que en DMR es *Color code* se llama *RAN* en un canal NXDN (1 a 63): es el que se emite y el único que abre el altavoz; una llamada con otro RAN se muestra «(not ours)» y no suena. Con 0 («Radio's»), se emite el de la radio y se oye cualquiera. En el VFO, siempre el de la radio.
+  - **Atención al actualizar:** un canal NXDN ya guardado usa desde ahora lo que tenga en esos dos campos. Revisa *Talk group* y *RAN* de tus canales NXDN (un canal recién creado trae RAN 1).
+- Lo demás, como en la 2.0.6. Comprobada en el PC (pruebas y simulador), no en una radio.
+
+# WAVE-X+ 2.0.6
 
 ## 2.0.6
 
