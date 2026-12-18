@@ -89,7 +89,7 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 
 | Página | Apps |
 |---|---|
-| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM |
+| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
 | 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT |
 | 3 | SAT, SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
 
@@ -105,7 +105,7 @@ Orden alfabético de serie; *Settings > Display & sound > App order > Classic* v
 
 | Servicio | Límite de la radio |
 |---|---|
-| Marina, canales 15 y 17 | 1 W |
+| Marina, canales 15, 17, 75 y 76 | 1 W (y los que su grupo de canales marca a 1 W: 13, 67, 77... al elegirlos en *Marine CH*) |
 | Marina, resto | 5 W, o 1 W con `#` en *Marine CH* |
 | PMR446 | ~0,5 W |
 | FRS 1-7 y 15-22 | 1 W |
@@ -346,6 +346,22 @@ Una llamada a tu MMSI, o una llamada de zona que te incluye, abre *DSC CALL FOR 
 
 **Solo recepción.** El PTT no hace nada en el canal 70 ni en el canal que escuchas: la DM-32 no es una radio marina homologada. No la uses nunca en lugar de la radio LSD del barco.
 
+### Marine CH: los canales marinos
+
+*MARINE > **Marine channels***: la lista de canales de VHF marina con su uso (Port, Bridge, On board, SAR, Ship-Ship, Guard 1W) y su frecuencia de escucha. OK pone el canal en el lado A y la vigilancia en el lado B; en la pantalla principal, Arriba / Abajo pasan de canal en canal.
+
+| Tecla | Qué hace |
+|---|---|
+| `0` | Grupo de canales: **INT** (Apéndice 18 de la UIT, con 1019 / 2019, 1020 / 2020, 1078 / 2078, 1079 / 2079 y M1 / M2 de las marinas británicas), **USA** y **CAN** (con sus canales símplex 10xx y WX 8 a 10). De serie, USA en la Región 2 e INT en el resto |
+| `*`, P1, P2 | Vigilancia del lado B: CH 16, DSC 70, EPIRB 406, AIS/SART o **TRI 16+09** (canal 16 y canal 9 por turno: tri-watch) |
+| `#` | 5 W o 1 W |
+| `5` | Marca o quita el canal como **favorito** (`*` en la lista); se guarda |
+| `9` | **Escaneo de favoritos** en el lado A con el canal 16 vigilado en el B: salta cada 0,3 s si no hay señal y 3 s después de que una se vaya. Cualquier tecla lo para |
+
+En los canales dúplex la radio escucha la frecuencia de la estación costera y, si la emisión está abierta, emite en la del barco (4,6 MHz más abajo). Los canales 11, 12, 14, 87 y 88 son símplex. Los canales 2xxx (frecuencia de costera), los WX y el 70 son de solo recepción: el PTT avisa «Receive only channel» o «CH 70: DSC only».
+
+<img src="../img/marine_ch.png" width="200" alt="Marine CH"> <img src="../img/dv_modes.png" width="200" alt="DV modes">
+
 ## 14. Meteorología
 
 <img src="../img/weather.png" width="200" alt="Meteorología">
@@ -355,7 +371,7 @@ App WEATHER, P1/P2 cambian de página:
 - **NOAA**: siete canales con un S-metro cada uno, el más fuerte primero; OK escucha.
 - **Alerts**: cabeceras SAME decodificadas (qué, cuándo, cuánto dura, dónde, quién).
 - **APRS**: estaciones meteorológicas oídas, la más cercana primero (funciona en cualquier país).
-- **Area**: hasta cuatro códigos de condado SAME; con alguno puesto, solo suenan sus avisos.
+- **Area**: hasta cuatro códigos de condado SAME; con alguno puesto, solo suenan sus avisos. Un código acabado en 000 (036000) vale para todo el estado; un mensaje enviado para 000000 vale para cualquier zona. Un código de evento nuevo que la radio no conoce se muestra por su tipo (*XYW: New Warning*, Watch, Emergency, Statement) y suena igual.
 
 *Settings > Scan & more > **Weather alert*** escucha el tono de alerta.
 
@@ -420,7 +436,7 @@ La DM-32 recibe mucho más de lo que puede emitir. Su amplificador de potencia s
 |---|---|---|
 | 16 – 136 MHz (HF, CB 27 MHz, 10 m, 6 m, banda aérea) | sí | **no**: la radio no tiene transmisor ahí (hardware) |
 | 136 – 174 MHz | sí | solo la banda de aficionado de tu región (2 m) |
-| 156,000 – 162,025 MHz (VHF marina) | sí | **nunca** en este fork: no es una radio marina homologada |
+| 156,000 – 162,025 MHz (VHF marina) | sí | **no** de serie (*TX range > Ham*): no es una radio marina homologada. Con *TX range > Wide* el PTT queda abierto bajo tu responsabilidad y tu licencia; nunca voz en el canal 70 ni en los canales de solo recepción |
 | 174 – 400 MHz | sí | **no** (hardware) |
 | 400 – 470 MHz | sí | solo la banda de aficionado de tu región (70 cm) |
 | 406,0 – 406,1 MHz (radiobalizas) | sí | **nunca**, con cualquier instalación |

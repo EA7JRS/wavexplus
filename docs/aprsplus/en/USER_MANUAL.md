@@ -87,7 +87,7 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 
 | Page | Apps |
 |---|---|
-| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM |
+| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
 | 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT |
 | 3 | SAT, SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
 
@@ -103,7 +103,7 @@ In A-Z order as it comes; Settings > Display & sound > App order > Classic bring
 
 | Service | The radio's cap |
 |---|---|
-| Marine, channels 15 and 17 | 1 W |
+| Marine, channels 15, 17, 75 and 76 | 1 W (and those its channel group marks 1 W: 13, 67, 77... when picked in Marine CH) |
 | Marine, the rest | 5 W, or 1 W with `#` in Marine CH |
 | PMR446 | ~0.5 W |
 | FRS 1-7 and 15-22 | 1 W |
@@ -344,6 +344,22 @@ A call to your MMSI, or an area call covering you, opens *DSC CALL FOR YOU*. Wit
 
 **Receive only.** PTT does nothing on channel 70 or on the channel you listen to: the DM-32 is not a type-approved marine radio. Never use it instead of the ship's DSC radio.
 
+### Marine CH: the marine channels
+
+MARINE > **Marine channels**: the marine VHF channels with what each is for (Port, Bridge, On board, SAR, Ship-Ship, Guard 1W) and the frequency it is heard on. OK puts the channel on side A and the watch on side B; on the home screen, Up / Down go from channel to channel.
+
+| Key | What it does |
+|---|---|
+| `0` | Channel group: **INT** (ITU Appendix 18, with 1019 / 2019, 1020 / 2020, 1078 / 2078, 1079 / 2079 and the UK marinas' M1 / M2), **USA** and **CAN** (with their simplex 10xx channels and WX 8 to 10). USA to start in Region 2, INT elsewhere |
+| `*`, P1, P2 | The watch on side B: CH 16, DSC 70, EPIRB 406, AIS/SART or **TRI 16+09** (channel 16 and channel 9 in turn: tri-watch) |
+| `#` | 5 W or 1 W |
+| `5` | Marks the channel as a **favourite**, or not (`*` in the list); kept |
+| `9` | **Favourites scan** on side A with channel 16 watched on B: on to the next every 0.3 s with nothing heard, 3 s after a signal goes. Any key stops it |
+
+On duplex channels the radio listens on the coast station's frequency and, where transmit is open, sends on the ship's (4.6 MHz below). Channels 11, 12, 14, 87 and 88 are simplex. The 2xxx channels (a coast frequency), the WX ones and 70 are receive only: PTT says "Receive only channel" or "CH 70: DSC only".
+
+<img src="../img/marine_ch.png" width="200" alt="Marine CH"> <img src="../img/dv_modes.png" width="200" alt="DV modes">
+
 ## 14. Weather
 
 <img src="../img/weather.png" width="200" alt="Weather">
@@ -353,7 +369,7 @@ WEATHER app, P1/P2 change page:
 - **NOAA**: seven channels with an S-meter each, the strongest first; OK listens.
 - **Alerts**: SAME headers decoded (what, when, how long, where, who).
 - **APRS**: weather stations heard, nearest first (works anywhere).
-- **Area**: up to four SAME county codes; with any set, only alerts for them sound.
+- **Area**: up to four SAME county codes; with any set, only alerts for them sound. A code ending 000 (036000) is the whole state; a message sent for 000000 is every area. A new event code the radio does not know is shown by its kind (*XYW: New Warning*, Watch, Emergency, Statement) and sounds all the same.
 
 Settings > Scan & more > **Weather alert** listens for the alert tone.
 
@@ -418,7 +434,7 @@ The DM-32 receives far more than it can transmit. Its power amplifier only cover
 |---|---|---|
 | 16 – 136 MHz (HF, CB 27 MHz, 10 m, 6 m, air band) | yes | **no**: the radio has no transmitter there (hardware) |
 | 136 – 174 MHz | yes | only the amateur band of your region (2 m) |
-| 156.000 – 162.025 MHz (marine VHF) | yes | **never** in this fork: not a type-approved marine radio |
+| 156.000 – 162.025 MHz (marine VHF) | yes | **no** as it comes (TX range > Ham): not a type-approved marine radio. With TX range > Wide, PTT is open on your own responsibility and licence; never voice on channel 70 nor on the receive-only channels |
 | 174 – 400 MHz | yes | **no** (hardware) |
 | 400 – 470 MHz | yes | only the amateur band of your region (70 cm) |
 | 406.0 – 406.1 MHz (distress beacons) | yes | **never**, in any install |

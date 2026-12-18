@@ -8,15 +8,27 @@ Files · Ficheros: `wavexplus-dm32-2.0.5.bin`, `wavexplus-dm32-2.0.5-baofeng.bin
 
 ## 2.0.5
 
+**English**
+
 - **Fix: the FM radio's presets.** The FM app's 10 presets were kept in the same bytes as several Settings rows (Roger level to AIS alarm: SSB step, KISS, NMEA...) and as Marine DSC's Auto channel: saving a preset could change those settings, and at power-on the settings wrote over the presets. They are now kept in the firmware's own record. **Saved FM presets are lost once** on updating (they were not reliable); settings are kept. If one of those settings was left changed, check it once.
-- **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM compartían bytes con varias filas de Ajustes (de Roger level a AIS alarm) y con el canal Auto de DSC. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar; los ajustes se conservan.
-- **DV app: a "DV modes" row.** It opens the mode button's list of digital voice modes (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); on a channel it goes to the VFO on its frequency and sets the mode. Back returns to the DV app · **App DV: fila «DV modes»**, la misma lista que la tecla SK1; Atrás vuelve a la app DV.
-- **Its own numbering.** WAVE-X+ no longer names a WaveX version: About shows "Base: WaveX", and the error screen, the log and the hotspot mode say WAVE-X+ and its version. The credit to WaveX and its notices stay · **Numeración propia**: ya no se indica una versión de WaveX; el crédito a WaveX se conserva.
 - **Marine CH, fixed and extended** (ITU-R RR Appendix 18's table and a current marine handheld's lists). Fixed: channels 11, 12, 14, 87 and 88 are simplex (they were heard 4.6 MHz up); on duplex channels PTT sends on the ship's frequency, not the coast station's; 75 and 76 at 1 W; channel 70 is DSC only (no voice); 87 and 88 no longer named AIS. New: channel groups INT / USA / CAN (key 0; USA to start in Region 2, INT elsewhere) with the four-digit channels, the receive-only ones, the UK's M1 and M2 and WX 8-10; tri-watch (16 and 09 in turn on side B); favourites (key 5, kept) and their scan with 16 watched (key 9). Marine transmit stays closed as it comes (TX range > Ham).
-- **NOAA weather alerts (SAME):** a code of yours ending 000 is your whole state, 000000 sent is every area, and a new event code the table lacks is shown by its kind (Warning, Watch, Emergency, Statement) and sounds all the same · **Alertas SAME:** código de estado entero (SS000), 000000 para todas las zonas y códigos de evento nuevos por su tipo.
-- **From WaveX 1.6 and 1.7:** no noise tail when the FM squelch shuts on a strong carrier that goes; D-STAR ends at the call's end and hears a signal the other way up; digital voice (DMR, NXDN, C4FM) +12 dB with a limiter; KISS does not key receive-only, AM, SSB or CW.
-- **Marine CH** corregida y ampliada (símplex 11/12/14/87/88, emisión en frecuencia de barco, 75/76 a 1 W, canal 70 solo DSC; grupos INT/USA/CAN, tri-watch, favoritos y su escaneo) · **De WaveX 1.6 y 1.7:** sin cola de silenciador, fin de llamada D-STAR, voz digital +12 dB, KISS.
-- The rest unchanged from 2.0.4, listed below · Sin más cambios respecto a la 2.0.4, que sigue abajo. Checked on the PC, not on a radio · Comprobada en el PC, no en una radio.
+- **DV app: a "DV modes" row.** The mode button's list of digital voice modes (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); on a channel it goes to the VFO on its frequency and sets the mode. Back returns to the DV app.
+- **From WaveX 1.6 and 1.7:** no noise tail when the FM squelch shuts on a strong carrier that goes; D-STAR ends at the call's end and hears a signal the other way up; digital voice (DMR, NXDN, C4FM) +12 dB with a limiter, on top of Mic TX; KISS does not key receive-only, AM, SSB or CW.
+- **NOAA weather alerts (SAME):** a code of yours ending 000 is your whole state, 000000 sent is every area, and a new event code the table lacks is shown by its kind (Warning, Watch, Emergency, Statement) and sounds all the same.
+- **Its own numbering.** WAVE-X+ no longer names a WaveX version: About shows "Base: WaveX", and the error screen, the log and the hotspot mode say WAVE-X+ and its version. The credit to WaveX and its notices stay.
+- Size 897,148 bytes (3,972 free); stack margin 1,776 bytes. Checked on the PC (tests and simulator), not on a radio.
+
+**Español**
+
+- **Corrección: memorias de la radio FM.** Las 10 memorias de la app FM se guardaban en los mismos bytes que varias filas de Ajustes (de Roger level a AIS alarm) y que el canal Auto de DSC. Ahora van en el registro propio del firmware. **Las memorias FM guardadas se pierden una vez** al actualizar; los ajustes se conservan. Si alguno de esos ajustes quedó cambiado, revísalo una vez.
+- **Marine CH, corregida y ampliada** (tabla del Apéndice 18 de la UIT y listas de un portátil marino actual). Corregido: los canales 11, 12, 14, 87 y 88 son símplex; en los dúplex se emite en la frecuencia de barco; 75 y 76 a 1 W; el canal 70 es solo DSC; 87 y 88 ya no se rotulan como AIS. Nuevo: grupos INT / USA / CAN (tecla 0), canales de cuatro cifras, los de solo recepción, M1 y M2 y WX 8 a 10; tri-watch (16 y 09 por turno en el lado B); favoritos (tecla 5) y su escaneo con el 16 vigilado (tecla 9). La emisión marina sigue cerrada de serie (TX range > Ham).
+- **App DV: fila «DV modes».** La misma lista de modos de voz digital que la tecla SK1; desde un canal pasa al VFO. Atrás vuelve a la app DV.
+- **De WaveX 1.6 y 1.7:** sin cola de ruido al cerrarse el silenciador en FM; D-STAR corta al acabar la llamada y recibe señales con la polaridad invertida; voz digital (DMR, NXDN, C4FM) +12 dB con limitador, que se suma a Mic TX; KISS no emite en canales de solo recepción, AM, SSB ni CW.
+- **Alertas NOAA (SAME):** un código propio acabado en 000 vale para todo el estado, 000000 enviado vale para cualquier zona, y un código de evento nuevo se muestra por su tipo y suena igual.
+- **Numeración propia.** WAVE-X+ ya no indica una versión de WaveX: About muestra «Base: WaveX»; el crédito a WaveX y sus avisos se conservan.
+- Tamaño 897.148 bytes (quedan 3.972); margen de pila 1.776 bytes. Comprobada en el PC (pruebas y simulador), no en una radio.
+
+# WAVE-X+ 2.0.4
 
 ## English
 
