@@ -87,13 +87,15 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 
 | Page | Apps |
 |---|---|
-| 1 | APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM, GPS |
-| 2 | HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT, SAT |
-| 3 | SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check), FM |
+| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT |
+| 3 | SAT, SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
 
 In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen).
 
 **Home screen.** `#` steps VFO → MR (the memory channels) → SCAN → VFO; Back or PTT stops a scan where it is. `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
+
+**AIR (the air band, to listen).** A list of the parts of the VHF air band (108–137 MHz, AM) and its common frequencies: 121.500 emergency, 123.100 SAR, 123.450 air to air, NAV (VOR / ILS), COM, ACARS and VDL2. `#` picks the step (25 or 8.33 kHz), `*` the width (Wide / Narrow) and OK tunes the VFO in AM; each airport's frequencies are found from there with the step. The radio never transmits on this band, not with *TX range > Wide* either (it starts at 137 MHz).
 
 **PMR GMRS (the PMR446, FRS and GMRS channels).** Three lists: PMR446 (16 channels), FRS (22) and GMRS (22 and its 8 repeater pairs, +5 MHz). `#` changes the service; OK tunes the VFO with its width, 12.5 kHz step and power cap. Each row shows the frequency, the most power and the width (N narrow, W wide). BANDS has GMRS and FRS too.
 
@@ -124,7 +126,7 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 | Lock & power | Auto lock, Power-on PIN, Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim |
 | Scan & more | Resume, Scan, Priority ch., **Dual hold**, **Dual TX**, Scan at start, Weather alert, GPS track, Pass alarm, Wide receive, Freq trim, GPS, Text alerts, **Cable**, **KISS on** (APRS / Channel), **NMEA talker** (As sent / GP), **NMEA waypoints** (Off / GPWPL / Kenwood), **AIS alarm** (Off / CPA 0.5, 1, 2 nm) |
 | Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold |
-| Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3), **TX range** (Ham: your region's amateur bands; Wide: PTT over 136-174 and 420-470 MHz, only where your licence allows; never on the marine DSC and AIS channels; what the radio sends by itself stays on the amateur bands). The APRS settings are all in the APRS app (`9`: setup) |
+| Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3), **TX range** (Ham: your region's amateur bands; Wide: PTT over 137-174 and 420-470 MHz, only where your licence allows; never on the marine DSC and AIS channels; what the radio sends by itself stays on the amateur bands). The APRS settings are all in the APRS app (`9`: setup) |
 | About | version, CPU, DSP/FPU |
 
 ## 5. APRS

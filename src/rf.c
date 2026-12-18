@@ -659,7 +659,7 @@ static int tx_sea_no(uint32_t hz) { return (hz > 156512500u && hz < 156537500u) 
 // blocks are kept for public protection and disaster relief (CNAF 2026, note UN-31), so elsewhere, and with the
 // region not known, they are heard only
 static int tx_gmrs_no(uint32_t hz) { return tx_reg != 2 && ((hz >= 462537500u && hz <= 462737500u) || (hz >= 467537500u && hz <= 467737500u)); }
-static int tx_wide_ok(uint32_t hz) { return ((hz >= 136000000u && hz <= 174000000u) || (hz >= 420000000u && hz <= 470000000u)) && !tx_sea_no(hz) && !tx_gmrs_no(hz); }
+static int tx_wide_ok(uint32_t hz) { return ((hz >= 137000000u && hz <= 174000000u)	/* (from 137 MHz: up to there is the air band) */ || (hz >= 420000000u && hz <= 470000000u)) && !tx_sea_no(hz) && !tx_gmrs_no(hz); }
 int region_ham(int region, uint32_t hz);	// region.c
 int tx_policy_ok(uint32_t hz, int digital)
 {
@@ -685,7 +685,7 @@ const char *rf_tx_why(uint32_t hz)
 	int m = tx_policy();
 	if (m == 1) return "Listen-only install\n(chosen in the installer)";
 	if (m == 0 && !tx_policy_ok(hz, 0)) {
-		if (tx_wide) return tx_sea_no(hz) ? "Marine DSC / AIS channel:\nnever transmitted" : tx_gmrs_no(hz) ? "GMRS / FRS: receive only\noutside Region 2" : "Outside the TX range\nTX: 136-174, 420-470 MHz";
+		if (tx_wide) return tx_sea_no(hz) ? "Marine DSC / AIS channel:\nnever transmitted" : tx_gmrs_no(hz) ? "GMRS / FRS: receive only\noutside Region 2" : "Outside the TX range\nTX: 137-174, 420-470 MHz";
 		if (hz >= 156000000u && hz <= 162025000u) return "Marine VHF: receive only\n(not a type-approved marine radio)";
 		if (hz >= 446000000u && hz <= 446200000u) return "PMR446: receive only\n(not an amateur band)";
 		static const char *const r[4] = { "Not an amateur band\nTX: 144-148, 420-450 MHz", "Not amateur in Region 1\nTX: 144-146, 430-440 MHz",

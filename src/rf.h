@@ -41,7 +41,7 @@ void rf_sub_peek(void);			// 1.2.1: a look at the tone / code flags between rf_p
 // Transmit range, as the installer set it (WXTXPOL in the image): 0 amateur bands (default; EA7JRS: GMRS taken out),
 // 1 listen only, 2 the radio's full factory range.
 int tx_policy(void);
-void rf_tx_wide(int on);	// EA7JRS: Settings > TX range: 1 = PTT over 136-174 and 420-470 MHz (not marine DSC / AIS)
+void rf_tx_wide(int on);	// EA7JRS: Settings > TX range: 1 = PTT over 137-174 and 420-470 MHz (not marine DSC / AIS)
 int tx_policy_ok(uint32_t hz, int digital);
 void rf_tx_off(void);
 const char *rf_tx_why(uint32_t hz);	// EA7JRS: why a transmission there is refused, in words (two lines)

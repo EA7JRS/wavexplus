@@ -289,6 +289,7 @@ int main(void)
 	check("TX range on: 155.000, 156.800 (ch 16), 173.900, 425.000, 446.00625, 469.900 yes",
 	      tx_policy_ok(155000000u, 0) && tx_policy_ok(156800000u, 0) && tx_policy_ok(173900000u, 0) && tx_policy_ok(425000000u, 1)
 	      && tx_policy_ok(446006250u, 0) && tx_policy_ok(469900000u, 0) && tx_policy_ok(145500000u, 0), "");
+	check("TX range on: the air band's top, 136.500 and 136.975, no; 137.000 yes", !tx_policy_ok(136500000u, 0) && !tx_policy_ok(136975000u, 0) && tx_policy_ok(137000000u, 0), "");
 	check("TX range on: 406.050, 410.000, 135.900, 174.100, 470.100, DSC 156.525, AIS 161.975 and 162.025 no",
 	      !tx_policy_ok(406050000u, 0) && !tx_policy_ok(410000000u, 0) && !tx_policy_ok(135900000u, 0) && !tx_policy_ok(174100000u, 0)
 	      && !tx_policy_ok(470100000u, 0) && !tx_policy_ok(156525000u, 0) && !tx_policy_ok(161975000u, 0) && !tx_policy_ok(162025000u, 0), "");

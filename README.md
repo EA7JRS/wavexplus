@@ -38,7 +38,8 @@ gh attestation verify wavexplus-dm32-2.0.3-baofeng.bin --repo EA7JRS/wavexplus
 - **Arreglo de la pila:** la 2.0.2 dejaba menos pila de la necesaria (riesgo de cuelgues al transmitir en digital). La cascada del *Scope* y la página del buscapersonas ocupan ahora 4,3 KB menos de RAM, y la integración continua falla si la pila no cabe.
 - **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (brújula y GO TO) y **WIRES-X** tienen icono propio; SCAN y CLOCK salen de la pantalla.
 - **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
-- **TX range** (*Settings > Zones & region*): *Ham* de serie; *Wide* permite el PTT en 136–174 y 420–470 MHz (ver «Cumplimiento normativo»).
+- **AIR** (app nueva, solo escucha): banda aérea 108–137 MHz en AM con sus frecuencias comunes (121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV, COM, ACARS, VDL2); `#` elige el paso (25 / 8,33 kHz), `*` el ancho (Wide / Narrow) y *OK* sintoniza el VFO. Nunca se emite en esta banda.
+- **TX range** (*Settings > Zones & region*): *Ham* de serie; *Wide* permite el PTT en 137–174 y 420–470 MHz (ver «Cumplimiento normativo»).
 
 Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.md).
 
@@ -92,7 +93,7 @@ El hardware anfitrión **Baofeng DM-32UV** cuenta con las certificaciones oficia
 - **Bloqueos permanentes:** `406.0–406.1 MHz` (socorro Cospas-Sarsat), banda aérea AM (`108–137 MHz`), el canal LSD marino 70 (`156.525 MHz`) y los de AIS (`161.975` y `162.025 MHz`).
 - **TX por región IARU (de serie, *TX range > Ham*):** R1 `144–146 / 430–440 MHz`, R2 `144–148 / 420–450 MHz`, R3 `144–148 / 430–440 MHz`. VHF marina y PMR446: solo recepción.
 - **Límites de potencia por servicio** (por frecuencia, aunque se pida más): marina 5 W (1 W en los canales 15 y 17, o con `#` en *Marine CH*), PMR446 ~0,5 W, FRS 1 W (~0,5 W en 8-14), GMRS 5 W en 1-7, ~0,5 W en 8-14 y High en 15-22 y repetidores. El nivel de ~0,5 W es una estimación aún sin medir con vatímetro. GMRS y FRS solo emiten en la Región 2 (América); en España esas frecuencias están reservadas a protección pública (CNAF 2026, nota UN-31) y quedan en solo recepción.
-- **TX range > Wide** (*Settings > Zones & region*, apagado de serie): el PTT emite en `136–174` y `420–470 MHz`, el margen del equipo. Lo que la radio emite por sí sola (APRS, baliza CW, señal de emergencia, SSTV) sigue solo en bandas de aficionado. **Emitir fuera de las bandas de aficionado exige la licencia o autorización correspondiente y es responsabilidad de quien lo activa; el DM-32UV no está homologado como equipo marino ni PMR446.**
+- **TX range > Wide** (*Settings > Zones & region*, apagado de serie): el PTT emite en `137–174` y `420–470 MHz`, el margen del equipo salvo 136–137 MHz, que es banda aeronáutica. Lo que la radio emite por sí sola (APRS, baliza CW, señal de emergencia, SSTV) sigue solo en bandas de aficionado. **Emitir fuera de las bandas de aficionado exige la licencia o autorización correspondiente y es responsabilidad de quien lo activa; el DM-32UV no está homologado como equipo marino ni PMR446.**
 
 La documentación oficial de certificación y los planes de banda se encuentran en [`docs/compliance/`](docs/compliance/).
 
