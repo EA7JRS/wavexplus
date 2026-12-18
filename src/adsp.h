@@ -12,8 +12,10 @@
 // takes the FM receive audio is the route the digital modes use, here for analog
 #pragma once
 #include <stdint.h>
-enum { ADSP_OFF, ADSP_CLEAN, ADSP_NOTCH, ADSP_NR, ADSP_BOTH, ADSP_N };
+enum { ADSP_OFF, ADSP_CLEAN, ADSP_NOTCH, ADSP_NR, ADSP_BOTH, ADSP_NR2, ADSP_BOTH2, ADSP_N };	// NR2: spectral (adsp.c)
+void adsp_cw(int width, int pitch);	// Settings > CW filter (0 225, 1 100, 2 500 Hz) and CW pitch (0 700, 1 600, 2 800 Hz)
+void adsp_opts(int blanker, int agc);	// Settings > Blanker, DSP AGC (AM, SSB, CW)
 void adsp_set(int mode);		// Settings > Analog DSP
 int adsp_mode(void);
 void adsp_reset(void);			// a new signal: the filters and predictors from rest
-void adsp_run(int16_t *x, int n, int cw);	// in place; cw: 0 FM, 1 CW 700 Hz BP, 2 SSB 300-2700 Hz BP, 3 AM 300 Hz HP
+void adsp_run(int16_t *x, int n, int cw);	// in place; cw: 0 FM, 1 CW BP, 2 SSB 300-2700 Hz BP, 3 AM 300 Hz HP, 4 AM 300-2500 Hz (8.33 kHz channels)
