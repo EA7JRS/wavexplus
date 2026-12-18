@@ -1324,7 +1324,13 @@ int radio_ptt(int down)
 	if (txing && (p25_tx == 2 || nx_tx == 2 || nx_tx == 4 || nx_tx == 6 || nx_tx == 8)) { ptt_again = 1; return 1; }
 	if (txing) { if (vox_tx) { vox_tx = 0; rv.vox = 0; vox_hold = 1; changed = 1; } return 1; }	// 1.1.3: PTT takes over a VOX transmission
 	if (scanning) radio_scan(0);
-	if (busylock && (rf.open || rf.carrier)) { why = "Channel busy"; return 0; }	// 1.2.1: a carrier with another tone is busy too
+	// EA7JRS: Busy lock > Own code (2): busy only with the channel's own traffic. DMR: a call with this channel's colour
+	// code (ETSI TS 102 361-1, 5.2.1.6, "polite to own colour code": another network's, or a plain carrier, is
+	// talked over; the repeater's idle bursts are no call). FM: the squelch open (the channel's own tone, if it has
+	// one). The other digital modes: as Carrier
+	if (busylock == 2 && digital_now() == 1) { if (dmr_call.active && dmr_call.cc == rv.cc) { why = "Channel busy\n(own colour code)"; return 0; } }
+	else if (busylock == 2 && !digital_now()) { if (rf.open) { why = "Channel busy"; return 0; } }
+	else if (busylock && (rf.open || rf.carrier)) { why = "Channel busy"; return 0; }	// 1.2.1: a carrier with another tone is busy too
 	if (vfo && vfo_ssb) { why = "SSB is receive only"; return 0; }
 	if (vfo && vfo_am) { why = "AM is receive only"; return 0; }
 	if (!vfo && zone_chan(zone, idx)->am) { why = zone_chan(zone, idx)->am == 2 ? "SSB is receive only" : "AM is receive only"; return 0; }	// 1.1.3

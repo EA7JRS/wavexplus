@@ -288,6 +288,8 @@ static const int32_t offs_hz[] = { 0, 600000, -600000, 5000000, -5000000, 760000
 static int32_t custom_offs(void) { int32_t v; memcpy(&v, &saved.x[126], 4); return v == -1 ? 0 : v; }	// 1.1: a typed offset (x[126..129])
 static uint32_t custom_tg(void) { uint32_t v; memcpy(&v, &saved.x[130], 4); return v == 0xFFFFFFFFu ? 0 : v; }	// 1.1: a typed talk group (x[130..133])
 static int nument_want;		// 1.1: open the number entry (1 offset, 2 talk group) on the next tick
+// EA7JRS: the levels of ETSI TS 102 361-1, 5.2.1.6: impolite, polite to all, polite to the own colour code (radio.c)
+static const char *const v_busy[] = { "Off", "Carrier", "Own code" };
 static const char *const v_tot[] = { "Off", "30 s", "1 min", "2 min", "3 min", "5 min" };
 static const uint16_t tot_s[] = { 0, 30, 60, 120, 180, 300 };
 static const char *const v_mic[] = { "0", "1", "2", "3", "4", "5", "6", "7" };	// stock's mic levels
@@ -346,7 +348,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_POWER] = { "TX power", IC_REPEAT, C_RED, 3, v_pow, 0 },
 	[SET_TOT] = { "TX limit", IC_RECENT, C_RED, 6, v_tot, 0 },
 	[SET_ROGER] = { "Roger", IC_CHAT, C_GREEN, 5, v_roger, 0 },
-	[SET_BUSY] = { "Busy lock", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },
+	[SET_BUSY] = { "Busy lock", IC_RADIO, C_ORANGE, 3, v_busy, 0 },
 	[SET_MIC] = { "Mic TX", IC_CONTACTS, C_BLUE, 8, v_mic, 3 },	// EA7JRS (#76): RX or TX in the name (the digital ones are in DMR & digital)
 	[SET_MICD] = { "Mic TX", IC_CONTACTS, C_BLUE, 9, v_micd, 0 },
 	[SET_DRXG] = { "RX gain", IC_P25, C_BLUE, 7, v_drxg, 0 },

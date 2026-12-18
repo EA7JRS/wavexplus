@@ -121,7 +121,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 
 | Grupo | Filas (las de APRS+ en **negrita**) |
 |---|---|
-| Channel | Mode, Squelch, Step, **SSB step** (10 Hz / 100 Hz / 1 kHz), Width, Offset, **ARS**, TX power, **High power** (Full / 5 W; empieza en 5 W), TX limit, Busy lock |
+| Channel | Mode, Squelch, Step, **SSB step** (10 Hz / 100 Hz / 1 kHz), Width, Offset, **ARS**, TX power, **High power** (Full / 5 W; empieza en 5 W), TX limit, **Busy lock** (Off / Carrier / Own code: en DMR solo bloquea una llamada con el código de color del canal, en FM solo el silenciador abierto; ETSI TS 102 361-1, 5.2.1.6) |
 | FM | CTCSS, DCS (recepción y emisión por separado), Roger, **Mic TX**, VOX, MDC ID, **DTMF lead-in** |
 | DMR & digital | Color code, Timeslot, Talkgroup, Trunking, **Roaming** (Off / On / Keep TG), **Roam below**, **Roam after**, Talk tone, **Mic TX** (digital), **RX AGC**, **RX gain**, Decoders, Call freq, **Share GPS**, **Text format** (Standard / ETSI / Motorola), Send alias, **DG-ID RX** |
 | Display & sound | Theme (**APRS+ auto, light, dark, amber, red, green, blue**), Brightness, Backlight, When idle, **LED** (All), Clock, Time zone, Start-up sound, End beep, **Beep level** (*Mid* de entrada, *Low*, *High*: los pitidos del altavoz; el mando de volumen sigue mandando sobre el altavoz), Pager mode, Page alert, **Msg window** **App order** (A-Z de serie, o Classic: el orden anterior; SCAN y CLOCK ya no salen en la pantalla de apps: Scan sigue en las teclas). |

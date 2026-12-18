@@ -266,7 +266,7 @@ It shows why, as a message:
 | TX synthesizer did not lock | The synthesizer did not lock at key-up: press PTT again. |
 | Receive-only channel (no TX frequency set) | The channel has no transmit frequency: give it one in the CPS. |
 | AM is receive only / SSB is receive only / dPMR: receive only | That mode does not transmit. |
-| Channel busy | Busy lock is on and a signal is there. |
+| Channel busy | Busy lock is on and a signal is there (*Carrier*: any signal; *Own code*: only a DMR call with the channel's colour code, or in FM the squelch open). |
 | Listen-only install (chosen in the installer) | This install was made listen only. |
 | Set your DMR ID (Contacts) | DMR needs your ID: CONTACTS \> My DMR ID. |
 | Set your radio ID (Contacts) | P25 needs your radio ID. |
