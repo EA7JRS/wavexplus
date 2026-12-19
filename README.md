@@ -35,7 +35,7 @@ gh attestation verify wavexplus-dm32-2.0.12-baofeng.bin --repo EA7JRS/wavexplus
 
 ## Novedades de la 2.0.12
 
-- **APRS, lo que faltaba del manual del FT5D:**
+- **APRS, lo que faltaba:**
   - **Intervalos de baliza:** además de 5, 10 y 30 min, ahora 30 s, 1, 2, 3, 15, 20 y 60 min (los diez del FT5D). La tecla # de la lista y la fila *Beacon* pasan por ellos en orden de tiempo; después, *After TX* y *Smart*.
   - **Borrar una estación de la lista:** en la ficha de la estación, tecla 9.
   - **Ficha meteorológica:** la racha de viento (junto al viento, «G») y la lluvia de la última hora.
