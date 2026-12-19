@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.8 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.0.9 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.8 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.9 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 
@@ -31,7 +31,7 @@
 
 ## 1. Install
 
-1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.8-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.9-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
@@ -320,7 +320,7 @@ Notes: SSB is received as USB only (LSB is refused). The radio's transmit limits
 
 **NXDN (2.0.7).** Without its own NXDN ID (Contacts) the radio does not transmit on NXDN: "Set your NXDN ID (Contacts)". Each NXDN channel has its talk group (Talk group, 1-65535; 0: the radio's) and its **RAN** (the row that is Color code on DMR; 1-63): the one sent and the only one that opens the speaker; a call with another RAN is shown "(not ours)" and stays silent. RAN 0 ("Radio's"): the radio's is sent and any is heard. On the VFO, the radio's talk group and RAN.
 
-**70 cm, Region 1 (2.0.7).** With ARS the VFO puts -1.6 MHz on the repeater outputs 434.600-434.9875 (besides -7.6 MHz on 438.650-439.425 and +1.6 MHz on 430.025-430.375); a -2 MHz repeater: Offset > Custom. On 432.500-433.600 and 434.000-435.000 the band plan has 12 kHz channels: with Width: Wide the radio does not send FM there ("Band plan: FM wide (25 kHz): the plan says 12 kHz"); with Width: Narrow it does. The same as on 2 m.
+**70 cm, Region 1 (2.0.7).** With ARS the VFO puts -1.6 MHz on the repeater outputs 434.600-434.9875 (besides -7.6 MHz on 438.650-439.425 and +1.6 MHz on 430.025-430.375); a -2 MHz repeater: Offset > Custom. No width limit on 70 cm (2.0.9; 2.0.7 and 2.0.8 put 12 kHz there in error).
 
 ## 12. Distress beacons (406 MHz)
 

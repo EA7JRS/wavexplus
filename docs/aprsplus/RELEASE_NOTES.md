@@ -1,10 +1,26 @@
-# WAVE-X+ 2.0.8 · release notes · notas de la versión
+# WAVE-X+ 2.0.9 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.8.bin`, `wavexplus-dm32-2.0.8-baofeng.bin` and the installer `wavexplus-dm32-2.0.8-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.9.bin`, `wavexplus-dm32-2.0.9-baofeng.bin` and the installer `wavexplus-dm32-2.0.9-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.9
+
+**English**
+
+- **Fix: no width limit on 70 cm.** 2.0.7 and 2.0.8 would not send wide FM (Width: Wide) on 432.500-433.600 and 434.000-435.000 ("Band plan: FM wide (25 kHz): the plan says 12 kHz"). That limit came from the 2020 table; the IARU Region 1 plan in force (VHF Handbook 10.03, February 2026) has no width limit in those segments. Wide and narrow FM go out on 70 cm again, as up to 2.0.6. On 2 m the 12 kHz limit stays: the Handbook has it.
+- Kept from 2.0.7: the automatic -1.6 MHz shift on 434.600-434.9875 and the segments' names.
+- The rest as in 2.0.8. Checked on the PC (tests and simulator), not on a radio.
+
+**Español**
+
+- **Corrección: sin límite de ancho en 70 cm.** La 2.0.7 y la 2.0.8 no dejaban emitir FM ancha (*Width: Wide*) en 432,500–433,600 y 434,000–435,000 («Band plan: FM wide (25 kHz): the plan says 12 kHz»). Ese límite venía de la tabla de 2020; el plan vigente de la IARU Región 1 (VHF Handbook 10.03, febrero de 2026) no pone límite de ancho en esos segmentos. Vuelve a emitirse en FM ancha y estrecha en 70 cm, como hasta la 2.0.6. En 2 m el límite de 12 kHz sigue, porque el Handbook sí lo da.
+- Se quedan de la 2.0.7 el desplazamiento automático de −1,6 MHz en 434,600–434,9875 y los nombres de los segmentos.
+- Lo demás, como en la 2.0.8. Comprobada en el PC (pruebas y simulador), no en una radio.
+
+# WAVE-X+ 2.0.8
 
 ## 2.0.8
 

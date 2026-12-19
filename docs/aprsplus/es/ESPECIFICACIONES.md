@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.8 para la Baofeng DM-32: especificaciones
+# WAVE-X+ 2.0.9 para la Baofeng DM-32: especificaciones
 
-*Firmware WAVE-X+ 2.0.8 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
+*Firmware WAVE-X+ 2.0.9 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
 
 [English](../en/SPECIFICATIONS.md) · [Funciones](FUNCIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -279,7 +279,7 @@ make -j2              # build/wavex-dm32.bin
 make sim              # build/sim, la radio en el PC
 sh wasm/build.sh      # el simulador para la página web
 make test             # todas las pruebas (unos 15 minutos)
-python3 tools/make_flasher.py "WAVE-X+ 2.0.8"   # el instalador web
+python3 tools/make_flasher.py "WAVE-X+ 2.0.9"   # el instalador web
 ```
 
 `tests/` tiene una prueba por función (por ejemplo `cat_test.c`, `dsc_test.c`, `b406_test.c`, `dvdata_test.c`, `aprs_core_test.c`, `tnc_cd_test.c`). `tools/stack_depth.sh` suma la cadena de llamadas más profunda a partir de los grafos de llamadas de GCC.

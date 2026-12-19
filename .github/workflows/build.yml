@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release version label (e.g. 2.0.8)'
+        description: 'Release version label (e.g. 2.0.9)'
         required: false
-        default: '2.0.8'
+        default: '2.0.9'
 
 permissions:
   contents: write
@@ -62,7 +62,7 @@ jobs:
           elif [[ -n "${{ github.event.inputs.version }}" ]]; then
             VER="${{ github.event.inputs.version }}"
           else
-            VER=$(grep -oP 'WAVEXPLUS_VERSION\s+"\K[^"]+' src/version.h || echo "2.0.8")
+            VER=$(grep -oP 'WAVEXPLUS_VERSION\s+"\K[^"]+' src/version.h || echo "2.0.9")
           fi
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           python3 tools/make_flasher.py "WAVE-X+ $VER"
