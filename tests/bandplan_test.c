@@ -24,12 +24,10 @@ int main(void)
 	ok(!bandplan_ok(1, 432200000, BP_FM, 0, 0, 0), "FM on 432.200: the SSB segment");
 	ok(!bandplan_ok(1, 432450000, BP_TONE, 0, 1, 0), "a beacon on 432.450 (beacons exclusive, 500 Hz)");
 	ok(bandplan_ok(1, 432500000, BP_DATA, 0, 1, 0), "APRS on 432.500");
-	ok(!bandplan_ok(1, 433500000, BP_FM, 1, 0, &w) && strstr(w, "12 kHz"), "2.0.7: FM wide on 433.500: 12 kHz channels there");
-	ok(bandplan_ok(1, 433500000, BP_FM, 0, 0, 0), "FM narrow on 433.500");
-	ok(!bandplan_ok(1, 434775000, BP_FM, 1, 0, 0) && bandplan_ok(1, 434775000, BP_FM, 0, 0, 0), "a repeater output 434.775: narrow, not wide");
-	ok(!bandplan_ok(1, 432700000, BP_TONE, 1, 0, 0) && bandplan_ok(1, 432700000, BP_DATA, 0, 1, 0), "432.700: no wide FM tone, data as before");
-	ok(bandplan_ok(1, 430200000, BP_FM, 1, 0, 0), "FM wide on 430.200 (20 kHz there)");
-	ok(bandplan_ok(1, 433800000, BP_FM, 1, 0, 0) && bandplan_ok(1, 439000000, BP_FM, 1, 0, 0) && bandplan_ok(1, 436000000, BP_FM, 1, 0, 0), "FM wide where the plan has no width: 433.800, 436.000, 439.000");
+	// 2.0.9: no width limit on 70 cm (VHF Handbook 10.03: "No limit"); 2 m keeps its 12 kHz
+	ok(bandplan_ok(1, 433500000, BP_FM, 1, 0, 0) && bandplan_ok(1, 434775000, BP_FM, 1, 0, 0) && bandplan_ok(1, 433100000, BP_FM, 1, 0, 0), "FM wide on 433.500, 434.775 and 433.100: no width limit on 70 cm");
+	ok(bandplan_ok(1, 432700000, BP_TONE, 1, 0, 0) && bandplan_ok(1, 430200000, BP_FM, 1, 0, 0) && bandplan_ok(1, 439000000, BP_FM, 1, 0, 0), "nor on 432.700, 430.200, 439.000");
+	ok(!bandplan_ok(1, 145500000, BP_FM, 1, 0, &w) && strstr(w, "12 kHz"), "2 m: FM wide on 145.500 still 12 kHz");
 	{ uint32_t f; int gap = 0; for (f = 430000000; f <= 440000000; f += 6250) gap += bandplan_ok(1, f, 0, 0, 0, 0);	// (kind 0: 1 only outside every segment)
 	  ok(!gap, "430-440 MHz: every 6.25 kHz step is in a segment"); }
 	ok(!bandplan_ok(1, 433100000, BP_DATA, 0, 1, 0), "data on a repeater input 433.100");

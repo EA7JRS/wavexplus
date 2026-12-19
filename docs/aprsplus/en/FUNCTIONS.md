@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.8 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.0.9 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.0.8 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.9 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -357,3 +357,9 @@ Everything in this table is checked on the PC only (tests and simulator).
 | Both paddles at once | Iambic keyer | P1 + P2 or SK1 + SK2 held together are both read |
 
 Everything in this table is checked on the PC only (tests and simulator).
+
+## 14. New in 2.0.9
+
+| Function | Where | What it does |
+|---|---|---|
+| No width limit on 70 cm | PTT on FM | Fixes 2.0.7: wide FM goes out again on 432.500-435.000 (the plan in force has no limit) |

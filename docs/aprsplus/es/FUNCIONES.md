@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.8 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.0.9 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.0.8 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.9 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -357,3 +357,9 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Las dos palas a la vez | Manipulador yámbico | P1 + P2 o SK1 + SK2 apretadas juntas se leen las dos |
 
 Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
+
+## 14. Novedades de la 2.0.9
+
+| Función | Dónde | Qué hace |
+|---|---|---|
+| Sin límite de ancho en 70 cm | PTT en FM | Corrige la 2.0.7: la FM ancha vuelve a emitirse en 432,500–435,000 (el plan vigente no pone límite) |

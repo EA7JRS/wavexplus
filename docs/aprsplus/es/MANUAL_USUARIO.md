@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.8 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.9 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.8 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.9 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,7 +33,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.8-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.9-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
@@ -322,7 +322,7 @@ Notas: la BLU solo se recibe en USB (LSB se rechaza). Los límites de emisión d
 
 **NXDN (2.0.7).** Sin el ID propio de NXDN (*Contacts*) la radio no emite en NXDN: «Set your NXDN ID (Contacts)». Cada canal NXDN lleva su grupo (*Talk group*, 1 a 65535; 0: el de la radio) y su **RAN** (la fila que en DMR es *Color code*; 1 a 63): es el que se emite y el único que abre el altavoz; una llamada con otro RAN se muestra «(not ours)» y no suena. Con RAN 0 («Radio's») se emite el de la radio y se oye cualquiera. En el VFO, el grupo y el RAN de la radio.
 
-**70 cm, Región 1 (2.0.7).** Con *ARS* el VFO pone −1,6 MHz en las salidas de repetidor de 434,600–434,9875 (además de −7,6 MHz en 438,650–439,425 y +1,6 MHz en 430,025–430,375); un repetidor de −2 MHz, con *Offset > Custom*. En 432,500–433,600 y 434,000–435,000 el plan de bandas da canales de 12 kHz: con *Width: Wide* la radio no emite FM ahí («Band plan: FM wide (25 kHz): the plan says 12 kHz»); con *Width: Narrow*, sí. Lo mismo que en 2 m.
+**70 cm, Región 1 (2.0.7).** Con *ARS* el VFO pone −1,6 MHz en las salidas de repetidor de 434,600–434,9875 (además de −7,6 MHz en 438,650–439,425 y +1,6 MHz en 430,025–430,375); un repetidor de −2 MHz, con *Offset > Custom*. Sin límite de ancho en 70 cm (2.0.9; la 2.0.7 y la 2.0.8 lo ponían en 12 kHz por error).
 
 ## 12. Radiobalizas de 406 MHz
 

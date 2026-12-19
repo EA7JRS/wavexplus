@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.8)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.9)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.8-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.8-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.9-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.9-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.8-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.9-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.8-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.9-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.9
+
+- **Corrección: sin límite de ancho en 70 cm.** La 2.0.7 y la 2.0.8 no dejaban emitir FM ancha (*Width: Wide*) en 432,500–433,600 y 434,000–435,000 («Band plan: FM wide (25 kHz): the plan says 12 kHz»). Ese límite venía de la tabla de 2020; el plan vigente de la IARU Región 1 (VHF Handbook 10.03, febrero de 2026) no pone límite de ancho en esos segmentos. Vuelve a emitirse en FM ancha y estrecha en 70 cm, como hasta la 2.0.6. En 2 m el límite de 12 kHz sigue, porque el Handbook sí lo da.
+- Se quedan de la 2.0.7 el desplazamiento automático de −1,6 MHz en 434,600–434,9875 y los nombres de los segmentos.
+- Lo demás, como en la 2.0.8. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.8
 
@@ -179,7 +185,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.8"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.9"
 ```
 
 ---
