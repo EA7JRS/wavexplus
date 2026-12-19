@@ -318,7 +318,7 @@ int dmr_tx_failed(void) {
 #endif
 	return 0; } void dmr_tx_cleanup(void) {}
 int dmr_tx_woke_take(void) { return 0; }
-dmr_msg_t dmr_msgs[DMR_NMSG]; int dmr_nmsg; uint32_t dmr_msg_seq;
+dmr_msg_t dmr_msgs[DMR_NMSG]; int dmr_nmsg; uint32_t dmr_msg_seq; uint16_t dmr_clock_min;
 int dmr_send_text(uint32_t a, int b, uint32_t c, int d, uint32_t e, const char *t) { return 1; }
 dmr_sig_t dmr_sig;
 int dmr_send_sig(uint32_t a, int b, uint32_t c, uint32_t d, char k) { return 1; }

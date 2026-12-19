@@ -51,7 +51,9 @@ typedef struct {
 extern dmr_cap_t dmr_cap;
 void dmr_cap_snapshot(dmr_cap_t *out);
 #define DMR_NMSG 32
-typedef struct { uint32_t src, dst; uint8_t group, mine; char text[64]; } dmr_msg_t;
+typedef struct { uint32_t src, dst; uint8_t group, mine, unread, st; uint16_t at; char text[64]; } dmr_msg_t;	// EA7JRS: unread, st (send state), at (clock minute) for Chats
+enum { DMR_ST_SENDING = 1, DMR_ST_SENT, DMR_ST_FAILED };	// EA7JRS: a sent text's state (Chats)
+extern uint16_t dmr_clock_min;	// EA7JRS: the radio's clock, minutes of the day (set by ui.c): the time on each text
 extern dmr_msg_t dmr_msgs[DMR_NMSG];	// the last texts heard (and sent), oldest first
 extern int dmr_nmsg;
 extern uint32_t dmr_msg_seq;
