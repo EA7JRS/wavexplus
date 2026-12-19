@@ -1265,7 +1265,7 @@ static void home_side_b(void)
 		SB_FIT(&f_small, 14, B_Y + 6, rv.tx ? "CW  KEYING (A1A)" : "CW  700 Hz note", rv.tx ? C_RED : rv.rx ? C_GREEN : C_DIM);
 		const char *cw = an_heard.cw; int n = (int)strlen(cw);
 		SB_FIT(&f_med, 14, B_Y + 24, n ? (n > 16 ? cw + n - 16 : cw) : "Listening", n ? C_CYAN : C_TEXT);
-		SB_FIT(&f_small, 14, B_Y + 46, "PTT is the key", C_DIM);
+		SB_FIT(&f_small, 14, B_Y + 46, settings[SET_CWPADDLE].v & 1 ? "SK1 / SK2 are the key" : "P1 / P2 are the key", C_DIM);
 	} else if (sm == 6) {			// YSF: callsigns from the header / DN data channel
 		SB_FIT(&f_small, 14, B_Y + 6, rv.rx ? (ysf.dt == 3 ? "YSF CALL  VW" : "YSF CALL  DN") : "YSF", rv.rx ? C_GREEN : C_DIM);
 		SB_FIT(&f_med, 14, B_Y + 24, ysf.src[0] ? ysf.src : rv.rx ? "Voice" : "Listening", rv.rx ? C_CYAN : C_TEXT);
@@ -2779,7 +2779,7 @@ static const mode_row_t dv_rows[7] = {
 	{ "DMR", "Tier II, color code and talk group", 1 }, { "D-STAR", "DV, 2400 MBE", 8 }, { "C4FM", "Yaesu System Fusion (YSF)", 6 },
 	{ "P25", "Phase 1, IMBE", 3 }, { "NXDN 4800", "6.25 kHz", 2 }, { "NXDN 9600", "12.5 kHz", 4 }, { "M17", "Codec 2, 3200", 7 } };
 static const mode_row_t an_rows[4] = {
-	{ "FM", "Wide / Narrow, CTCSS & DCS", 0 }, { "AM", "Receive only", 10 }, { "SSB", "Receive only, USB", 9 }, { "CW", "A1A: PTT is the key (experimental)", 11 } };
+	{ "FM", "Wide / Narrow, CTCSS & DCS", 0 }, { "AM", "Receive only", 10 }, { "SSB", "Receive only, USB", 9 }, { "CW", "A1A: P1 / P2 key it (experimental)", 11 } };
 static uint8_t pick_an, pick_last[2];		// the list open (1 Analog, 0 DV); the row picked last in each (zero: FM, DMR)
 static const mode_row_t *pick_rows(void) { return pick_an ? an_rows : dv_rows; }
 static int pick_n(void) { return pick_an ? 4 : 7; }
