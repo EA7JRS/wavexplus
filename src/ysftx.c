@@ -7,6 +7,7 @@
 #include "ysftx.h"
 #include "p25fec.h"
 #include "codec.h"
+#include "p25tx.h"	// 1.7: VW borrows the IMBE encoder
 #include "mini.h"
 
 ysftx_stats_t ysftx_stats;
@@ -90,7 +91,7 @@ static void head_or_term(int fi)
 {
 	uint8_t fr[120], csd1[20], csd2[20], d1[45], d2[45];
 	memcpy(fr, sync, 5);
-	fich(fi, 0, 2, fr + 5);
+	fich(fi, 0, c.vw ? 3 : 2, fr + 5);
 	csd((char *)csd1, "ALL"); csd((char *)csd1 + 10, c.call);
 	memset(csd2, ' ', 20);
 	dch(csd1, 20, 9, d1, 45); dch(csd2, 20, 9, d2, 45);
@@ -158,6 +159,42 @@ static void voice_frame(void)
 	push(fr);
 	fn = (fn + 1) & 7;
 }
+// 1.7: VW (full-rate IMBE voice). A code word under P25's voice interleave (ysf.c vw_il), five subframes a frame; the
+// first VW communications frame carries CSD3 (four radio IDs; none here) in blocks 0-2 and voice in 3-4
+static const uint8_t vw_il[144] = {
+	0, 7, 12, 19, 24, 31, 36, 43, 48, 55, 60, 67, 72, 79, 84, 91, 96, 103, 108, 115, 120, 127, 132, 139,
+	1, 6, 13, 18, 25, 30, 37, 42, 49, 54, 61, 66, 73, 78, 85, 90, 97, 102, 109, 114, 121, 126, 133, 138,
+	2, 9, 14, 21, 26, 33, 38, 45, 50, 57, 62, 69, 74, 81, 86, 93, 98, 105, 110, 117, 122, 129, 134, 141,
+	3, 8, 15, 20, 27, 32, 39, 44, 51, 56, 63, 68, 75, 80, 87, 92, 99, 104, 111, 116, 123, 128, 135, 140,
+	4, 11, 16, 23, 28, 35, 40, 47, 52, 59, 64, 71, 76, 83, 88, 95, 100, 107, 112, 119, 124, 131, 136, 143,
+	5, 10, 17, 22, 29, 34, 41, 46, 53, 58, 65, 70, 77, 82, 89, 94, 101, 106, 113, 118, 125, 130, 137, 142,
+};
+static int vw_n;			// VW communications frames sent (0: the CSD3 frame)
+static void vw_put(uint8_t *field)
+{
+	uint8_t s[18]; const uint8_t *cw = s;
+	if (f_head != f_tail) { cw = fq[f_tail % FQ]; WX_SYNC(); f_tail++; ysftx_stats.voice++; } else { p25tx_vw_silence(s); ysftx_stats.silence++; }
+	memset(field, 0, 18);
+	for (int k = 0; k < 144; k++) pb(field, vw_il[k], (cw[k >> 3] >> (7 - (k & 7))) & 1);
+}
+static void vw_frame(void)
+{
+	uint8_t fr[120];
+	memcpy(fr, sync, 5);
+	ft_now = vw_n < 2 ? 1 : 0;
+	fich(1, vw_n == 1, 3, fr + 5);
+	int b = 0;
+	if (vw_n == 0) {			// CSD3: four radio IDs of five; none here: spaces
+		uint8_t csd3[20], d[45];
+		memset(csd3, ' ', 20);
+		dch(csd3, 20, 9, d, 45);
+		memcpy(fr + 30, d, 45); memset(fr + 75, 0, 9);
+		b = 3;
+	}
+	for (; b < 5; b++) vw_put(fr + 30 + 18 * b);
+	push(fr);
+	if (vw_n < 2) vw_n++;
+}
 
 // From WaveX 1.7 (its GitHub #168: "barely audible" on the networks): the mic's PCM reaches the AMBE+2 encoder about
 // 13 dB low; +12 dB with the peak limiter (miclimit.h, header only), as P25 has had
@@ -166,8 +203,8 @@ static miclimit_t mic_lim;
 #define MIC_GAIN_Q8 1019u	/* +12 dB */
 void ysftx_start(const ysftx_cfg_t *cfg)
 {
-	miclimit_reset(&mic_lim, MIC_GAIN_Q8);
-	c = *cfg; ft_now = 7; bn_now = bt_now = 0; dt_n = 0;
+	c = *cfg; ft_now = 7; bn_now = bt_now = 0; dt_n = 0; vw_n = 0;
+	if (c.vw) { c.gps = 0; p25tx_vw_begin(); } else miclimit_reset(&mic_lim, MIC_GAIN_Q8);	// 1.7: VW has no data channel (no position)
 	if (c.gps) ysf_gps_encode(c.lat, c.lon, 0, gps_b);
 	q_head = q_tail = q_last = 0; f_head = f_tail = 0; p_head = p_tail = 0;
 	memset(&ysftx_stats, 0, sizeof ysftx_stats);
@@ -193,8 +230,8 @@ void ysftx_poll(void)
 		static int16_t pcm[CODEC_FRAME];
 		for (int i = 0; i < CODEC_FRAME; i++) pcm[i] = pend[(p_tail + (uint32_t)i) & 1023];
 		WX_SYNC(); p_tail += CODEC_FRAME;
-		miclimit_block(&mic_lim, MIC_GAIN_Q8, pcm, pcm, CODEC_FRAME);
-		codec_encode(pcm, fq[f_head % FQ]);
+		if (c.vw) p25tx_vw_frame(pcm, fq[f_head % FQ]);	// 1.7: VW's full-rate code word
+		else { miclimit_block(&mic_lim, MIC_GAIN_Q8, pcm, pcm, CODEC_FRAME); codec_encode(pcm, fq[f_head % FQ]); }
 		WX_SYNC(); f_head++;
 	}
 	if (state) return;
@@ -205,7 +242,7 @@ void ysftx_poll(void)
 			while (q_head % 144) { q[q_head % QN] = (uint8_t)((q_head & 2) ? 3 : 1); WX_SYNC(); q_head++; }
 			q_last = q_head;
 			state = 1;
-		} else voice_frame();
+		} else if (c.vw) vw_frame(); else voice_frame();
 	}
 }
 // A WIRES-X request: header, Data FR frames (FN 0: CSD1 / CSD2; FN 1: CSD3 / the command's first 20 bytes; EA7JRS:

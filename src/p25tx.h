@@ -20,5 +20,8 @@ void p25tx_start(const p25tx_cfg_t *cfg);	// the header goes in the queue
 void p25tx_pcm(const int16_t *x, int n);	// microphone samples (8 kHz), any count
 void p25tx_poll(void);				// main loop: encode, build the next LDU when the queue runs low
 void p25tx_stop(void);				// finish: the terminator follows what is queued
+void p25tx_vw_begin(void);			// 1.7: YSF VW (full-rate voice) borrows the IMBE encoder
+void p25tx_vw_frame(int16_t *pcm, uint8_t cw[18]);	// 160 samples (20 ms) to an 18-byte code word
+void p25tx_vw_silence(uint8_t cw[18]);
 int p25tx_chunk(uint8_t out[36]);		// interrupt: 1 a chunk, 2 the last one, 0 nothing ready
 int p25tx_queued(void);				// symbols waiting

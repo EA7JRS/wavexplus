@@ -8,6 +8,14 @@
 #include "../src/ysf.c"
 #include "../src/ysftx.h"
 #include "../src/ysf_gps.h"
+
+// 1.7: VW voice lives in p25tx.c (not linked in this test): stubs
+#include <string.h>
+#include <stdint.h>
+void p25tx_vw_begin(void) {}
+void p25tx_vw_frame(int16_t *pcm, uint8_t cw[18]) { (void)pcm; memset(cw, 0, 18); }
+void p25tx_vw_silence(uint8_t cw[18]) { memset(cw, 0, 18); }
+
 int voice_room(void) { return 1; }
 void voice_out(const int16_t *p) { (void)p; }
 void voice_idle_check(void) {}

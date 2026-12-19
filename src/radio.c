@@ -1420,6 +1420,7 @@ int radio_ptt(int down)
 		ysftx_cfg_t c; memset(&c, 0, sizeof c);
 		for (int i = 0; i < 10 && saved.call[i]; i++) c.call[i] = saved.call[i];
 		c.dgid = gw_dgid();
+		c.vw = (uint8_t)radio_ysf_vw();	// 1.7: VW (full-rate) or DN
 		if (share_gps && aprs_has_pos()) { c.gps = 1; aprs_my_pos(&c.lat, &c.lon); }	// EA7JRS: Share GPS: our position in C4FM, as a Yaesu
 		ysftx_start(&c);
 		if (!phy_tx_begin(hz, power_now(), phy_dev(2700, 3), 0x5F, ysftx_chunk, ysftx_pcm)) {
@@ -2005,6 +2006,8 @@ const char *radio_pager_call(uint16_t a, uint16_t b)
 }
 // EA7JRS: Settings > Share GPS also puts the position in D-STAR's slow data (D-PRS) and in DMR voice (GPS Info)
 void radio_set_share_gps(int on) { share_gps = on; }
+int radio_ysf_vw(void) { return (saved.x[45] >> 1) & 1; }	// 1.7: YSF sends VW (full-rate) vs DN (saved.x[45] bit 1)
+void radio_set_ysf_vw(int on) { saved.x[45] = (uint8_t)(on ? (saved.x[45] | 2u) : (saved.x[45] & ~2u)); settings_dirty(); }
 // EA7JRS: a GPS line heard in D-STAR's slow data: D-PRS (an APRS packet) or an NMEA RMC sentence (the header's MY)
 static void dstar_gps(const char *l, int n)
 {
