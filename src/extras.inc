@@ -68,7 +68,7 @@ static const struct { const char *name, *what; int app; } group_rows[4][4] = {
 	{ { "SSTV", "Receive and send pictures", A_SSTV }, { "SSDV", "Packet images (FSK)", A_SSDV }, { 0, 0, 0 }, { 0, 0, 0 } },
 	{ { "Marine DSC", "Channel 70 calls, your MMSIs", A_DSC }, { "Distress beacons", "406 MHz, 121.5 homing", A_SAR }, { "AIS ships", "In the APRS list (cable)", A_APRS }, { "Marine channels", "CH 01..88 on A, CH 16/DSC/406/SART on B", A_MARVFO } },
 	{ { "P25 trunking", "Systems, talk groups, NAC", A_P25 }, { "Reflectors", "M17, D-STAR, YSF, DMR rooms", A_GW }, { "DMR check", "Your ID on the air", A_DMRCHK }, { "DV modes", "DMR, D-STAR, C4FM, P25, M17...", A_DVMODE } },	// (EA7JRS: WIRES-X is on the app screen now, its own tile)
-	{ { "Inbox", "Everything received, newest first", A_INBOX }, { "APRS messages", "To you, and bulletins", A_APRS }, { "Pager", "POCSAG and FLEX pages", A_PAGER },
+	{ { "Inbox", "Everything received, newest first", A_INBOX }, { "APRS messages", "To you, and bulletins", A_APRS }, { "Pager RX", "POCSAG, FLEX: frequency, filter", A_PAGER },
 	  { "Text", "DMR and WaveX texts", A_TEXT } } };	// (EA7JRS: MESSAGES)
 static const uint8_t group_n[4] = { 2, 4, 4, 4 };
 static uint8_t dv_from;		// EA7JRS: the DV mode list opened from the DV app: Back goes back there

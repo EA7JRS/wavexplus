@@ -12,6 +12,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
 
 - **APRS, what was missing from the FT5D's manual:** the beacon intervals: besides 5, 10 and 30 min, now 30 s, 1, 2, 3, 15, 20 and 60 min (the FT5D's ten); # on the list and the Beacon row step through them in order of time, then After TX and Smart. A station off the list: key 9 on its card. The weather card: the gust (after the wind, "G") and the last hour's rain.
 - **A notice's time:** APRS setup > Notice lasts: Default, 2, 5, 10, 30 or 60 s, or "Until a key", for the station heard and the message notices. **The home screen's meter holds the peak:** the highest segment of the last 2 s stays lit when the signal drops. **The S-meter tool is gone** (Tools): its peak is on the home screen now; the antenna comparison goes with it; where SK2 or a programmable key opened it, it opens Signal graph. 1.6 KB freed.
+- **The Pager app is off the app screen:** POCSAG and FLEX pages are read in Messages > Inbox, whole (up to 240 characters, in the tiny font when long). Messages > Pager RX stays: the frequency listened on (P1/P2, # your own), the capcode filter (0-9) and OK to the Inbox. As before, pages come in only with that screen open or with Dual Watch on a pager frequency. After power-off the Inbox keeps the first 53 characters of a page. 1.0 KB freed.
 - The rest as in 2.0.10. Checked on the PC (tests and simulator), not on a radio.
 
 **Español**
@@ -24,6 +25,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
   - **Duración del aviso:** *APRS setup > Notice lasts*: Default, 2, 5, 10, 30 o 60 s, o «Until a key» (se queda hasta pulsar una tecla), para el aviso de estación oída y el de mensaje.
 - **Medidor de la pantalla principal con retención de pico:** el segmento más alto de los últimos 2 s se queda encendido cuando la señal baja.
 - **Fuera la herramienta S-meter** (*Tools*): su pico está ahora en la pantalla principal. Se pierde la comparación de antenas. Donde la tecla SK2 o una tecla programable abría el S-meter, ahora abre *Signal graph*. Libera 1,6 KB.
+- **Fuera la aplicación Pager** de la pantalla de aplicaciones: las páginas POCSAG y FLEX se leen en *Messages > Inbox*, enteras (hasta 240 caracteres, en letra pequeña cuando son largas). Queda *Messages > Pager RX*: la frecuencia de escucha (P1/P2, # la propia), el filtro por capcode (0-9) y OK para ir a Inbox. Como antes, las páginas solo se reciben con esa pantalla abierta o con Dual Watch en una frecuencia de pager. Tras apagar la radio, Inbox conserva los primeros 53 caracteres de cada página. Libera 1,0 KB.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 # WAVE-X+ 2.0.10

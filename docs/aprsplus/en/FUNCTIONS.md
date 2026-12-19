@@ -382,3 +382,4 @@ Everything in this table is checked on the PC only (tests and simulator).
 | A notice's time | APRS setup > Notice lasts | 2 to 60 s, or until a key |
 | Peak hold | home screen | The highest segment of the last 2 s stays lit |
 | S-meter tool | Tools | Removed (its peak is on the home screen) |
+| Pager | Messages > Pager RX | Frequency and filter only; pages are read whole in the Inbox |

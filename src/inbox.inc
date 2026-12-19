@@ -53,8 +53,24 @@ static void inbox_draw(int full)
 		p = t; if (m->day && m->month) { p = put_u(p, m->day, 1, ' '); *p++ = '/'; p = put_u(p, m->month, 1, ' '); *p++ = ' '; }	// (the date, when known: kept over power-off)
 		p = put_u(p, m->hour, 2, '0'); *p++ = ':'; p = put_u(p, m->minute, 2, '0'); *p = 0;
 		gfx_text_r(&f_small, 204, 66, t, C_DIM, C_CARD);
-		char ln[4][56]; int n = inb_wrap(m->text, ln);
+		// EA7JRS 2.0.11: a page whole (the inbox keeps 53 characters, the pager's own list all 240): its text from
+		// that list, in the tiny font when it is long (the Pager app's page view is gone)
+		const char *full_t = m->text;
+		if (m->type == IN_POCSAG || m->type == IN_FLEX) for (int k = 0; k < npages; k++) if (!memcmp(pages[k].text, m->text, strlen(m->text))) { full_t = pages[k].text; break; }
+		if (strlen(full_t) > 100) {
+			const char *s = full_t; int y = 96;
+			while (*s && y < 212) {
+				int k = 0, sp = 0;
+				for (; s[k] && k < 60; k++) { t[k] = s[k]; t[k + 1] = 0; if (gfx_text_w(&f_tiny, t) > 190) break; if (s[k] == ' ') sp = k; }
+				if (s[k] && s[k] != ' ' && sp) k = sp;
+				if (!k) k = 1;
+				t[k] = 0; gfx_text(&f_tiny, 16, y, t, C_TEXT, C_CARD); y += 14;
+				s += k; while (*s == ' ') s++;
+			}
+		} else {
+		char ln[4][56]; int n = inb_wrap(full_t, ln);
 		for (int k = 0; k < n; k++) gfx_text(&f_small, 16, 100 + 26 * k, ln[k], C_TEXT, C_CARD);
+		}
 		p = put_u(t, (uint32_t)(inb_view + 1), 1, ' '); p = put_s(p, " of "); put_u(p, (uint32_t)ninbox, 1, ' ');
 		gfx_text_c(&f_tiny, SAFE_W / 2, 222, t, C_DIM, C_CARD);
 		const char *fh = m->type == IN_CALL ? "P1: call back   P2: del   *: del all" : m->type == IN_DMR ? "P1: reply   P2: del   *: del all" : "#: app   P2: del   *: del all";

@@ -382,3 +382,4 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Duración del aviso | *APRS setup > Notice lasts* | 2 a 60 s o hasta pulsar una tecla |
 | Retención de pico | pantalla principal | El segmento más alto de los últimos 2 s queda encendido |
 | Herramienta S-meter | *Tools* | Retirada (su pico pasa a la pantalla principal) |
+| Pager | *Messages > Pager RX* | Solo frecuencia y filtro; las páginas se leen enteras en Inbox |
