@@ -1265,7 +1265,7 @@ static void home_side_b(void)
 		SB_FIT(&f_small, 14, B_Y + 6, rv.tx ? "CW  KEYING (A1A)" : "CW  700 Hz note", rv.tx ? C_RED : rv.rx ? C_GREEN : C_DIM);
 		const char *cw = an_heard.cw; int n = (int)strlen(cw);
 		SB_FIT(&f_med, 14, B_Y + 24, n ? (n > 16 ? cw + n - 16 : cw) : "Listening", n ? C_CYAN : C_TEXT);
-		SB_FIT(&f_small, 14, B_Y + 46, "PTT is the key", C_DIM);
+		SB_FIT(&f_small, 14, B_Y + 46, settings[SET_CWPADDLE].v & 1 ? "SK1 / SK2 are the key" : "P1 / P2 are the key", C_DIM);
 	} else if (sm == 6) {			// YSF: callsigns from the header / DN data channel
 		SB_FIT(&f_small, 14, B_Y + 6, rv.rx ? (ysf.dt == 3 ? "YSF CALL  VW" : "YSF CALL  DN") : "YSF", rv.rx ? C_GREEN : C_DIM);
 		SB_FIT(&f_med, 14, B_Y + 24, ysf.src[0] ? ysf.src : rv.rx ? "Voice" : "Listening", rv.rx ? C_CYAN : C_TEXT);
@@ -2779,7 +2779,7 @@ static const mode_row_t dv_rows[7] = {
 	{ "DMR", "Tier II, color code and talk group", 1 }, { "D-STAR", "DV, 2400 MBE", 8 }, { "C4FM", "Yaesu System Fusion (YSF)", 6 },
 	{ "P25", "Phase 1, IMBE", 3 }, { "NXDN 4800", "6.25 kHz", 2 }, { "NXDN 9600", "12.5 kHz", 4 }, { "M17", "Codec 2, 3200", 7 } };
 static const mode_row_t an_rows[4] = {
-	{ "FM", "Wide / Narrow, CTCSS & DCS", 0 }, { "AM", "Receive only", 10 }, { "SSB", "Receive only, USB", 9 }, { "CW", "A1A: PTT is the key (experimental)", 11 } };
+	{ "FM", "Wide / Narrow, CTCSS & DCS", 0 }, { "AM", "Receive only", 10 }, { "SSB", "Receive only, USB", 9 }, { "CW", "A1A: P1 / P2 key it (experimental)", 11 } };
 static uint8_t pick_an, pick_last[2];		// the list open (1 Analog, 0 DV); the row picked last in each (zero: FM, DMR)
 static const mode_row_t *pick_rows(void) { return pick_an ? an_rows : dv_rows; }
 static int pick_n(void) { return pick_an ? 4 : 7; }
@@ -2865,18 +2865,30 @@ static void ab_swap(void)
 	toast(side_b_now() ? "Side B" : "Side A");
 }
 // * on the home screen: a press swaps A and B (on release), a hold (0.8 s) is the monitor, as before
-static int star_wait, star_fired;
+// EA7JRS 2.0.11 (Copyright (C) 2026 Manuel - EA7JRS): the home screen's keys with two jobs: the short one when the key
+// is let go, the other held 0.8 s. *: A/B, held the monitor. #: VFO / MR, held the scan of the one showing (it stepped
+// VFO > MR > SCAN). OK: the apps, held Settings
+static void home_live(void);
+static int star_wait, star_fired;	// star_wait: the key waited on (0 none)
 static void star_tick(uint32_t ms)
 {
 	static uint32_t t;
 	if (!star_wait) { t = 0; return; }
 	if (screen != S_HOME) { star_wait = 0; return; }
-	if (raw_key == K_STAR) {
-		if (!star_fired && (t += ms) >= 800) { star_fired = 1; radio_monitor(!radio_monitoring()); home_pills(); }
+	if (raw_key == star_wait) {
+		if (!star_fired && (t += ms) >= 800) {
+			star_fired = 1;
+			if (star_wait == K_STAR) { radio_monitor(!radio_monitoring()); home_pills(); }
+			else if (star_wait == K_HASH) { radio_scan(1); home_live(); }
+			else { star_wait = 0; screen = S_SETTINGS; set_grp = set_par = -1; set_i = set_top = 0; settings_draw(); }
+		}
 		return;
 	}
-	star_wait = 0;
-	if (!star_fired) ab_swap();
+	int k = star_wait; star_wait = 0;
+	if (star_fired) return;
+	if (k == K_STAR) ab_swap();
+	else if (k == K_HASH) { if (!radio_is_vfo()) { mode_button(); toast("VFO"); } else if (chan_zone() >= 0) { to_channels(); toast("MR"); } else toast("No channels loaded"); home_live(); }
+	else { screen = S_APPS; apps_draw(); }
 }
 
 // ---- dual watch ----
@@ -3482,7 +3494,7 @@ const char *ui_demo_screen(void)	// EA7JRS: tests: "ALERT <title>", "APP <n>", "
 	static char t[40];
 	if (screen == S_ALERT && al_n) { char *p = put_s(t, "ALERT "); put_s(p, al_q[0].title); return t; }
 	if (screen == S_APP) { char *p = put_s(t, "APP "); put_u(p, (uint32_t)app_id, 1, ' '); return t; }
-	return screen == S_HOME ? "HOME" : "OTHER";
+	return screen == S_HOME ? "HOME" : screen == S_APPS ? "APPS" : screen == S_SETTINGS ? "SETTINGS" : "OTHER";
 }		// EA7JRS: the alert window, as the APRS LoRa+ ecosystem's
 #include "nmeaout.inc"		// EA7JRS: NMEA out, the radio's own sentences
 #include "aisin.inc"		// EA7JRS: AIS from a receiver on the cable: the alerts
@@ -4542,8 +4554,9 @@ void ui_ptt(int down)
 	if (down) radio_wake();
 	if (screen == S_PIN && !pin_new) return;		// locked until the PIN
 	if (down && screen == S_APP && app_id == A_DSC) { toast("Marine DSC: receive only"); return; }	// EA7JRS: never on channel 70
-	if (radio_cw()) {			// EA7JRS: Mode CW: PTT is a straight key; the carrier stays up 0.8 s after the last element (semi break-in)
-		if (!down) cw_set(0); else if (cw_start()) cw_set(1);
+	if (radio_cw()) {			// EA7JRS 2.0.11 (Manuel): Mode CW: PTT keys nothing (it was a straight key): the paddle keys do, the
+		// straight key too (ui_tick)
+		if (down) toast(settings[SET_CWPADDLE].v & 1 ? "CW: key with SK1 / SK2" : "CW: key with P1 / P2");
 		return;
 	}
 	if (latch_on()) { if (!down) return; down = !rv.tx; }
@@ -4736,7 +4749,7 @@ static void home_key(int k)
 		return;
 	}
 	switch (k) {
-	case K_OK: screen = S_APPS; apps_draw(); return;
+	case K_OK: star_wait = K_OK; star_fired = 0; return;	// (the apps on release, Settings when held: star_tick)
 	case K_UP: case K_DOWN:
 		if (rv.scan) { radio_scan_skip(k == K_UP ? 1 : -1); home_live(); return; }	// scanning: on to the next, this way
 		if (marine_step(k == K_UP ? 1 : -1)) return;
@@ -4752,12 +4765,10 @@ static void home_key(int k)
 		home_pills();
 		if (radio_sq_now() != rv.sq) toast("This channel has its own squelch");	// 1.1.3: per-channel squelch wins
 		return;
-	case K_HASH:			// EA7JRS: # steps VFO > MR (the memory channels) > SCAN > VFO (it only turned the scan on and off); Back or
-		// PTT stops a scan where it is; the VFO's own scan is on the keys (Settings > Keys > Scan)
-		if (rv.scan) { if (radio_is_vfo()) radio_scan(0); else mode_button(); }
-		else if (radio_is_vfo() && chan_zone() >= 0) { to_channels(); toast("MR"); }
-		else radio_scan(1);		// (the SCAN pill shows it)
-		home_live(); return;
+	case K_HASH:			// EA7JRS: # VFO / MR on release, the scan when held (star_tick); a scan running: # stops it. Back or
+		// PTT stop it too; the VFO's own scan is on the keys as well (Settings > Keys > Scan)
+		if (rv.scan) { radio_scan(0); home_live(); return; }
+		star_wait = K_HASH; star_fired = 0; return;
 	case K_BACK: if (rv.scan) { radio_scan(0); home_live(); } return;	// EA7JRS: Back stops the scan where it is (as PTT does)
 	case K_STAR:
 		if (rv.scan) {		// *: this one out until power-off; * again within 3 s: for good (1.3)
@@ -4766,7 +4777,7 @@ static void home_key(int k)
 			radio_scan_lockout(); home_live(); toast("Skipped. * again: for good");
 			return;
 		}
-		star_wait = 1; star_fired = 0; return;		// * : A/B on release, monitor when held (star_tick)
+		star_wait = K_STAR; star_fired = 0; return;		// * : A/B on release, monitor when held (star_tick)
 	case K_SK1: mode_button(); return;
 	case K_SK2:			// SSB: cycle DSB/USB/LSB; DMR: talk back to TG; else FM radio
 		if (rv.mode == 9 && radio_is_vfo()) {
@@ -4860,7 +4871,7 @@ void ui_crash_screen(uint32_t vec, uint32_t pc)
 void ui_key(int k)
 {
 	if (toast_ms > 60500) { toast_ms = 1; return; }	// (EA7JRS 2.0.11: an APRS notice kept "until a key": this key closes it)
-	if (radio_cw() && screen == S_HOME && !key_lock && settings[SET_CWKEYER].v > 0) {
+	if (radio_cw() && screen == S_HOME && !key_lock) {
 		int pm = settings[SET_CWPADDLE].v;
 		if ((!(pm & 1) && (k == K_P1 || k == K_P2)) || ((pm & 1) && (k == K_SK1 || k == K_SK2))) return;
 	}
@@ -5008,14 +5019,15 @@ void ui_tick(uint32_t ms)
 	tx_tap_ms += ms;
 	if (nument_want && screen == S_SETTINGS) { int w = nument_want; nument_want = 0; nument_open(w); }
 	{ static uint8_t once; if (!once) { once = 1; side_build(); if (saved.x[136] == 1) radio_dual(1); if (screen == S_HOME) home_side_b(); } }	// 1.3: dual watch as it was at power-off (EA7JRS: the other side first, with its own rows: the codeplug is in now)
-	// EA7JRS: internal CW Iambic A/B keyer on Home screen (P1/P2 or SK1/SK2 paddles; PTT always works as straight/K1 key)
+	// EA7JRS: internal CW Iambic A/B keyer on Home screen (P1/P2 or SK1/SK2 paddles). 2.0.11: keyer "Straight": either
+	// paddle key is the straight key (PTT keys nothing in CW)
 	{ static uint8_t cwk_was;
-	  if (radio_cw() && screen == S_HOME && !key_lock && settings[SET_CWKEYER].v > 0) {
+	  if (radio_cw() && screen == S_HOME && !key_lock) {
 		int pm = settings[SET_CWPADDLE].v;
 		int pd = keys_pads() >> (pm & 1 ? 2 : 0), dit = pd & 1, dah = pd >> 1 & 1;	// (2.0.8: both paddles at once: the squeeze)
 		if (pm & 2) { int tmp = dit; dit = dah; dah = tmp; }
 		static uint8_t late;		// (the tick after the transmitter came up: the time that took is not the element's)
-		int kd = cwkeyer_tick(ms > late ? ms - late : 0, dit, dah); late = 0;
+		int kd = settings[SET_CWKEYER].v > 0 ? cwkeyer_tick(ms > late ? ms - late : 0, dit, dah) : (dit | dah); late = 0;
 		if (kd && !cwk_was) {
 			int st = cw_start();
 			if (!st) { cwkeyer_reset(); kd = 0; } else { if (st == 2) late = cw_late; cw_late = 0; cw_set(1); }

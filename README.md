@@ -45,6 +45,8 @@ gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
 - **Fuera la herramienta S-meter** (*Tools*): su pico está ahora en la pantalla principal. Se pierde la comparación de antenas. Donde la tecla SK2 o una tecla programable abría el S-meter, ahora abre *Signal graph*. Libera 1,6 KB.
 - **Fuera la aplicación Pager** de la pantalla de aplicaciones: las páginas POCSAG y FLEX se leen en *Messages > Inbox*, enteras (hasta 240 caracteres, en letra pequeña cuando son largas). Queda *Messages > Pager RX*: la frecuencia de escucha (P1/P2, # la propia), el filtro por capcode (0-9) y OK para ir a Inbox. Como antes, las páginas solo se reciben con esa pantalla abierta o con Dual Watch en una frecuencia de pager. Tras apagar la radio, Inbox conserva los primeros 53 caracteres de cada página. Libera 1,0 KB.
 - **FM radio:** el nombre de la emisora (RDS) va en la primera línea, en grande, y la frecuencia en la línea de abajo. `#` guarda el preset con el nombre recibido (8 caracteres); sobre un preset ya guardado, `#` le pone el nombre que se oye ahora. La lista de presets pasa a una columna: número, frecuencia y nombre. Los presets de versiones anteriores se conservan, sin nombre.
+- **Teclas de la pantalla principal con dos funciones:** `#` corta alterna VFO / MR y mantenida (0,8 s) inicia el escaneo de lo que esté en pantalla (antes recorría VFO > MR > SCAN); con el escaneo en marcha, `#`, Back o PTT lo paran. **OK** corta abre las aplicaciones y mantenida abre *Settings*. Las pulsaciones cortas actúan al soltar la tecla, como ya hacía `*`.
+- **CW sin PTT:** en modo CW el PTT ya no manipula. Con *CW keyer* en «Straight», cualquiera de las dos teclas de paleta (P1/P2 o SK1/SK2, según *CW paddles*) es el manipulador vertical. Un manipulador externo conectado a la línea de PTT del conector deja de servir.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.10
@@ -125,7 +127,7 @@ gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
 
 - **Arreglo de la pila:** la 2.0.2 dejaba menos pila de la necesaria (riesgo de cuelgues al transmitir en digital). La cascada del *Scope* y la página del buscapersonas ocupan ahora 4,3 KB menos de RAM, y la integración continua falla si la pila no cabe.
 - **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (brújula y GO TO) y **WIRES-X** tienen icono propio; SCAN y CLOCK salen de la pantalla.
-- **Pantalla principal:** `#` recorre VFO → MR (canales memorizados) → SCAN → VFO; *Back* o el PTT paran un escaneo donde esté. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
+- **Pantalla principal:** `#` alterna VFO y MR (canales memorizados); mantenida inicia el escaneo, y `#`, *Back* o el PTT lo paran. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
 
 Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.md).
 

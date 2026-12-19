@@ -9,7 +9,7 @@ check() { n=$((n+1)); got=$(SIM_FLASH=/nonexistent SIM_FLICKER=1 SIM_POKE="${3:-
 check "home, no GPS" "t:4000"
 check "home with a fix (the GPS card each second)" "gps t:4000"
 check "home, transmitting and back" "PTT t:2000 PTTUP t:1500"
-check "home, scanning" "# t:3000"
+check "home, scanning" "scan t:3000"
 check "Radio check" "open:109 t:4000"
 check "GPS, searching" "open:217 t:4000"
 check "GPS with a fix" "gps open:217 t:4000"
