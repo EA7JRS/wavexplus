@@ -47,6 +47,7 @@ typedef struct {
 extern radio_view_t rv;
 
 void ui_init(void);
+int ui_seed_rtc(const uint8_t rtc[7]);	// seed the clock from the battery-backed RTC at power-on (UTC)
 void ui_key(int key);
 void ui_refresh(void);			// redraw the screen (a change made from the cable)		// a key press
 int ui_cat_mode(int v);			// EA7JRS: CAT: the VFO's mode (0 FM, 9 SSB, 10 AM)

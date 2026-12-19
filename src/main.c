@@ -75,6 +75,9 @@ int main(void)
 	if (!own_pic) boot_logo();	// else the WaveX one
 	settings_load();	// the saved settings (data flash): before ui_init, which applies them
 	ui_init();
+	// 1.7 (Eric, PR #157), brought into WAVE-X+: the time kept by the battery-backed RTC, so the clock is right before the
+	// GPS gives one (or with the GPS off). The GPS takes over when it has the time, and keeps the RTC updated.
+	{ uint8_t rtc[7]; if (board_rtc_read(rtc) && ui_seed_rtc(rtc)) dbg_puts("RTC restore: time loaded\n"); else dbg_puts("RTC restore: no valid time\n"); }
 	cal_load();		// the factory calibration: TX center, PA drive, deviation
 	c7_init(cal_tx_center());
 	codec_start();		// the voice codec from the slot to RAM (if the installer put one there)

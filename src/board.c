@@ -67,6 +67,134 @@ void dbg_putc(char c)
 
 void dbg_puts(const char *s) { while (*s) { if (*s == '\n') dbg_putc('\r'); dbg_putc(*s++); } }
 
+// 1.7 (Eric, PR #157), brought into WAVE-X+ (Modifications Copyright (C) 2026 Manuel - EA7JRS): the HR_C7000's
+// battery-backed RTC on the internal I2C2 master (base 0x14080000, device 0x70), kept alive by the FDK button cell so
+// the clock survives power-off. WAVE-X+ keeps UTC in the RTC (the radio is UTC inside; local_time() derives the local
+// time), where the stock firmware keeps local time. The day register counts days from 1 Jan 1970 (the 10957 offset in
+// ui.c converts to days_from_civil, which counts from 2000).
+#define RTC_I2C(offset) REG(0x14080000u + (offset))
+#define RTC_I2C_ENABLE RTC_I2C(0x6C)
+#define RTC_I2C_STATUS RTC_I2C(0x70)
+#define RTC_I2C_START  RTC_I2C(0xA0)
+#define RTC_I2C_DATA   RTC_I2C(0x10)
+
+static int rtc_i2c_wait(volatile uint32_t *reg, uint32_t mask, uint32_t value)
+{
+	uint32_t start = millis();
+	while ((*reg & mask) != value) if (millis() - start >= 5u) return 0;
+	return 1;
+}
+
+static int rtc_probe_read(uint8_t addr, uint8_t *value)
+{
+	uint32_t start = millis();
+	while (RTC_I2C_STATUS & 8u) {
+		(void)RTC_I2C_DATA;
+		if (millis() - start >= 5u) return 0;
+	}
+	(void)RTC_I2C(0x40);
+	RTC_I2C(0x04) = 0x70;
+	RTC_I2C_ENABLE = 1;
+	RTC_I2C_DATA = addr;
+	RTC_I2C_DATA = 0x100;
+	RTC_I2C_START = 1;
+	int ok = rtc_i2c_wait(&RTC_I2C_STATUS, 8u, 8u);
+	if (ok) *value = (uint8_t)RTC_I2C_DATA;
+	RTC_I2C_START = 0;
+	RTC_I2C_ENABLE = 0;
+	return rtc_i2c_wait(&RTC_I2C(0x9C), 1u, 0) && ok;
+}
+
+static int rtc_i2c_setup(void)
+{
+	RTC_I2C_ENABLE = 0;
+	if (!rtc_i2c_wait(&RTC_I2C(0x9C), 1u, 0)) return 0;
+	RTC_I2C_START = 0;
+	RTC_I2C(0x00) = 0x65;
+	RTC_I2C(0x1C) = 0x61;
+	RTC_I2C(0x20) = 0x68;
+	RTC_I2C(0x30) = 0;
+	RTC_I2C(0x38) = 6;
+	RTC_I2C(0x3C) = 6;
+	return 1;
+}
+
+int board_rtc_read(uint8_t values[7])
+{
+	static const uint8_t regs[] = { 0x00, 0x01, 0x02, 0x03, 0x04, 0x11, 0x12 };
+	if (!rtc_i2c_setup()) return 0;
+	for (unsigned attempt = 0; attempt < 3; attempt++) {
+		for (unsigned index = 0; index < sizeof regs; index++)
+			if (!rtc_probe_read(regs[index], &values[index])) return 0;
+		uint8_t seconds;
+		if (!rtc_probe_read(regs[0], &seconds)) return 0;
+		if (seconds == values[0]) return 1;
+	}
+	return 0;
+}
+
+static int rtc_write_reg(uint8_t addr, uint8_t value)
+{
+	(void)RTC_I2C(0x40);
+	RTC_I2C(0x04) = 0x70;
+	RTC_I2C_ENABLE = 1;
+	RTC_I2C_DATA = addr;
+	RTC_I2C_DATA = value;
+	RTC_I2C_START = 1;
+	int ok = rtc_i2c_wait(&RTC_I2C_STATUS, 5u, 4u) && !(RTC_I2C(0x34) & (1u << 6));
+	RTC_I2C_START = 0;
+	RTC_I2C_ENABLE = 0;
+	return rtc_i2c_wait(&RTC_I2C(0x9C), 1u, 0) && ok;
+}
+
+static int rtc_matches(const uint8_t rtc[7], uint16_t day, uint8_t hour, uint8_t minute, uint8_t second, int earliest, int latest)
+{
+	if ((rtc[5] & 6u) != 2u || rtc[2] > 23 || rtc[1] > 59 || rtc[0] > 59) return 0;
+	int day_delta = (rtc[3] | (rtc[4] << 8)) - day;
+	if (day_delta < -1 || day_delta > 1) return 0;
+	int elapsed = day_delta * 86400 + (rtc[2] - hour) * 3600 + (rtc[1] - minute) * 60 + rtc[0] - second;
+	return elapsed >= earliest && elapsed <= latest;
+}
+
+int board_rtc_write(uint16_t day, uint8_t hour, uint8_t minute, uint8_t second)
+{
+	uint8_t before[7], rtc[7];
+	if (hour > 23 || minute > 59 || second > 59 || !board_rtc_read(before)) {
+		dbg_puts("RTC save: no initial snapshot\n");
+		return RTC_WRITE_FAILED;
+	}
+	if ((before[6] & 1u) && rtc_matches(before, day, hour, minute, second, -1, 1)) return RTC_WRITE_IN_SYNC;
+	uint32_t started = millis();
+	const char *failure = "RTC save: could not clear validity\n";
+	const uint8_t load[] = { second, minute, hour, (uint8_t)day, (uint8_t)(day >> 8) };
+	if (!rtc_write_reg(0x12, 0)) goto failed;
+	failure = "RTC save: could not write load registers\n";
+	for (unsigned index = 0; index < sizeof load; index++)
+		if (!rtc_write_reg((uint8_t)(0x0C + index), load[index])) goto failed;
+	failure = "RTC save: could not trigger load\n";
+	if (!rtc_write_reg(0x11, 0x06)) goto failed;
+	failure = "RTC save: could not read back loaded time\n";
+	uint32_t start = millis();
+	do {
+		if (!board_rtc_read(rtc)) goto failed;
+	} while ((rtc[5] & 4u) && millis() - start < 100u);
+	failure = "RTC save: loaded counters did not match\n";
+	if (!rtc_matches(rtc, day, hour, minute, second, 0, 1)) goto failed;
+	failure = "RTC save: could not verify validity\n";
+	if (rtc_write_reg(0x12, 1) && rtc_probe_read(0x12, &rtc[6]) && (rtc[6] & 1u)) return RTC_WRITE_UPDATED;
+
+failed:
+	dbg_puts(failure);
+	uint16_t old_day = (uint16_t)(before[3] | (before[4] << 8));
+	if ((before[6] & 1u) && rtc_matches(before, old_day, before[2], before[1], before[0], 0, 0) &&
+	    board_rtc_read(rtc) && !(rtc[6] & 1u) &&
+	    rtc_matches(rtc, old_day, before[2], before[1], before[0], 0, (int)((millis() - started) / 1000u) + 1) &&
+	    rtc_write_reg(0x12, 1) && rtc_probe_read(0x12, &rtc[6]) && (rtc[6] & 1u)) {
+		dbg_puts("RTC save: previous clock still running, validity restored\n");
+	}
+	return RTC_WRITE_FAILED;
+}
+
 // ---- interrupts ----
 void irq_entry(void);
 irq_fn irq_table[64];
