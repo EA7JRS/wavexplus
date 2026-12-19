@@ -40,6 +40,9 @@ gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
   - **Borrar una estación de la lista:** en la ficha de la estación, tecla 9.
   - **Ficha meteorológica:** la racha de viento (junto al viento, «G») y la lluvia de la última hora.
   - La ficha indica las teclas como «2:pkt 9:del».
+  - **Duración del aviso:** *APRS setup > Notice lasts*: Default, 2, 5, 10, 30 o 60 s, o «Until a key» (se queda hasta pulsar una tecla), para el aviso de estación oída y el de mensaje.
+- **Medidor de la pantalla principal con retención de pico:** el segmento más alto de los últimos 2 s se queda encendido cuando la señal baja.
+- **Fuera la herramienta S-meter** (*Tools*): su pico está ahora en la pantalla principal. Se pierde la comparación de antenas. Donde la tecla SK2 o una tecla programable abría el S-meter, ahora abre *Signal graph*. Libera 1,6 KB.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.10

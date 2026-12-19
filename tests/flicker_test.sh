@@ -25,6 +25,5 @@ check "Hunt" "gps open:221 t:4000"
 check "Hunt, fox mode" "gps open:221 t:300 tap:# t:3000"
 check "Hunt with its list of finds" "gps open:221 t:16000 quiet st:0,446006250,-60 t:16000 st:0,462562500,-75 t:16000"
 check "Signal graph" "gps open:223 t:4000"
-check "S-meter" "gps open:231 t:4000"
 check "Freq counter" "gps open:239 t:4000"
 echo "$n checks, $fails failed"; [ $fails = 0 ]

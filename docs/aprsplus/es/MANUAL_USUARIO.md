@@ -408,7 +408,6 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | **Tone scan** | encuentra el CTCSS / DCS de una señal en 1-2 s; OK lo guarda para recepción y emisión; `#` DCS invertido. Abajo: **Pager (2 tones)**, el buscapersonas de dos tonos CTCSS de Yaesu (EPCS): tu código y el que llamas (dos de los 50 tonos, 05 47 de serie); `#` llama, `*` contesta con el tuyo; con la página abierta, tu código oído suena (alternados cada cuarto de segundo o más lento; Yaesu no publica a qué ritmo los alterna: sin probar con uno) |
 | Reverse, Talkaround | en un canal de repetidor |
 | **Morse** | escribir y enviar; **Down**: baliza CW, zorro y ARTS (abajo). Con el VFO en modo CW sale en A1A (la portadora manipulada) |
-| S-meter | aguja, pico, comprobación de antena |
 | Waypoints | tres lugares, GO TO |
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
 | Network | la radio en la red del ordenador |

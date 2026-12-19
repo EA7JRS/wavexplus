@@ -379,3 +379,6 @@ Everything in this table is checked on the PC only (tests and simulator).
 | Beacon intervals | APRS, key # or Beacon | 30 s, 1, 2, 3, 5, 10, 15, 20, 30 and 60 min, as the FT5D |
 | A station off the list | APRS, its card, key 9 | Takes the station off the list |
 | Gust and rain | APRS, the weather card | The gust and the last hour's rain |
+| A notice's time | APRS setup > Notice lasts | 2 to 60 s, or until a key |
+| Peak hold | home screen | The highest segment of the last 2 s stays lit |
+| S-meter tool | Tools | Removed (its peak is on the home screen) |

@@ -10,6 +10,9 @@
 
 // (EA7JRS 2.0.11: the FT5D's intervals: 30 s, 1, 2, 3, 15, 20 and 60 min are values 7-13, after the emergency's 6, so a
 // setting kept before means what it meant; beacon_next steps through them in order of time)
+// EA7JRS 2.0.11: how long a station's or a message's notice stays, as the FT5D's APRS POPUP (2 to 60 s, or until a key)
+static const char *const v_popt[7] = { "Default", "2 s", "5 s", "10 s", "30 s", "60 s", "Until a key" };
+static uint32_t pop_ms(uint32_t def) { static const uint32_t t[7] = { 0, 2000, 5000, 10000, 30000, 60000, 3600000 }; uint32_t v = t[aprs_cfg.pop_t % 7]; return v ? v : def; }
 static const char *const v_beacon[14] = { "Off", "5 min", "10 min", "30 min", "After TX", "Smart", "EMERGENCY", "30 s", "1 min", "2 min", "3 min", "15 min", "20 min", "60 min" };
 static void beacon_next(void)
 {
@@ -563,10 +566,10 @@ static int aprs_type(int k, char *buf, int *len, int max, int call)	// 1 if the 
 }
 
 // ---- Setup ----
-enum { ASU_MODEM, ASU_AFSKHZ, ASU_FSKHZ, ASU_PATH, ASU_PATHS, ASU_HEARD, ASU_POPK, ASU_RINGK, ASU_LISTK, ASU_MYPOS, ASU_POSITIONS, ASU_AMB, ASU_SPDCSE,
+enum { ASU_MODEM, ASU_AFSKHZ, ASU_FSKHZ, ASU_PATH, ASU_PATHS, ASU_HEARD, ASU_POPK, ASU_POPT, ASU_RINGK, ASU_LISTK, ASU_MYPOS, ASU_POSITIONS, ASU_AMB, ASU_SPDCSE,
        ASU_UNITS, ASU_COORD, ASU_BEACON, ASU_SB, ASU_SBC, ASU_FMT, ASU_FEC, ASU_SYM, ASU_ALT, ASU_DAO, ASU_MICE, ASU_DIGI, ASU_STATUS, ASU_QUERY, ASU_CHIME, ASU_QUIET, ASU_TXD,
        ASU_COMMENT, ASU_STATTXT, ASU_STATSEL, ASU_STATS, ASU_STD, ASU_GRPS, ASU_CALL, ASU_EMERG, ASU_EAISIG, ASU_MANDOWN, ASU_EAI, ASU_EAICODE, ASU_EAIMIN, ASU_TOUT, ASU_TKM, ASU_TPOLL, N_ASU };	// (EA7JRS: EAI by message, its code)
-static const char *const asu_name[N_ASU] = { "Modem", "AFSK 1200", "FSK 4800", "Path", "Own paths", "Heard", "Notice kinds", "Sound kinds", "List kinds", "My position", "Positions",
+static const char *const asu_name[N_ASU] = { "Modem", "AFSK 1200", "FSK 4800", "Path", "Own paths", "Heard", "Notice kinds", "Notice lasts", "Sound kinds", "List kinds", "My position", "Positions",
 	"Ambiguity", "Speed/course", "Units", "Coordinates", "Beacon", "Smart profile", "SB custom", "Format", "FEC", "Symbol", "Altitude",
 	"DAO precision", "Mic-E status", "Digipeater", "Status beacon", "Answer queries", "Message chime", "Packet sound", "TX delay",
 	"Comment", "Status text", "Status sent", "Status 2-5", "Std messages", "Msg groups", "Callsign", "Emergency", "Emerg. signal", "Man down", "EAI by message", "EAI code", "Emerg. lasts",
@@ -602,6 +605,7 @@ static void asu_row(int i, char *a, char *b)
 	case ASU_PATH: { int v = settings[SET_APATH].v % 9; if (v < 5) strcpy(b, v_apath[v]); else if (aprs_cfg.path[v - 5][0]) { strncpy(b, aprs_cfg.path[v - 5], 13); b[13] = 0; if (strlen(aprs_cfg.path[v - 5]) > 13) strcpy(b + 11, ".."); } else { p = put_s(b, "Own "); put_u(p, (uint32_t)(v - 4), 1, ' '); } break; }
 	case ASU_PATHS: case ASU_POPK: case ASU_RINGK: case ASU_LISTK: case ASU_POSITIONS: case ASU_SBC: case ASU_STATS: case ASU_STD: case ASU_GRPS: strcpy(b, ">"); break;
 	case ASU_HEARD: strcpy(b, v_aprspop[settings[SET_APRSPOP].v % 3]); break;
+	case ASU_POPT: strcpy(b, v_popt[aprs_cfg.pop_t % 7]); break;
 	case ASU_MYPOS: if (!aprs_cfg.pos_src) strcpy(b, "GPS"); else if (aprs_cfg.pos_src == 1) strcpy(b, "Typed"); else { *b = 'P'; put_u(b + 1, aprs_cfg.pos_src - 1u, 1, ' '); }
 		if (aprs_cfg.pos_src && aprs_cfg.pos[aprs_cfg.pos_src - 1][0] == 0x7FFFFFFF) put_s(b + strlen(b), " (none)");
 		break;
@@ -798,6 +802,7 @@ static void asu_change(int dir)
 	case ASU_CHIME: aprs_cfg.alert = !aprs_cfg.alert; break;
 	case ASU_QUIET: aprs_cfg.quiet = !aprs_cfg.quiet; break;
 	case ASU_TXD: CYC(aprs_cfg.txd, N_TXD); break;
+	case ASU_POPT: CYC(aprs_cfg.pop_t, 7); break;
 	case ASU_EAISIG: CYC(aprs_cfg.eai_local, 3); break;
 	case ASU_MANDOWN: CYC(aprs_cfg.mandown, N_MANDOWN); break;
 	case ASU_EAI: aprs_cfg.eai = !aprs_cfg.eai; break;
@@ -1265,7 +1270,7 @@ static void aprs_banner(void)
 	p = put_s(t, "From "); put_s(p, m->call);
 	gfx_text(&f_small, 14, 36, t, C_TEXT, bg);
 	text_fit(&f_small, 14, 55, m->text, C_DIM, bg, SAFE_W - 14);
-	toast_ms = 5000;
+	toast_ms = pop_ms(5000);
 	if (aprs_cfg.alert) chime();
 }
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): a station heard with the APRS app closed: a short notice at the top
@@ -1286,7 +1291,7 @@ static void aprs_heard_banner(const station_t *st, int is_new)
 	if (st->via[0]) p = put_s(p, st->via);
 	if (st->text[0]) { p = put_s(p, "  "); strncpy(p, st->text, (size_t)(t + sizeof t - 1 - p)); t[sizeof t - 1] = 0; }
 	text_fit(&f_tiny, 14, 57, t, C_DIM, bg, SAFE_W - 14);
-	toast_ms = 4000;
+	toast_ms = pop_ms(4000);
 }
 // EA7JRS: the list is by the last heard, so a station heard again moves to the top (aprs.c st_get): the row picked
 // (the list, the map) and the card stay on the same station

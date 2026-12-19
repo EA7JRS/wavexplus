@@ -379,3 +379,6 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Intervalos de baliza | APRS, tecla # o *Beacon* | 30 s, 1, 2, 3, 5, 10, 15, 20, 30 y 60 min, como el FT5D |
 | Borrar estación | APRS, ficha, tecla 9 | Quita la estación de la lista |
 | Racha y lluvia | APRS, ficha meteorológica | Racha de viento y lluvia de la última hora |
+| Duración del aviso | *APRS setup > Notice lasts* | 2 a 60 s o hasta pulsar una tecla |
+| Retención de pico | pantalla principal | El segmento más alto de los últimos 2 s queda encendido |
+| Herramienta S-meter | *Tools* | Retirada (su pico pasa a la pantalla principal) |

@@ -2,16 +2,16 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_SMETER, T_WAYPT, T_DTMF, T_NET, T_TRACK, T_FCOUNT, T_FIND, T_REF, T_LIGHT, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, NTOOL };
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_TRACK, T_FCOUNT, T_FIND, T_REF, T_LIGHT, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, NTOOL };
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
-	"S-meter", "Waypoints", "DTMF dialer", "Network", "GPS track", "Freq counter", "Find channel", "Reference", "Flashlight", "Save VFO", "Clone to radio", "Radio check",
+	"Waypoints", "DTMF dialer", "Network", "GPS track", "Freq counter", "Find channel", "Reference", "Flashlight", "Save VFO", "Clone to radio", "Radio check",
 	"About WaveX", "DSP now" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
-static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_SMETER, T_GRAPH, T_FCOUNT, T_CHECK, T_DSP,
+static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_FCOUNT, T_CHECK, T_DSP,
 	T_WAYPT, T_TRACK,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_REF, T_LIGHT, T_ABOUT };
-static const uint8_t tool_g0[] = { 0, 5, 10, 12, 14, NTOOL };	// where each group starts
+static const uint8_t tool_g0[] = { 0, 5, 9, 11, 13, NTOOL };	// (EA7JRS 2.0.11: the S-meter tool is gone: its peak is on the home screen's meter)	// where each group starts
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
 #define NTGRP 5
 static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOL ? i : 0]; }
@@ -175,74 +175,6 @@ static void line(int x0, int y0, int x1, int y1, int w, color_t c)
 		if (e2 > -dy) { e -= dy; x0 += sx; }
 		if (e2 < dx) { e += dx; y0 += sy; }
 	}
-}
-// ---- S-meter: an analog needle, S1 to S9+40, with a peak marker ----
-#define SM_CX (SAFE_W / 2)
-#define SM_CY 210
-#define SM_R 92
-static int sm_ang, sm_pk_ang = -1, sm_peak = -999, sm_ref = -999, sm_avg10 = -9999; static uint32_t sm_peak_ms;
-static int sm_ref_acc; static uint8_t sm_ref_n;	// 20-sample (2 s) average for Antenna Check
-static int sm_angle(int dbm) { int a = (dbm + 141) * 1000 / 100; return a < 0 ? 0 : a > 1000 ? 1000 : a; }	// -141..-41 dBm over the arc (0-1000)
-static void sm_xy(int a, int r, int *x, int *y) { double t = M_PI_D * (0.9 - 0.8 * a / 1000.0); *x = SM_CX + (int)(r * m_cos(t)); *y = SM_CY - (int)(r * m_sin(t)); }
-static void smeter_scale(void)
-{
-	static const char *const lab[] = { "1", "3", "5", "7", "9", "+20", "+40" };
-	static const int db[] = { -141, -129, -117, -105, -93, -73, -53 };
-	gfx_round(CARD_X, 50, CARD_W, 196, 14, C_CARD, C_BG);
-	for (int a = 0; a <= 1000; a += 10) { int x, y; sm_xy(a, SM_R, &x, &y); gfx_fill(x, y, 2, 2, a > 480 ? C_RED : C_DIM); }
-	for (int i = 0; i < 7; i++) {
-		int a = sm_angle(db[i]), x0, y0, x1, y1;
-		sm_xy(a, SM_R, &x0, &y0); sm_xy(a, SM_R - 8, &x1, &y1); line(x0, y0, x1, y1, 2, i > 4 ? C_RED : C_TEXT);
-		sm_xy(a, SM_R + 12, &x0, &y0); gfx_text_c(&f_tiny, x0, y0 - 7, lab[i], i > 4 ? C_RED : C_TEXT, C_CARD);
-	}
-	gfx_text_c(&f_tiny, SM_CX, 62, "S", C_DIM, C_CARD);
-}
-static char *sm_put_s(char *p, int d)	// "S7", "S9+20", "S0"
-{
-	*p++ = 'S';
-	if (d >= -93) { int ov = (d + 93) / 10 * 10; *p++ = '9'; if (ov > 0) { *p++ = '+'; return put_u(p, (uint32_t)(ov > 60 ? 60 : ov), 1, ' '); } *p = 0; return p; }
-	int s = 9 - (-93 - d + 5) / 6; if (s < 0) s = 0; *p++ = (char)('0' + s); *p = 0; return p;
-}
-static void smeter_draw(int full)
-{
-	char t[80], *p;
-	int raw = rf.dbm;
-	if (full) { app_title("S-meter"); smeter_scale(); sm_ang = -1; sm_pk_ang = -1; sm_peak = -999; sm_avg10 = raw * 10; gfx_text_c(&f_tiny, SAFE_W / 2, 278, "OK: peak    #: antenna check (2s avg)", C_DIM, C_BG); }
-	// Smooth IIR needle damping (fast attack on rise, smooth decay on fading)
-	if (sm_avg10 <= -9000 || raw * 10 > sm_avg10 + 40) sm_avg10 = raw * 10;
-	else sm_avg10 = (sm_avg10 * 3 + raw * 10) / 4;
-	int d = (sm_avg10 + (sm_avg10 < 0 ? -5 : 5)) / 10;
-	if (sm_ref_n) {
-		sm_ref_acc += raw;
-		if (++sm_ref_n > 20) { sm_ref = sm_ref_acc / 20; sm_ref_n = 0; toast("Antenna A saved: swap"); }
-	}
-	int a = sm_angle(d);
-	if (raw > sm_peak) { sm_peak = raw; sm_peak_ms = 0; }
-	int pa = sm_peak > -999 ? sm_angle(sm_peak) : -1;
-	if (a != sm_ang || pa != sm_pk_ang) {
-		int x, y, xs, ys;
-		int draw_pa = (pa >= 0 && pa > a + 15) ? pa : -1;
-		if (a != sm_ang && sm_ang >= 0) { sm_xy(sm_ang, SM_R - 12, &x, &y); sm_xy(sm_ang, 9, &xs, &ys); line(xs, ys, x, y, 3, C_CARD); }
-		if (draw_pa != sm_pk_ang && sm_pk_ang >= 0) { sm_xy(sm_pk_ang, SM_R - 3, &x, &y); sm_xy(sm_pk_ang, SM_R - 9, &xs, &ys); line(xs, ys, x, y, 2, C_CARD); }
-		if (a != sm_ang) {
-			for (int k = 0; k <= 1000; k += 10) { int x2, y2; sm_xy(k, SM_R, &x2, &y2); gfx_fill(x2, y2, 2, 2, k > 480 ? C_RED : C_DIM); }
-			sm_xy(a, SM_R - 12, &x, &y); sm_xy(a, 9, &xs, &ys); line(xs, ys, x, y, 3, C_ORANGE);
-		}
-		if (draw_pa >= 0 && draw_pa != sm_pk_ang) { sm_xy(draw_pa, SM_R - 3, &x, &y); sm_xy(draw_pa, SM_R - 9, &xs, &ys); line(xs, ys, x, y, 2, C_CYAN); }
-		if (sm_ang < 0) gfx_round(SM_CX - 6, SM_CY - 6, 12, 12, 6, C_TEXT, C_CARD);
-		sm_ang = a; sm_pk_ang = draw_pa;
-	}
-	p = sm_put_s(t, d); p = put_s(p, "  ");
-	p = put_s(p, d < 0 ? "-" : ""); p = put_u(p, (uint32_t)(d < 0 ? -d : d), 1, ' '); p = put_s(p, " dBm  pk ");
-	p = put_s(p, sm_peak < 0 ? "-" : ""); put_u(p, (uint32_t)(sm_peak < 0 ? -sm_peak : sm_peak), 1, ' ');
-	gfx_text_box(&f_small, CARD_X + 8, 222, CARD_W - 16, 20, SAFE_W / 2 - gfx_text_w(&f_small, t) / 2 - (CARD_X + 8), 0, t, C_TEXT, C_CARD);
-	t[0] = 0;
-	if (sm_ref_n) { put_s(t, "Measuring antenna A..."); }
-	else if (sm_ref > -999) {
-		int df = d - sm_ref;
-		p = put_s(t, "vs antenna A: "); *p++ = df < 0 ? '-' : '+'; p = put_u(p, (uint32_t)(df < 0 ? -df : df), 1, ' '); put_s(p, " dB");
-	}
-	gfx_text_box(&f_small, 0, 252, SAFE_W, 20, (SAFE_W - gfx_text_w(&f_small, t)) / 2, 0, t, sm_ref_n ? C_CYAN : sm_ref > -999 && d - sm_ref >= 0 ? C_GREEN : C_ORANGE, C_BG);
 }
 
 static void nav_goto(int kind, const char *name, int32_t la, int32_t lo);	// (nav.inc)

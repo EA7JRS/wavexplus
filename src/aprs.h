@@ -117,7 +117,8 @@ typedef struct {
 	uint16_t pop_on;	// the heard notice by kind (APK_*), bits
 	uint16_t ring_on;	// a sound by kind (APK_*), bits
 	uint16_t list_on;	// what goes into the station list by kind (APK_MICE..APK_OTHER), bits
-	uint8_t spare[2];
+	uint8_t pop_t;		// EA7JRS 2.0.11: how long a notice stays (aprs_ui.inc v_popt): 0 as it was (4 s a station, 5 s a message)
+	uint8_t spare[1];
 	int32_t pos[APRS_NPOS][2];	// the typed position (0) and P1..P10: 1e-5 degrees; lat 0x7FFFFFFF none
 	char stdmsg[APRS_NSTD][17];	// standard messages, picked when writing one
 	char stat2[4][44];		// status texts 2..5

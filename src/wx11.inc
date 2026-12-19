@@ -15,7 +15,7 @@ static void key_action(int a)
 	case 3: radio_monitor(!radio_monitoring()); toast(radio_monitoring() ? "Monitor on" : "Monitor off"); if (screen == S_HOME) home_pills(); return;
 	case 4: if (screen != S_HOME) { screen = S_HOME; home_draw(); } radio_scan(!radio_scanning()); home_live(); return;
 	case 5: open_app(A_CALL); return;
-	case 6: open_app(A_SMETER); return;
+	case 6: open_app(A_RSSI); return;
 	case 7: { int was = radio_is_vfo() ? 0 : vfo_clean(); radio_toggle_vfo(); if (screen == S_HOME) home_draw(); vfo_clean_note(was); return; }	// (1.3: the VFO comes up clean)
 	case 8: { int z = radio_zone(), zc = zone_count();
 		for (int k = 0; k < zc; k++) { z = (z + 1) % zc; if (zone_len(z)) break; }
