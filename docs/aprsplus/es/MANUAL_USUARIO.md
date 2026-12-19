@@ -429,7 +429,7 @@ Emite un tono de 700 Hz en FM, espera a que el canal esté libre y solo en las b
 
 **Analizador** (app SCOPE): `*` `#` o el mando mueven el marcador, OK escucha allí, P1/P2 saltan de señal en señal, `1` `3` ancho, `5` centrar, `0` pausa.
 
-<img src="../img/scope.png" width="200" alt="Analizador"> <img src="../img/clock.png" width="200" alt="Reloj">
+<img src="../img/scope.png" width="200" alt="Analizador">
 
 **Reloj**: OK marcha / paro, `*` puesta a cero, `#` temporizador; Down pone la hora a mano (sin GPS también puede venir de APRS).
 

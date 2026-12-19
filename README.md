@@ -47,6 +47,7 @@ gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
 - **FM radio:** el nombre de la emisora (RDS) va en la primera línea, en grande, y la frecuencia en la línea de abajo. `#` guarda el preset con el nombre recibido (8 caracteres); sobre un preset ya guardado, `#` le pone el nombre que se oye ahora. La lista de presets pasa a una columna: número, frecuencia y nombre. Los presets de versiones anteriores se conservan, sin nombre.
 - **Teclas de la pantalla principal con dos funciones:** `#` corta alterna VFO / MR y mantenida (0,8 s) inicia el escaneo de lo que esté en pantalla (antes recorría VFO > MR > SCAN); con el escaneo en marcha, `#`, Back o PTT lo paran. **OK** corta abre las aplicaciones y mantenida abre *Settings*. Las pulsaciones cortas actúan al soltar la tecla, como ya hacía `*`.
 - **CW sin PTT:** en modo CW el PTT ya no manipula. Con *CW keyer* en «Straight», cualquiera de las dos teclas de paleta (P1/P2 o SK1/SK2, según *CW paddles*) es el manipulador vertical. Un manipulador externo conectado a la línea de PTT del conector deja de servir.
+- **Fuera el código de la aplicación Clock** (su botón ya no estaba en pantalla): la vista de hora y fecha, el cronómetro, el temporizador y la hora puesta a mano. La hora sigue viniendo del GPS, o de APRS sin GPS. Libera 4,1 KB.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.10

@@ -15,6 +15,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
 - **The Pager app is off the app screen:** POCSAG and FLEX pages are read in Messages > Inbox, whole (up to 240 characters, in the tiny font when long). Messages > Pager RX stays: the frequency listened on (P1/P2, # your own), the capcode filter (0-9) and OK to the Inbox. As before, pages come in only with that screen open or with Dual Watch on a pager frequency. After power-off the Inbox keeps the first 53 characters of a page. 1.0 KB freed.
 - **FM radio:** the station's name (RDS) on the first line, big, the frequency on the line below. # saves the preset with the name heard (8 characters); on a preset already there, # gives it the name heard now. The preset list is one column: number, frequency, name. Presets from earlier versions are kept, unnamed.
 - **Home screen keys with two jobs:** # short: VFO / MR; held 0.8 s: the scan of the one showing (it stepped VFO > MR > SCAN); #, Back or PTT stop a scan. OK short: the apps; held: Settings. The short press acts when the key is let go, as * already did. **CW without PTT:** in CW the PTT keys nothing; with CW keyer on Straight either paddle key (P1/P2 or SK1/SK2) is the straight key. An outside key on the connector's PTT line no longer keys.
+- **The Clock app's code is out** (its tile was off the screen already): the time and date view, the stopwatch, the timer and the time typed by hand. The time comes from the GPS, or from APRS with no GPS. 4.1 KB freed.
 - The rest as in 2.0.10. Checked on the PC (tests and simulator), not on a radio.
 
 **Español**
@@ -31,6 +32,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
 - **FM radio:** el nombre de la emisora (RDS) va en la primera línea, en grande, y la frecuencia en la línea de abajo. `#` guarda el preset con el nombre recibido (8 caracteres); sobre un preset ya guardado, `#` le pone el nombre que se oye ahora. La lista de presets pasa a una columna: número, frecuencia y nombre. Los presets de versiones anteriores se conservan, sin nombre.
 - **Teclas de la pantalla principal con dos funciones:** `#` corta alterna VFO / MR y mantenida (0,8 s) inicia el escaneo de lo que esté en pantalla (antes recorría VFO > MR > SCAN); con el escaneo en marcha, `#`, Back o PTT lo paran. **OK** corta abre las aplicaciones y mantenida abre *Settings*. Las pulsaciones cortas actúan al soltar la tecla, como ya hacía `*`.
 - **CW sin PTT:** en modo CW el PTT ya no manipula. Con *CW keyer* en «Straight», cualquiera de las dos teclas de paleta (P1/P2 o SK1/SK2, según *CW paddles*) es el manipulador vertical. Un manipulador externo conectado a la línea de PTT del conector deja de servir.
+- **Fuera el código de la aplicación Clock** (su botón ya no estaba en pantalla): la vista de hora y fecha, el cronómetro, el temporizador y la hora puesta a mano. La hora sigue viniendo del GPS, o de APRS sin GPS. Libera 4,1 KB.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 # WAVE-X+ 2.0.10
