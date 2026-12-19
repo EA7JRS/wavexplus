@@ -123,5 +123,15 @@ int main(void)
 	xplus()[XP_CWSIDE] = 2; xplus()[XP_CWPRAC] = 1; xplus_save();
 	RESTART();
 	check("  and the two saved and read back", xplus()[XP_CWSIDE] == 2 && xplus()[XP_CWPRAC] == 1 && xplus()[XP_FMP] == 0x6A);
+	// EA7JRS 2.0.11: the 95-byte record ("LPSD", 2.0.8 to 2.0.10) taken over into the 175 (the FM presets' names, empty)
+	memset(mem, 0xFF, sizeof mem);
+	{ struct { uint32_t magic, seq; uint8_t b[XP_ND]; uint32_t sum; } od = { 0x4453504Cu, 6, { 0 }, 0 };
+	  od.b[XP_FMP] = 0x3C; od.b[XP_CWPRAC] = 1; h = 2166136261u ^ 6; for (int i = 0; i < XP_ND; i++) h = (h ^ od.b[i]) * 16777619u; od.sum = h;
+	  memcpy(mem[0], &od, sizeof od); }
+	RESTART();
+	check("the 95-byte record taken over: presets and CW practice kept, the presets' names empty", xplus()[XP_FMP] == 0x3C && xplus()[XP_CWPRAC] == 1 && xplus()[XP_FMPN] == 0 && xplus()[XP_N - 1] == 0);
+	memcpy(xplus() + XP_FMPN, "RNE 1", 5); xplus_save();
+	RESTART();
+	check("  and a name saved and read back", !memcmp(xplus() + XP_FMPN, "RNE 1", 6) && xplus()[XP_FMP] == 0x3C);
 	return fails != 0;
 }

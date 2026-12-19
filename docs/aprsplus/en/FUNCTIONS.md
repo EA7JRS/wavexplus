@@ -383,3 +383,4 @@ Everything in this table is checked on the PC only (tests and simulator).
 | Peak hold | home screen | The highest segment of the last 2 s stays lit |
 | S-meter tool | Tools | Removed (its peak is on the home screen) |
 | Pager | Messages > Pager RX | Frequency and filter only; pages are read whole in the Inbox |
+| FM presets with a name | FM radio, # | The station's RDS name is saved with the preset |

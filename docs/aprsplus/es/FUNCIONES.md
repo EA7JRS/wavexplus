@@ -383,3 +383,4 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Retención de pico | pantalla principal | El segmento más alto de los últimos 2 s queda encendido |
 | Herramienta S-meter | *Tools* | Retirada (su pico pasa a la pantalla principal) |
 | Pager | *Messages > Pager RX* | Solo frecuencia y filtro; las páginas se leen enteras en Inbox |
+| Presets de FM con nombre | *FM radio*, `#` | El nombre RDS de la emisora se guarda con el preset |
