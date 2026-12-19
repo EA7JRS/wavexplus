@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.9 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.0.10 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.9 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.10 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 
@@ -31,7 +31,7 @@
 
 ## 1. Install
 
-1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.9-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.10-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
@@ -194,7 +194,7 @@ GPS app: fix, latitude, longitude, grid, altitude, speed, course and satellites 
 
 **How far to trust it.** Below 10 km/h a GPS module's own course wanders 20 degrees and more, so walking, the heading is taken from the last 15 m or more you moved, and smoothed; from 10 km/h it is the GPS course. The Heading row of the compass says which: *GPS course, +-5* (green), *slow, +-15*, or *last movement* (standing still); the GPS screen marks the slow one with `~`. The corner shows **ERR**: the likely position error in metres (feet), HDOP x 5 m. Standing still, the fixes are averaged (up to 10 minutes' worth): the GPS screen shows that position, ERR drops (to a third after about 90 fixes; "avg" in green), and a waypoint saved "here" and your APRS beacon use it. Move 50 m and the average starts again. A fix that jumps further than your speed allows (a reflection off buildings, a glitch) is left out; three in a row are taken, as you really moved.
 
-**The GPS module (experimental).** Settings > Scan & more > *GPS systems*: As is, or GPS+BeiDou+GLONASS. *GPS motion*: As is, Walk, Car, Sea (the module's motion model, how much it smooths). Sent to the module (an ATGM336H, CASIC `$PCAS04` / `$PCAS11` commands) when it starts talking after power-on. "As is" sends nothing. The DM-32's GPS line was only ever read: if the module's receive pin is not wired these do nothing, and nothing else changes. Tell us if you see a difference.
+**The GPS module (experimental).** Settings > Scan & more > *GPS systems*: As is, GPS + BeiDou, or GPS only (the module, an ATGM336H-5N31, has no GLONASS). In the GPS app, key 0 restarts the module (a cold start), and "Antenna open" or "Antenna short" shows when the module says so. *GPS motion*: As is, Walk, Car, Sea (the module's motion model, how much it smooths). Sent to the module (an ATGM336H, CASIC `$PCAS04` / `$PCAS11` commands) when it starts talking after power-on. "As is" sends nothing. The DM-32's GPS line was only ever read: if the module's receive pin is not wired these do nothing, and nothing else changes. Tell us if you see a difference.
 
 ### 7.1 To a chart plotter, a GPS navigator or a map program (NMEA out)
 

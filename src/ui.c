@@ -186,7 +186,7 @@ static const char *const v_cwflt[] = { "225 Hz", "100 Hz", "500 Hz" }, *const v_
 static const char *const v_dhold[] = { "3 s", "5 s", "10 s", "Short", "1 s" };	// EA7JRS: dual watch, B kept after it goes quiet (point 31)
 static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
-static const char *const v_gpssys[] = { "As is", "GPS+BDS+GLO" }, *const v_gpsdyn[] = { "As is", "Walk", "Car", "Sea" };	// EA7JRS: the GPS module set up (CASIC, experimental)
+static const char *const v_gpssys[] = { "As is", "GPS + BeiDou", "GPS only" }, *const v_gpsdyn[] = { "As is", "Walk", "Car", "Sea" };	// EA7JRS: the GPS module set up (CASIC, experimental)
 static const char *const v_aprspop[] = { "New stations", "All", "Off" };
 static const char *const v_aprsmodem[] = { "AFSK 1200", "FSK 4800", "Off" };	// (Off: the APRS modem off; kept as 2 so 0 and 1 mean what they did)	// EA7JRS: FSK 4800 for the APRS LoRa+ trackers' FSK profile (UHF)	// EA7JRS: the notice of a station heard (APRS app closed)
 static const char *const v_beeplvl[] = { "Mid", "Low", "High" };	// EA7JRS: the beeps' level (OE1PNN bug 33; High: as before)
@@ -432,7 +432,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_DTX] = { "Dual TX", IC_RADIO, C_TEAL, 2, v_dtx, 0 },
 	[SET_MSGPOP] = { "Msg window", IC_MAIL, C_GREEN, 5, v_msgpop, 0 },
 	[SET_BEEPLVL] = { "Beep level", IC_FM, C_PINK, 3, v_beeplvl, 0 },
-	[SET_GPSSYS] = { "GPS systems", IC_GPS, C_BLUE, 2, v_gpssys, 0 },
+	[SET_GPSSYS] = { "GPS systems", IC_GPS, C_BLUE, 3, v_gpssys, 0 },	// (2.0.10: the module is GPS + BeiDou: no GLONASS to ask for)
 	[SET_GPSDYN] = { "GPS motion", IC_GPS, C_BLUE, 4, v_gpsdyn, 0 },
 	[SET_APRSPOP] = { "APRS heard", IC_APRS, C_GREEN, 3, v_aprspop, 0 },
 	[SET_APRSMODEM] = { "Modem", IC_APRS, C_GREEN, 3, v_aprsmodem, 0 },	// (EA7JRS: shown in APRS setup, not in a Settings group)
@@ -2038,8 +2038,8 @@ static void gps_draw_part(int full)
 	int x = 104, y = 52;
 	gfx_item_t it[5]; char bf[5][32]; int ni = 0;
 #define GP_ADD(y_, s_, c_) do { strncpy(bf[ni], s_, 31); bf[ni][31] = 0; it[ni] = (gfx_item_t){ &f_small, (int16_t)x, (int16_t)(y_), c_, bf[ni] }; ni++; } while (0)
-	const char *st = !ui_gps_on() ? "GPS off" : !gps.fix ? (gps.sentences ? "Searching" : "No data") : gps.mode == 2 ? "2D fix" : gps.mode == 3 ? (gps.quality == 2 ? "3D fix +SBAS" : "3D fix") : "Fix";
-	GP_ADD(y, st, gps.fix ? (gps.mode == 2 || !gps_good() ? C_ORANGE : C_GREEN) : C_ORANGE);
+	const char *st = !ui_gps_on() ? "GPS off" : !gps.fix ? (gps.ant == 3 ? "Antenna short" : gps.ant == 2 ? "Antenna open" : gps.sentences ? "Searching" : "No data") : gps.mode == 2 ? "2D fix" : gps.mode == 3 ? (gps.quality == 2 ? "3D fix +SBAS" : "3D fix") : "Fix";
+	GP_ADD(y, st, gps.fix ? (gps.mode == 2 || !gps_good() ? C_ORANGE : C_GREEN) : gps.ant >= 2 && ui_gps_on() ? C_RED : C_ORANGE);
 	p = put_u(t, gps.used, 1, ' '); p = put_s(p, " of "); p = put_u(p, gps.in_view, 1, ' '); put_s(p, " sats");
 	GP_ADD(y + 19, t, C_TEXT);
 	if (gps.hdop10 && gps.hdop10 < 990) {
@@ -2173,6 +2173,7 @@ static void gps_key(int k)
 		wp_set(slot_i, la, lo);
 		char m[24] = "Saved Point 1"; m[12] = (char)('1' + slot_i); toast(m);
 	}
+	else if (k == K_0 && ui_gps_on()) { gps_restart(); gps_draw_part(0); toast("GPS restarted (cold start):\na fix takes a minute"); }	// EA7JRS 2.0.10
 	else if (k == K_STAR) {			// 1.5: the GPS on or off from here too (Settings > Scan & more > GPS)
 		settings[SET_GPS].v ^= 1; *slot(SET_GPS) = settings[SET_GPS].v; settings_dirty(); settings_apply(SET_GPS);
 		status_bar(); gps_draw_part(0); toast(ui_gps_on() ? "GPS on: a fix takes a minute" : "GPS off");

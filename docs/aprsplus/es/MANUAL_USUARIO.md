@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.9 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.10 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.9 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.10 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,7 +33,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.9-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.10-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
@@ -196,7 +196,7 @@ App GPS: posición, latitud, longitud, locator, altitud, velocidad, rumbo y sat�
 
 **Cuánto fiarse.** Por debajo de 10 km/h el rumbo que da el propio módulo GPS baila 20 grados y más, así que andando el rumbo se toma de los últimos 15 m o más recorridos, y se suaviza; desde 10 km/h es el rumbo del GPS. La fila Heading de la brújula dice cuál: *GPS course, +-5* (verde), *slow, +-15*, o *last movement* (parado); la pantalla GPS marca el lento con `~`. La esquina muestra **ERR**: el error probable de la posición en metros (pies), HDOP x 5 m. Parado, las posiciones se promedian (hasta 10 minutos): la pantalla GPS muestra esa posición, ERR baja (a un tercio tras unas 90; «avg» en verde), y un waypoint guardado «aquí» y tu baliza APRS la usan. Al moverte 50 m el promedio vuelve a empezar. Una posición que salta más de lo que permite tu velocidad (un rebote en edificios, un fallo) se descarta; tres seguidas se aceptan, porque te has movido de verdad.
 
-**El módulo GPS (experimental).** Ajustes > Scan & more > *GPS systems*: As is (como viene), o GPS+BeiDou+GLONASS. *GPS motion*: As is, Walk (a pie), Car (coche), Sea (mar) (el modelo de movimiento del módulo, cuánto suaviza). Se envía al módulo (un ATGM336H, órdenes CASIC `$PCAS04` / `$PCAS11`) cuando empieza a hablar tras encenderlo. «As is» no envía nada. La línea del GPS de la DM-32 solo se leía: si la patilla de recepción del módulo no está conectada, esto no hace nada y no cambia nada más. Dinos si notas diferencia.
+**El módulo GPS (experimental).** Ajustes > Scan & more > *GPS systems*: As is (como viene), GPS + BeiDou, o GPS only (el módulo, un ATGM336H-5N31, no tiene GLONASS). En la app GPS, la tecla 0 reinicia el módulo (arranque en frío), y sale «Antenna open» o «Antenna short» cuando el módulo lo dice. *GPS motion*: As is, Walk (a pie), Car (coche), Sea (mar) (el modelo de movimiento del módulo, cuánto suaviza). Se envía al módulo (un ATGM336H, órdenes CASIC `$PCAS04` / `$PCAS11`) cuando empieza a hablar tras encenderlo. «As is» no envía nada. La línea del GPS de la DM-32 solo se leía: si la patilla de recepción del módulo no está conectada, esto no hace nada y no cambia nada más. Dinos si notas diferencia.
 
 ### 7.1 A un plotter, un navegador GPS o un programa de mapas (NMEA out)
 

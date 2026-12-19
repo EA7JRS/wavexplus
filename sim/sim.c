@@ -363,6 +363,7 @@ int main(int argc, char **argv)
 			// EA7JRS: tests of the CW key: "pads:N" the paddles held (bit 0 P1, 1 P2, 2 SK1, 3 SK2); "cwrun:ms" lets that long
 			// pass in 10 ms ticks and prints the carrier's key (or, with no transmitter up, the sidetone's) as runs of
 			// ticks, down then up in turn ("8,8,24," a dit, a gap, a dash); "side" the sidetone: "-" off, else hz and level
+			if (!strncmp(t, "gpsant:", 7)) { gps.ant = (uint8_t)atoi(t + 7); gps.sentences = 1; gps.fix = 0; continue; }	// EA7JRS: tests: the antenna as the module says it (2 open, 3 short), no fix
 			if (!strncmp(t, "pads:", 5)) { extern int sim_pads; sim_pads = atoi(t + 5); continue; }
 			if (!strcmp(t, "side")) { extern int sim_side, sim_side_hz, sim_side_lvl; if (sim_side) printf("%d/%d|", sim_side_hz, sim_side_lvl); else printf("-|"); continue; }
 			if (!strncmp(t, "cwrun:", 6)) {

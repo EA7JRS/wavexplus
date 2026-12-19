@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.9)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.10)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.9-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.9-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.10-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.10-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.9-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.10-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.9-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.10-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.10
+
+- **GPS, según el módulo de la radio (ATGM336H-5N31):**
+  - ***GPS systems*:** las opciones son ahora «As is», «GPS + BeiDou» y «GPS only». Antes ofrecía «GPS+BDS+GLO», pero este módulo no recibe GLONASS. Quien tuviera esa opción puesta queda en «GPS + BeiDou».
+  - **Estado de la antena:** el módulo comprueba su antena y lo dice; sin posición, la app GPS muestra «Antenna open» o «Antenna short» en rojo en vez de «Searching».
+  - **Reinicio:** en la app GPS, la tecla 0 pide al módulo un arranque en frío (olvida lo aprendido y busca de nuevo; tarda alrededor de un minuto). Para cuando no fija posición. Experimental.
+- Lo demás, como en la 2.0.9. Comprobada en el PC (pruebas y simulador), no en una radio: las órdenes al módulo no se han visto funcionar en el aparato.
 
 ## Novedades de la 2.0.9
 
@@ -185,7 +193,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.9"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.10"
 ```
 
 ---

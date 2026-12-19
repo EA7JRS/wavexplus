@@ -1,7 +1,7 @@
 # Compatibilidad e Interoperabilidad: WAVE-X+ (Baofeng DM-32UV) ↔ APRS-LoRa-Plus (ESP32)
 
 ## 1. Arquitectura RF
-- **Baofeng DM-32UV (WAVE-X+ 2.0.9):** transceptor FM/FDMA con chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000` (hasta 4800 símbolos/s). Sin módem LoRa ni demodulador FSK a 9600 baudios.
+- **Baofeng DM-32UV (WAVE-X+ 2.0.10):** transceptor FM/FDMA con chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000` (hasta 4800 símbolos/s). Sin módem LoRa ni demodulador FSK a 9600 baudios.
 - **APRS-LoRa-Plus (ESP32):** soporta placas con **Semtech SX1262 / SX1268 / SX127x** (LoRa + FSK hasta 9600 bd + modos de baliza) y placas FM **NiceRF SA868** como la **LilyGO T-TWR Plus** (AFSK 1200, FSK 9600, M17, FM voz, AIS RX y DAPNET RX).
 
 ## 2. Matriz de compatibilidad por modo
