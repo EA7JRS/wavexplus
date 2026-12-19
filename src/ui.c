@@ -2546,16 +2546,17 @@ static void fm_draw_rds(int full)
 	}
 	if (full || strcmp(a, fm_last_a) || strcmp(b, fm_last_b)) {
 		strcpy(fm_last_a, a); strcpy(fm_last_b, b);
-		gfx_fill(CARD_X + 8, 140, CARD_W - 16, 100, C_CARD);
+		// EA7JRS 2.0.11 (Manuel): the station's name on the first line, big; the frequency on the line below
+		gfx_fill(CARD_X + 8, 60, CARD_W - 16, 50, C_CARD); gfx_fill(CARD_X + 8, 140, CARD_W - 16, 28, C_CARD);
 		if (a[0]) {
-			int ay = (a[0] == 'W' && a[1] == 'a') ? 148 : 144;
-			const font_t *af = (a[0] == 'W' && a[1] == 'a') ? &f_tiny : &f_med;
-			if (gfx_text_w(af, a) <= SAFE_W - 24) gfx_text_c(af, SAFE_W / 2, ay, a, (a[0] == 'W' && a[1] == 'a') ? C_SEP : C_TEXT, C_CARD);
-			else text_fit(af, 12, ay, a, C_TEXT, C_CARD, SAFE_W - 10);
+			int wt = a[0] == 'W' && a[1] == 'a';
+			const font_t *af = wt ? &f_tiny : gfx_text_w(&f_big, a) <= SAFE_W - 24 ? &f_big : &f_med;
+			if (gfx_text_w(af, a) <= SAFE_W - 24) gfx_text_c(af, SAFE_W / 2, wt ? 80 : af == &f_big ? 70 : 74, a, wt ? C_SEP : C_TEXT, C_CARD);
+			else text_fit(af, 12, 74, a, C_TEXT, C_CARD, SAFE_W - 10);
 		}
 		if (b[0]) {
-			if (gfx_text_w(&f_tiny, b) <= SAFE_W - 28) gfx_text_c(&f_tiny, SAFE_W / 2, 182, b, C_DIM, C_CARD);
-			else text_fit(&f_tiny, 14, 182, b, C_DIM, C_CARD, 206);
+			if (gfx_text_w(&f_tiny, b) <= SAFE_W - 28) gfx_text_c(&f_tiny, SAFE_W / 2, 146, b, C_DIM, C_CARD);
+			else text_fit(&f_tiny, 14, 146, b, C_DIM, C_CARD, 206);
 		}
 	}
 }
@@ -2581,8 +2582,12 @@ static void fm_draw_part(int full)
 		if (!n) gfx_text_c(&f_small, SAFE_W / 2, 138, "No presets: # saves one", C_DIM, C_CARD);
 		for (int i = 0; i < n; i++) {
 			int f = fmp_get(xplus() + XP_FMP, i);
-			p = put_u(t, (uint32_t)(i + 1), 1, ' '); p = put_s(p, "  "); p = put_u(p, (uint32_t)f / 10, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)f % 10, 1, '0'); *p = 0;
-			gfx_text(&f_small, CARD_X + 14 + i / 5 * 110, 66 + i % 5 * 30, t, i == fm_sel ? C_ORANGE : (uint32_t)f * 100 == fm_khz ? C_GREEN : C_TEXT, C_CARD);
+			p = put_u(t, (uint32_t)(i + 1) % 10, 1, ' '); p = put_s(p, "  "); p = put_u(p, (uint32_t)f / 10, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)f % 10, 1, '0'); *p = 0;
+			color_t c = i == fm_sel ? C_ORANGE : (uint32_t)f * 100 == fm_khz ? C_GREEN : C_TEXT;
+			gfx_fill(CARD_X + 8, 60 + i * 18, CARD_W - 16, 18, C_CARD);
+			gfx_text(&f_small, CARD_X + 14, 60 + i * 18, t, c, C_CARD);
+			memcpy(t, xplus() + XP_FMPN + i * 8, 8); t[8] = 0;	// (EA7JRS 2.0.11: its name, as heard when it was saved)
+			gfx_text(&f_small, CARD_X + 92, 60 + i * 18, t, c, C_CARD);
 		}
 		return;
 	}
@@ -2602,9 +2607,9 @@ static void fm_draw_part(int full)
 	if (full || strcmp(t, fm_last_frq)) {
 		strncpy(fm_last_frq, t, sizeof fm_last_frq - 1); fm_last_frq[sizeof fm_last_frq - 1] = 0;
 		int w = gfx_text_w(&f_freq, t), x0 = (SAFE_W - w - 40) / 2;
-		gfx_fill(CARD_X + 6, 60, CARD_W - 12, 52, C_CARD);
-		gfx_text(&f_freq, x0, 64, t, fm_n ? C_ORANGE : fm_on ? C_TEXT : C_DIM, C_CARD);
-		gfx_text(&f_small, x0 + w + 6, 84, "MHz", C_DIM, C_CARD);
+		gfx_fill(CARD_X + 6, 174, CARD_W - 12, 56, C_CARD);
+		gfx_text(&f_freq, x0, 180, t, fm_n ? C_ORANGE : fm_on ? C_TEXT : C_DIM, C_CARD);
+		gfx_text(&f_small, x0 + w + 6, 200, "MHz", C_DIM, C_CARD);
 	}
 	if (fm_on) {
 		p = put_s(t, fm_stereo ? "Stereo   signal " : "Mono   signal ");
@@ -4081,7 +4086,7 @@ static void app_key(int k)
 			if (k >= K_1 && k <= K_9 + 0 && k - K_1 < n) fm_sel = k - K_1, k = K_OK;
 			if (k == K_0 && n == FMP_N) fm_sel = 9, k = K_OK;
 			if (k == K_UP || k == K_DOWN) { if (n) fm_sel = (fm_sel + (k == K_UP ? n - 1 : 1)) % n; }
-			else if (k == K_STAR && n) { fmp_del(xplus() + XP_FMP, fm_sel); if (fm_sel && fm_sel >= n - 1) fm_sel--; xplus_later(); }
+			else if (k == K_STAR && n) { fmp_del(xplus() + XP_FMP, fm_sel); memmove(xplus() + XP_FMPN + fm_sel * 8, xplus() + XP_FMPN + fm_sel * 8 + 8, (size_t)(FMP_N - 1 - fm_sel) * 8); memset(xplus() + XP_FMPN + (FMP_N - 1) * 8, 0, 8); fm_draw_part(1); if (fm_sel && fm_sel >= n - 1) fm_sel--; xplus_later(); }
 			else if (k == K_OK && n) {
 				fm_khz = (uint32_t)fmp_get(xplus() + XP_FMP, fm_sel) * 100; fm_list = 0;
 				if (!fm_on) fm_toggle(); else bcast_tune(fm_khz);
@@ -4092,8 +4097,18 @@ static void app_key(int k)
 		if (k == K_STAR) { fm_list = 1; fm_sel = 0; fm_draw_part(1); return; }
 		if (k == K_HASH) {
 			int r = fmp_add(xplus() + XP_FMP, fm_khz);
-			if (r > 0) xplus_later();	// (EA7JRS: in the fork's own record; saved.x[166..177] are Settings rows)
-			toast(r > 0 ? "Saved as a preset" : r < 0 ? "Already a preset" : "Presets full (10)");
+			// EA7JRS 2.0.11 (Manuel): with the station's name as heard (8 bytes; none heard yet: the frequency alone).
+			// On a preset already there, # takes the name heard now
+			int named = 0;
+			if (r && fm_last_a[0] && !(fm_last_a[0] == 'W' && fm_last_a[1] == 'a')) {
+				uint8_t *nm = xplus() + XP_FMPN + ((r > 0 ? r : -r) - 1) * 8; int n = 0;
+				memset(nm, 0, 8);
+				while (n < 8 && fm_last_a[n]) { nm[n] = (uint8_t)fm_last_a[n]; n++; }
+				if (((uint8_t)fm_last_a[n] & 0xC0) == 0x80) { while (n && (nm[n - 1] & 0xC0) == 0x80) nm[--n] = 0; if (n) nm[--n] = 0; }	// (no half of an accented letter at the end)
+				named = 1;
+			} else if (r > 0) memset(xplus() + XP_FMPN + (r - 1) * 8, 0, 8);
+			if (r > 0 || named) xplus_later();	// (EA7JRS: in the fork's own record; saved.x[166..177] are Settings rows)
+			toast(r > 0 ? (named ? "Saved with its name" : "Saved as a preset") : r < 0 ? (named ? "Preset: name updated" : "Already a preset") : "Presets full (10)");
 			return;
 		}
 		if (k == K_OK) { fm_toggle(); return; }
