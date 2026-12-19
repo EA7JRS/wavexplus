@@ -204,7 +204,7 @@ static const char *const v_pin[] = { "Off", "On" };
 static const char *const v_dlevel[] = { "Off", "Auto" };
 static const char *const v_scanres[] = { "Carrier", "5 s", "Stop" };
 static const char *const v_btrim[] = { "0", "+0.1 V", "+0.2 V", "+0.3 V", "-0.3 V", "-0.2 V", "-0.1 V" };
-static const char *const v_sk2[] = { "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "S-meter", "Roam now" };
+static const char *const v_sk2[] = { "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "Signal graph", "Roam now" };	// (EA7JRS 2.0.11: 5 was the S-meter tool)
 static const char *const v_trim[] = { "0", "+1 ppm", "+2 ppm", "+3 ppm", "+4 ppm", "+5 ppm", "-5 ppm", "-4 ppm", "-3 ppm", "-2 ppm", "-1 ppm" };
 static const char *const v_bright[] = { "100%", "75%", "50%", "25%" };
 static const char *const v_dimmode[] = { "Dim", "Dim + signal", "Dark" };
@@ -214,7 +214,7 @@ static const char *const v_scanall[] = { "This zone", "My zones", "All zones" };
 static const char *const v_sleep[] = { "Off", "15 min", "30 min", "1 hour", "2 hours" };
 static const char *const v_track[] = { "Off", "Every 10 s", "Every 30 s", "Every 1 min", "Every 5 min" };
 static const char *const v_satalarm[] = { "Off", "5 min before", "10 min before" };
-static const char *const v_keyact[] = { "Default", "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "S-meter", "VFO / channel", "Next zone",
+static const char *const v_keyact[] = { "Default", "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
 	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up" };
 static const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
 static const char *const v_apo[] = { "Off", "30 min", "1 h", "2 h", "4 h" };
@@ -1077,14 +1077,18 @@ static int mic_seg_now(void)
 	int n = 0; while (v) { n++; v >>= 1; }
 	return n > 15 ? 15 : n;
 }
+static int8_t pk_lv; static uint16_t pk_ms;
 static void home_meter(void)
 {
 	int mw = rv.tx ? radio_tx_mw() : 0;	// (EA7JRS: the power going out, the channel's own level included)
 	int lv = rv.tx ? (mic_seg >= 0 ? mic_seg : mw >= 7000 ? 15 : mw >= 4000 ? 10 : mw >= 1500 ? 7 : 5) : rv.level;	// transmitting: the power level in red (FM: the mic)
 	if (home_full) gfx_fill(10, METER_Y - 2, 204, 21, C_CARD);	// the segments are drawn over what they were
+	// EA7JRS 2.0.11: the peak held: the highest segment of the last 2 s stays lit after the signal drops (it was the
+	// S-meter tool's; home_peak_tick lets it go)
+	if (rv.tx) pk_lv = 0; else if (lv >= pk_lv) { pk_lv = (int8_t)lv; pk_ms = 0; }
 	for (int i = 0; i < 15; i++) {
 		color_t c = rv.tx ? (mic_seg >= 0 ? s_col[i] : C_RED) : rv.blocked ? C_DIM : s_col[i];	// 1.3: grey: a signal the tone or code keeps muted
-		if (i >= lv) c = gfx_blend(c, C_CARD, 2);
+		if (i >= lv && i != pk_lv - 1) c = gfx_blend(c, C_CARD, 2);
 		int h = i < 9 ? 9 : 12;
 		gfx_round(s_seg_x(i), METER_Y + 10 - h, 10, h, 2, c, C_CARD);
 	}
@@ -1404,7 +1408,7 @@ static uint8_t vis[NAPPS]; static int nvis = -1;
 // EA7JRS: GAMES (bit 17) was taken out of the list: the apps after it keep their bits, one up from their place
 // EA7JRS: SCAN and CLOCK are off the grid for good (Scan stays on the keys: Settings > Keys); their places in the list
 // are kept, for the mask's bits
-static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
+static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER || (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
 static uint8_t app_az;		// EA7JRS: Settings > Display & sound > App order: A-Z as it comes (1), or Classic, the list's (0)
 static void vis_init(void) { nvis = 0; for (int i = 0; i < NAPPS; i++) if (!hidden(i)) vis[nvis++] = (uint8_t)i; if (!nvis) { for (int i = 0; i < NAPPS; i++) vis[i] = (uint8_t)i; nvis = NAPPS; }
 	if (app_az) for (int i = 1; i < nvis; i++) { uint8_t v = vis[i]; int j = i; while (j && strcmp(apps[vis[j - 1]].name, apps[v].name) > 0) { vis[j] = vis[j - 1]; j--; } vis[j] = v; } }
@@ -1478,7 +1482,7 @@ void ui_demo_open(int i)
 	if (i == 999) { screen = S_ABOUT; about_draw(); return; }	// tests: the About screen (EA7JRS)
 	if (i >= 200 && i < 200 + A_NONE) { open_app(i - 200); return; }	// any app by its number (tests)
 	if (i >= 100) {			// a tool: 100 graph, 101 tone scan, 102 Morse, 103 S-meter, 104 waypoints, 105 DTMF, 106 WIRES-X, 107 network, 108 reference, 109 radio check, 110 DMR check
-		static const uint8_t t[] = { A_RSSI, A_TONE, A_MORSE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET, A_REF, A_RADIOCHK, A_DMRCHK };
+		static const uint8_t t[] = { A_RSSI, A_TONE, A_MORSE, A_RSSI, A_WAYPT, A_DTMF, A_WIRESX, A_NET, A_REF, A_RADIOCHK, A_DMRCHK };
 		if (i - 100 < (int)sizeof t) open_app(t[i - 100]);
 		return;
 	}
@@ -3067,7 +3071,6 @@ static void pager_restore(void)
 	if (rf.hz != pager_freq(pager_i)) return;	// tuned elsewhere meanwhile: leave it there
 	if (pg_pv) radio_vfo(pg_ph); else radio_select(pg_pz, pg_pi);
 }
-static int page_view = -1, page_scroll, page_max_scroll;
 static void pfx_load(void)	// the capcode filter: 1.5: x[46..48] the digits as a number (24 bits), x[49] how many (0: none)
 {
 	uint32_t v = xbits(46, 0, 24); uint8_t n = saved.x[49];
@@ -3083,72 +3086,18 @@ static void pfx_key(int k)	// 0-9 add a digit (an eighth starts over), * takes o
 	pager_pfx = v; pager_pfxn = (uint8_t)n;
 	xbits_set(46, 0, 24, v); saved.x[49] = (uint8_t)n; settings_dirty();
 }
-static void pager_row(int i, char *a, char *b)
-{
-	const page_t *pg = &pages[i];
-	char *p = put_u(a, pg->ric, 1, ' '); (void)p;
-	if (pg->baud == 16) { strncpy(a, pg->text, 14); a[14] = 0; }		// FLEX (P2000): what it says, not the capcode
-	int h = pg->hour; if (!settings[SET_HOURS].v) h = h % 12 ? h % 12 : 12;
-	p = put_u(b, (uint32_t)h, 1, ' '); *p++ = ':'; put_u(p, pg->minute, 2, '0');
-}
+// EA7JRS 2.0.11 (Copyright (C) 2026 Manuel - EA7JRS): the Pager app is gone: the pages are read in MESSAGES > Inbox,
+// whole. What is left is this one screen, MESSAGES > Pager RX: the frequency listened on and the capcode filter
 static void pager_draw(void)
 {
 	char t[80], *p;
-	if (page_view >= 0 && page_view < npages) {
-		const page_t *pg = &pages[page_view];
-		app_title("Page");
-		gfx_round(CARD_X, 52, CARD_W, 224, 14, C_CARD, C_BG);
-		p = put_s(t, "RIC "); p = put_u(p, pg->ric, 1, ' '); p = put_s(p, pg->numeric ? "  num  " : "  txt  "); p = put_u(p, (uint32_t)pg->baud * 100 + (pg->baud == 5 ? 12 : 0), 1, ' '); put_s(p, "bd");
-		gfx_text(&f_tiny, 14, 58, t, C_DIM, C_CARD);
-		gfx_fill(12, 74, CARD_W - 12, 1, C_SEP);
-		int n = (int)strlen(pg->text), pitch = n <= 32 ? 28 : 20;
-		const font_t *f = n <= 32 ? &f_med : &f_small;
-		int vis = (272 - 80) / pitch;		// 9 lines with f_small, 6 with f_med
-		int maxw = CARD_W - 24;
-		// Wrap the full decoded text into lines so Up/Down/knob can scroll through all of it
-		static uint16_t l_at[24]; static uint8_t l_len[24];	// EA7JRS: where each line starts and its length (was a copy of every line: 1152 bytes of RAM)
-		int nl = 0;
-		const char *s = pg->text;
-		while (*s && nl < 24) {
-			int k = 0, sp = 0;
-			for (; s[k] && k < 46; k++) {
-				t[k] = s[k]; t[k + 1] = 0;
-				if (gfx_text_w(f, t) > maxw) break;
-				if (s[k] == ' ') sp = k;
-			}
-			if (s[k] && s[k] != ' ' && sp) k = sp;
-			if (!k) k = 1;
-			l_at[nl] = (uint16_t)(s - pg->text); l_len[nl] = (uint8_t)k; nl++;
-			s += k; while (*s == ' ') s++;
-		}
-		page_max_scroll = nl > vis ? nl - vis : 0;
-		if (page_scroll > page_max_scroll) page_scroll = page_max_scroll;
-		if (page_scroll < 0) page_scroll = 0;
-		for (int i = 0; i < vis && page_scroll + i < nl; i++) {
-			int li = page_scroll + i;
-			memcpy(t, pg->text + l_at[li], l_len[li]); t[l_len[li]] = 0;
-			gfx_text(f, 14, 80 + i * pitch, t, C_TEXT, C_CARD);
-		}
-		if (page_max_scroll > 0) {		// scrollbar on the right edge of the card
-			int track_y = 80, track_h = 188;
-			int bar_h = track_h * vis / nl; if (bar_h < 16) bar_h = 16;
-			int bar_y = track_y + (track_h - bar_h) * page_scroll / page_max_scroll;
-			gfx_fill(CARD_X + CARD_W - 6, track_y, 3, track_h, C_GROUP);
-			gfx_fill(CARD_X + CARD_W - 6, bar_y, 3, bar_h, C_CYAN);
-		}
-		gfx_fill(0, 280, SAFE_W, 24, C_BG);
-		if (page_max_scroll > 0) {
-			p = put_s(t, "Up/Dn scroll  "); p = put_u(p, (uint32_t)(page_scroll + 1), 1, ' '); *p++ = '-';
-			p = put_u(p, (uint32_t)(page_scroll + vis < nl ? page_scroll + vis : nl), 1, ' '); *p++ = '/';
-			p = put_u(p, (uint32_t)nl, 1, ' '); put_s(p, "  P1/2 msg");
-			gfx_text_c(&f_tiny, SAFE_W / 2, 286, t, C_CYAN, C_BG);
-		} else {
-			gfx_text_c(&f_tiny, SAFE_W / 2, 286, npages > 1 ? "P1/P2: prev/next   Back: list" : "Back: the list", C_DIM, C_BG);
-		}
-		return;
-	}
-	list_draw("Pager  (receive only)", "");	// EA7JRS (OE1PNN point 43): what it is, and how pages get to it
-	if (!npages) empty_card(IC_PAGER, C_PURPLE, "Receives POCSAG and FLEX", "Sent from a paging network (DAPNET)");
+	app_title("Pager RX");
+	gfx_fill(0, 50, SAFE_W, 218, C_BG);
+	p = put_u(t, (uint32_t)npages, 1, ' '); put_s(p, npages == 1 ? " page  (OK: Inbox)" : " pages  (OK: Inbox)");
+	gfx_round(CARD_X, 52, CARD_W, 120, 14, C_CARD, C_BG);	// (no icon: Manuel)
+	gfx_text_c(&f_med, SAFE_W / 2, 76, "POCSAG, FLEX", C_TEXT, C_CARD);
+	gfx_text_c(&f_small, SAFE_W / 2, 108, "Listening", C_GREEN, C_CARD);
+	gfx_text_c(&f_small, SAFE_W / 2, 138, t, C_DIM, C_CARD);
 	gfx_fill(0, 268, SAFE_W, 42, C_BG);
 	p = put_freq(t, rv.hz, 4);
 	const char *ptag = (pager_hz[pager_i] == 144862500 || pager_hz[pager_i] == 144937500) ? " DAP-V  syncs "
@@ -3163,17 +3112,16 @@ static void pager_draw(void)
 		*p = 0;
 		put_s(p, "   *: del  #: all");
 		gfx_text_c(&f_tiny, SAFE_W / 2, 288, t, C_ORANGE, C_BG);
-	} else gfx_text_c(&f_tiny, SAFE_W / 2, 288, "P1/2 ch  #: freq  OK read  0-9 flt", C_DIM, C_BG);
+	} else gfx_text_c(&f_tiny, SAFE_W / 2, 288, "P1/2 ch  #: freq  OK Inbox  0-9 flt", C_DIM, C_BG);
 }
 static void pager_open(void)
 {
-	page_view = -1; page_scroll = 0; pfx_load();
+	pfx_load();
 	if (!pg_moved) { pg_moved = 1; pg_pv = radio_is_vfo(); pg_pz = radio_zone(); pg_pi = radio_index(); pg_ph = rv.hz; }
 	uint32_t phz = pager_freq(pager_i);
 	radio_set_pager_hz(pager_custom_hz() ? pager_custom_hz() : phz);
 	radio_vfo(phz);
 	radio_decoders(DEC_PAGER);
-	list_set(npages, 0, pager_row);
 }
 
 // ---- satellites: next passes, live look angles, Doppler-corrected tuning ----
@@ -3647,7 +3595,6 @@ static void app_draw(void)
 	case A_MORSE: morse_draw(1); return;
 	case A_REF: ref_draw(); return;
 	case A_CLONE: clone_draw(); return;
-	case A_SMETER: smeter_draw(1); return;
 	case A_WAYPT: waypt_draw(1); return;
 	case A_DTMF: dtmf_draw(1); return;
 	case A_WIRESX: wiresx_draw(1); return;
@@ -3739,7 +3686,7 @@ static void sk2_action(void)		// Settings > SK2 key
 	case 2: radio_monitor(!radio_monitoring()); toast(radio_monitoring() ? "Monitor on" : "Monitor off"); if (screen == S_HOME) home_pills(); return;
 	case 3: if (screen != S_HOME) { screen = S_HOME; home_draw(); } radio_scan(!radio_scanning()); home_live(); return;
 	case 4: open_app(A_CALL); return;
-	case 5: open_app(A_SMETER); return;
+	case 5: open_app(A_RSSI); return;
 	case 6: toast(radio_roam_now() ? "Looking for a repeater" : "Roaming: on a DMR repeater channel"); return;	// EA7JRS (#66)
 	default: fm_button(); return;
 	}
@@ -3807,14 +3754,13 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_CHANNELS && ch_edit) { int n = (int)strlen(ch_name); if (n) ch_name[n - 1] = 0; else ch_edit = 0; ch_tap = -1; channels_draw(); return; }
 	if (k == K_BACK && app_id == A_CONTACTS && id_edit) { id_val /= 10; contacts_draw(); return; }
 	if (k == K_BACK && app_id == A_SAT && sat_view >= 0) { if (sat_tuned) { screen = S_HOME; home_draw(); toast("Doppler active: A=RX B=TX"); return; } int was = sat_view; sat_view = -1; sats_open(0); for (int i = 0; i < NSATS; i++) if (sat_ord[i] == was) sats_open(i); sats_draw(); return; }
-	if (k == K_BACK && app_id == A_PAGER && page_view >= 0) { page_view = -1; pager_draw(); return; }
 	if (app_id == A_SSTV && sstv_key(k)) return;	// typing its frequency
 	if (k == K_BACK && app_id == A_APRS && aprs_back_key()) return;	// APRS+: inside the APRS app (aprs_ui.inc)
 	if (app_id == A_LIGHT) { gfx_clear(C_BG); backlight(1); if (light_home) { light_home = 0; screen = S_HOME; home_draw(); } else open_app(A_TOOLS); return; }	// any key: the light off (the white border too)
 	if (k == K_BACK) {
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < 4; i++) if (group_rows[3][i].app == app_id) { list_set(4, i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
-		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_SMETER || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
+		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
@@ -3872,7 +3818,6 @@ static void app_key(int k)
 		case T_REF: open_app(A_REF); return;
 		case T_LIGHT: open_app(A_LIGHT); return;
 		case T_CLONE: open_app(A_CLONE); return;
-		case T_SMETER: open_app(A_SMETER); return;
 		case T_WAYPT: open_app(A_WAYPT); return;
 		case T_DTMF: open_app(A_DTMF); return;
 		case T_NET: open_app(A_NET); return;
@@ -3908,9 +3853,6 @@ static void app_key(int k)
 	case A_MORSE: morse_key(k); return;
 	case A_REF: ref_key(k); return;
 	case A_CLONE: clone_key(k); return;
-	case A_SMETER: if (k == K_OK) { sm_peak = -999; smeter_draw(0); }
-		if (k == K_HASH) { if (sm_ref > -999 || sm_ref_n) { sm_ref = -999; sm_ref_n = 0; toast("Antenna check off"); } else { sm_ref_acc = 0; sm_ref_n = 1; toast("Hold steady: 2 s avg"); } smeter_draw(0); }
-		return;
 	case A_WAYPT: waypt_key(k); return;
 	case A_DTMF: dtmf_key(k); return;
 	case A_WIRESX: wiresx_key(k); return;
@@ -4237,16 +4179,6 @@ static void app_key(int k)
 		break;
 	case A_SAT: sats_key(k); break;
 	case A_PAGER:
-		if (page_view >= 0) {
-			if (k == K_BACK) { page_view = -1; page_scroll = 0; pager_draw(); }
-			else if (k == K_DOWN && page_scroll < page_max_scroll) { page_scroll++; pager_draw(); }
-			else if (k == K_UP && page_scroll > 0) { page_scroll--; pager_draw(); }
-			else if ((k == K_P1 || k == K_P2) && npages > 1) {
-				page_view = (page_view + (k == K_P2 ? 1 : npages - 1)) % npages;
-				page_scroll = 0; pager_draw();
-			}
-			return;
-		}
 		if (k == K_HASH && !pager_pfxn) { nument_to_aprs = 0; nument_open(8); return; }
 		if ((k >= K_0 && k <= K_9) || k == K_STAR || k == K_HASH) { pfx_key(k); pager_draw(); return; }
 		if (k == K_P1 || k == K_P2) {
@@ -4255,8 +4187,7 @@ static void app_key(int k)
 			radio_set_pager_hz(pager_custom_hz() ? pager_custom_hz() : phz);
 			radio_vfo(phz); pager_draw(); return;
 		}
-		if (k == K_OK && lst_n) { page_view = lst_i; page_scroll = 0; pager_draw(); return; }
-		if (list_key(k)) pager_draw();
+		if (k == K_OK) { open_app(A_INBOX); return; }
 		break;
 	case A_DUAL:
 		dual_key(k);
@@ -4913,6 +4844,7 @@ void ui_crash_screen(uint32_t vec, uint32_t pc)
 
 void ui_key(int k)
 {
+	if (toast_ms > 60500) { toast_ms = 1; return; }	// (EA7JRS 2.0.11: an APRS notice kept "until a key": this key closes it)
 	if (radio_cw() && screen == S_HOME && !key_lock && settings[SET_CWKEYER].v > 0) {
 		int pm = settings[SET_CWPADDLE].v;
 		if ((!(pm & 1) && (k == K_P1 || k == K_P2)) || ((pm & 1) && (k == K_SK1 || k == K_SK2))) return;
@@ -5095,7 +5027,7 @@ void ui_tick(uint32_t ms)
 		status_bar(); toast(key_lock ? "Keys locked" : "Keys unlocked");
 	}
 	if (screen == S_APP && app_id == A_TONE) tone_tick(ms); else radio_tone_find(0);	// (the finder only while its app is up)
-	{ static uint32_t sm_t, wp_t; if (screen == S_APP && app_id == A_SMETER && (sm_t += ms) >= 100) { sm_t = 0; smeter_draw(0); }
+	{ static uint32_t wp_t;
 	  if (screen == S_APP && app_id == A_WAYPT && (wp_t += ms) >= 2000 && !toast_ms) { wp_t = 0; waypt_draw(0); }
 	  if (screen == S_APP && app_id == A_WIRESX) wiresx_tick(ms);
 	  if (screen == S_APP && app_id == A_NET && !toast_ms && (net_hits() != net_seen || net_up() != net_was)) net_draw(0); }
@@ -5242,6 +5174,7 @@ void ui_tick(uint32_t ms)
 	} }
 	if (live_acc >= 100 && !toast_ms) {
 		live_acc = 0;
+		if (pk_lv > rv.level && (pk_ms += 100) >= 2000) { pk_lv = 0; if (screen == S_HOME && !entry[0] && !chn_entry[0]) home_meter(); }	// (EA7JRS: the peak let go)
 		{ int m = mic_seg_now(); if (m != mic_seg) { mic_seg = m; if (screen == S_HOME && !entry[0] && !chn_entry[0]) home_meter(); } }	// EA7JRS (#76): the mic, 10 times a second
 		if (radio_changed()) {
 			if (screen == S_HOME && !entry[0] && !chn_entry[0]) {
@@ -5267,7 +5200,7 @@ void ui_tick(uint32_t ms)
 			if (page_snd && !page_wake) { page_snd = 0; chime(); }
 			if (pager_seq != seen) { seen = pager_seq; if (v != 2) { page_wake = 1; page_snd = v == 0; } }
 		}
-		{ int pn = pocsag_new(); if (pn && !(screen == S_APP && app_id == A_PAGER)) led_unread |= 4; if (pn && screen == S_APP && app_id == A_PAGER && page_view < 0) { list_set(npages, 0, pager_row); pager_draw(); } }
+		{ int pn = pocsag_new(); if (pn && !(screen == S_APP && app_id == A_PAGER)) led_unread |= 4; if (pn && screen == S_APP && app_id == A_PAGER) pager_draw(); }
 		if (sstv_new() && screen == S_APP && app_id == A_SSTV) sstv_status();
 		if (screen == S_APP && app_id == A_SCOPE && scope_pass() != scope_seen) { scope_seen = scope_pass(); scope_sweep(); }
 		if (screen == S_APP && app_id == A_HUNT && !hunt_mode) hunt_tick();

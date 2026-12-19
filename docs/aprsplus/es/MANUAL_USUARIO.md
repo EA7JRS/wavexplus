@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.10 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.11 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.10 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.11 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,7 +33,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.10-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.11-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
@@ -156,6 +156,8 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 | `*` | tu indicativo |
 
 **En la ficha de una estación**: `2` su **último paquete**: la trama tal como llegó, lo que dice (tipo, símbolo, significado del SSID, radio) y cómo llegó (quién la envió, cada digipetidor que la repitió y el alias que usó, a quién se la oíste; se guardan las 6 últimas estaciones); OK mensaje; `0` **QSY** (lleva el VFO a la frecuencia que anuncia la estación, con desplazamiento y tonos); `#` GO TO; `*` añadir al grupo / quitar; Up/Down la estación siguiente.
+
+**Baliza y lista (2.0.11).** En la lista APRS, `#` pasa por los modos de baliza: Off, 30 s, 1, 2, 3, 5, 10, 15, 20, 30 y 60 min, After TX y Smart. En la ficha de una estación, `2` muestra su último paquete y `9` la quita de la lista. La ficha de una estación meteorológica da también la racha («G») y la lluvia de la última hora.
 
 **Mensajes**: las cifras escriben (como en un móvil), `#` borra, `*` a quién, Up/Down las estaciones que admiten mensajes, P1/P2 textos rápidos, OK envía. Los mensajes para ti se confirman; los tuyos se repiten a los 30 s, 1, 2 y 5 min hasta que llega la confirmación (y se espera 15 min más por una tardía). A un grupo (ALL, QST, CQ, BLNn...) sale una vez, sin número ni confirmación; los mensajes de grupo y boletines oídos (BLN, NWS, SKY, ALL, QST, CQ) se muestran y nunca se confirman. Una estación -12 (baliza de un solo sentido) no se ofrece para mensajes.
 
@@ -406,7 +408,6 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | **Tone scan** | encuentra el CTCSS / DCS de una señal en 1-2 s; OK lo guarda para recepción y emisión; `#` DCS invertido. Abajo: **Pager (2 tones)**, el buscapersonas de dos tonos CTCSS de Yaesu (EPCS): tu código y el que llamas (dos de los 50 tonos, 05 47 de serie); `#` llama, `*` contesta con el tuyo; con la página abierta, tu código oído suena (alternados cada cuarto de segundo o más lento; Yaesu no publica a qué ritmo los alterna: sin probar con uno) |
 | Reverse, Talkaround | en un canal de repetidor |
 | **Morse** | escribir y enviar; **Down**: baliza CW, zorro y ARTS (abajo). Con el VFO en modo CW sale en A1A (la portadora manipulada) |
-| S-meter | aguja, pico, comprobación de antena |
 | Waypoints | tres lugares, GO TO |
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
 | Network | la radio en la red del ordenador |

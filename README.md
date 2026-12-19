@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.10)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.11)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,32 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.10-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.10-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.11-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.11-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.10-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.11-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.10-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.11
+
+- **APRS, lo que faltaba del manual del FT5D:**
+  - **Intervalos de baliza:** además de 5, 10 y 30 min, ahora 30 s, 1, 2, 3, 15, 20 y 60 min (los diez del FT5D). La tecla # de la lista y la fila *Beacon* pasan por ellos en orden de tiempo; después, *After TX* y *Smart*.
+  - **Borrar una estación de la lista:** en la ficha de la estación, tecla 9.
+  - **Ficha meteorológica:** la racha de viento (junto al viento, «G») y la lluvia de la última hora.
+  - La ficha indica las teclas como «2:pkt 9:del».
+  - **Duración del aviso:** *APRS setup > Notice lasts*: Default, 2, 5, 10, 30 o 60 s, o «Until a key» (se queda hasta pulsar una tecla), para el aviso de estación oída y el de mensaje.
+- **Medidor de la pantalla principal con retención de pico:** el segmento más alto de los últimos 2 s se queda encendido cuando la señal baja.
+- **Fuera la herramienta S-meter** (*Tools*): su pico está ahora en la pantalla principal. Se pierde la comparación de antenas. Donde la tecla SK2 o una tecla programable abría el S-meter, ahora abre *Signal graph*. Libera 1,6 KB.
+- **Fuera la aplicación Pager** de la pantalla de aplicaciones: las páginas POCSAG y FLEX se leen en *Messages > Inbox*, enteras (hasta 240 caracteres, en letra pequeña cuando son largas). Queda *Messages > Pager RX*: la frecuencia de escucha (P1/P2, # la propia), el filtro por capcode (0-9) y OK para ir a Inbox. Como antes, las páginas solo se reciben con esa pantalla abierta o con Dual Watch en una frecuencia de pager. Tras apagar la radio, Inbox conserva los primeros 53 caracteres de cada página. Libera 1,0 KB.
+- Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.10
 
@@ -193,7 +206,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.10"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.11"
 ```
 
 ---

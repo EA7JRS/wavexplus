@@ -448,6 +448,13 @@ int aprs_heard_last(char *call, int *is_new)	// EA7JRS: a station heard since th
 	return 1;
 }
 void aprs_ui_moved(int from) __attribute__((weak));	// (EA7JRS: aprs_ui.inc keeps the row picked on its station)
+// EA7JRS 2.0.11 (Copyright (C) 2026 Manuel - EA7JRS): a station off the list (the card's key 9), as the FT5D's DEL
+void aprs_station_del(int i)
+{
+	if (i < 0 || i >= nstations) return;
+	memmove(&stations[i], &stations[i + 1], (size_t)(nstations - 1 - i) * sizeof stations[0]);
+	nstations--; changed = 1;
+}
 static station_t *st_get(const char *key)
 {
 	st_was_new = 0;
@@ -487,7 +494,8 @@ static void st_update(const aprs_pkt_t *p, int kind)
 		s->course = p->course; s->speed = p->speed;
 		s->alt = p->alt != APRS_NOALT && p->alt > -32768 && p->alt < 32767 ? (int16_t)p->alt : -32768;
 	}
-	if (p->type == AP_WX) { s->flags |= ST_WX; s->wx_temp = p->wx_temp; s->wx_hum = (int8_t)p->wx_hum; s->wx_dir = p->wx_dir; s->wx_wind = (uint8_t)(p->wx_wind < 0 ? 255 : p->wx_wind > 254 ? 254 : p->wx_wind); s->wx_press = p->wx_press > 0 ? p->wx_press : s->wx_press; }
+	if (p->type == AP_WX) { s->flags |= ST_WX; s->wx_temp = p->wx_temp; s->wx_hum = (int8_t)p->wx_hum; s->wx_dir = p->wx_dir; s->wx_wind = (uint8_t)(p->wx_wind < 0 ? 255 : p->wx_wind > 254 ? 254 : p->wx_wind); s->wx_press = p->wx_press > 0 ? p->wx_press : s->wx_press;
+		s->wx_gust = (uint8_t)(p->wx_gust < 0 ? 0 : p->wx_gust > 254 ? 254 : p->wx_gust); s->wx_rain = (uint8_t)(p->wx_rain < 0 ? 0 : p->wx_rain > 254 ? 254 : p->wx_rain); }
 	const char *t = p->type == AP_MICE && !p->text[0] ? aprs_mice_names[p->mice < 9 ? p->mice : 0] : p->text;
 	if (p->type == AP_MICE && p->mice == MICE_EMERG) t = "EMERGENCY";
 	if (t[0] && p->type != AP_MSG && p->type != AP_ACK && p->type != AP_REJ && p->type != AP_QUERY && p->type != AP_TELEM && p->type != AP_BULLETIN) {
@@ -998,7 +1006,7 @@ static uint32_t beacon_every(int mode)	// the time between beacons now, ms (mode
 {
 	uint32_t due;
 	if (mode == 6) due = 60000;				// your emergency: every minute
-	else if (mode <= 3) { static const uint16_t fixed_s[] = { 0, 300, 600, 1800 }; due = fixed_s[mode] * 1000u; }
+	else if (mode <= 3 || mode >= 7) { static const uint16_t fixed_s[14] = { 0, 300, 600, 1800, 0, 0, 0, 30, 60, 120, 180, 900, 1200, 3600 }; due = fixed_s[mode < 14 ? mode : 1] * 1000u; }	// (EA7JRS 2.0.11: 7-13, the FT5D's other intervals)
 	else {
 		const sb_t b = sb_now(aprs_cfg.sb < N_SB ? aprs_cfg.sb : 0);
 		int v = typed_pos() >= 0 ? 0 : gps.speed_kmh10 / 10;	// (EA7JRS: a typed position: not moving)

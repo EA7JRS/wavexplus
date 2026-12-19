@@ -44,7 +44,7 @@ def clean_str(s):
     return re.sub(r"\s+", " ", s).strip()
 
 def fetch_url(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": "WAVE-X+-DM32-Updater/2.0.10"})
+    req = urllib.request.Request(url, headers={"User-Agent": "WAVE-X+-DM32-Updater/2.0.11"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", errors="replace")
 
