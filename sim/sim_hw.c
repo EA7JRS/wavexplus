@@ -8,7 +8,6 @@
 #include "../src/flash.h"
 #include "../src/settings.h"
 #include "../src/ui.h"
-#include "../src/rtc.h"
 
 rf_status_t rf = { .section = 'A', .noise = 55, .dbm = -128 };
 static uint32_t at;
@@ -394,4 +393,5 @@ uint32_t port_frames_ok(void) { return 12; }
 uint32_t port_errors(void) { return 0; }
 void voice_beep_level(int v) { (void)v; }	// (EA7JRS: voice.c's, not in the sim)
 
-void rtc_probe(rtc_probe_t *p) { p->ok = 0; p->s = p->m = p->h = 0xFF; p->days = 0; p->status = 0; p->abort = 0; }
+int board_rtc_read(uint8_t values[7]) { (void)values; return 0; }
+int board_rtc_write(uint16_t day, uint8_t hour, uint8_t minute, uint8_t second) { (void)day; (void)hour; (void)minute; (void)second; return 0; }

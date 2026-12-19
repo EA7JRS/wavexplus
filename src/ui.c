@@ -23,7 +23,6 @@ const font_t *const ui_font_big = &f_big, *const ui_font_med = &f_med, *const ui
 #include "xplus.h"
 #include "lang.h"
 #include "cwkeyer.h"
-#include "rtc.h"
 #include "adsp.h"
 #include "inbox.h"
 #include "rf.h"
@@ -3685,13 +3684,11 @@ static void app_key(int k)
 			if (v >= 0) put_u(p, (uint32_t)v, 1, ' '); else put_s(p, "(not ready)");
 			toast(t);
 		}
-		else if (k == K_0) {		// EA7JRS: read the HR_C7000 RTC (I2C2, device 0x70) and show it. Read-only probe
-			rtc_probe_t r; rtc_probe(&r);
-			char t[64], *p; static const char hx[] = "0123456789ABCDEF";
-			if (r.ok) { p = put_s(t, "RTC "); p = put_u(p, r.h, 2, '0'); *p++ = ':'; p = put_u(p, r.m, 2, '0'); *p++ = ':';
-				p = put_u(p, r.s, 2, '0'); p = put_s(p, "  day "); put_u(p, r.days, 1, ' '); }
-			else { p = put_s(t, "RTC no answer  st"); *p++ = hx[(r.status >> 4) & 15]; *p++ = hx[r.status & 15];
-				p = put_s(p, " ab"); for (int i = 28; i >= 0; i -= 4) *p++ = hx[(r.abort >> i) & 15]; *p = 0; }
+		else if (k == K_0) {		// EA7JRS: read the radio's battery-backed RTC and show it (it survives power-off; UTC)
+			uint8_t r[7]; char t[48], *p;
+			if (board_rtc_read(r)) { p = put_s(t, "RTC "); p = put_u(p, r[2], 2, '0'); *p++ = ':'; p = put_u(p, r[1], 2, '0'); *p++ = ':';
+				p = put_u(p, r[0], 2, '0'); put_s(p, (r[6] & 1u) ? " UTC" : " (not set)"); }
+			else put_s(t, "RTC: no answer");
 			toast(t);
 		}
 		break;
@@ -4860,6 +4857,18 @@ static void local_time(void)
 	inbox_date(rv.day, rv.month);
 	lt_dst = (uint8_t)dst;
 }
+// 1.7 (Eric, PR #157), WAVE-X+ keeps UTC here: at power-on, the clock from the RTC until the GPS has the time. The 7
+// registers from board_rtc_read: seconds, minutes, hours, day low, day high (days from 1 Jan 1970), control (bits 1-2
+// = 2: running) and valid (bit 0).
+int ui_seed_rtc(const uint8_t rtc[7])
+{
+	if ((rtc[5] & 6u) != 2u || !(rtc[6] & 1u) || rtc[2] > 23 || rtc[1] > 59 || rtc[0] > 59) return 0;
+	int y, mo, d; civil_from_days((int32_t)((rtc[3] | (rtc[4] << 8)) - 10957), &y, &mo, &d);
+	if (y < 2024 || y > 2079) return 0;
+	if (!gps_set_time(GPS_TIME_RTC, y, mo, d, rtc[2], rtc[1], rtc[0])) return 0;
+	time_known = 1; local_time();
+	return 1;
+}
 
 // A new text with the Text app closed: an iPhone-style banner across the top, as the UV-32 shows it (the
 // Messages icon, MESSAGES, "now", the sender and the text); it goes after five seconds (the toast's redraw)
@@ -5004,6 +5013,13 @@ void ui_tick(uint32_t ms)
 	if (gps.tod_ok) { local_time(); if (!time_known) { time_known = 1; last_minute = 255; save_last_time(); } }	// (any time, not only the GPS's)
 	else if (sec_acc >= 60000) { sec_acc -= 60000; if (++rv.minute == 60) { rv.minute = 0; rv.hour = (uint8_t)((rv.hour + 1) % 24); } }
 	if (sec_acc >= 60000) sec_acc = 0;
+	{	// WAVE-X+: once the GPS has a real time, write it (UTC) to the RTC so the clock is right at the next power-on.
+		static uint8_t rtc_synced;	// once per boot; board_rtc_write skips the write when the RTC already matches
+		if (!rtc_synced && gps.time_src == GPS_TIME_GPS && gps.have_time && gps.tod_ok && gps.fix) {
+			board_rtc_write((uint16_t)(days_from_civil(2000 + gps.year, gps.month, gps.day) + 10957), gps.hour, gps.minute, gps.second);
+			rtc_synced = 1;
+		}
+	}
 	static uint8_t last_hour = 255;
 	if (rv.minute != last_minute || rv.hour != last_hour || rv.battery != last_batt) {	// 1.5: the hour too (a new time zone)
 		last_minute = rv.minute; last_hour = rv.hour; last_batt = rv.battery;

@@ -28,6 +28,10 @@ uint32_t board_ticks(void);	// 84 MHz free-running count (84 per microsecond)
 extern uint32_t board_sys_mhz, board_uart_div;	// 1.1.1: the clock found at start-up and the cable's divisor
 #define TICK_MS 84000u		// board_ticks per millisecond
 void dbg_puts(const char *s);
+// 1.7 (Eric, PR #157), brought into WAVE-X+: the battery-backed RTC (board.c), UTC
+int board_rtc_read(uint8_t values[7]);
+enum { RTC_WRITE_FAILED, RTC_WRITE_UPDATED, RTC_WRITE_IN_SYNC };
+int board_rtc_write(uint16_t day, uint8_t hour, uint8_t minute, uint8_t second);
 int keys_pads(void);		// EA7JRS: the CW paddles held at the last scan, both at once: bit 0 P1, 1 P2, 2 SK1, 3 SK2
 int keys_scan(void);		// the key held now (K_*), K_NONE if none
 int battery_mv(void);		// pack voltage from the ADC
