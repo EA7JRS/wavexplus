@@ -23,6 +23,7 @@ const font_t *const ui_font_big = &f_big, *const ui_font_med = &f_med, *const ui
 #include "xplus.h"
 #include "lang.h"
 #include "cwkeyer.h"
+#include "rtc.h"
 #include "adsp.h"
 #include "inbox.h"
 #include "rf.h"
@@ -3677,6 +3678,15 @@ static void app_key(int k)
 	switch (app_id) {
 	case A_RADIOCHK:
 		if (k == K_OK && codec_ready()) { toast("Testing codec..."); codec_selftest(); toast_ms = 0; radiochk_draw(1); }
+		else if (k == K_0) {		// EA7JRS: read the HR_C7000 RTC (I2C2, device 0x70) and show it. Read-only probe
+			rtc_probe_t r; rtc_probe(&r);
+			char t[64], *p; static const char hx[] = "0123456789ABCDEF";
+			if (r.ok) { p = put_s(t, "RTC "); p = put_u(p, r.h, 2, '0'); *p++ = ':'; p = put_u(p, r.m, 2, '0'); *p++ = ':';
+				p = put_u(p, r.s, 2, '0'); p = put_s(p, "  day "); put_u(p, r.days, 1, ' '); }
+			else { p = put_s(t, "RTC no answer  st"); *p++ = hx[(r.status >> 4) & 15]; *p++ = hx[r.status & 15];
+				p = put_s(p, " ab"); for (int i = 28; i >= 0; i -= 4) *p++ = hx[(r.abort >> i) & 15]; *p = 0; }
+			toast(t);
+		}
 		break;
 	case A_DMRCHK: dmrchk_key(k); break;
 	case A_TOOLS:

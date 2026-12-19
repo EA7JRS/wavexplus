@@ -53,6 +53,22 @@
 #define LCD_CFG		REG(LCD + 0x10)
 #define LCD_EN		REG(LCD + 0x28)
 
+// EA7JRS: internal I2C2 master (base 0x14080000, "internal RTC only" in the HR_C7000 manual): the built-in RTC on
+// device 0x70. DesignWare APB I2C registers, plus the SoC's own IC_START at 0xa0 (src/rtc.c)
+#define I2C2		0x14080000u
+#define I2C_CON(b)	   REG((b) + 0x00)
+#define I2C_TAR(b)	   REG((b) + 0x04)
+#define I2C_DATA_CMD(b)	   REG((b) + 0x10)
+#define I2C_CLR_INTR(b)	   REG((b) + 0x40)
+#define I2C_CLR_TX_ABRT(b) REG((b) + 0x54)
+#define I2C_ENABLE(b)	   REG((b) + 0x6c)
+#define I2C_STATUS(b)	   REG((b) + 0x70)
+#define I2C_TXFLR(b)	   REG((b) + 0x74)
+#define I2C_RXFLR(b)	   REG((b) + 0x78)
+#define I2C_TX_ABRT_SRC(b) REG((b) + 0x80)
+#define I2C_ENABLE_ST(b)   REG((b) + 0x9c)
+#define I2C_START(b)	   REG((b) + 0xa0)
+
 // Board pins (index)
 #define PIN_BACKLIGHT	0x0F
 #define PIN_PWR_SENSE	0x10	// 1 = knob turned off
