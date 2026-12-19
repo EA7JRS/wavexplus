@@ -427,9 +427,9 @@ It sends a 700 Hz tone on FM, waits for a clear channel, and only on the amateur
 
 **Scope** (SCOPE app): `*` `#` or the knob move the marker, OK listens there, P1/P2 jump between signals, `1` `3` width, `5` centre, `0` pause.
 
-<img src="../img/scope.png" width="200" alt="Scope"> <img src="../img/clock.png" width="200" alt="Clock">
+<img src="../img/scope.png" width="200" alt="Scope">
 
-**Clock**: OK start / stop, `*` reset, `#` timer; Down sets the time by hand (with no GPS it can also come from APRS).
+**Clock**: the app is gone since 2.0.11 (the stopwatch, the timer and the time typed by hand with it). The time comes from the GPS, or from APRS with no GPS.
 
 ## 17. Transmit limits
 
