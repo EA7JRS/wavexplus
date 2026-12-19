@@ -1,10 +1,27 @@
-# WAVE-X+ 2.0.9 · release notes · notas de la versión
+# WAVE-X+ 2.0.10 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.9.bin`, `wavexplus-dm32-2.0.9-baofeng.bin` and the installer `wavexplus-dm32-2.0.9-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.10.bin`, `wavexplus-dm32-2.0.10-baofeng.bin` and the installer `wavexplus-dm32-2.0.10-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.10
+
+**English**
+
+- **GPS, by the radio's module (ATGM336H-5N31):** Settings > GPS systems is now "As is", "GPS + BeiDou", "GPS only" (it offered "GPS+BDS+GLO"; this module has no GLONASS; that choice becomes "GPS + BeiDou"); the antenna as the module says it: with no fix the GPS app shows "Antenna open" or "Antenna short" in red instead of "Searching"; key 0 in the GPS app asks the module for a cold start (what it had learnt is dropped; a fix takes about a minute), for when it will not fix. Experimental.
+- The rest as in 2.0.9. Checked on the PC (tests and simulator), not on a radio: the commands to the module have not been seen working on the set.
+
+**Español**
+
+- **GPS, según el módulo de la radio (ATGM336H-5N31):**
+  - ***GPS systems*:** las opciones son ahora «As is», «GPS + BeiDou» y «GPS only». Antes ofrecía «GPS+BDS+GLO», pero este módulo no recibe GLONASS. Quien tuviera esa opción puesta queda en «GPS + BeiDou».
+  - **Estado de la antena:** el módulo comprueba su antena y lo dice; sin posición, la app GPS muestra «Antenna open» o «Antenna short» en rojo en vez de «Searching».
+  - **Reinicio:** en la app GPS, la tecla 0 pide al módulo un arranque en frío (olvida lo aprendido y busca de nuevo; tarda alrededor de un minuto). Para cuando no fija posición. Experimental.
+- Lo demás, como en la 2.0.9. Comprobada en el PC (pruebas y simulador), no en una radio: las órdenes al módulo no se han visto funcionar en el aparato.
+
+# WAVE-X+ 2.0.9
 
 ## 2.0.9
 

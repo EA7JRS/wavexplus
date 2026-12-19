@@ -191,9 +191,18 @@ int main(void)
 	CHECK(!strcmp(gps.txt, "MA=CASIC"), "the module's text: %s", gps.txt);
 	gps_setup(1, 2); CHECK(!sent[0], "the setup waits for the module");
 	feed("GPTXT,01,01,02,MA=CASIC");
-	CHECK(!strcmp(sent, "$PCAS04,7*1E\r\n$PCAS11,3*1E\r\n"), "CASIC setup: %s", sent);
+	CHECK(!strcmp(sent, "$PCAS04,3*1A\r\n$PCAS11,3*1E\r\n"), "CASIC setup, GPS + BeiDou (the ATGM336H-5N31 has no GLONASS): %s", sent);
 	sent[0] = 0; feed("GPTXT,01,01,02,MA=CASIC"); CHECK(!sent[0], "sent once");
 	gps_tick(5000); feed("GPTXT,01,01,02,MA=CASIC"); CHECK(sent[0], "sent again after the module was off");
+	// EA7JRS 2.0.10: GPS alone; the antenna as the module says it; a cold start, and the setup again after it
+	sent[0] = 0; gps_setup(2, 0); feed("GPTXT,01,01,02,MA=CASIC"); CHECK(!strcmp(sent, "$PCAS04,1*18\r\n"), "GPS only: %s", sent);
+	CHECK(gps.ant == 1, "ANTENNA OK heard before: %d", gps.ant);
+	feed("GPTXT,01,01,01,ANTENNA OPEN"); CHECK(gps.ant == 2, "ANTENNA OPEN: %d", gps.ant);
+	feed("GPTXT,01,01,01,ANTENNA SHORT"); CHECK(gps.ant == 3 && !strcmp(gps.txt, "MA=CASIC"), "ANTENNA SHORT, the module's text kept: %d", gps.ant);
+	feed("GPTXT,01,01,01,ANTENNA OK"); CHECK(gps.ant == 1, "ANTENNA OK again: %d", gps.ant);
+	sent[0] = 0; gps_restart(); CHECK(!strcmp(sent, "$PCAS10,2*1E\r\n") && !gps.fix && !gps.ant, "restart: a cold start asked for: %s", sent);
+	sent[0] = 0; for (int i = 0; i < 3; i++) feed("GPRMC,123519,V,,,,,,,230394,,,N"); feed("GPTXT,01,01,02,MA=CASIC");
+	CHECK(!strcmp(sent, "$PCAS04,1*18\r\n"), "the setup sent again 3 s after the restart: %s", sent);
 	// GPS clock sync: strict validation, leap second, subseconds + UART latency, ZDA+RMC dedup, and crystal ppm calibration
 	memset(&gps, 0, sizeof gps);
 	feed("GNRMC,123045.500,A,3631.9000,N,00617.0000,W,0.0,,151226,,,A,V");

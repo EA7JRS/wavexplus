@@ -101,7 +101,7 @@ static void gps_apply_time(int yy, int mo, int dd, int hh, int mi, int ss, int s
 uint16_t gps_sub_ms(void) { return (uint16_t)(clk_ms < 1000 ? clk_ms : 999); }
 int16_t gps_clock_ppm(void) { return clk_ppm; }
 
-static void fix_kept(void); static void setup_now(void); static uint32_t fix_ms; static uint8_t set_due, set_sys, set_dyn;	// (EA7JRS: below)
+static void fix_kept(void); static void setup_now(void); static uint32_t fix_ms; static uint8_t set_due, set_sys, set_dyn, set_wait;	// (EA7JRS: below)
 #define SAT_TTL 6		// cycles (RMC) a satellite stays without being seen again
 
 static int hexv(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1; }
@@ -190,6 +190,7 @@ static void sat_seen(uint8_t sys, int prn, int el, int az, int snr)
 
 static void cycle(void)		// once a second, with RMC: the fix's satellites of the whole cycle, and the old ones out
 {
+	if (set_wait && !--set_wait && (set_sys || set_dyn)) set_due = 1;	// (EA7JRS: after gps_restart)
 	if (nupend || gps.mode == 1) { memcpy(usedl, upend, sizeof usedl); nusedl = nupend; }
 	nupend = 0;
 	int n = 0;
@@ -276,7 +277,8 @@ static void parse(void)
 		}
 	} else if (!memcmp(type, "TXT", 3)) {	// EA7JRS: the module's own words: the first non-antenna one kept (its type)
 		field(line, 4, f, sizeof f);
-		if (f[0] && !gps.txt[0] && memcmp(f, "ANTENNA", 7)) { strncpy(gps.txt, f, sizeof gps.txt - 1); gps.txt[sizeof gps.txt - 1] = 0; }
+		if (!memcmp(f, "ANTENNA ", 8)) gps.ant = f[8] == 'S' ? 3 : f[9] == 'P' ? 2 : 1;	// (2.0.10: ANTENNA OK / OPEN / SHORT, the ATGM336H's own check)
+		else if (f[0] && !gps.txt[0]) { strncpy(gps.txt, f, sizeof gps.txt - 1); gps.txt[sizeof gps.txt - 1] = 0; }
 	} else if (!memcmp(type, "GSV", 3)) {
 		int nf = nfields(line);
 		int blocks = (nf - 3) / 4;			// (NMEA 4.10 adds a signal ID after the satellites)
@@ -439,6 +441,7 @@ int gps_error_m(void)	// HDOP x 5 m (a usual user range error), less with the av
 	return e < 1 ? 1 : e;
 }
 // CASIC modules (ATGM336H and its kin): the systems used and the motion model. $PCAS04: 1 GPS, 2 BeiDou, 4 GLONASS;
+// (2.0.10: the radio's module is the ATGM336H-5N31, GPS + BeiDou: no GLONASS in it. Systems: 1 GPS + BeiDou, 2 GPS)
 // $PCAS11: 2 pedestrian, 3 automotive, 4 sea. Sent only when chosen (Settings > GPS systems / GPS motion); "As is"
 // sends nothing and leaves the module as it starts
 void gps_send(const char *s) __attribute__((weak));
@@ -451,11 +454,12 @@ static void cas(const char *body)
 	if (gps_send) gps_send(l);
 }
 // set_sys, set_dyn, set_due (above): what to send, and when: once the module talks (after each power on)
+void gps_restart(void) { cas("PCAS10,2"); gps.fix = 0; gps.ant = 0; set_wait = 3; }	// (the setup again 3 s on: a restart may drop it)
 void gps_setup(int systems, int motion) { set_sys = (uint8_t)systems; set_dyn = (uint8_t)motion; set_due = 1; }
 static void setup_now(void)
 {
 	set_due = 0;
-	if (set_sys == 1) cas("PCAS04,7");			// GPS + BeiDou + GLONASS
+	if (set_sys) cas(set_sys == 1 ? "PCAS04,3" : "PCAS04,1");	// GPS + BeiDou, or GPS alone
 	if (set_dyn >= 1 && set_dyn <= 3) { static const char *const m[3] = { "PCAS11,2", "PCAS11,3", "PCAS11,4" }; cas(m[set_dyn - 1]); }
 }
 

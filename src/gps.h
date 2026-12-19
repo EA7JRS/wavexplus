@@ -47,6 +47,7 @@ typedef struct {
 	int32_t avg_la, avg_lo;		// their mean (1e-5 degrees)
 	uint16_t jumps;			// fixes left out since power on (a jump the speed can't explain)
 	char txt[28];			// the module's own words ($GPTXT, the first one: its type or firmware)
+	uint8_t ant;			// EA7JRS 2.0.10: the antenna as the module says it ($GPTXT ANTENNA ...): 0 not said, 1 OK, 2 open, 3 short
 } gps_t;
 
 extern gps_t gps;
@@ -63,5 +64,6 @@ uint16_t gps_sub_ms(void);	// sub-second milliseconds (0..999), compensated for 
 int16_t gps_clock_ppm(void);	// learned MCU clock drift in ppm (-100..+100) for free-run
 int gps_best(int32_t *la, int32_t *lo);	// EA7JRS: the position to keep (the average when standing still a while); 0 none
 int gps_error_m(void);			// EA7JRS: the position's likely error in metres from the HDOP (0 not known)
+void gps_restart(void);			// EA7JRS 2.0.10: a cold start of the module (CASIC $PCAS10,2: what it had learnt is dropped); experimental
 void gps_setup(int systems, int motion);	// EA7JRS: the module set up (CASIC: ATGM336H), by board.c's gps_send
 int gps_good(void);		// APRS+: a fix good enough to send (3D or 2D, HDOP 5 or better when it is told)
