@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -2959,6 +2959,7 @@ static void alert_aprs(const char *call);	// (alert.inc, EA7JRS)
 #include "aprs_ui.inc"
 #include "nav.inc"
 #include "inbox.inc"		// EA7JRS: MESSAGES > Inbox
+#include "chats.inc"		// EA7JRS: MESSAGES > Chats (Copyright (C) 2026 Manuel - EA7JRS)
 
 // ---- pager: POCSAG and FLEX pages on a pager frequency ----
 // 1.2: DAPNET's 439.9875 (amateur paging, Europe and beyond) and the frequency you were on (tune the VFO to your local
@@ -3512,6 +3513,7 @@ static void app_draw(void)
 	case A_SSDV: ssdv_open(); return;
 	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS: group_draw(); return;	// EA7JRS
 	case A_INBOX: inbox_draw(1); return;
+	case A_CHATS: chats_draw(); return;	// EA7JRS
 	case A_BANDS: bands_open(); return;
 	case A_MARVFO: marvfo_open(); return;
 	case A_SVC: svc_open(); return;
@@ -3575,6 +3577,7 @@ static void open_app(int id)
 	if (id == A_PAGER) { pager_open(); led_unread &= (uint8_t)~4; }
 	if (id == A_SSTV) sstv_open();
 	if (id == A_CONTACTS) { id_edit = 0; list_set(NTGS + C_IDS, 0, contact_row); }
+	if (id == A_CHATS) chats_open();	// EA7JRS
 	if (id == A_SAT) { if (!(sat_tuned && sat_view >= 0 && sat_view < NSATS)) { sat_view = -1; sat_stop_track(); lst_row = 0; sats_open(0); } }
 	if (id == A_RECENT) { list_set(recent_n, 0, recent_row); lst_small = 1; }
 	if (id == A_FIND) find_open();
@@ -3665,7 +3668,8 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_APRS && aprs_back_key()) return;	// APRS+: inside the APRS app (aprs_ui.inc)
 	if (k == K_BACK) {
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
-		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < 4; i++) if (group_rows[3][i].app == app_id) { list_set(4, i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
+		if (app_id == A_CHATS) { if (chats_back()) return; open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == A_CHATS) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS
+		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == app_id) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
 		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
@@ -3943,6 +3947,7 @@ static void app_key(int k)
 	case A_MARVFO: marvfo_key(k); return;
 	case A_SVC: svc_key(k); return;
 	case A_AIR: air_key(k); return;
+	case A_CHATS: chats_key(k); return;	// EA7JRS
 	case A_DSPNOW: if (list_key(k)) list_draw("DSP now", "( ): not acting in this mode"); return;
 	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS:	// EA7JRS: the four groups' lists
 		if (k == K_UP || k == K_DOWN) { list_key(k); group_draw(); break; }
@@ -4926,6 +4931,8 @@ void ui_tick(uint32_t ms)
 	if (cw_hang && rv.tx && (cw_hang_ms += ms) >= cwhang_ms[settings[SET_CWHANG].v % 5]) { cw_hang = 0; radio_ptt(0); if (screen == S_HOME) { home_live(); home_side_b(); } }	// EA7JRS: CW: back to receive
 	if (cw_hang && !rv.tx) cw_hang = 0;
 	{ static uint32_t cw_seq; if (screen == S_HOME && rv.mode == 11 && an_heard.seq != cw_seq) { cw_seq = an_heard.seq; home_side_b(); home_info(); } }	// EA7JRS: CW text as it comes
+	dmr_clock_min = (uint16_t)(rv.hour * 60 + rv.minute);	// EA7JRS: the time stamped on each DMR text (Chats)
+	if (screen == S_APP && app_id == A_CHATS && dmr_msg_seq != chat_drawn_seq) app_draw();	// EA7JRS: a text came in or ours was sent
 	{ static uint32_t up_ms, ib_seq; up_ms += ms; inbox_clock(rv.hour, rv.minute, up_ms / 60000u);	// EA7JRS: the inbox's clock; a new message shows
 	  if (inbox_seq != ib_seq) { ib_seq = inbox_seq; if (screen == S_APPS) apps_draw(); else if (screen == S_APP && (app_id == A_INBOX || app_id == A_MSGS)) app_draw(); } }
 	keys11_tick(ms); star_tick(ms); gw_tick(ms); ssdv_tick(); mt_ms += ms; del_ms += ms; if (skip_ms < 999999) skip_ms += ms;

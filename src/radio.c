@@ -848,6 +848,17 @@ int radio_text_send(const char *t)
 	if (!text_on) return 0;
 	return wxtext_send(t);
 }
+int radio_dst_group(void) { return ch_group(); }	// EA7JRS: is this channel's destination a talk group (Chats)
+int radio_text_send_to(const char *t, uint32_t dst, int group)	// EA7JRS: a DMR text to a chosen person or talk group (Chats)
+{
+	if (txing) { why = "Still sending the last one"; return 0; }
+	if (!(digital_now() == 1 && dmr_active())) { why = "Not on DMR: can't send"; return 0; }
+	if (!saved.dmr_id) { why = "Set your DMR ID (Contacts)"; return 0; }
+	if (!plan_ok(radio_tx_hz(), BP_DV, 0)) return 0;
+	if (!dmr_send_text(radio_tx_hz(), power_now(), dst ? dst : 9, group, saved.dmr_id, t)) { why = "Can't send now"; return 0; }
+	sms_tx = 1; txing = 1; rv.tx = 1; changed = 1;
+	return 1;
+}
 // The Call app: a private DMR call to one ID. call_dst set: PTT talks to that ID only (private call); the ring,
 // answer, decline and end go as short private texts the other WaveX radio understands (dmr_send_sig)
 static uint32_t call_dst;
@@ -2503,6 +2514,7 @@ void radio_tick(uint32_t ms)
 			if (dmr_tx_failed()) rpt_fail = 1;
 			if (dmr_tx_failed() && roam_on && !vfo) { roam_bad_add(zone_chan(zone, idx)->rx); radio_roam_now(); }	// EA7JRS: left out for 5 min
 			why = dmr_tx_failed() == 2 ? "Repeater lost" : dmr_tx_failed() ? "Repeater didn't answer" : sms_tx == 2 ? "Position sent" : sms_tx == 4 ? "" : sms_tx == 3 ? "Call update sent" : sms_tx ? "Message sent" : "Transmission ended";
+			if (sms_tx == 1) for (int i = dmr_nmsg - 1; i >= 0; i--) if (dmr_msgs[i].mine && dmr_msgs[i].st == DMR_ST_SENDING) { dmr_msgs[i].st = (uint8_t)(dmr_tx_failed() ? DMR_ST_FAILED : DMR_ST_SENT); dmr_msg_seq++; break; }	// EA7JRS: mark the Chats bubble
 			sms_tx = 0;
 			return;
 		}
