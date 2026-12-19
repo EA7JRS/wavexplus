@@ -1,10 +1,30 @@
-# WAVE-X+ 2.0.12 · release notes · notas de la versión
+# WAVE-X+ 2.0.13 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.12.bin`, `wavexplus-dm32-2.0.12-baofeng.bin` and the installer `wavexplus-dm32-2.0.12-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.13.bin`, `wavexplus-dm32-2.0.13-baofeng.bin` and the installer `wavexplus-dm32-2.0.13-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.13
+
+Inspired by the Yaesu FT5D manuals (C4FM / GM) and how a real radio is operated. · Inspiradas en los manuales del Yaesu FT5D (C4FM / GM) y en cómo se opera un equipo de radio.
+
+**English**
+
+- **C4FM Voice Wide (VW) transmit:** the radio already received VW; now it also **transmits in VW** (full-rate IMBE, using P25's encoder). New setting *Settings > DMR & digital > YSF voice: DN/VW*.
+- **Chats (MESSAGES > Chats):** DMR texts as **conversations**, one per person (private texts) or talk group, newest first; bubbles with send state (Sending / Sent / Not sent), "+ New message" (a number typed or the channel's destination) and P1/P2 quick texts. The current Contacts app is unchanged.
+- **Preset receivers (P.RCVR) from the band:** FT5D-style, one tap of **SK2** (*Settings > SK2 key = Preset RX*) opens the **Weather / Marine VHF / Air band / PMR-FRS-GMRS** chooser and tunes each on the band. **Weather, Air and PMR leave the app grid** (operated from the band; still reached via Preset RX). An assignable **Preset RX** key (SK1/SK2/P1/P2) cycles WX → Marine → Air → PMR. The background WX (SAME) alert is unchanged.
+- **Ham standard messages** in the *Text* and *Chats* compose (P1/P2): OK, 73, QRZ?, QRL?, QSY, QRX, QRT, QRV, ON MY WAY, WAIT FOR ME, PICK ME UP, THANKS, URGENT, CALL ME, GOOD DX.
+- Near the partition ceiling (~1.4 KB free). The rest as in 2.0.12. Checked on the PC (tests and simulator), not on a radio.
+
+**Español**
+
+- **C4FM Voice Wide (VW), transmisión:** la radio ya recibía VW; ahora también **transmite en VW** (IMBE a tasa completa, usando el codificador de P25). Ajuste nuevo *Settings > DMR & digital > YSF voice: DN/VW*.
+- **Chats (MESSAGES > Chats):** los textos DMR como **conversaciones**, una por persona (textos privados) o por grupo, más recientes primero; *bubbles* con estado (Sending / Sent / Not sent), «+ New message» (un número tecleado o el destino del canal) y textos rápidos con P1/P2. El Contactos actual no cambia.
+- **Receptores preajustados (P.RCVR) desde la banda:** al estilo del FT5D, un toque de **SK2** (*Settings > SK2 key = Preset RX*) abre el selector **Weather / Marine VHF / Air band / PMR-FRS-GMRS** y sintoniza cada uno en la banda. **Weather, Air y PMR salen de la rejilla de inicio** (se operan desde la banda; siguen accesibles por Preset RX). Una tecla asignable **Preset RX** (SK1/SK2/P1/P2) cicla WX → Marina → Aire → PMR. La alerta WX de fondo (SAME) no cambia.
+- **Mensajes estándar de radioafición** en el compositor de *Text* y *Chats* (P1/P2): OK, 73, QRZ?, QRL?, QSY, QRX, QRT, QRV, ON MY WAY, WAIT FOR ME, PICK ME UP, THANKS, URGENT, CALL ME, GOOD DX.
+- Cerca del techo de la partición (~1,4 KB libres). Lo demás, como en la 2.0.12. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## 2.0.12
 

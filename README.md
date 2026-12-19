@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.12)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.13)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,29 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.12-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.12-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.13-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.13-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.12-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.13-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.12-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.13-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.13
+
+Inspiradas en los manuales del Yaesu FT5D (C4FM / GM) y en su forma de operar como equipo de radio.
+
+- **C4FM Voice Wide (VW), transmisión:** la radio ya recibía VW; ahora también **transmite en VW** (IMBE a tasa completa, usando el codificador de P25). Ajuste nuevo *Settings > DMR & digital > YSF voice: DN/VW*.
+- **Chats (MESSAGES > Chats):** los textos DMR como **conversaciones**, una por persona (textos privados) o por grupo, más recientes primero; *bubbles* con estado (Sending / Sent / Not sent), «+ New message» (un número tecleado o el destino del canal) y textos rápidos con P1/P2. El Contactos actual no cambia.
+- **Receptores preajustados (P.RCVR) desde la banda:** al estilo del FT5D, un toque de **SK2** (*Settings > SK2 key = Preset RX*) abre el selector **Weather / Marine VHF / Air band / PMR-FRS-GMRS** y sintoniza cada uno en la banda. **Weather, Air y PMR salen de la rejilla de inicio** (se operan desde la banda; siguen accesibles por Preset RX). Una tecla asignable **Preset RX** (SK1/SK2/P1/P2) cicla WX → Marina → Aire → PMR. La alerta WX de fondo (SAME) no cambia.
+- **Mensajes estándar de radioafición** en el compositor de *Text* y *Chats* (P1/P2): OK, 73, QRZ?, QRL?, QSY, QRX, QRT, QRV, ON MY WAY, WAIT FOR ME, PICK ME UP, THANKS, URGENT, CALL ME, GOOD DX.
+- Cerca del techo de la partición (~1,4 KB libres). Lo demás, como en la 2.0.12. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 ## Novedades de la 2.0.12
 
@@ -213,7 +223,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.12"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.13"
 ```
 
 ---
