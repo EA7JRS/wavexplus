@@ -147,6 +147,13 @@ static void chat_key(int k)
 		if (chat_scroll) { chat_scroll = 0; chat_draw(0); } else chat_compose("");
 		return;
 	}
+	if (k == K_P1 || k == K_P2) {		// quick texts (ham standard messages), as in Text
+		static int qi = -1;
+		qi = k == K_P2 ? (qi + 1) % NQTEXT : (qi + NQTEXT - 1) % NQTEXT;
+		strcpy(tx_comp, qtext[qi]); tx_clen = (int)strlen(tx_comp); tx_tapkey = -1;
+		if (chat_scroll) { chat_scroll = 0; chat_draw(0); } else chat_compose("");
+		return;
+	}
 	tx_tapkey = -1;
 	if (k == K_UP) { chat_scroll++; chat_draw(0); return; }
 	if (k == K_DOWN) { if (chat_scroll) chat_scroll--; chat_draw(0); return; }

@@ -1837,6 +1837,10 @@ static void hunt_tick(void)		// a sweep finished: the next window, then the fine
 // ---- Text: DMR texts in DMR, WaveX texts (UV-32 / AR-5RM) otherwise; multi-tap typing ----
 static char tx_comp[51]; static int tx_clen, tx_tapkey = -1, tx_tapi; static uint32_t tx_tap_ms;
 static const char *const taps[10] = { " 0", ".,?!-/1", "ABC2", "DEF3", "GHI4", "JKL5", "MNO6", "PQRS7", "TUV8", "WXYZ9" };
+// EA7JRS: ham standard messages (GM-style), cycled with P1 / P2 in the Text and Chats compose
+static const char *const qtext[] = { "OK", "73", "QRZ?", "QRL?", "QSY", "QRX", "QRT", "QRV",
+	"ON MY WAY", "WAIT FOR ME", "PICK ME UP", "THANKS", "URGENT", "CALL ME", "GOOD DX" };
+#define NQTEXT ((int)(sizeof qtext / sizeof qtext[0]))
 static int text_wrap(const char *s, char out[3][52])	// word wrap into up to 3 lines of a bubble (184 pixels)
 {
 	int n = 0, len = (int)strlen(s), i = 0;
@@ -1934,11 +1938,10 @@ static void text_key(int k)
 		return;
 	}
 	tx_tapkey = -1;
-	if (k == K_P1 || k == K_P2) {		// quick texts, one after another
-		static const char *const quick[] = { "OK", "YES", "NO", "ON MY WAY", "CALL ME", "WHERE ARE YOU?", "BE RIGHT BACK", "ALL GOOD", "73" };
-		static int qi = -1; int nq = (int)(sizeof quick / sizeof quick[0]);
-		qi = k == K_P2 ? (qi + 1) % nq : (qi + nq - 1) % nq;
-		strcpy(tx_comp, quick[qi]); tx_clen = (int)strlen(tx_comp);
+	if (k == K_P1 || k == K_P2) {		// quick texts (ham standard messages), one after another
+		static int qi = -1;
+		qi = k == K_P2 ? (qi + 1) % NQTEXT : (qi + NQTEXT - 1) % NQTEXT;
+		strcpy(tx_comp, qtext[qi]); tx_clen = (int)strlen(tx_comp);
 		text_draw(0); return;
 	}
 	if ((k == K_STAR || k == K_HASH) && tx_clen) { tx_comp[--tx_clen] = 0; text_draw(0); return; }	// both delete (the polarity finds itself)
