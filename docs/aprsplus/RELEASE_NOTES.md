@@ -11,6 +11,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.8.bin`, `wavexplus-dm32-2.0.8-baofeng.bin
 **English**
 
 - **CW: what the first test on a radio asked for (ZP5DXS):** a **sidetone** (Settings > Channel > CW sidetone: Off, Low, Mid, High; Off to start): the key in the speaker while sending, at the CW pitch row's note (600, 700 or 800 Hz), 4 ms edges; **CW practice**: PTT and the paddles only sound the tone, no carrier, on any frequency; **the first element goes out whole**: the transmitter takes a while to come up and that time came off the first dit or dash; with the keyer the element now starts once the carrier is up, with PTT as a straight key the carrier is let go that much later; **both paddles at once**: the key scan gave one key, so a squeeze was read as one paddle; now both are read (P1 + P2 or SK1 + SK2).
+- **APRS, a station's card:** without the symbol (the list has it) and larger: the whole width of the screen, down to the keys' line. The kind of station is no longer cut by "2: packet".
 - The rest as in 2.0.7. Checked on the PC (tests and simulator), not on a radio: whether the speaker sounds while the radio transmits, and whether P1 and P2 read well together (they share a keypad column), only a radio can tell.
 
 **Español**
@@ -20,6 +21,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.8.bin`, `wavexplus-dm32-2.0.8-baofeng.bin
   - **Práctica sin emitir** (*CW practice*): el PTT y las palas solo hacen sonar el tono; no sale portadora, en ninguna frecuencia.
   - **El primer elemento sale entero.** Arrancar el transmisor tarda, y ese tiempo se le quitaba al primer punto o raya. Con el manipulador electrónico el elemento empieza a contar cuando la portadora ya está arriba; con el PTT como vertical, la portadora se suelta ese mismo tiempo más tarde.
   - **Las dos palas a la vez.** La lectura de teclas daba una sola, así que apretar las dos (el «squeeze» de los modos yámbicos) se leía como una. Ahora se leen las dos: P1 + P2 o SK1 + SK2.
+- **APRS, ficha de estación:** sin el símbolo (ya está en la lista) y más grande: todo el ancho de la pantalla y hasta la línea de teclas. El tipo de estación ya no se corta contra «2: packet».
 - Lo demás, como en la 2.0.7. Comprobada en el PC (pruebas y simulador), no en una radio: que el altavoz suene mientras la radio emite, y que P1 y P2 se lean bien juntas (comparten columna del teclado), solo se sabrá en la radio.
 
 # WAVE-X+ 2.0.7

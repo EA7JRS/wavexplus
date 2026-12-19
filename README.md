@@ -40,6 +40,7 @@ gh attestation verify wavexplus-dm32-2.0.8-baofeng.bin --repo EA7JRS/wavexplus
   - **Práctica sin emitir** (*CW practice*): el PTT y las palas solo hacen sonar el tono; no sale portadora, en ninguna frecuencia.
   - **El primer elemento sale entero.** Arrancar el transmisor tarda, y ese tiempo se le quitaba al primer punto o raya. Con el manipulador electrónico el elemento empieza a contar cuando la portadora ya está arriba; con el PTT como vertical, la portadora se suelta ese mismo tiempo más tarde.
   - **Las dos palas a la vez.** La lectura de teclas daba una sola, así que apretar las dos (el «squeeze» de los modos yámbicos) se leía como una. Ahora se leen las dos: P1 + P2 o SK1 + SK2.
+- **APRS, ficha de estación:** sin el símbolo (ya está en la lista) y más grande: todo el ancho de la pantalla y hasta la línea de teclas. El tipo de estación ya no se corta contra «2: packet».
 - Lo demás, como en la 2.0.7. Comprobada en el PC (pruebas y simulador), no en una radio: que el altavoz suene mientras la radio emite, y que P1 y P2 se lean bien juntas (comparten columna del teclado), solo se sabrá en la radio.
 
 ## Novedades de la 2.0.7

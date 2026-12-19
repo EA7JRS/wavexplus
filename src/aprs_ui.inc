@@ -293,14 +293,14 @@ static void aprs_info_draw(void)
 	char t[80], *p;
 	app_title(st->call);
 	gfx_fill(0, 50, SAFE_W, 270, C_BG);
-	gfx_round(CARD_X, 52, CARD_W, 226, 14, C_CARD, C_BG);
-	int y = 60;
+	// EA7JRS 2.0.8: the card without the station's symbol (the list has it) and larger: the whole width, down to the keys' line
+	gfx_round(0, 50, SAFE_W, 234, 14, C_CARD, C_BG);
+	int y = 58;
 	p = put_s(t, aprs_sym_name(st->sym_t, st->sym_c));
 	if (st->flags & ST_OBJ) p = put_s(p, st->flags & ST_KILLED ? "  (object, gone)" : "  (object)");
-	int sx = aprs_sym(14, y + (APRS_SYM_N > 20 ? -4 : 1), st->sym_t, st->sym_c, C_CARD) ? 14 + APRS_SYM_N + 6 : 14;
-	gfx_text(&f_small, sx, y, t, st->flags & ST_EMERG ? C_RED : C_CYAN, C_CARD);
-	gfx_text_r(&f_tiny, CARD_X + CARD_W - 10, y + 3, "2: packet", C_DIM, C_CARD);	// (EA7JRS) its last packet
-	y += APRS_SYM_N > 20 ? 28 : 24;
+	gfx_text_r(&f_tiny, SAFE_W - 10, y + 3, "2: packet", C_DIM, C_CARD);	// (EA7JRS) its last packet
+	text_fit(&f_small, 14, y, t, st->flags & ST_EMERG ? C_RED : C_CYAN, C_CARD, SAFE_W - 16 - gfx_text_w(&f_tiny, "2: packet"));
+	y += 24;
 	if (st->lat_e5 != 0x7FFFFFFF) {
 		if (aprs_has_pos()) { int d = aprs_bearing(st); p = aprs_put_dist(t, st); p = put_s(p, "  "); p = put_u(p, (uint32_t)d, 1, ' '); p = put_s(p, " "); put_s(p, aprs_compass(d)); }
 		else put_s(t, "(no GPS fix here)");
@@ -367,7 +367,7 @@ static void aprs_info_draw(void)
 	if (st->text[0]) {
 		char ln[3][52];
 		int n = text_wrap(st->text, ln);
-		for (int l = 0; l < n && y < 262; l++) { gfx_text(&f_tiny, 14, y, ln[l], C_TEXT, C_CARD); y += 16; }
+		for (int l = 0; l < n && y < 268; l++) { gfx_text(&f_tiny, 14, y, ln[l], C_TEXT, C_CARD); y += 16; }
 	}
 	aprs_qsy_t qq; int qsy = aprs_qsy_of(st, &qq), grp = aprs_team_slot(st->call) >= 0;
 	gfx_text_c(&f_tiny, SAFE_W / 2, 288, st->flags & ST_OBJ ? (qsy ? "0: QSY  #: GO TO  Up Dn: next" : "#: GO TO   Up Dn: next   Back")
