@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -204,7 +204,7 @@ static const char *const v_pin[] = { "Off", "On" };
 static const char *const v_dlevel[] = { "Off", "Auto" };
 static const char *const v_scanres[] = { "Carrier", "5 s", "Stop" };
 static const char *const v_btrim[] = { "0", "+0.1 V", "+0.2 V", "+0.3 V", "-0.3 V", "-0.2 V", "-0.1 V" };
-static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now" };	// (EA7JRS 2.0.11: 5 was the S-meter tool)
+static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now", "Preset RX" };	// EA7JRS: Preset RX = the preset receivers (P.RCVR) from the band	// (EA7JRS 2.0.11: 5 was the S-meter tool)
 static const char *const v_trim[] = { "0", "+1 ppm", "+2 ppm", "+3 ppm", "+4 ppm", "+5 ppm", "-5 ppm", "-4 ppm", "-3 ppm", "-2 ppm", "-1 ppm" };
 static const char *const v_bright[] = { "100%", "75%", "50%", "25%" };
 static const char *const v_dimmode[] = { "Dim", "Dim + signal", "Dark" };
@@ -379,7 +379,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_ENDBEEP] = { "End beep", IC_FM, C_GREEN, 2, v_onoff, 0 },
 	[SET_BRIGHT] = { "Brightness", IC_WEATHER, C_ORANGE, 4, v_bright, 0 },
 	[SET_DIM] = { "When idle", IC_WEATHER, C_GRAY, 3, v_dimmode, 0 },
-	[SET_SK2] = { "SK2 key", IC_RADIO, C_BLUE, 7, v_sk2, 0 },
+	[SET_SK2] = { "SK2 key", IC_RADIO, C_BLUE, 8, v_sk2, 0 },
 	[SET_SCANALL] = { "Scan", IC_SCAN, C_RED, 3, v_scanall, 0 },
 	[SET_PRIOW] = { "Priority ch.", IC_SCAN, C_ORANGE, 2, v_onoff, 0 },
 	[SET_SAVER] = { "Battery saver", IC_TOOLS, C_GREEN, 2, v_onoff, 0 },
@@ -3376,7 +3376,7 @@ static void dmrchk_key(int k)
 	dmrchk_draw(0);
 }
 
-static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k);
+static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k);	// EA7JRS: Preset receivers
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -3514,6 +3514,7 @@ static void app_draw(void)
 	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS: group_draw(); return;	// EA7JRS
 	case A_INBOX: inbox_draw(1); return;
 	case A_CHATS: chats_draw(); return;	// EA7JRS
+	case A_PRCVR: prcvr_draw(); return;	// EA7JRS: the preset-receivers chooser
 	case A_BANDS: bands_open(); return;
 	case A_MARVFO: marvfo_open(); return;
 	case A_SVC: svc_open(); return;
@@ -3578,6 +3579,7 @@ static void open_app(int id)
 	if (id == A_SSTV) sstv_open();
 	if (id == A_CONTACTS) { id_edit = 0; list_set(NTGS + C_IDS, 0, contact_row); }
 	if (id == A_CHATS) chats_open();	// EA7JRS
+	if (id == A_PRCVR) prcvr_open();	// EA7JRS
 	if (id == A_SAT) { if (!(sat_tuned && sat_view >= 0 && sat_view < NSATS)) { sat_view = -1; sat_stop_track(); lst_row = 0; sats_open(0); } }
 	if (id == A_RECENT) { list_set(recent_n, 0, recent_row); lst_small = 1; }
 	if (id == A_FIND) find_open();
@@ -3589,6 +3591,24 @@ static void scope_off_for_tx(void) { if (screen == S_APP && (app_id == A_SCOPE |
 
 static void open_app(int id);
 static void home_live(void);
+// ---- EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): Preset receivers (like the FT5D's P.RCVR, from the band): weather,
+// marine, air and the licence-free channels, each tuned on the band from its own list. Reached by SK2 (Settings > SK2
+// key = Preset RX) or a held key = Weather goes straight to the weather receiver ----
+static const struct { const char *name; uint8_t app; } prcvr[] = {
+	{ "Weather (WX)",      A_WEATHER },	// NOAA weather channels + alerts (weather.inc)
+	{ "Marine VHF",        A_MARVFO },	// channels 01..88, DSC, SART (marvfo.inc)
+	{ "Air band",          A_AIR },		// 108-137 MHz AM, to listen (air.inc)
+	{ "PMR / FRS / GMRS",  A_SVC },		// licence-free channels (svc.inc)
+};
+#define NPRCVR ((int)(sizeof prcvr / sizeof prcvr[0]))
+static void prcvr_row(int i, char *a, char *b) { put_s(a, prcvr[i].name); put_s(b, ">"); }
+static void prcvr_draw(void) { list_draw("Preset receivers", "OK: open on the band   Back: radio"); }
+static void prcvr_open(void) { list_set(NPRCVR, 0, prcvr_row); lst_small = 0; prcvr_draw(); }
+static void prcvr_key(int k)
+{
+	if (k == K_UP || k == K_DOWN) { list_key(k); return; }
+	if (k == K_OK && lst_i < NPRCVR) open_app(prcvr[lst_i].app);
+}
 static void sk2_action(void)		// Settings > SK2 key
 {
 	switch (settings[SET_SK2].v) {
@@ -3598,6 +3618,7 @@ static void sk2_action(void)		// Settings > SK2 key
 	case 4: open_app(A_CALL); return;
 	case 5: open_app(A_RSSI); return;
 	case 6: toast(radio_roam_now() ? "Looking for a repeater" : "Roaming: on a DMR repeater channel"); return;	// EA7JRS (#66)
+	case 7: open_app(A_PRCVR); return;	// EA7JRS: Preset receivers from the band
 	default: fm_button(); return;
 	}
 }
@@ -3631,6 +3652,7 @@ static void app_key(int k)
 	}
 	if (app_id == A_CALL) { call_key(k); return; }
 	if (app_id == A_WXALERT) { radio_wx_alert_dismiss(); screen = S_HOME; home_draw(); return; }
+	if (k == K_BACK && app_id == A_PRCVR) { screen = S_HOME; home_draw(); return; }	// EA7JRS: Preset RX back to the band
 	if (app_id == A_CHEDIT) { ched_key(k); return; }
 	if (app_id == A_ZONES && zr_on) {		// 1.3: typing a zone's new name
 		int n = (int)strlen(zr_buf);
@@ -3948,6 +3970,7 @@ static void app_key(int k)
 	case A_SVC: svc_key(k); return;
 	case A_AIR: air_key(k); return;
 	case A_CHATS: chats_key(k); return;	// EA7JRS
+	case A_PRCVR: prcvr_key(k); return;	// EA7JRS
 	case A_DSPNOW: if (list_key(k)) list_draw("DSP now", "( ): not acting in this mode"); return;
 	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS:	// EA7JRS: the four groups' lists
 		if (k == K_UP || k == K_DOWN) { list_key(k); group_draw(); break; }
