@@ -1,10 +1,28 @@
-# WAVE-X+ 2.0.10 · release notes · notas de la versión
+# WAVE-X+ 2.0.11 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.10.bin`, `wavexplus-dm32-2.0.10-baofeng.bin` and the installer `wavexplus-dm32-2.0.10-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.bin` and the installer `wavexplus-dm32-2.0.11-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.11
+
+**English**
+
+- **APRS, what was missing from the FT5D's manual:** the beacon intervals: besides 5, 10 and 30 min, now 30 s, 1, 2, 3, 15, 20 and 60 min (the FT5D's ten); # on the list and the Beacon row step through them in order of time, then After TX and Smart. A station off the list: key 9 on its card. The weather card: the gust (after the wind, "G") and the last hour's rain.
+- The rest as in 2.0.10. Checked on the PC (tests and simulator), not on a radio.
+
+**Español**
+
+- **APRS, lo que faltaba del manual del FT5D:**
+  - **Intervalos de baliza:** además de 5, 10 y 30 min, ahora 30 s, 1, 2, 3, 15, 20 y 60 min (los diez del FT5D). La tecla # de la lista y la fila *Beacon* pasan por ellos en orden de tiempo; después, *After TX* y *Smart*.
+  - **Borrar una estación de la lista:** en la ficha de la estación, tecla 9.
+  - **Ficha meteorológica:** la racha de viento (junto al viento, «G») y la lluvia de la última hora.
+  - La ficha indica las teclas como «2:pkt 9:del».
+- Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
+
+# WAVE-X+ 2.0.10
 
 ## 2.0.10
 

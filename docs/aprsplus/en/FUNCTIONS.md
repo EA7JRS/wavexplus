@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.10 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.0.11 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.0.10 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.11 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -371,3 +371,11 @@ Everything in this table is checked on the PC only (tests and simulator).
 | GPS systems | Settings > GPS > GPS systems | "GPS + BeiDou" or "GPS only", those the module has (ATGM336H-5N31) |
 | Antenna state | GPS app | "Antenna open" / "Antenna short" when the module says so and there is no fix |
 | GPS restart | GPS app, key 0 | A cold start of the module (experimental) |
+
+## 16. New in 2.0.11
+
+| Function | Where | What it does |
+|---|---|---|
+| Beacon intervals | APRS, key # or Beacon | 30 s, 1, 2, 3, 5, 10, 15, 20, 30 and 60 min, as the FT5D |
+| A station off the list | APRS, its card, key 9 | Takes the station off the list |
+| Gust and rain | APRS, the weather card | The gust and the last hour's rain |

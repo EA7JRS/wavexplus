@@ -28,6 +28,8 @@ typedef struct {
 	int16_t wx_dir;		// wind: degrees, -1 none
 	uint8_t wx_wind;	// km/h, 255 none
 	int16_t wx_press;	// 0.1 hPa, 0 none (the Weather app)
+	uint8_t wx_gust;	// EA7JRS 2.0.11: gust, km/h, 0 none
+	uint8_t wx_rain;	// rain in the last hour, 0.1 mm (25.4 mm at most), 0 none or dry
 	uint8_t phg_km;		// the range its PHG gives, km (0 none)
 	uint8_t tl_n, tl_bits;	// telemetry: analog channels (0 none; +8 when the digital ones came too), digital channels
 	uint16_t tl[5];
@@ -42,6 +44,7 @@ typedef struct {
 #define APRS_NPOS 11		// EA7JRS: the typed position and the memories P1..P10
 #define APRS_NSTD 8		// EA7JRS: standard messages
 extern station_t stations[NSTATIONS];
+void aprs_station_del(int i);	// EA7JRS: station i off the list
 int aprs_heard_last(char *call, int *is_new);
 const char *aprs_raw_of(const char *key, int *type);	// EA7JRS: the last frame heard from it (TNC2 text), 0 not kept (the last 6 stations)	// EA7JRS: a station heard since the last ask; the list is by the last heard
 extern int nstations;

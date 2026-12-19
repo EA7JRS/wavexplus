@@ -167,6 +167,13 @@ int main(void)
 	aprs_inject("EA7KKK>APRS:!3632.00N/00602.00W#PHG5132 digi", RXK_AX25);
 	{ int w = 0, r = 0; for (int i = 0; i < nstations; i++) { if (!strcmp(stations[i].call, "EA7III") && stations[i].wx_dir == 90 && stations[i].wx_wind == 16) w = 1; if (!strcmp(stations[i].call, "EA7KKK") && stations[i].phg_km == 13) r = 1; }
 	  CHECK(w && r, "wind %d, PHG range %d", w, r); }
+	// EA7JRS 2.0.11: the gust and the last hour's rain kept (the FT5D's weather card); a station off the list
+	aprs_inject("EA7III>APRS:!3632.00N/00602.00W_090/010g020t068r012h55b10132", RXK_AX25);
+	{ int g = 0, n0 = nstations, left = 0; for (int i = 0; i < nstations; i++) if (!strcmp(stations[i].call, "EA7III")) { g = stations[i].wx_gust == 32 && stations[i].wx_rain == 30; aprs_station_del(i); break; }
+	  for (int i = 0; i < nstations; i++) left |= !strcmp(stations[i].call, "EA7III");
+	  CHECK(g, "gust 20 mph = 32 km/h, rain 0.12 in = 3.0 mm");
+	  CHECK(nstations == n0 - 1 && !left, "a station off the list: %d of %d left", nstations, n0);
+	  aprs_station_del(99); CHECK(nstations == n0 - 1, "no such station: nothing done"); }
 
 	// SmartBeaconing: standing still, nothing for 30 min after the first; at 100 km/h every 90 s; a 90 degree turn at once
 	beacons = 0; saved.beacon = 5; aprs_cfg.sb = 0; gps.fix = 1; gps.speed_kmh10 = 0;
@@ -183,6 +190,12 @@ int main(void)
 	gps.course10 = 1800;
 	run(1000);
 	CHECK(beacons - b0 == 1, "a turn: at once (%d)", beacons - b0);
+	// EA7JRS 2.0.11: the FT5D's other intervals (values 7-13): 1 min is 8, 60 min is 13; 5 min (1) as it was
+	saved.beacon = 8; gps.speed_kmh10 = 0; run(61000); b0 = beacons; run(180000);
+	CHECK(beacons - b0 == 3, "beacon every 1 min: 3 in 3 min (%d)", beacons - b0);
+	saved.beacon = 13; run(1000); b0 = beacons; run(3500000); CHECK(beacons - b0 == 0, "every 60 min: none in 58 min (%d)", beacons - b0);
+	run(200000); CHECK(beacons - b0 == 1, "  and one at the hour (%d)", beacons - b0);
+	saved.beacon = 1; run(1000); b0 = beacons; run(600000); CHECK(beacons - b0 == 2, "every 5 min: 2 in 10 min (%d)", beacons - b0);
 	saved.beacon = 0;
 
 	// messages are kept: what was saved comes back, and one still waiting for its ack comes back as not delivered

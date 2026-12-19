@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.10 para la Baofeng DM-32: especificaciones
+# WAVE-X+ 2.0.11 para la Baofeng DM-32: especificaciones
 
-*Firmware WAVE-X+ 2.0.10 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
+*Firmware WAVE-X+ 2.0.11 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
 
 [English](../en/SPECIFICATIONS.md) · [Funciones](FUNCIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -23,8 +23,8 @@ En la radio los menús y textos están en inglés; aquí se citan tal cual apare
 | GPS | módulo GNSS ATGM336H en placa (GPS, GLONASS, BeiDou, Galileo; QZSS y NavIC como «otros»), NMEA 0183 |
 | Cable de programación | UART0, 115200 8N1 (conector K1) |
 | Flash de programa | 0xDC000 = 901 120 bytes para el firmware |
-| Tamaño del firmware | 899 792 bytes de los 901 120 disponibles: quedan unos 1,3 KB libres |
-| RAM para la pila | 5 532 bytes libres; la cadena de llamadas más profunda más la interrupción más profunda, 3 980 bytes; margen de 1 552 bytes (`tools/stack_depth.sh`) |
+| Tamaño del firmware | 900 252 bytes de los 901 120 disponibles: quedan unos 0,9 KB libres |
+| RAM para la pila | 5 468 bytes libres; la cadena de llamadas más profunda más la interrupción más profunda, 3 980 bytes; margen de 1 488 bytes (`tools/stack_depth.sh`) |
 
 ## 2. Frecuencias y potencia
 
@@ -279,7 +279,7 @@ make -j2              # build/wavex-dm32.bin
 make sim              # build/sim, la radio en el PC
 sh wasm/build.sh      # el simulador para la página web
 make test             # todas las pruebas (unos 15 minutos)
-python3 tools/make_flasher.py "WAVE-X+ 2.0.10"   # el instalador web
+python3 tools/make_flasher.py "WAVE-X+ 2.0.11"   # el instalador web
 ```
 
 `tests/` tiene una prueba por función (por ejemplo `cat_test.c`, `dsc_test.c`, `b406_test.c`, `dvdata_test.c`, `aprs_core_test.c`, `tnc_cd_test.c`). `tools/stack_depth.sh` suma la cadena de llamadas más profunda a partir de los grafos de llamadas de GCC.
