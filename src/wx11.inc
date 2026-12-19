@@ -4,14 +4,14 @@
 // weather alert screen, the sleep timer, the satellite pass alarm, Tools > GPS track and Freq counter (EA7JRS: VOR ident taken out).
 // Included by ui.c just before the key handling.
 
-static int light_home; static void home_live(void); static void ched_draw(void);
+static void home_live(void); static void ched_draw(void);
 
 // ---- key actions (Settings > Keys): what SK1, and SK1 / SK2 / P1 / P2 held, do ----
 static void key_action(int a)
 {
 	switch (a) {
 	case 1: fm_button(); return;
-	case 2: light_home = screen == S_HOME; open_app(A_LIGHT); return;
+	case 2: return;		// (EA7JRS 2.0.11: it was the flashlight: nothing)
 	case 3: radio_monitor(!radio_monitoring()); toast(radio_monitoring() ? "Monitor on" : "Monitor off"); if (screen == S_HOME) home_pills(); return;
 	case 4: if (screen != S_HOME) { screen = S_HOME; home_draw(); } radio_scan(!radio_scanning()); home_live(); return;
 	case 5: open_app(A_CALL); return;
@@ -425,31 +425,6 @@ static void pass_alarm_tick(uint32_t ms)
 			backlight(1); toast(t2); beep_tone(880, 120); beep_tone(0, 60); beep_tone(1175, 160); beep_done();
 		}
 	}
-}
-
-// ---- Tools > GPS track ----
-static uint32_t tr_clear_ms = 999999;
-static void trackapp_draw(void)
-{
-	char t[80], *p;
-	app_title("GPS track");
-	gfx_round(CARD_X, 56, CARD_W, 150, 14, C_CARD, C_BG);
-	uint32_t ev = track_every();
-	p = put_s(t, ev ? "Logging every " : "Not logging");
-	if (ev) { if (ev >= 60) { p = put_u(p, ev / 60, 1, ' '); put_s(p, " min"); } else { p = put_u(p, ev, 1, ' '); put_s(p, " s"); } }
-	gfx_text(&f_small, 16, 66, t, ev ? C_GREEN : C_DIM, C_CARD);
-	p = put_u(t, track_points(), 1, ' '); put_s(p, " points saved");
-	gfx_text(&f_med, 16, 96, t, C_TEXT, C_CARD);
-	gfx_text(&f_small, 16, 130, gps.fix ? "GPS: fix" : "GPS: no fix yet", gps.fix ? C_GREEN : C_ORANGE, C_CARD);
-	gfx_text(&f_tiny, 16, 160, "GPX file: on the cable, at", C_DIM, C_CARD);
-	gfx_text(&f_tiny, 16, 178, "wavexradio.com/dm32 > Track", C_DIM, C_CARD);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 262, "OK: start / stop   * twice: clear", C_DIM, C_BG);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 278, "Settings > Scan & more: how often", C_DIM, C_BG);
-}
-static void trackapp_key(int k)
-{
-	if (k == K_OK) { settings[SET_TRACK].v = track_every() ? 0 : (settings[SET_TRACK].v ? settings[SET_TRACK].v : 2); if (!track_every() && !settings[SET_TRACK].v) settings[SET_TRACK].v = 2; settings_apply(SET_TRACK); trackapp_draw(); return; }
-	if (k == K_STAR) { if (tr_clear_ms < 2000) { track_clear(); toast("Track cleared"); trackapp_draw(); tr_clear_ms = 999999; } else { tr_clear_ms = 0; toast("Press * again to clear"); } }
 }
 
 // ---- Tools > Freq counter (experimental): the receiver chip's own counter finds a strong nearby transmitter ----

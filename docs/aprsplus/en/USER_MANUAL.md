@@ -409,9 +409,8 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | Waypoints | three places, GO TO |
 | DTMF dialer | Up / Down: 10 memories (what you type in one is kept), OK sends |
 | Network | the radio on the computer's network |
-| GPS track | GPX over the cable |
 | Freq counter | strongest transmitter nearby |
-| Find channel, Reference, Flashlight, Save VFO, Clone to radio, Radio check, About | |
+| Find channel, Save VFO, Clone to radio, Radio check, About | |
 
 Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own tile.
 

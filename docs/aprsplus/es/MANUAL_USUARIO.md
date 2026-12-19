@@ -411,9 +411,8 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | Waypoints | tres lugares, GO TO |
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
 | Network | la radio en la red del ordenador |
-| GPS track | GPX por el cable |
 | Freq counter | el transmisor más fuerte cercano |
-| Find channel, Reference, Flashlight, Save VFO, Clone to radio, Radio check, About | |
+| Find channel, Save VFO, Clone to radio, Radio check, About | |
 
 *Reflectors* y *DMR check* están en el icono **DV** (ver 11); *WIRES-X* tiene su propio icono.
 

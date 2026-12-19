@@ -2,16 +2,16 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_TRACK, T_FCOUNT, T_FIND, T_REF, T_LIGHT, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, NTOOL };
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, NTOOL };
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
-	"Waypoints", "DTMF dialer", "Network", "GPS track", "Freq counter", "Find channel", "Reference", "Flashlight", "Save VFO", "Clone to radio", "Radio check",
+	"Waypoints", "DTMF dialer", "Network", "Freq counter", "Find channel", "Save VFO", "Clone to radio", "Radio check",
 	"About WaveX", "DSP now" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
 static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_FCOUNT, T_CHECK, T_DSP,
-	T_WAYPT, T_TRACK,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_REF, T_LIGHT, T_ABOUT };
-static const uint8_t tool_g0[] = { 0, 5, 9, 11, 13, NTOOL };	// (EA7JRS 2.0.11: the S-meter tool is gone: its peak is on the home screen's meter)	// where each group starts
+	T_WAYPT,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)
+static const uint8_t tool_g0[] = { 0, 5, 9, 10, 12, NTOOL };	// (EA7JRS 2.0.11: the S-meter tool is gone: its peak is on the home screen's meter)	// where each group starts
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
 #define NTGRP 5
 static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOL ? i : 0]; }
@@ -105,47 +105,6 @@ static void group_open(int i)
 	if (g == 3) { msg_from = 1; if (a == A_APRS) aprs_open_msgs(); }	// (EA7JRS: MESSAGES; APRS on its messages)
 }
 
-// ---- Reference: pages of radio facts to look up in the field. Up/Down scroll, P1/P2 page ----
-static const char *const ref_title[] = { "Phonetic alphabet", "Q codes", "2 m band (US)", "70 cm band (US)", "Signal reports", "Weather radio", "Common tones" };
-static const char *const ref_text[] = {
-	"A Alfa      N November\nB Bravo     O Oscar\nC Charlie   P Papa\nD Delta     Q Quebec\nE Echo      R Romeo\nF Foxtrot   S Sierra\nG Golf      T Tango\nH Hotel     U Uniform\nI India     V Victor\nJ Juliett   W Whiskey\nK Kilo      X X-ray\nL Lima      Y Yankee\nM Mike      Z Zulu",
-	"QRM  interference\nQRN  static, noise\nQRO  more power\nQRP  low power\nQRT  stopping\nQRZ  who is calling?\nQSB  signal fading\nQSL  received, confirm\nQSO  a contact\nQSY  change frequency\nQTH  location",
-	"144.00-144.10  CW, weak\n144.10-144.30  SSB\n144.39  APRS\n145.10-145.50  rpt, -600k\n145.80  ISS, satellites\n146.52  national simplex\n146.61-147.00  rpt, -600k\n147.00-147.39  rpt, +600k\nSimplex: 146.40-146.58",
-	"420-432  ATV, links\n432.10  SSB, weak signal\n435-438  satellites\n440-445  repeaters\n  input +5 MHz above\n  (ARS sets it)\n446.00  national simplex\n441.00  DMR simplex",
-	"R  readability 1-5\n  1 unreadable, 5 perfect\nS  strength 1-9\n  S9 = -73 dBm (HF),\n  -93 dBm (VHF/UHF)\nT  tone 1-9 (CW)\n59  a perfect phone report\n599  a perfect CW report",
-	"NOAA weather radio\n1  162.550   5  162.450\n2  162.400   6  162.500\n3  162.475   7  162.525\n4  162.425\nThe Weather app shows\nwhich one is strongest",
-	"CTCSS often used here:\n100.0  103.5  110.9\n114.8  123.0  127.3\n131.8  136.5  141.3\n146.2  151.4  156.7\nTools > Tone scan finds\nthe one a station uses",
-};
-#define NREF ((int)(sizeof ref_title / sizeof ref_title[0]))
-static int ref_page, ref_top;
-static void ref_draw(void)
-{
-	app_title(ref_title[ref_page]);
-	gfx_round(CARD_X, 50, CARD_W, 220, 14, C_CARD, C_BG);
-	const char *s = ref_text[ref_page];
-	int line = 0, y = 58;
-	while (*s) {
-		char l[40]; int n = 0;
-		while (*s && *s != '\n' && n < 39) l[n++] = *s++;
-		l[n] = 0; if (*s == '\n') s++;
-		if (line++ < ref_top) continue;
-		if (y > 250) break;
-		char *gap = 0; for (int i = 1; l[i] && l[i + 1] && l[i + 2]; i++) if (l[i] == ' ' && l[i + 1] == ' ' && l[i + 2] == ' ') { gap = &l[i]; break; }		// two columns: the second one lined up at the middle
-		if (gap && gap != l) { char *r = gap; while (*r == ' ') r++; *gap = 0; gfx_text(&f_small, 14, y, l, C_TEXT, C_CARD); gfx_text(&f_small, 112, y, r, C_TEXT, C_CARD); }
-		else gfx_text(&f_small, 14, y, l, C_TEXT, C_CARD);
-		y += 20;
-	}
-	char t[80], *p = put_u(t, (uint32_t)ref_page + 1, 1, ' '); *p++ = '/'; p = put_u(p, NREF, 1, ' '); put_s(p, "   P1 P2: page   Up/Down");
-	gfx_text_c(&f_tiny, SAFE_W / 2, 284, t, C_DIM, C_BG);
-}
-static void ref_key(int k)
-{
-	if (k == K_P2 || k == K_P1) { ref_page = (ref_page + (k == K_P2 ? 1 : NREF - 1)) % NREF; ref_top = 0; }
-	else if (k == K_DOWN) { int n = 1; for (const char *s = ref_text[ref_page]; *s; s++) n += *s == '\n'; if (ref_top + 10 < n) ref_top++; }
-	else if (k == K_UP) { if (ref_top) ref_top--; }
-	else return;
-	ref_draw();
-}
 // ---- Clone to radio: this radio's settings and channels to another WaveX DM-32 over a radio-to-radio cable ----
 static void clone_draw(void)
 {
@@ -493,7 +452,6 @@ static void net_key(int k)
 }
 
 // ---- Flashlight: the screen all white at full light; any key ends it ----
-static void light_draw(void) { gfx_clear(RGB(255, 255, 255)); backlight_full(); }
 
 // ---- Signal graph: dBm on this frequency over the last 20 s, even with the squelch shut (antenna pointing) ----
 #define GR_X 6

@@ -16,6 +16,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
 - **FM radio:** the station's name (RDS) on the first line, big, the frequency on the line below. # saves the preset with the name heard (8 characters); on a preset already there, # gives it the name heard now. The preset list is one column: number, frequency, name. Presets from earlier versions are kept, unnamed.
 - **Home screen keys with two jobs:** # short: VFO / MR; held 0.8 s: the scan of the one showing (it stepped VFO > MR > SCAN); #, Back or PTT stop a scan. OK short: the apps; held: Settings. The short press acts when the key is let go, as * already did. **CW without PTT:** in CW the PTT keys nothing; with CW keyer on Straight either paddle key (P1/P2 or SK1/SK2) is the straight key. An outside key on the connector's PTT line no longer keys.
 - **The Clock app's code is out** (its tile was off the screen already): the time and date view, the stopwatch, the timer and the time typed by hand. The time comes from the GPS, or from APRS with no GPS. 4.1 KB freed.
+- **Out of Tools:** GPS track (logging stays off, its row leaves Settings > GPS), Reference (phonetic alphabet, Q codes, the 2 m and 70 cm bands, signal reports, weather radio, common tones) and Flashlight. Where SK2 or a programmable key lit the flashlight, the option reads "Off" and does nothing. 3.2 KB freed.
 - The rest as in 2.0.10. Checked on the PC (tests and simulator), not on a radio.
 
 **Español**
@@ -33,6 +34,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
 - **Teclas de la pantalla principal con dos funciones:** `#` corta alterna VFO / MR y mantenida (0,8 s) inicia el escaneo de lo que esté en pantalla (antes recorría VFO > MR > SCAN); con el escaneo en marcha, `#`, Back o PTT lo paran. **OK** corta abre las aplicaciones y mantenida abre *Settings*. Las pulsaciones cortas actúan al soltar la tecla, como ya hacía `*`.
 - **CW sin PTT:** en modo CW el PTT ya no manipula. Con *CW keyer* en «Straight», cualquiera de las dos teclas de paleta (P1/P2 o SK1/SK2, según *CW paddles*) es el manipulador vertical. Un manipulador externo conectado a la línea de PTT del conector deja de servir.
 - **Fuera el código de la aplicación Clock** (su botón ya no estaba en pantalla): la vista de hora y fecha, el cronómetro, el temporizador y la hora puesta a mano. La hora sigue viniendo del GPS, o de APRS sin GPS. Libera 4,1 KB.
+- **Fuera de Tools:** *GPS track* (el registro de ruta queda apagado y su fila sale de *Settings > GPS*), *Reference* (alfabeto fonético, códigos Q, bandas de 2 m y 70 cm, informes de señal, Weather radio, tonos habituales) y *Flashlight*. Donde SK2 o una tecla programable encendía la linterna, la opción pasa a «Off» y no hace nada. Libera 3,2 KB.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
 
 # WAVE-X+ 2.0.10
