@@ -124,6 +124,34 @@ static void voice_put(int v, const int16_t *u)
 	for (int i = 0; i < 144; i++) bits[voice_codeword_bits[v][i]] = cw[i];
 }
 
+// 1.7: VW (YSF full-rate voice, ysftx.c) borrows this IMBE encoder: the 144-bit code word in order, packed into 18 bytes
+static void cw_of(const int16_t *u, uint8_t cw[144])
+{
+	uint32_t p = (uint32_t)(u[0] & 0xFFF) << 4;
+	uint32_t w[8];
+	w[0] = fec_golay23((uint16_t)u[0]);
+	for (int k = 1; k < 7; k++) {
+		int len = k < 4 ? 23 : 15;
+		uint32_t m = 0;
+		for (int i = 0; i < len; i++) { p = (173u * p + 13849u) & 0xFFFF; m = m << 1 | (p >> 15); }
+		w[k] = (k < 4 ? fec_golay23((uint16_t)u[k]) : fec_ham15((uint16_t)u[k])) ^ m;
+	}
+	w[7] = (uint32_t)(u[7] & 0x7F);
+	static const uint8_t len[8] = { 23, 23, 23, 23, 15, 15, 15, 7 };
+	int o = 0;
+	for (int k = 0; k < 8; k++) for (int b = len[k] - 1; b >= 0; b--) cw[o++] = (uint8_t)((w[k] >> b) & 1);
+}
+static void cw_pack(const int16_t *u, uint8_t out[18])
+{
+	static uint8_t cw[144];
+	cw_of(u, cw);
+	memset(out, 0, 18);
+	for (int i = 0; i < 144; i++) if (cw[i]) out[i >> 3] |= (uint8_t)(0x80u >> (i & 7));
+}
+void p25tx_vw_begin(void) { fec_init(); imbe_enc_init(&enc_mem); miclimit_reset(&mic_lim, MIC_GAIN_Q8); bytes_to_fv(imbe_silence, silence); }
+void p25tx_vw_frame(int16_t *pcm, uint8_t cw[18]) { int16_t fv[8]; encode20(fv, pcm); cw_pack(fv, cw); }
+void p25tx_vw_silence(uint8_t cw[18]) { cw_pack(silence, cw); }
+
 static void ldu(void)
 {
 	int ldu1 = next_ldu1;
