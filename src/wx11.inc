@@ -33,6 +33,7 @@ static void key_action(int a)
 	case 16: open_app(A_BANDS); return;
 	case 17: band_step_key(-1); return;
 	case 18: band_step_key(1); return;
+	case 19: prcvr_next(); return;	// EA7JRS: Preset RX cycle
 	}
 }
 static int pend_key, pend_fired, k11_bypass;

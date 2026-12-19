@@ -215,7 +215,7 @@ static const char *const v_sleep[] = { "Off", "15 min", "30 min", "1 hour", "2 h
 static const char *const v_track[] = { "Off", "Every 10 s", "Every 30 s", "Every 1 min", "Every 5 min" };
 static const char *const v_satalarm[] = { "Off", "5 min before", "10 min before" };
 static const char *const v_keyact[] = { "Default", "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
-	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up" };
+	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up", "Preset RX" };	// EA7JRS: Preset RX = cycle the preset receivers (P.RCVR)
 static const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
 static const char *const v_apo[] = { "Off", "30 min", "1 h", "2 h", "4 h" };
 // Time zones by name, with daylight saving worked out from the date (US and European rules)
@@ -389,11 +389,11 @@ static const setting_t settings_rom[NSET] = {
 	[SET_TRACK] = { "GPS track", IC_GPS, C_BLUE, 5, v_track, 0 },
 	[SET_SATALARM] = { "Pass alarm", IC_SAT, C_ORANGE, 3, v_satalarm, 0 },
 	[SET_TALIAS] = { "Send alias", IC_CONTACTS, C_GREEN, 2, v_onoff, 0 },
-	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 19, v_keyact, 0 },
-	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 19, v_keyact, 0 },
-	[SET_SK2L] = { "SK2 hold", IC_RADIO, C_TEAL, 19, v_keyact, 0 },
-	[SET_P1L] = { "P1 hold", IC_RADIO, C_PURPLE, 19, v_keyact, 0 },
-	[SET_P2L] = { "P2 hold", IC_RADIO, C_PURPLE, 19, v_keyact, 0 },
+	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 20, v_keyact, 0 },
+	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 20, v_keyact, 0 },
+	[SET_SK2L] = { "SK2 hold", IC_RADIO, C_TEAL, 20, v_keyact, 0 },
+	[SET_P1L] = { "P1 hold", IC_RADIO, C_PURPLE, 20, v_keyact, 0 },
+	[SET_P2L] = { "P2 hold", IC_RADIO, C_PURPLE, 20, v_keyact, 0 },
 	[SET_TRIM] = { "Freq trim", IC_SCOPE, C_TEAL, 11, v_trim, 0 },
 	[SET_SHAREPOS] = { "Share GPS", IC_GPS, C_GREEN, 2, v_onoff, 0 },
 	[SET_WIDERX] = { "Wide receive", IC_SCOPE, C_PURPLE, 2, v_onoff, 0 },
@@ -1412,7 +1412,9 @@ static uint8_t vis[NAPPS]; static int nvis = -1;
 // EA7JRS: GAMES (bit 17) was taken out of the list: the apps after it keep their bits, one up from their place
 // EA7JRS: SCAN and CLOCK are off the grid for good (Scan stays on the keys: Settings > Keys); their places in the list
 // are kept, for the mask's bits
-static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER || (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
+static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER
+	|| apps[i].id == A_WEATHER || apps[i].id == A_AIR || apps[i].id == A_SVC	// EA7JRS: off the grid; reached from the band (Preset RX / SK2)
+	|| (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
 static uint8_t app_az;		// EA7JRS: Settings > Display & sound > App order: A-Z as it comes (1), or Classic, the list's (0)
 static void vis_init(void) { nvis = 0; for (int i = 0; i < NAPPS; i++) if (!hidden(i)) vis[nvis++] = (uint8_t)i; if (!nvis) { for (int i = 0; i < NAPPS; i++) vis[i] = (uint8_t)i; nvis = NAPPS; }
 	if (app_az) for (int i = 1; i < nvis; i++) { uint8_t v = vis[i]; int j = i; while (j && strcmp(apps[vis[j - 1]].name, apps[v].name) > 0) { vis[j] = vis[j - 1]; j--; } vis[j] = v; } }
@@ -3376,7 +3378,7 @@ static void dmrchk_key(int k)
 	dmrchk_draw(0);
 }
 
-static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k);	// EA7JRS: Preset receivers
+static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -3601,13 +3603,15 @@ static const struct { const char *name; uint8_t app; } prcvr[] = {
 	{ "PMR / FRS / GMRS",  A_SVC },		// licence-free channels (svc.inc)
 };
 #define NPRCVR ((int)(sizeof prcvr / sizeof prcvr[0]))
+static uint8_t prcvr_i;	// EA7JRS: the preset receiver in use (for the cycle)
+static void prcvr_next(void) { prcvr_i = (uint8_t)((prcvr_i + 1) % NPRCVR); open_app(prcvr[prcvr_i].app); }	// EA7JRS: P.RCVR cycle (a key steps WX -> Marine -> Air -> PMR on the band)
 static void prcvr_row(int i, char *a, char *b) { put_s(a, prcvr[i].name); put_s(b, ">"); }
 static void prcvr_draw(void) { list_draw("Preset receivers", "OK: open on the band   Back: radio"); }
 static void prcvr_open(void) { list_set(NPRCVR, 0, prcvr_row); lst_small = 0; prcvr_draw(); }
 static void prcvr_key(int k)
 {
 	if (k == K_UP || k == K_DOWN) { list_key(k); return; }
-	if (k == K_OK && lst_i < NPRCVR) open_app(prcvr[lst_i].app);
+	if (k == K_OK && lst_i < NPRCVR) { prcvr_i = (uint8_t)lst_i; open_app(prcvr[lst_i].app); }
 }
 static void sk2_action(void)		// Settings > SK2 key
 {
