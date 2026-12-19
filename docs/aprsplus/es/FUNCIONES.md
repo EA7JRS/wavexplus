@@ -384,3 +384,5 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Herramienta S-meter | *Tools* | Retirada (su pico pasa a la pantalla principal) |
 | Pager | *Messages > Pager RX* | Solo frecuencia y filtro; las páginas se leen enteras en Inbox |
 | Presets de FM con nombre | *FM radio*, `#` | El nombre RDS de la emisora se guarda con el preset |
+| `#` y OK mantenidas | pantalla principal | `#`: VFO / MR, mantenida escaneo; OK: aplicaciones, mantenida Settings |
+| CW sin PTT | modo CW | Manipulan solo las teclas de paleta; el PTT no |

@@ -384,3 +384,5 @@ Everything in this table is checked on the PC only (tests and simulator).
 | S-meter tool | Tools | Removed (its peak is on the home screen) |
 | Pager | Messages > Pager RX | Frequency and filter only; pages are read whole in the Inbox |
 | FM presets with a name | FM radio, # | The station's RDS name is saved with the preset |
+| # and OK held | home screen | #: VFO / MR, held the scan; OK: the apps, held Settings |
+| CW without PTT | Mode CW | Only the paddle keys key; PTT does not |
