@@ -203,7 +203,7 @@ static const char *const v_pin[] = { "Off", "On" };
 static const char *const v_dlevel[] = { "Off", "Auto" };
 static const char *const v_scanres[] = { "Carrier", "5 s", "Stop" };
 static const char *const v_btrim[] = { "0", "+0.1 V", "+0.2 V", "+0.3 V", "-0.3 V", "-0.2 V", "-0.1 V" };
-static const char *const v_sk2[] = { "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "Signal graph", "Roam now" };	// (EA7JRS 2.0.11: 5 was the S-meter tool)
+static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now" };	// (EA7JRS 2.0.11: 5 was the S-meter tool)
 static const char *const v_trim[] = { "0", "+1 ppm", "+2 ppm", "+3 ppm", "+4 ppm", "+5 ppm", "-5 ppm", "-4 ppm", "-3 ppm", "-2 ppm", "-1 ppm" };
 static const char *const v_bright[] = { "100%", "75%", "50%", "25%" };
 static const char *const v_dimmode[] = { "Dim", "Dim + signal", "Dark" };
@@ -213,7 +213,7 @@ static const char *const v_scanall[] = { "This zone", "My zones", "All zones" };
 static const char *const v_sleep[] = { "Off", "15 min", "30 min", "1 hour", "2 hours" };
 static const char *const v_track[] = { "Off", "Every 10 s", "Every 30 s", "Every 1 min", "Every 5 min" };
 static const char *const v_satalarm[] = { "Off", "5 min before", "10 min before" };
-static const char *const v_keyact[] = { "Default", "FM radio", "Flashlight", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
+static const char *const v_keyact[] = { "Default", "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
 	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up" };
 static const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
 static const char *const v_apo[] = { "Off", "30 min", "1 h", "2 h", "4 h" };
@@ -554,7 +554,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_PRIOW: radio_set_prio_watch(v); break;
 	case SET_SAVER: radio_set_saver(v); break;
 	case SET_WXALERT: radio_set_wxalert(v); break;
-	case SET_TRACK: { static const uint16_t ev[] = { 0, 10, 30, 60, 300 }; track_set(ev[v % 5]); break; }
+	case SET_TRACK: track_set(0); break;	// (EA7JRS 2.0.11, Manuel: the GPS track is gone: never logging)
 	case SET_TALIAS: dmr_set_alias(v ? saved.call : ""); break;
 	case SET_SLEEP: sleep11_set(v); break;
 	case SET_WDOG: if (!restoring) { if (v) wd_start(); else wd_stop(); } break;
@@ -1481,7 +1481,7 @@ void ui_demo_open(int i)
 	if (i == 999) { screen = S_ABOUT; about_draw(); return; }	// tests: the About screen (EA7JRS)
 	if (i >= 200 && i < 200 + A_NONE) { open_app(i - 200); return; }	// any app by its number (tests)
 	if (i >= 100) {			// a tool: 100 graph, 101 tone scan, 102 Morse, 103 S-meter, 104 waypoints, 105 DTMF, 106 WIRES-X, 107 network, 108 reference, 109 radio check, 110 DMR check
-		static const uint8_t t[] = { A_RSSI, A_TONE, A_MORSE, A_RSSI, A_WAYPT, A_DTMF, A_WIRESX, A_NET, A_REF, A_RADIOCHK, A_DMRCHK };
+		static const uint8_t t[] = { A_RSSI, A_TONE, A_MORSE, A_RSSI, A_WAYPT, A_DTMF, A_WIRESX, A_NET, A_RADIOCHK, A_RADIOCHK, A_DMRCHK };
 		if (i - 100 < (int)sizeof t) open_app(t[i - 100]);
 		return;
 	}
@@ -3499,7 +3499,6 @@ static void app_draw(void)
 	case A_RSSI: graph_draw(1); return;
 	case A_TONE: tone_draw(1); return;
 	case A_MORSE: morse_draw(1); return;
-	case A_REF: ref_draw(); return;
 	case A_CLONE: clone_draw(); return;
 	case A_WAYPT: waypt_draw(1); return;
 	case A_DTMF: dtmf_draw(1); return;
@@ -3517,7 +3516,6 @@ static void app_draw(void)
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
 	case A_DSC: if (!dsc_moved) dsc_open(); else dsc_draw(); return;
 	case A_NET: net_draw(1); return;
-	case A_LIGHT: light_draw(); return;
 	case A_KEYTEST: keytest_draw(); return;
 	case A_CHANNELS: channels_draw(); return;
 	case A_ZONES: zones_draw(); return;
@@ -3543,7 +3541,6 @@ static void app_draw(void)
 	case A_CHEDIT: ched_draw(); return;
 	case A_FIND: find_draw(); return;
 	case A_FCOUNT: fcount_draw(1); return;
-	case A_TRACKAPP: trackapp_draw(); return;
 	case A_WXALERT: wxalert_draw(); return;
 	case A_NUMENT: nument_draw(); return;
 	}
@@ -3583,12 +3580,11 @@ static void open_app(int id)
 static void scope_off_for_tx(void) { if (screen == S_APP && (app_id == A_SCOPE || (app_id == A_HUNT && !hunt_mode))) { scope_stop(); screen = S_HOME; home_draw(); } }
 
 static void open_app(int id);
-static int light_home;		// the flashlight came from home (SK2): back there
 static void home_live(void);
 static void sk2_action(void)		// Settings > SK2 key
 {
 	switch (settings[SET_SK2].v) {
-	case 1: light_home = screen == S_HOME; open_app(A_LIGHT); return;
+	case 1: return;		// (EA7JRS 2.0.11: it was the flashlight: nothing)
 	case 2: radio_monitor(!radio_monitoring()); toast(radio_monitoring() ? "Monitor on" : "Monitor off"); if (screen == S_HOME) home_pills(); return;
 	case 3: if (screen != S_HOME) { screen = S_HOME; home_draw(); } radio_scan(!radio_scanning()); home_live(); return;
 	case 4: open_app(A_CALL); return;
@@ -3647,7 +3643,7 @@ static void app_key(int k)
 	if (app_id == A_NUMENT) { nument_key(k); return; }
 	if (k == K_BACK && app_id == A_FIND && find_back()) return;
 	if (k == K_BACK && app_id == A_WEATHER && weather_back()) return;
-	if (k == K_BACK && (app_id == A_FIND || app_id == A_FCOUNT || app_id == A_TRACKAPP)) { if (app_id == A_FCOUNT) rf_counter(0); open_app(A_TOOLS); return; }
+	if (k == K_BACK && (app_id == A_FIND || app_id == A_FCOUNT)) { if (app_id == A_FCOUNT) rf_counter(0); open_app(A_TOOLS); return; }
 	if (k == K_SK2) { sk2_action(); return; }
 	if (k == K_BACK && app_id == A_FM && fm_list) { fm_list = 0; fm_draw_part(1); return; }
 	if (k == K_BACK && app_id == A_FM && fm_n) { fm_n = 0; fm_draw_part(0); return; }
@@ -3662,11 +3658,10 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_SAT && sat_view >= 0) { if (sat_tuned) { screen = S_HOME; home_draw(); toast("Doppler active: A=RX B=TX"); return; } int was = sat_view; sat_view = -1; sats_open(0); for (int i = 0; i < NSATS; i++) if (sat_ord[i] == was) sats_open(i); sats_draw(); return; }
 	if (app_id == A_SSTV && sstv_key(k)) return;	// typing its frequency
 	if (k == K_BACK && app_id == A_APRS && aprs_back_key()) return;	// APRS+: inside the APRS app (aprs_ui.inc)
-	if (app_id == A_LIGHT) { gfx_clear(C_BG); backlight(1); if (light_home) { light_home = 0; screen = S_HOME; home_draw(); } else open_app(A_TOOLS); return; }	// any key: the light off (the white border too)
 	if (k == K_BACK) {
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < 4; i++) if (group_rows[3][i].app == app_id) { list_set(4, i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
-		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_REF || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
+		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
@@ -3698,13 +3693,10 @@ static void app_key(int k)
 		case T_TONE: open_app(A_TONE); return;
 		case T_MORSE: open_app(A_MORSE); return;
 		case T_CHECK: open_app(A_RADIOCHK); return;
-		case T_REF: open_app(A_REF); return;
-		case T_LIGHT: open_app(A_LIGHT); return;
 		case T_CLONE: open_app(A_CLONE); return;
 		case T_WAYPT: open_app(A_WAYPT); return;
 		case T_DTMF: open_app(A_DTMF); return;
 		case T_NET: open_app(A_NET); return;
-		case T_TRACK: open_app(A_TRACKAPP); return;
 		case T_FCOUNT: open_app(A_FCOUNT); return;
 		case T_FIND: open_app(A_FIND); return;
 		case T_ABOUT: screen = S_ABOUT; ui_redraw(); return;
@@ -3734,7 +3726,6 @@ static void app_key(int k)
 		if (k == K_UP || k == K_DOWN) { gr_win = (gr_win + (k == K_UP ? 1 : 4)) % 5; graph_draw(1); }
 		break;
 	case A_MORSE: morse_key(k); return;
-	case A_REF: ref_key(k); return;
 	case A_CLONE: clone_key(k); return;
 	case A_WAYPT: waypt_key(k); return;
 	case A_DTMF: dtmf_key(k); return;
@@ -3745,7 +3736,6 @@ static void app_key(int k)
 	case A_DSC: dsc_key(k); return;
 	case A_NET: net_key(k); return;
 	case A_FIND: find_key(k); return;
-	case A_TRACKAPP: trackapp_key(k); return;
 	case A_FCOUNT: if (k == K_OK && fc_last) { int was = vfo_clean(); rf_counter(0); radio_vfo(fc_last * 10u); screen = S_HOME; home_draw(); vfo_clean_note(was); } return;
 	case A_CHANNELS:
 		if (ch_edit) {				// renaming a memory: multi-tap letters
@@ -4117,7 +4107,7 @@ static const int8_t grp_rows[][22] = {
 #endif
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, SET_DGRX, -1 },
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
-	{ SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_TRACK, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
+	{ SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
 	{ SET_PAGERMODE, SET_PAGEALERT, SET_MSGPOP, SET_DECODE, -1 },
 	{ SET_TALIAS, -1 },
 	{ SET_SATALARM, SET_TEXTBG, -1 },
@@ -4907,13 +4897,12 @@ void ui_tick(uint32_t ms)
 	{ static uint32_t cw_seq; if (screen == S_HOME && rv.mode == 11 && an_heard.seq != cw_seq) { cw_seq = an_heard.seq; home_side_b(); home_info(); } }	// EA7JRS: CW text as it comes
 	{ static uint32_t up_ms, ib_seq; up_ms += ms; inbox_clock(rv.hour, rv.minute, up_ms / 60000u);	// EA7JRS: the inbox's clock; a new message shows
 	  if (inbox_seq != ib_seq) { ib_seq = inbox_seq; if (screen == S_APPS) apps_draw(); else if (screen == S_APP && (app_id == A_INBOX || app_id == A_MSGS)) app_draw(); } }
-	keys11_tick(ms); star_tick(ms); gw_tick(ms); ssdv_tick(); mt_ms += ms; del_ms += ms; tr_clear_ms += ms; if (skip_ms < 999999) skip_ms += ms;
+	keys11_tick(ms); star_tick(ms); gw_tick(ms); ssdv_tick(); mt_ms += ms; del_ms += ms; if (skip_ms < 999999) skip_ms += ms;
 	wx_same_tick(ms); wxalert_tick(ms); sleep11_tick(ms); pass_alarm_tick(ms); nmeaout_tick(ms); ais_tick();
 	dmrchk_track(ms);
 	{ static uint8_t b_rx_was; uint8_t b_rx = (uint8_t)(radio_on_b() && rv.rx); if (b_rx && !b_rx_was) page_wake = 1; b_rx_was = b_rx; }
 	if (screen == S_APP && app_id == A_DMRCHK && !toast_ms && (dck_acc += ms) >= 250) { dck_acc = 0; dmrchk_draw(0); }
-	{ static uint32_t fc_t; if (screen == S_APP && app_id == A_FCOUNT && (fc_t += ms) >= 250) { fc_t = 0; fcount_draw(0); }
-	  { static uint32_t tk_t, tk_n; if (screen == S_APP && app_id == A_TRACKAPP && !toast_ms && (tk_t += ms) >= 1000) { tk_t = 0; if (track_points() != tk_n) { tk_n = track_points(); trackapp_draw(); } } } }
+	{ static uint32_t fc_t; if (screen == S_APP && app_id == A_FCOUNT && (fc_t += ms) >= 250) { fc_t = 0; fcount_draw(0); } }
 	// 1.1.2: unlocking works on every screen (auto-lock can lock in a menu, where only Home took the hold: issue #54)
 	if (raw_key == K_BACK && (screen == S_HOME || key_lock) && !lock_fired && (raw_ms += ms) >= 1500) {
 		lock_fired = 1; key_lock = !key_lock;
