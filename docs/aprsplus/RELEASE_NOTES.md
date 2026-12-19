@@ -1,12 +1,12 @@
-# WAVE-X+ 2.0.11 · release notes · notas de la versión
+# WAVE-X+ 2.0.12 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.bin` and the installer `wavexplus-dm32-2.0.11-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.12.bin`, `wavexplus-dm32-2.0.12-baofeng.bin` and the installer `wavexplus-dm32-2.0.12-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
 
-## 2.0.11
+## 2.0.12
 
 **English**
 
@@ -17,6 +17,7 @@ Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.b
 - **Home screen keys with two jobs:** # short: VFO / MR; held 0.8 s: the scan of the one showing (it stepped VFO > MR > SCAN); #, Back or PTT stop a scan. OK short: the apps; held: Settings. The short press acts when the key is let go, as * already did. **CW without PTT:** in CW the PTT keys nothing; with CW keyer on Straight either paddle key (P1/P2 or SK1/SK2) is the straight key. An outside key on the connector's PTT line no longer keys.
 - **The Clock app's code is out** (its tile was off the screen already): the time and date view, the stopwatch, the timer and the time typed by hand. The time comes from the GPS, or from APRS with no GPS. 4.1 KB freed.
 - **Out of Tools:** GPS track (logging stays off, its row leaves Settings > GPS), Reference (phonetic alphabet, Q codes, the 2 m and 70 cm bands, signal reports, weather radio, common tones) and Flashlight. Where SK2 or a programmable key lit the flashlight, the option reads "Off" and does nothing. 3.2 KB freed.
+- **Mic-line ADC probe for an external key** (diagnostic, read-only): Tools > Radio check, key 1 shows the microphone ADC (channel 1), to find the levels a telegraph key/paddle on the jack produces (idle, dit, dah) before CW keying from the jack is implemented.
 - **HR_C7000 RTC probe** (diagnostic, read-only): Tools > Radio check, key 0 reads the SoC's built-in RTC (I2C2 base 0x14080000, device 0x70) and shows the time as a toast, or the controller status if it does not answer. Writes nothing, resets nothing. First step toward using the RTC; still to be tried on a radio.
 - The rest as in 2.0.10. Checked on the PC (tests and simulator), not on a radio.
 

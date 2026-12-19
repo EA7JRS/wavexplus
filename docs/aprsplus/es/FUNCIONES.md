@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.11 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.0.12 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.0.11 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.12 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -372,7 +372,7 @@ Todo lo de esta tabla está comprobado solo en el PC (pruebas y simulador).
 | Estado de la antena | app GPS | «Antenna open» / «Antenna short» cuando el módulo lo dice y no hay posición |
 | Reinicio del GPS | app GPS, tecla 0 | Arranque en frío del módulo (experimental) |
 
-## 16. Novedades de la 2.0.11
+## 16. Novedades de la 2.0.12
 
 | Función | Dónde | Qué hace |
 |---|---|---|

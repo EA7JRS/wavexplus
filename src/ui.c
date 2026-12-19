@@ -3678,6 +3678,13 @@ static void app_key(int k)
 	switch (app_id) {
 	case A_RADIOCHK:
 		if (k == K_OK && codec_ready()) { toast("Testing codec..."); codec_selftest(); toast_ms = 0; radiochk_draw(1); }
+		else if (k == K_1) {		// EA7JRS: read the mic-line ADC (channel 1) for an external CW key/paddle on the jack
+			int v = -1;			// a key to ground on the mic line moves this; tells us its up/down (dit/dah) levels
+			for (int i = 0; i < 40 && v < 0; i++) { v = adc_poll(1); if (v < 0) delay_ms(2); }
+			char t[48], *p = put_s(t, "Mic ADC ");
+			if (v >= 0) put_u(p, (uint32_t)v, 1, ' '); else put_s(p, "(not ready)");
+			toast(t);
+		}
 		else if (k == K_0) {		// EA7JRS: read the HR_C7000 RTC (I2C2, device 0x70) and show it. Read-only probe
 			rtc_probe_t r; rtc_probe(&r);
 			char t[64], *p; static const char hx[] = "0123456789ABCDEF";

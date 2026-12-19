@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.11 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.0.12 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.11 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.12 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
 
@@ -31,7 +31,7 @@
 
 ## 1. Install
 
-1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.11-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Open the web installer https://ea7jrs.github.io/wavexplus/ in Chrome or Edge (they have Web Serial), or download `wavexplus-dm32-2.0.12-installer.html` from the [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Plug the programming cable into the radio and the computer.
 3. Follow the page. The radio's own update mode is never written, so Baofeng's firmware can go back on.
 
@@ -93,7 +93,7 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 
 In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen).
 
-**Home screen.** `#` swaps VFO and MR (the memory channels); held 0.8 s it starts the scan of the one showing, and `#`, Back or PTT stop it. **OK** opens the apps; held, Settings. In Mode CW the PTT keys nothing: the paddle keys do (2.0.11). `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
+**Home screen.** `#` swaps VFO and MR (the memory channels); held 0.8 s it starts the scan of the one showing, and `#`, Back or PTT stop it. **OK** opens the apps; held, Settings. In Mode CW the PTT keys nothing: the paddle keys do (2.0.12). `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
 
 **AIR (the air band, to listen).** A list of the parts of the VHF air band (108–137 MHz, AM) and its common frequencies: 121.500 emergency, 123.100 SAR, 123.450 air to air, NAV (VOR / ILS), COM, ACARS and VDL2. `#` picks the step (25 or 8.33 kHz): by default 8.33 kHz in Region 1 and 25 kHz in the others and in the Canaries (a box, 27–30° N, 13–19° W), and always 25 kHz on emergency, SAR, NAV, ACARS and VDL2 (Regulation (EU) 2023/1771, art. 3f; the hint says "25k fix"). `*` picks the AM filter (1.7 / 2.5 / 3.0 kHz or *Auto*; it is the *AM filter* setting, and *Auto* is 3.0 kHz with the 25 kHz step and 2.5 kHz with the 6.25 kHz channel filter with the 8.33 kHz step; experimental, not measured on the radio) and OK tunes the VFO in AM; each airport's frequencies are found from there with the step. The radio never transmits on this band, not with *TX range > Wide* either (it starts at 137 MHz).
 
@@ -155,7 +155,7 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 
 **On a station's card**: `2` its **last packet**: the frame as heard, what it says (type, symbol, SSID meaning, radio) and how it got here (who sent it, each digipeater that repeated it and the alias it used, who you heard it from; the last 6 stations are kept); OK message; `0` **QSY** (tunes the VFO to the frequency the station announces, with offset and tones); `#` GO TO; `*` add to / remove from the group; Up/Down the next station.
 
-**Beacon and list (2.0.11).** On the APRS list, `#` steps through the beacon modes: Off, 30 s, 1, 2, 3, 5, 10, 15, 20, 30 and 60 min, After TX and Smart. On a station's card, `2` shows its last packet and `9` takes it off the list. A weather station's card also gives the gust ("G") and the last hour's rain.
+**Beacon and list (2.0.12).** On the APRS list, `#` steps through the beacon modes: Off, 30 s, 1, 2, 3, 5, 10, 15, 20, 30 and 60 min, After TX and Smart. On a station's card, `2` shows its last packet and `9` takes it off the list. A weather station's card also gives the gust ("G") and the last hour's rain.
 
 **Messages**: digits type (like a phone), `#` delete, `*` who to, Up/Down the stations that take messages, P1/P2 quick texts, OK send. Messages to you are acknowledged; yours are sent again after 30 s, 1, 2 and 5 min until acknowledged (then 15 min more for a late ack). To a group (ALL, QST, CQ, BLNn...) it goes once, with no number and no ack asked; group and bulletin messages heard (BLN, NWS, SKY, ALL, QST, CQ) are shown and never acknowledged. A -12 station (one-way tracker) is not offered for messages.
 
@@ -428,7 +428,7 @@ It sends a 700 Hz tone on FM, waits for a clear channel, and only on the amateur
 
 <img src="../img/scope.png" width="200" alt="Scope">
 
-**Clock**: the app is gone since 2.0.11 (the stopwatch, the timer and the time typed by hand with it). The time comes from the GPS, or from APRS with no GPS.
+**Clock**: the app is gone since 2.0.12 (the stopwatch, the timer and the time typed by hand with it). The time comes from the GPS, or from APRS with no GPS.
 
 ## 17. Transmit limits
 

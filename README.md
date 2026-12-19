@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.11)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.12)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,21 +19,21 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.11-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.11-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.12-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.12-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.11-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.12-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.12-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
 
-## Novedades de la 2.0.11
+## Novedades de la 2.0.12
 
 - **APRS, lo que faltaba del manual del FT5D:**
   - **Intervalos de baliza:** además de 5, 10 y 30 min, ahora 30 s, 1, 2, 3, 15, 20 y 60 min (los diez del FT5D). La tecla # de la lista y la fila *Beacon* pasan por ellos en orden de tiempo; después, *After TX* y *Smart*.
@@ -48,6 +48,7 @@ gh attestation verify wavexplus-dm32-2.0.11-baofeng.bin --repo EA7JRS/wavexplus
 - **Teclas de la pantalla principal con dos funciones:** `#` corta alterna VFO / MR y mantenida (0,8 s) inicia el escaneo de lo que esté en pantalla (antes recorría VFO > MR > SCAN); con el escaneo en marcha, `#`, Back o PTT lo paran. **OK** corta abre las aplicaciones y mantenida abre *Settings*. Las pulsaciones cortas actúan al soltar la tecla, como ya hacía `*`.
 - **CW sin PTT:** en modo CW el PTT ya no manipula. Con *CW keyer* en «Straight», cualquiera de las dos teclas de paleta (P1/P2 o SK1/SK2, según *CW paddles*) es el manipulador vertical. Un manipulador externo conectado a la línea de PTT del conector deja de servir.
 - **Fuera el código de la aplicación Clock** (su botón ya no estaba en pantalla): la vista de hora y fecha, el cronómetro, el temporizador y la hora puesta a mano. La hora sigue viniendo del GPS, o de APRS sin GPS. Libera 4,1 KB.
+- **Sonda del micrófono para una llave externa** (diagnóstico, solo lectura): en *Tools > Radio check*, la tecla `1` muestra la lectura del ADC del micrófono (canal 1), para ver qué nivel da una llave o paleta telegráfica enchufada al jack (reposo, punto, raya) antes de implementar la manipulación por el jack en modo CW.
 - **Sonda del RTC del HR_C7000** (diagnóstico, solo lectura): en *Tools > Radio check*, la tecla `0` lee el RTC interno del SoC (I2C2, base `0x1408_0000`, dispositivo `0x70`, cristal de 32,768 kHz respaldado por la pila) y muestra la hora como aviso: «RTC HH:MM:SS day N» si contesta, o «RTC no answer st.. ab..» con el estado del controlador si no. No escribe ni reinicia nada: no puede perder la hora que mantiene la pila. Es el primer paso para usar el RTC; falta probar en la radio que el camino I2C2→RTC funciona antes de llevar la hora al arranque.
 - **Fuera de Tools:** *GPS track* (el registro de ruta queda apagado y su fila sale de *Settings > GPS*), *Reference* (alfabeto fonético, códigos Q, bandas de 2 m y 70 cm, informes de señal, Weather radio, tonos habituales) y *Flashlight*. Donde SK2 o una tecla programable encendía la linterna, la opción pasa a «Off» y no hace nada. Libera 3,2 KB.
 - Lo demás, como en la 2.0.10. Comprobada en el PC (pruebas y simulador), no en una radio.
@@ -212,7 +213,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.11"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.12"
 ```
 
 ---
