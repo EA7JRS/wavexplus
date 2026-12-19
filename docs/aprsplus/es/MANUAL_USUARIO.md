@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.11 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.0.12 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.11 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.0.12 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
 
@@ -33,7 +33,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 
 ## 1. Instalación
 
-1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.11-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
+1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.12-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
 
@@ -95,7 +95,7 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 
 Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal).
 
-**Pantalla principal.** `#` alterna VFO y MR (canales memorizados); mantenida 0,8 s inicia el escaneo de lo que esté en pantalla, y `#`, *Back* o el PTT lo paran. **OK** abre las aplicaciones; mantenida abre *Settings*. En modo CW el PTT no manipula: lo hacen las teclas de paleta (2.0.11). `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
+**Pantalla principal.** `#` alterna VFO y MR (canales memorizados); mantenida 0,8 s inicia el escaneo de lo que esté en pantalla, y `#`, *Back* o el PTT lo paran. **OK** abre las aplicaciones; mantenida abre *Settings*. En modo CW el PTT no manipula: lo hacen las teclas de paleta (2.0.12). `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
 
 **AIR (banda aérea, solo escucha).** Lista de las partes de la banda aérea de VHF (108–137 MHz, AM) y de sus frecuencias comunes: 121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV (VOR / ILS), COM, ACARS y VDL2. `#` elige el paso (25 u 8,33 kHz): de serie 8,33 kHz en la Región 1 y 25 kHz en las demás y en Canarias (recuadro 27–30° N, 13–19° O), y siempre 25 kHz en emergencia, SAR, NAV, ACARS y VDL2 (Reglamento (UE) 2023/1771, art. 3 septies; el pie dice «25k fix»). `*` elige el filtro de AM (1,7 / 2,5 / 3,0 kHz o *Auto*; es el ajuste *AM filter*, y *Auto* pone 3,0 kHz con paso de 25 kHz y 2,5 kHz con el filtro de canal de 6,25 kHz con paso de 8,33 kHz; experimental, sin medir en la radio) y *OK* sintoniza el VFO en AM; las frecuencias de cada aeropuerto se buscan desde ahí con el paso. La radio no emite nunca en esta banda, tampoco con *TX range > Wide* (que empieza en 137 MHz).
 
@@ -157,7 +157,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 
 **En la ficha de una estación**: `2` su **último paquete**: la trama tal como llegó, lo que dice (tipo, símbolo, significado del SSID, radio) y cómo llegó (quién la envió, cada digipetidor que la repitió y el alias que usó, a quién se la oíste; se guardan las 6 últimas estaciones); OK mensaje; `0` **QSY** (lleva el VFO a la frecuencia que anuncia la estación, con desplazamiento y tonos); `#` GO TO; `*` añadir al grupo / quitar; Up/Down la estación siguiente.
 
-**Baliza y lista (2.0.11).** En la lista APRS, `#` pasa por los modos de baliza: Off, 30 s, 1, 2, 3, 5, 10, 15, 20, 30 y 60 min, After TX y Smart. En la ficha de una estación, `2` muestra su último paquete y `9` la quita de la lista. La ficha de una estación meteorológica da también la racha («G») y la lluvia de la última hora.
+**Baliza y lista (2.0.12).** En la lista APRS, `#` pasa por los modos de baliza: Off, 30 s, 1, 2, 3, 5, 10, 15, 20, 30 y 60 min, After TX y Smart. En la ficha de una estación, `2` muestra su último paquete y `9` la quita de la lista. La ficha de una estación meteorológica da también la racha («G») y la lluvia de la última hora.
 
 **Mensajes**: las cifras escriben (como en un móvil), `#` borra, `*` a quién, Up/Down las estaciones que admiten mensajes, P1/P2 textos rápidos, OK envía. Los mensajes para ti se confirman; los tuyos se repiten a los 30 s, 1, 2 y 5 min hasta que llega la confirmación (y se espera 15 min más por una tardía). A un grupo (ALL, QST, CQ, BLNn...) sale una vez, sin número ni confirmación; los mensajes de grupo y boletines oídos (BLN, NWS, SKY, ALL, QST, CQ) se muestran y nunca se confirman. Una estación -12 (baliza de un solo sentido) no se ofrece para mensajes.
 

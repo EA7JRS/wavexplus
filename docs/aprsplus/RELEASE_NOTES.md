@@ -1,12 +1,12 @@
-# WAVE-X+ 2.0.11 · release notes · notas de la versión
+# WAVE-X+ 2.0.12 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.11.bin`, `wavexplus-dm32-2.0.11-baofeng.bin` and the installer `wavexplus-dm32-2.0.11-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.12.bin`, `wavexplus-dm32-2.0.12-baofeng.bin` and the installer `wavexplus-dm32-2.0.12-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
 
-## 2.0.11
+## 2.0.12
 
 **English**
 
