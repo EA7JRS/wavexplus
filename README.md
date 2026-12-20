@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.3)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.4)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.3-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.3-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.4-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.4-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.3-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.4-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.3-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.4-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSF`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.4
+
+- **Banda de 11m (CB) por canales:** al girar el dial en 11m en FM o AM, ahora salta **canal a canal (CB 1–40)** con las frecuencias exactas del plan internacional (CNAF UN-3: 10 kHz, con el salto 23/24/25), en vez del paso genérico que no cuadraba. La pantalla muestra «CB n», y el **canal 9 (27,065 MHz) sale como «EMERG»** por ser el canal de socorro nacional. En SSB/CW la banda sigue con sintonía libre. Solo RX (el DM-32 no transmite por debajo de 136 MHz).
+- **Canales de embarcaciones en 27 MHz (CNAF UN-5):** añadidos 26,905 / 26,915 / 26,925 / 26,935 / 26,945 MHz, de seguridad y operaciones en pequeñas embarcaciones, justo debajo de CB1 en el dial (como «BOAT 1–5»). Solo RX.
+- **Banda de 8m ampliada:** de 40,660–40,700 a **40,650–40,750 MHz**, la banda experimental de aficionado autorizada en España (URE/SETID, 100 W PEP, estaciones fijas). Solo RX en esta radio.
+
+Contrastado con el CNAF (Orden TDF/732/2026) y la Orden IET/1311/2013: la emisión de aficionado ya quedaba correcta por región (2m 144–146 y 70cm 430–440 MHz en Región 1).
 
 ## Novedades de la 2.1.3
 
