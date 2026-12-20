@@ -2,16 +2,16 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, NTOOL };
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app)
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
 	"Waypoints", "DTMF dialer", "Network", "Freq counter", "Find channel", "Save VFO", "Clone to radio", "Radio check",
-	"About WaveX", "DSP now" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)
+	"About WaveX", "DSP now", "Signals" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
-static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_FCOUNT, T_CHECK, T_DSP,
-	T_WAYPT,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)
-static const uint8_t tool_g0[] = { 0, 5, 9, 10, 12, NTOOL };	// (EA7JRS 2.0.11: the S-meter tool is gone: its peak is on the home screen's meter)	// where each group starts
+static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP,
+	T_WAYPT,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)	// EA7JRS: Signals in the Measure group, after Signal graph
+static const uint8_t tool_g0[] = { 0, 5, 10, 11, 13, NTOOL };	// (EA7JRS 2.0.11: the S-meter tool is gone: its peak is on the home screen's meter)	// where each group starts
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
 #define NTGRP 5
 static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOL ? i : 0]; }
