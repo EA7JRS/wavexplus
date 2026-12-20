@@ -131,6 +131,31 @@ static void qsy(void)	// APRS QSY (FREQSPEC), with the APRS LoRa+ tracker's case
 	CHECK(aprs_qsy(0, "146.52 MHz", &q) && q.hz == 146520000 && !q.offset, "two decimals and a space");
 	CHECK(aprs_qsy("146.94-R", "", &q) && q.hz == 146940000 && q.offset == -600000, "object name");
 	CHECK(aprs_qsy("443.225NY", "443.225MHz C141 +500 R40m", &q) && q.hz == 443225000 && q.tone == 1413 && q.rtone == 1413 && q.offset == 5000000 && q.range_km == 64, "object that says it again: %d %d %d", q.tone, q.offset, q.range_km);
+	// EA7JRS: aprs_qsy_make() round-trips through the decoder for repeaters, DCS and simplex
+	{
+		struct { uint32_t rx, tx; uint16_t tone; } qc[] = {
+			{ 145675000, 145075000, 885 },		// 2 m repeater, -600 kHz, CTCSS 88.5
+			{ 438625000, 431025000, 885 },		// 70 cm, -7.6 MHz
+			{ 147120000, 147720000, 1000 },		// +600 kHz, 100.0 Hz
+			{ 443025000, 448025000, (uint16_t)(0x8000 | 023) },	// DCS 023, +5 MHz
+			{ 145500000, 145500000, 0 },		// simplex, no tone
+			{ 145225000, 145225000, 1273 },		// simplex with a tone (127.3)
+			{ 29600000, 29000000, 0 },		// 10 m, three-digit MHz still OK (029.600)
+		};
+		int rt = 1;
+		for (unsigned i = 0; i < sizeof qc / sizeof qc[0]; i++) {
+			char s[48]; aprs_qsy_t d;
+			int n = aprs_qsy_make(s, sizeof s, qc[i].rx, qc[i].tx, qc[i].tone);
+			int32_t off = (int32_t)qc[i].tx - (int32_t)qc[i].rx;
+			if (!n || !aprs_qsy(0, s, &d) || d.hz != qc[i].rx || d.offset != off || d.tone != qc[i].tone) {
+				rt = 0; printf("    QSY round-trip %u: \"%s\" -> hz %u off %d tone %04X (want %u %d %04X)\n",
+					i, s, (unsigned)d.hz, d.offset, d.tone, qc[i].rx, off, qc[i].tone);
+			}
+		}
+		CHECK(rt, "aprs_qsy_make round-trips");
+		char s[48];
+		CHECK(aprs_qsy_make(s, sizeof s, 1296000000u, 1296000000u, 0) == 0, "23 cm (>999 MHz) not expressible");
+	}
 	CHECK(aprs_qsy(0, "145.662MHz 1750 R10m", &q) && q.burst && q.range_km == 16, "1750 burst, 10 miles");
 	CHECK(!aprs_qsy(0, "Hello 145.600MHz", &q) && !aprs_qsy(0, "145.600", &q), "only at the start, with MHz");
 	CHECK(aprs_qsy(0, "145.600MHz T099", &q) && !q.tone, "not a CTCSS tone: stops there");

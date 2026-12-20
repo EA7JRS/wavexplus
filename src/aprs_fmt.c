@@ -701,3 +701,37 @@ int aprs_qsy(const char *name, const char *comment, aprs_qsy_t *q)
 	}
 	return 1;
 }
+
+// EA7JRS: build the QSY string for a beacon comment ("145.675MHz T088 -060"): the active channel's RX frequency, its
+// TX tone and its shift, in the exact form aprs_qsy() reads back. Returns the characters written (0 if the frequency
+// can't be expressed: outside 28 MHz..999.999 MHz, since the format carries only three MHz digits).
+static void qsy_put3(char *o, unsigned v) { o[0] = (char)('0' + v / 100 % 10); o[1] = (char)('0' + v / 10 % 10); o[2] = (char)('0' + v % 10); }
+
+int aprs_qsy_make(char *out, int max, uint32_t rx_hz, uint32_t tx_hz, uint16_t tone)
+{
+	if (max < 24 || rx_hz < 28000000u || rx_hz >= 1000000000u) return 0;
+	int32_t off = (int32_t)tx_hz - (int32_t)rx_hz;
+	if (off > 9990000 || off < -9990000) off = 0;		// more than 9.99 MHz can't be written as ±nnn: treat as simplex
+	int n = 0;
+	qsy_put3(out + n, (unsigned)(rx_hz / 1000000u)); n += 3;		// FFF
+	out[n++] = '.';
+	qsy_put3(out + n, (unsigned)((rx_hz / 1000u) % 1000u)); n += 3;	// FFF (kHz)
+	out[n++] = 'M'; out[n++] = 'H'; out[n++] = 'z';
+	int had_tone = 0;
+	if (tone & 0x8000) {					// DCS: three octal digits
+		unsigned d = tone & 0x1FFu;
+		out[n++] = ' '; out[n++] = 'D';
+		out[n++] = (char)('0' + ((d >> 6) & 7)); out[n++] = (char)('0' + ((d >> 3) & 7)); out[n++] = (char)('0' + (d & 7));
+		had_tone = 1;
+	} else if (tone) {					// CTCSS (TX): Tnnn, nnn = tone 0.1 Hz / 10, if it's a standard tone
+		unsigned v = tone / 10u, ok = 0;
+		for (unsigned i = 0; i < sizeof qsy_ctcss / sizeof qsy_ctcss[0]; i++) if (qsy_ctcss[i] / 10 == v) { ok = 1; break; }
+		if (ok) { out[n++] = ' '; out[n++] = 'T'; qsy_put3(out + n, v); n += 3; had_tone = 1; }
+	}
+	if (off != 0) {						// explicit shift (±nnn = nnn x 10 kHz) so the reader never guesses a band default
+		out[n++] = ' '; out[n++] = off < 0 ? '-' : '+'; qsy_put3(out + n, (unsigned)((off < 0 ? -off : off) / 10000)); n += 3;
+	} else if (!had_tone) { out[n++] = ' '; out[n++] = 'T'; out[n++] = 'o'; out[n++] = 'f'; out[n++] = 'f'; }	// simplex, no tone
+	else { out[n++] = ' '; out[n++] = '+'; out[n++] = '0'; out[n++] = '0'; out[n++] = '0'; }	// simplex with a tone: zero shift
+	out[n] = 0;
+	return n;
+}

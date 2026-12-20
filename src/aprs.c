@@ -347,6 +347,20 @@ static void fill_pos(aprs_pos_t *qp)	// our position report from the GPS and the
 	else aprs_sym_for_ssid(saved.ssid, &q.sym_t, &q.sym_c);
 	q.msg_cap = 1; q.dao = aprs_cfg.dao && !q.amb; q.mice = aprs_cfg.mice;
 	q.comment = aprs_cfg.comment;
+	if (aprs_cfg.qsy) {				// EA7JRS 2.1.1: announce the active FM channel so others can QSY to it
+		static char qc[64];
+		uint32_t rx = 0, tx = 0; uint16_t tn = 0;
+		radio_qsy_now(&rx, &tx, &tn);
+		int n = rx ? aprs_qsy_make(qc, (int)sizeof qc - 1, rx, tx, tn) : 0;
+		if (n > 0) {
+			if (aprs_cfg.comment[0] && n + 1 < (int)sizeof qc) {
+				qc[n++] = ' ';
+				for (int i = 0; aprs_cfg.comment[i] && n < (int)sizeof qc - 1; i++) qc[n++] = aprs_cfg.comment[i];
+				qc[n] = 0;
+			}
+			q.comment = qc;
+		}
+	}
 	*qp = q;
 }
 static int pos_frame(uint8_t *f, int max)
