@@ -26,6 +26,7 @@ uint32_t flash_id(void);
 #define FLASH_INBOX2   0xFBF000u
 #define FLASH_RPT      0xFC0000u	// repeaters from the website: "WXRP" header sector, then 32-byte records
 #define FLASH_RPT_END  0xFF0000u
+#define FLASH_CARD     0xFF0000u	// EA7JRS: QR / ICE card (card.c), first free sector after the repeaters (was 0xFBC000, which clashed with FLASH_XPLUS)
 int flash_save(uint32_t addr, const void *buf, uint32_t len);
 int flash_erase(uint32_t addr);			// a sector to FF
 int flash_program(uint32_t addr, const void *buf, uint32_t len);	// into erased bytes (within one sector)	// erase that sector, write it					// JEDEC ID, 0 if it doesn't answer

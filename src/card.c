@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
-// WaveX+ DM-32: Contact QR (MECARD:) & ICE card persistence (FLASH_CARD 0xFBC000u) and formatting.
+// WaveX+ DM-32: Contact QR (MECARD:) & ICE card persistence (FLASH_CARD 0xFF0000u) and formatting.
 #include <string.h>
 #include "card.h"
 
