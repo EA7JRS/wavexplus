@@ -10,6 +10,7 @@
 #define SAT_STEP 400			// Hz either link may drift before the radio is tuned again
 #define SAT_OLD 14			// days after which the orbit data is called old
 static int sat_view = -1, sat_tuned;	// the satellite on screen (its number, not its row)
+static int sat_was_up;			// EA7JRS: the satellite has been above the horizon during this background track (so LOS ends it)
 static uint8_t sat_ord[MAXSATS], sat_page, sat_arm, sat_inv, sat_was_tx;	// sat_inv: 0 FM/RX trim, 1 inverting linear, 2 non-inverting linear
 static int16_t sat_trim;		// Hz, on the downlink
 static uint32_t sat_dn, sat_up;	// where the radio was left
@@ -132,7 +133,7 @@ static void sat_work(void)
 // ---- Doppler: the radio follows both links while "tuned" ----
 static uint16_t sat_tone(void) { const satdef_t *d = &satdefs[sat_view]; return sat_arm && d->tone ? 744 : d->tone; }
 static int32_t sat_up_trim(void) { return sat_inv == 1 ? -sat_trim : sat_inv == 2 ? sat_trim : 0; }
-static void sat_stop_track(void) { sat_tuned = 0; sat_was_tx = 0; sat_dn = sat_up = 0; radio_sat_clear(); }
+static void sat_stop_track(void) { sat_tuned = 0; sat_was_tx = 0; sat_was_up = 0; sat_dn = sat_up = 0; radio_sat_clear(); }
 static int sat_follow(const look_t *L, int force)
 {
 	if (sat_view < 0 || sat_view >= NSATS) { sat_stop_track(); return 0; }
@@ -160,6 +161,13 @@ static void sat_bg_tick(void)	// background Doppler when outside the SAT app (VF
 {
 	if (!sat_tuned || sat_view < 0 || sat_view >= NSATS || !sat_ready()) return;
 	look_t L; look(&sats[sat_view], jd_now(), obs_lat(), obs_lon(), obs_alt(), &L);
+	if (L.el >= 0) sat_was_up = 1;			// EA7JRS: it rose during this background track
+	else if (sat_was_up) {				// EA7JRS: the pass is over (LOS) -- release the background tracking so nothing lingers after you leave the app
+		sat_stop_track();
+		if (screen == S_HOME) { home_live(); home_side_b(); }
+		toast("Satellite has set\nDoppler tracking off");
+		return;
+	}
 	if (sat_follow(&L, 0) && screen == S_HOME && !entry[0] && !chn_entry[0]) { home_live(); home_side_b(); }
 }
 // EA7JRS: Doppler checked ~10x/s so a CW/SSB downlink stays on pitch. sat_follow still only re-tunes the radio when the
