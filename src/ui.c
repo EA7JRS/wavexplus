@@ -1414,6 +1414,7 @@ static uint8_t vis[NAPPS]; static int nvis = -1;
 // are kept, for the mask's bits
 static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER
 	|| apps[i].id == A_WEATHER || apps[i].id == A_AIR || apps[i].id == A_SVC	// EA7JRS: off the grid; reached from the band (Preset RX / SK2)
+	|| apps[i].id == A_SIGNALS	// EA7JRS: off the grid; reached from Tools > Measure > Signals
 	|| (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
 static uint8_t app_az;		// EA7JRS: Settings > Display & sound > App order: A-Z as it comes (1), or Classic, the list's (0)
 static void vis_init(void) { nvis = 0; for (int i = 0; i < NAPPS; i++) if (!hidden(i)) vis[nvis++] = (uint8_t)i; if (!nvis) { for (int i = 0; i < NAPPS; i++) vis[i] = (uint8_t)i; nvis = NAPPS; }
@@ -1494,7 +1495,10 @@ void ui_demo_open(int i)
 	}
 	if (i < 0 || i == NAPPS + 2) { screen = S_HOME; home_draw(); return; }
 	if (i >= NAPPS + 4) return;
-	app_i = i;
+	// EA7JRS: app_i is a cursor into the visible grid (0..NV-1) or the dock (NV..NV+3), not a raw apps[] index; keep it
+	// valid so tile() never reads past the dock when a hidden app (off the grid) is opened by its number
+	app_i = i >= NAPPS ? NV + (i - NAPPS) : 0;
+	if (i < NAPPS) for (int j = 0; j < NV; j++) if (vis[j] == i) { app_i = j; break; }
 	if (i == NAPPS + 3) { screen = S_SETTINGS; set_grp = set_par = -1; set_i = set_top = 0; settings_draw(); }
 	else open_app(i < NAPPS ? apps[i].id : dock[i - NAPPS].id);
 }
@@ -1860,15 +1864,14 @@ static int text_wrap(const char *s, char out[3][52])	// word wrap into up to 3 l
 	}
 	return n ? n : (out[0][0] = 0, 1);
 }
-// An empty screen, iPhone style: the app's tile in a card with a line or two about what will show here
+// An empty screen: a card with a line or two about what will show here (EA7JRS: no icon box; just the text)
 static void empty_card_at(int y, int icon, color_t col, const char *l1, const char *l2, const char *l3)
 {
-	gfx_round(CARD_X, y, CARD_W, l3 ? 166 : 150, 14, C_CARD, C_BG);
-	gfx_round(SAFE_W / 2 - 27, y + 18, 54, 54, 14, col, C_CARD);
-	gfx_icon(SAFE_W / 2 - 15, y + 30, icons[icon], ICON_SIZE, C_WHITE, col);
-	gfx_text_c(&f_small, SAFE_W / 2, y + 86, l1, C_TEXT, C_CARD);
-	gfx_text_c(&f_tiny, SAFE_W / 2, y + 112, l2, C_DIM, C_CARD);
-	if (l3) gfx_text_c(&f_tiny, SAFE_W / 2, y + 128, l3, C_DIM, C_CARD);
+	(void)icon; (void)col;
+	gfx_round(CARD_X, y, CARD_W, l3 ? 104 : 86, 14, C_CARD, C_BG);
+	gfx_text_c(&f_small, SAFE_W / 2, y + 26, l1, C_TEXT, C_CARD);
+	gfx_text_c(&f_tiny, SAFE_W / 2, y + 54, l2, C_DIM, C_CARD);
+	if (l3) gfx_text_c(&f_tiny, SAFE_W / 2, y + 72, l3, C_DIM, C_CARD);
 }
 static void text_draw(int full)
 {
@@ -3065,6 +3068,7 @@ static void home_live(void);
 
 // ---- contacts: your DMR ID, then the talkgroups (OK calls one on the VFO in DMR) ----
 static int id_edit;
+static int id_only, id_only_want;	// EA7JRS: Contacts shows the personal / User-ID fields (opened from Settings > User / ID) or the talkgroups (from the grid)
 static uint32_t id_val;
 // Contacts: your IDs first (DMR / P25 ID, NXDN ID, NXDN talk group, NXDN RAN), then the talk groups
 #define C_IDS 9
@@ -3090,6 +3094,9 @@ static uint32_t id_get(int k)
 }
 static void contact_row(int i, char *a, char *b)
 {
+	if (!id_only) { put_u(a, tgs[i].id, 1, ' '); put_s(b, tgs[i].name); return; }	// EA7JRS: Contacts (from the grid) is talkgroups only
+	// EA7JRS: Settings > User / ID: the personal fields, then Send alias (moved here from the Settings group)
+	if (i == C_IDS) { put_s(a, "Send alias"); put_s(b, settings[SET_TALIAS].v ? "On" : "Off"); return; }
 	if (i == 5) { put_s(a, id_title[i]); put_s(b, dmr_emergency ? "ON" : "Off"); return; }
 	if (i == 6) { put_s(a, id_title[i]); put_s(b, priv_names[crypt_type()]); return; }
 	if (i == 7) {
@@ -3100,14 +3107,10 @@ static void contact_row(int i, char *a, char *b)
 		return;
 	}
 	if (i == 8) { put_s(a, id_title[i]); put_s(b, crypt_tx_on() ? "ON" : "Off"); return; }
-	if (i < C_IDS) {
-		put_s(a, id_title[i]);
-		if (i == 0 && !radio_dmr_id()) put_s(b, "not set"); else put_u(b, id_get(i), 1, ' ');
-		return;
-	}
-	put_u(a, tgs[i - C_IDS].id, 1, ' ');
-	put_s(b, tgs[i - C_IDS].name);
+	put_s(a, id_title[i]);
+	if (i == 0 && !radio_dmr_id()) put_s(b, "not set"); else put_u(b, id_get(i), 1, ' ');
 }
+#define C_IDROWS (C_IDS + 1)	// EA7JRS: the User / ID rows = the personal fields + Send alias
 static void contacts_draw(void)
 {
 	if (id_edit) {
@@ -3120,7 +3123,8 @@ static void contacts_draw(void)
 		gfx_text_c(&f_small, SAFE_W / 2, 184, "Back: delete    OK: save", C_DIM, C_BG);
 		return;
 	}
-	list_draw("Contacts", "OK: call it on the VFO (DMR)");
+	if (id_only) list_draw("User / ID", "OK: edit this field");	// EA7JRS: opened from Settings > User / ID
+	else list_draw("Contacts", "OK: call it on the VFO (DMR)");
 }
 
 // 1.2.1: the standard DCS code in a 23-bit word the chip read off the air (0x69 / 0x6A), which can sit at any
@@ -3582,7 +3586,7 @@ static void open_app(int id)
 	if (id == A_APRS) { aprs_open(); led_unread &= (uint8_t)~1; }
 	if (id == A_PAGER) { pager_open(); led_unread &= (uint8_t)~4; }
 	if (id == A_SSTV) sstv_open();
-	if (id == A_CONTACTS) { id_edit = 0; list_set(NTGS + C_IDS, 0, contact_row); }
+	if (id == A_CONTACTS) { id_edit = 0; id_only = id_only_want; id_only_want = 0; list_set(id_only ? C_IDROWS : NTGS, 0, contact_row); }	// EA7JRS: personal (Settings) or talkgroups (grid)
 	if (id == A_CHATS) chats_open();	// EA7JRS
 	if (id == A_PRCVR) prcvr_open();	// EA7JRS
 	if (id == A_SAT) { if (!(sat_tuned && sat_view >= 0 && sat_view < NSATS)) { sat_view = -1; sat_stop_track(); lst_row = 0; sats_open(0); } }
@@ -3692,6 +3696,7 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_FM && fm_from_key) { fm_from_key = 0; screen = S_HOME; home_draw(); return; }
 	if (k == K_BACK && app_id == A_CHANNELS && ch_edit) { int n = (int)strlen(ch_name); if (n) ch_name[n - 1] = 0; else ch_edit = 0; ch_tap = -1; channels_draw(); return; }
 	if (k == K_BACK && app_id == A_CONTACTS && id_edit) { id_val /= 10; contacts_draw(); return; }
+	if (k == K_BACK && app_id == A_CONTACTS && id_only) { id_only = 0; screen = S_SETTINGS; settings_draw(); return; }	// EA7JRS: User / ID back to Settings
 	if (k == K_BACK && app_id == A_SAT && sat_view >= 0) { if (sat_tuned) { screen = S_HOME; home_draw(); toast("Doppler active: A=RX B=TX"); return; } int was = sat_view; sat_view = -1; sats_open(0); for (int i = 0; i < NSATS; i++) if (sat_ord[i] == was) sats_open(i); sats_draw(); return; }
 	if (app_id == A_SSTV && sstv_key(k)) return;	// typing its frequency
 	if (k == K_BACK && app_id == A_APRS && aprs_back_key()) return;	// APRS+: inside the APRS app (aprs_ui.inc)
@@ -3699,7 +3704,7 @@ static void app_key(int k)
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
 		if (app_id == A_CHATS) { if (chats_back()) return; open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == A_CHATS) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == app_id) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
-		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }
+		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT || app_id == A_SIGNALS) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }	// EA7JRS: Signals back to Tools
 		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
@@ -3741,6 +3746,7 @@ static void app_key(int k)
 		if (k != K_OK) break;
 		switch (tool_at(tool_i)) {
 		case T_DSP: open_app(A_DSPNOW); return;
+		case T_SIG: open_app(A_SIGNALS); return;	// EA7JRS
 		case T_GRAPH: open_app(A_RSSI); return;
 		case T_TONE: open_app(A_TONE); return;
 		case T_MORSE: open_app(A_MORSE); return;
@@ -4084,23 +4090,28 @@ static void app_key(int k)
 					else saved.x[67] = (uint8_t)(id_val > 255 ? 255 : id_val);
 					ui_crypt_apply();
 				}
-				settings_dirty(); id_edit = 0; list_set(NTGS + C_IDS, w, contact_row);
+				settings_dirty(); id_edit = 0; list_set(C_IDROWS, w, contact_row);
 			}
 			contacts_draw();
 			return;
 		}
-		if (k == K_OK && lst_i == 5) { dmr_emergency = !dmr_emergency; toast(dmr_emergency ? "DMR calls go out as emergency" : "Emergency off"); list_set(NTGS + C_IDS, 5, contact_row); contacts_draw(); return; }
-		if (k == K_OK && lst_i == 6) { saved.x[64] = (uint8_t)((saved.x[64] + 1) % PRIV_N); ui_crypt_apply(); settings_dirty(); list_set(NTGS + C_IDS, 6, contact_row); contacts_draw(); return; }
+		if (id_only) {	// EA7JRS: Settings > User / ID — the personal fields and Send alias
+		if (k == K_OK && lst_i == 5) { dmr_emergency = !dmr_emergency; toast(dmr_emergency ? "DMR calls go out as emergency" : "Emergency off"); list_set(C_IDROWS, 5, contact_row); contacts_draw(); return; }
+		if (k == K_OK && lst_i == 6) { saved.x[64] = (uint8_t)((saved.x[64] + 1) % PRIV_N); ui_crypt_apply(); settings_dirty(); list_set(C_IDROWS, 6, contact_row); contacts_draw(); return; }
 		if (k == K_OK && lst_i == 8) {
 			if (!crypt_type()) { toast("Choose a privacy type first"); return; }
 			saved.x[100] = !saved.x[100]; ui_crypt_apply(); settings_dirty();
 			toast(crypt_tx_on() ? "Your DMR calls go out encrypted" : "Your DMR calls go out clear");
-			list_set(NTGS + C_IDS, 8, contact_row); contacts_draw(); return;
+			list_set(C_IDROWS, 8, contact_row); contacts_draw(); return;
 		}
 		if (k == K_OK && lst_i == 7 && !crypt_type()) { toast("Choose a privacy type first"); return; }
+		if (k == K_OK && lst_i == C_IDS) { settings[SET_TALIAS].v = (uint8_t)!settings[SET_TALIAS].v; settings_apply(SET_TALIAS); toast(settings[SET_TALIAS].v ? "Your callsign goes with DMR calls" : "Alias off"); list_set(C_IDROWS, C_IDS, contact_row); contacts_draw(); return; }	// EA7JRS: Send alias
 		if (k == K_OK && lst_i < C_IDS) { id_edit = lst_i + 1; id_val = 0; contacts_draw(); return; }	// typed fresh
-		if (k == K_OK) {
-			uint32_t id = tgs[lst_i - C_IDS].id;
+		if (list_key(k)) contacts_draw();
+		break;
+		}
+		if (k == K_OK) {	// EA7JRS: the talkgroups (Contacts from the grid)
+			uint32_t id = tgs[lst_i].id;
 			if (radio_chan_dmr()) { radio_chan_tg(id); screen = S_HOME; home_draw(); toast("Talk group on this channel\n(until you change channel)"); return; }	// EA7JRS (bug 29): the channel stays
 			settings[SET_TG].v = TG_CUSTOM; memcpy(&saved.x[130], &id, 4);	// a talk group not in the short list: kept as Custom
 			for (int t = 0; t < 12; t++) if (tg_ids[t] == id) settings[SET_TG].v = (uint8_t)t;
@@ -4139,17 +4150,18 @@ static void app_key(int k)
 #define GRP_Y 52
 
 // Settings come in groups: the first page lists them, OK opens one
+#define GRP_IDS (-2)	// EA7JRS: a group that opens the personal / User-ID fields (Contacts id_only) instead of standard rows
 static const char *const grp_name[] = {
-	"Channel", "FM", "DMR & digital", "APRS", "GPS", "Pager", "User / ID", "Images",
+	"Channel", "FM", "DMR & digital", "C4FM", "APRS", "GPS", "Pager", "User / ID", "Images",	// EA7JRS: C4FM (System Fusion) its own group
 	"Display & sound", "Lock & power", "Scan & more", "Keys", "Zones & region", "About",
 	"CTCSS", "DCS"
 };
 static const uint8_t grp_icon[] = {
-	IC_RADIO, IC_FM, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_IMAGE,
+	IC_RADIO, IC_FM, IC_P25, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_IMAGE,
 	IC_WEATHER, IC_TOOLS, IC_SCAN, IC_RADIO, IC_ZONES, IC_RADIO
 };
 static const color_t grp_color[] = {
-	C_BLUE, C_PINK, C_PURPLE, C_GREEN, C_BLUE, C_PURPLE, C_TEAL, C_ORANGE,
+	C_BLUE, C_PINK, C_PURPLE, C_TEAL, C_GREEN, C_BLUE, C_PURPLE, C_TEAL, C_ORANGE,
 	C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY
 };
 static const int8_t grp_rows[][22] = {
@@ -4159,11 +4171,12 @@ static const int8_t grp_rows[][22] = {
 #else
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
-	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, SET_DGRX, SET_YSFVW, -1 },
+	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
+	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
 	{ SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
 	{ SET_PAGERMODE, SET_PAGEALERT, SET_MSGPOP, SET_DECODE, -1 },
-	{ SET_TALIAS, -1 },
+	{ GRP_IDS, -1 },	// EA7JRS: User / ID opens the personal fields (Contacts id_only), with Send alias; not standard rows
 	{ SET_SATALARM, SET_TEXTBG, -1 },
 	{ SET_LANG, SET_THEME, SET_APPORDER, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, -1 },
 	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, -1 },
@@ -4174,7 +4187,7 @@ static const int8_t grp_rows[][22] = {
 	{ SET_RTONE, SET_TONE, -1 },		// [NGRP]: the CTCSS page
 	{ SET_RDCS, SET_DCS, -1 },		// [NGRP + 1]: the DCS page
 };
-#define NGRP 14
+#define NGRP 15		// EA7JRS: +1 for the C4FM group (CTCSS/DCS stay the last two, reached by NGRP / NGRP+1)
 // set_grp -1: the group list; else the open group (set_grp_i: where the list was)
 static int set_n(void) { if (set_grp < 0) return NGRP; int n = 0; while (grp_rows[set_grp][n] >= 0) n++; return n; }
 static int set_id(int i) { return grp_rows[set_grp][i]; }	// the setting on row i of the open group
@@ -4312,6 +4325,7 @@ static void settings_key(int k)
 	else if (k == K_UP) set_i = (set_i + n - 1) % n;
 	else if (set_grp < 0) {
 		if (k != K_OK) return;
+		if (grp_rows[set_i][0] == GRP_IDS) { id_only_want = 1; open_app(A_CONTACTS); return; }	// EA7JRS: User / ID -> personal fields
 		if (grp_rows[set_i][0] < 0) { screen = S_ABOUT; ui_redraw(); return; }	// About
 		set_grp_i = set_top; set_grp = set_i; set_i = set_top = 0; settings_draw(); return;
 	} else if (k == K_P2 || k == K_P1 || k == K_OK || k == K_HASH) {
