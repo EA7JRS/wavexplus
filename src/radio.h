@@ -112,6 +112,7 @@ void radio_set_ssb_agc(int fast);		// 0 slow, 1 fast
 void radio_set_dev_trim(int mode, int pct);	// digital TX deviation trim (-30..+30%): 0 D-STAR, 1 P25, 2 M17, 3 YSF
 int radio_dev_trim(int mode);
 uint32_t radio_tx_hz(void);
+void radio_qsy_now(uint32_t *rx, uint32_t *tx, uint16_t *tone);	// EA7JRS: active channel's RX/TX/tone for a QSY beacon (*rx=0 if not FM voice)
 void radio_repeater_mode(int m);	// 0 normal, 1 reverse, 2 talkaround
 int radio_repeater_mode_get(void);
 int radio_has_split(void);		// receive and transmit differ (a repeater channel)

@@ -568,11 +568,11 @@ static int aprs_type(int k, char *buf, int *len, int max, int call)	// 1 if the 
 // ---- Setup ----
 enum { ASU_MODEM, ASU_AFSKHZ, ASU_FSKHZ, ASU_PATH, ASU_PATHS, ASU_HEARD, ASU_POPK, ASU_POPT, ASU_RINGK, ASU_LISTK, ASU_MYPOS, ASU_POSITIONS, ASU_AMB, ASU_SPDCSE,
        ASU_UNITS, ASU_COORD, ASU_BEACON, ASU_SB, ASU_SBC, ASU_FMT, ASU_FEC, ASU_SYM, ASU_ALT, ASU_DAO, ASU_MICE, ASU_DIGI, ASU_STATUS, ASU_QUERY, ASU_CHIME, ASU_QUIET, ASU_TXD,
-       ASU_COMMENT, ASU_STATTXT, ASU_STATSEL, ASU_STATS, ASU_STD, ASU_GRPS, ASU_CALL, ASU_EMERG, ASU_EAISIG, ASU_MANDOWN, ASU_EAI, ASU_EAICODE, ASU_EAIMIN, ASU_TOUT, ASU_TKM, ASU_TPOLL, N_ASU };	// (EA7JRS: EAI by message, its code)
+       ASU_COMMENT, ASU_QSY, ASU_STATTXT, ASU_STATSEL, ASU_STATS, ASU_STD, ASU_GRPS, ASU_CALL, ASU_EMERG, ASU_EAISIG, ASU_MANDOWN, ASU_EAI, ASU_EAICODE, ASU_EAIMIN, ASU_TOUT, ASU_TKM, ASU_TPOLL, N_ASU };	// (EA7JRS: QSY in beacon; EAI by message, its code)
 static const char *const asu_name[N_ASU] = { "Modem", "AFSK 1200", "FSK 4800", "Path", "Own paths", "Heard", "Notice kinds", "Notice lasts", "Sound kinds", "List kinds", "My position", "Positions",
 	"Ambiguity", "Speed/course", "Units", "Coordinates", "Beacon", "Smart profile", "SB custom", "Format", "FEC", "Symbol", "Altitude",
 	"DAO precision", "Mic-E status", "Digipeater", "Status beacon", "Answer queries", "Message chime", "Packet sound", "TX delay",
-	"Comment", "Status text", "Status sent", "Status 2-5", "Std messages", "Msg groups", "Callsign", "Emergency", "Emerg. signal", "Man down", "EAI by message", "EAI code", "Emerg. lasts",
+	"Comment", "QSY in beacon", "Status text", "Status sent", "Status 2-5", "Std messages", "Msg groups", "Callsign", "Emergency", "Emerg. signal", "Man down", "EAI by message", "EAI code", "Emerg. lasts",
 	"Group: OUT after", "Group: max dist.", "Group: poll" };
 static const char *const aprs_fmt_names[FMT_N] = { "Plain", "Compressed", "Mic-E" };
 // EA7JRS: every APRS setting here: the modem (AFSK 1200, FSK 4800, Off), each one's frequency, the path and the heard
@@ -624,6 +624,7 @@ static void asu_row(int i, char *a, char *b)
 		break;
 	case ASU_ALT: strcpy(b, aprs_cfg.alt ? "On" : "Off"); break;
 	case ASU_DAO: strcpy(b, aprs_cfg.dao ? "On" : "Off"); break;
+	case ASU_QSY: strcpy(b, aprs_cfg.qsy ? "On" : "Off"); break;
 	case ASU_MICE: strcpy(b, aprs_mice_names[aprs_cfg.mice]); break;
 	case ASU_DIGI: strcpy(b, aprs_cfg.digi ? "WIDE1-1" : "Off"); break;
 	case ASU_STATUS: { static const char *const n[N_STATUS_EVERY] = { "Off", "Each one", "1 in 3", "1 in 6" }; strcpy(b, n[aprs_cfg.status_n]); break; }
@@ -795,6 +796,7 @@ static void asu_change(int dir)
 	case ASU_SYM: CYC(aprs_cfg.sym, NSYMS + 1); break;
 	case ASU_ALT: aprs_cfg.alt = !aprs_cfg.alt; break;
 	case ASU_DAO: aprs_cfg.dao = !aprs_cfg.dao; break;
+	case ASU_QSY: aprs_cfg.qsy = !aprs_cfg.qsy; break;
 	case ASU_MICE: CYC(aprs_cfg.mice, MICE_M6 + 1); break;	// (Emergency is not on this list: no beacon by mistake)
 	case ASU_DIGI: aprs_cfg.digi = !aprs_cfg.digi; break;
 	case ASU_STATUS: CYC(aprs_cfg.status_n, N_STATUS_EVERY); break;

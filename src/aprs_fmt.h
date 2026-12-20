@@ -96,3 +96,4 @@ typedef struct {
 	uint16_t range_km;	// 0: not said
 } aprs_qsy_t;
 int aprs_qsy(const char *name, const char *comment, aprs_qsy_t *q);	// 1 if there is one
+int aprs_qsy_make(char *out, int max, uint32_t rx_hz, uint32_t tx_hz, uint16_t tone);	// EA7JRS: the QSY string for a beacon (0 if the freq can't be written)

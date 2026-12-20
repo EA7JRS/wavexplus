@@ -440,6 +440,15 @@ uint32_t radio_tx_hz(void)
 	if (t == r || !t || !rpt_mode) return t;
 	return rpt_mode == 1 ? r : rx_now();
 }
+// EA7JRS: the active channel's RX/TX/tone for an APRS QSY beacon. *rx = 0 unless it's an FM voice channel (no QSY
+// for DMR, AM, SSB or CW). Ignores reverse/talkaround: always the output as RX and the input as TX.
+void radio_qsy_now(uint32_t *rx, uint32_t *tx, uint16_t *tone)
+{
+	int dig = vfo ? vfo_dmr : zone_chan(zone, idx)->digital;
+	int am  = vfo ? vfo_am  : zone_chan(zone, idx)->am;
+	if (dig || am || (vfo && (vfo_ssb || vfo_cw))) { *rx = 0; return; }
+	*rx = base_rx(); *tx = base_tx(); *tone = radio_tx_tone();
+}
 void radio_repeater_mode(int m) { rpt_mode = m; tune(); changed = 1; }
 int radio_repeater_mode_get(void) { return rpt_mode; }
 int radio_has_split(void) { return base_tx() && base_rx() != base_tx(); }	// (tx 0: a receive-only channel)
