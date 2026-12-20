@@ -2540,15 +2540,35 @@ static void fm_draw_part(int full)
 	}
 	fm_draw_rds(full);
 }
-// EA7JRS: the FM broadcast band by region (VHF Band II). Americas: 88.1-107.9 MHz, 200 kHz, odd decimals; Asia/Pacific:
-// 76-108 MHz, 100 kHz (covers Japan's 76-95); Europe/Africa: 87.5-108 MHz, 100 kHz. Low bands (OIRT, Japan) are also
-// reachable by typing a frequency. De-emphasis follows the region too (75 us in the Americas, 50 us elsewhere).
+// EA7JRS: the FM broadcast country group from the GPS position (like the marine app), so Japan and Brazil get their own
+// bands rather than only the IARU region. 0 worldwide (Europe/Africa/Asia/Pacific), 1 the Americas, 2 Japan, 3 Brazil.
+// With no fix it falls back to the region (the Americas in IARU R2, else worldwide). The user can override in Settings
+// > Region (R2 = the Americas band) and reach any low band (OIRT, Japan) by typing a frequency.
+static int fm_country(void)
+{
+	int32_t la = 0, lo = 0, have = 0;
+	if (gps.fix) { la = gps.lat_e5; lo = gps.lon_e5; have = 1; }
+	else if (saved.last_lat != 0x7FFFFFFF) { la = saved.last_lat; lo = saved.last_lon; have = 1; }
+	if (have) {
+		if (la >= 2400000 && la <= 4600000 && lo >= 12300000 && lo <= 14600000	// Japan (not Korea, which uses 87.5-108)
+		    && !(la >= 3400000 && la <= 4350000 && lo >= 12500000 && lo <= 12950000)) return 2;
+		if (la >= -3400000 && la <= 600000 && lo >= -7400000 && lo <= -3400000) return 3;	// Brazil
+		if (lo >= -16800000 && lo <= -3400000 && la >= -5600000 && la <= 8400000) return 1;	// the Americas
+		return 0;								// Europe / Africa / Asia / Pacific
+	}
+	return ui_region() == 2 ? 1 : 0;
+}
+// EA7JRS: the FM broadcast band (VHF Band II) for the country group. Americas: 88.1-107.9 MHz, 200 kHz, odd decimals;
+// Japan: 76-95 MHz, 100 kHz; Brazil: 76-108 MHz, 100 kHz; elsewhere: 87.5-108 MHz, 100 kHz. De-emphasis follows the
+// region (75 us in the Americas, 50 us elsewhere), so Japan gets 50 us and Brazil 75 us.
 static void fm_band(uint32_t *lo, uint32_t *hi, uint32_t *step)
 {
-	int r = ui_region();
-	if (r == 2)      { *lo = 88100; *hi = 107900; *step = 200; }	// Americas
-	else if (r == 3) { *lo = 76000; *hi = 108000; *step = 100; }	// Asia / Pacific (Japan included)
-	else             { *lo = 87500; *hi = 108000; *step = 100; }	// Europe / Africa
+	switch (fm_country()) {
+	case 1: *lo = 88100; *hi = 107900; *step = 200; break;	// the Americas
+	case 2: *lo = 76000; *hi =  95000; *step = 100; break;	// Japan
+	case 3: *lo = 76000; *hi = 108000; *step = 100; break;	// Brazil
+	default: *lo = 87500; *hi = 108000; *step = 100; break;	// Europe / Africa / Asia / Pacific
+	}
 }
 static void fm_toggle(void)
 {
