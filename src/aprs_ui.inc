@@ -587,7 +587,9 @@ static void asu_setting(int id, int dir)
 {
 	int n = settings[id].n;
 	settings[id].v = (uint8_t)(((int)settings[id].v + dir + n) % n);
-	settings_dirty(); settings_apply(id);
+	*slot(id) = settings[id].v;			// EA7JRS: persist like the Settings menu (asu_setting only wrote RAM: the
+	settings_dirty(); if (id >= 91) xplus_save();	// change was lost on reboot, and xplus rows -- Modem, Heard -- never flushed)
+	settings_apply(id);
 }
 static void aprs_setup_back(void)	// from the number entry
 {
