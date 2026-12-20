@@ -76,6 +76,16 @@ int main(void)
 	xplus()[XP_FSKHZ] = 0x5C; xplus_save();
 	RESTART();
 	check("  and the FSK frequency saved and read back", xplus()[XP_FSKHZ] == 0x5C && xplus()[XP_SIDE + 1] == 0x21);
+	// EA7JRS: the 175-byte record ("LPSE", the FM preset names) taken over into the 191 (Lone Worker, tone burst, AMS, revert)
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NE]; uint32_t sum; } oe = { 0x4553504Cu, 11, { 0 }, 0 };
+	oe.b[XP_FMPN] = 0x41; oe.b[XP_NE - 1] = 0x5A; h = 2166136261u ^ 11; for (int i = 0; i < XP_NE; i++) h = (h ^ oe.b[i]) * 16777619u; oe.sum = h;
+	memcpy(mem[1], &oe, sizeof oe);
+	RESTART();
+	check("the 175-byte record taken over: preset names kept, the new feature bytes zero", xplus()[XP_FMPN] == 0x41 && xplus()[XP_NE - 1] == 0x5A && xplus()[XP_LONEWORK] == 0 && xplus()[XP_N - 1] == 0);
+	xplus()[XP_LONEWORK] = 0x03; xplus()[XP_TBURST] = 1; xplus_save();
+	RESTART();
+	check("  and the new feature bytes saved and read back", xplus()[XP_LONEWORK] == 0x03 && xplus()[XP_TBURST] == 1 && xplus()[XP_FMPN] == 0x41);
 	// saved later: nothing written until 3 s after the last change, then once
 	xplus()[XP_SIDE] = 1; xplus_later(); xplus_tick(2000);
 	xplus()[XP_SIDE] = 2; xplus_later(); xplus_tick(2900);

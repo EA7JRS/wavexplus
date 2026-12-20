@@ -469,6 +469,8 @@ int radio_vfo_extras(void) { return (vfo_offset ? 1 : 0) | (vfo_tone || vfo_rton
 void radio_set_power(int p) { power = p; }
 void radio_set_tot(uint32_t s) { tot_s = s; }
 void radio_set_roger(int on) { roger = on; }
+static uint8_t tburst_on;		// EA7JRS: send a 1750 Hz burst automatically at the start of each FM transmission (repeater access)
+void radio_set_tburst(int on) { tburst_on = (uint8_t)(on != 0); }
 static uint8_t roger_lvl;			// 1.5 (Discord): Settings > FM > Roger level: 0 High (full), 1 Mid, 2 Low
 void radio_set_roger_level(int v) { roger_lvl = (uint8_t)(v % 3); }
 static uint8_t dmr_replies = 1;			// 1.5 (#75): Settings > DMR & digital > DMR replies (On to start)
@@ -1506,6 +1508,7 @@ int radio_ptt(int down)
 	txing = 1; tx_ms = 0; rv.tx = 1; rv.rx = 0;
 	changed = 1;
 	if ((mdc_mode & 1) && !(vfo && vfo_cw)) { delay_ms(60); mdc_send(0x80); }	// MDC-1200 PTT ID at the start
+	if (tburst_on && !digital_now() && !(vfo && vfo_cw)) { radio_burst(1); delay_ms(500); radio_burst(0); }	// EA7JRS: a 1750 Hz tone burst to open the repeater
 	return 1;
 }
 // EA7JRS: a Morse element: in Mode CW the carrier itself (A1A), else a 700 Hz tone on FM (MCW, as before)

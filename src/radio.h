@@ -123,6 +123,7 @@ const char *radio_tx_why(void);
 void radio_set_power(int p);		// 0 low (1 W), 1 mid (5 W), 2 high (8-9 W)
 void radio_set_tot(uint32_t s);		// transmit timeout, 0 off
 void radio_set_roger(int on);
+void radio_set_tburst(int on);		// EA7JRS: auto 1750 Hz tone burst on PTT (repeater access)
 void radio_set_roger_level(int v);	// 1.5: 0 High, 1 Mid, 2 Low
 void radio_retune(void);			// 1.5: set the receiver up again as it is
 void radio_dmr_replies(int on);		// 1.5 (#75): answer DMR private-call requests, checks, alerts, confirmed texts
