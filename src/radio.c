@@ -225,6 +225,15 @@ int radio_repeaters_web(void)		// repeaters loaded from the website (0: WaveX's 
 }
 int radio_repeaters_rec(void) { radio_repeaters_web(); return rdb_size; }	// EA7JRS: the list's record size, 32 or 48 (the PC's read-back)
 void radio_repeaters_reload(void) { rdb_n = -1; radio_sort_repeaters(saved.last_lat != 0x7FFFFFFF ? saved.last_lat : 0, saved.last_lon != 0x7FFFFFFF ? saved.last_lon : 0); }
+// EA7JRS: the FM channel width the band plan sets at this frequency. Repeater lists rarely carry the bandwidth (the
+// installer DB defaults to wide), so narrow it where the plan allows narrow FM but not wide (the 12.5 kHz segments,
+// e.g. 2 m / 70 cm in Region 1). Never widens: a record that already says narrow stays narrow. Unknown region: no change.
+static void rpt_bw_fix(chan_t *c)
+{
+	const char *w = 0;
+	int rg = radio_region();
+	if (c->rx >= 16000000 && !bandplan_ok(rg, c->rx, BP_FM, 1, 0, &w) && bandplan_ok(rg, c->rx, BP_FM, 0, 0, &w)) c->wide = 0;
+}
 static int rpt_get(int i, rpt_t *o)
 {
 	if (rdb_n > 0 && rdb_size == 48) {			// EA7JRS: a channel record and the position
@@ -242,6 +251,7 @@ static int rpt_get(int i, rpt_t *o)
 		memcpy(&o->c.rx, r, 4); memcpy(&o->c.tx, r + 4, 4); memcpy(&o->c.rx_tone, r + 8, 2); o->c.tx_tone = o->c.rx_tone;
 		memcpy(&o->lat_e5, r + 10, 4); memcpy(&o->lon_e5, r + 14, 4);
 		memcpy(o->c.name, r + 18, 13); o->c.name[13] = 0; o->c.wide = r[31] & 1; o->c.cc = 1; o->c.ts = 1; o->c.group = 1; o->c.tg = 0;
+		rpt_bw_fix(&o->c);		// EA7JRS: set the width from the band plan (the DB defaults to wide)
 		return o->c.rx >= 16000000;
 	}
 	if (i >= nrpt) return 0;
