@@ -27,11 +27,18 @@ void inbox_load(void)
 {
 	in_rec_t a, b; int ga = in_get(FLASH_INBOX, &a), gb = in_get(FLASH_INBOX2, &b);
 	const in_rec_t *r = ga && (!gb || a.seq >= b.seq) ? &a : gb ? &b : 0;
-	if (!r) return;
+	int migrated = 0;
+	if (!r) {
+		ga = in_get(FLASH_INBOX_OLD, &a); gb = in_get(FLASH_INBOX2_OLD, &b);
+		r = ga && (!gb || a.seq >= b.seq) ? &a : gb ? &b : 0;
+		if (!r) return;
+		migrated = 1;
+	}
 	in_seq = r->seq; ninbox = (int)r->n;
 	memcpy(inbox, r->m, sizeof inbox);
 	for (int i = 0; i < ninbox; i++) { inbox[i].at_min = 0xFFFFFF00u; inbox[i].from[11] = 0; inbox[i].text[53] = 0; }	// (from before: never "the same one lately")
 	if (ninbox) inbox_seq++;
+	if (migrated) in_changed();
 }
 void inbox_flush(void)
 {

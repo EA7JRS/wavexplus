@@ -8,20 +8,18 @@
 
 static uint8_t sim_flash[4096];
 
-void flash_read(uint32_t addr, void *buf, uint32_t len)
+int flash_read(uint32_t addr, void *buf, uint32_t len)
 {
 	assert(addr == FLASH_CARD && len <= sizeof sim_flash);
 	memcpy(buf, sim_flash, len);
+	return 1;
 }
-void flash_erase_4k(uint32_t addr)
-{
-	assert(addr == FLASH_CARD);
-	memset(sim_flash, 0xFF, sizeof sim_flash);
-}
-void flash_write(uint32_t addr, const void *buf, uint32_t len)
+int flash_save(uint32_t addr, const void *buf, uint32_t len)
 {
 	assert(addr == FLASH_CARD && len <= sizeof sim_flash);
+	memset(sim_flash, 0xFF, sizeof sim_flash);
 	memcpy(sim_flash, buf, len);
+	return 1;
 }
 
 int main(void)

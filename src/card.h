@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
 // WaveX+ DM-32: Contact QR (MECARD:) & ICE (In Case of Emergency) card storage and formatting.
-// Dedicated 4 KB SPI flash sector FLASH_CARD (0xFF0000u, from flash.h); saved_t untouched; 0 B static RAM.
+// Dedicated 4 KB SPI flash sector FLASH_CARD (0xFF4000u, flash.h); saved_t untouched; 0 B static RAM.
 #pragma once
 #include <stdint.h>
-
-#ifndef FLASH_CARD
-#define FLASH_CARD 0xFF0000u	// EA7JRS: off FLASH_XPLUS (0xFBC000); flash.h is the real source of truth
-#endif
+#include "flash.h"
 
 #define CARD_MAGIC 0x31435857u	// "WXC1"
 
