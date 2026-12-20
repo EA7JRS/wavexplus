@@ -62,7 +62,12 @@ def rpt_blob(rows, cap):
         rec[8:10]  = w16(enc_tone(r.get('tone', '')))
         rec[10:14] = struct.pack('<i', int(round(float(r.get('lat', 0)) * 1e5)))
         rec[14:18] = struct.pack('<i', int(round(float(r.get('lon', 0)) * 1e5)))
-        rec[18:31] = r.get('name', '').encode('ascii', 'replace')[:13].ljust(13, b'\0')
+        # the radio's repeater list shows this 13-char name: put the callsign (indicativo) first so it lists by callsign.
+        # 'call' is the repeater callsign; 'name' an optional place. Falls back to 'name' alone if there is no 'call'.
+        call = r.get('call', '').strip()
+        place = r.get('name', '').strip()
+        disp = (call + ' ' + place).strip() if call else place
+        rec[18:31] = disp.encode('ascii', 'replace')[:13].ljust(13, b'\0')
         rec[31]    = 1 if str(r.get('wide', '1')) in ('1', 'wide', 'W', 'True', 'true') else 0
         recs.append(bytes(rec))
     # one header sector, then the records from sector 1 (matches the firmware reader and the 'Q' cable write)
