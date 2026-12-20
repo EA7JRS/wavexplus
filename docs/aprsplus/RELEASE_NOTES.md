@@ -1,10 +1,24 @@
-# WAVE-X+ 2.0.13 · release notes · notas de la versión
+# WAVE-X+ 2.0.14 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.13.bin`, `wavexplus-dm32-2.0.13-baofeng.bin` and the installer `wavexplus-dm32-2.0.13-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.0.14.bin`, `wavexplus-dm32-2.0.14-baofeng.bin` and the installer `wavexplus-dm32-2.0.14-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.0.14
+
+**English**
+
+- **Satellites — faster RX Doppler (CW / SSB):** Doppler was recomputed once a second, so near the zenith the CW/SSB tone slid and jumped (the "progressive drift on receive"). On **CW, SSB or linear-transponder** passes it is now checked every 100 ms on **both bands**, and the radio only re-tunes when the drift reaches the 50 Hz step (~6x/s near TCA, far fewer away): smooth tracking, easy on the PLL, screen refresh unchanged. *To verify on a radio.* (Reported by Mathias, ZP5DXS.)
+- **Flash — relaid sectors and a persistent QR/ICE card (phase 1):** WAVE-X+'s own sectors move to a dedicated free block (`0xFF0000–0xFF4000`), leaving `0xFBC000/0xFBD000` aligned with WaveX 1.7 (contacts/waypoints) for future ports. One-time migration on first boot (reads the old sectors, magic-checked, and rewrites them in place: no settings or inbox lost). It also fixes a latent clash: the QR/ICE card shared a sector with the fork settings; it now has its own and **persists for real**. ok_area never touches the stock codeplug or calibration. *To verify on hardware that 0xFF0000 is writable on the DM-32 (if not, it is reversible with no corruption).*
+- The rest as in 2.0.13. Checked on the PC (tests and simulator).
+
+**Español**
+
+- **Satélites — Doppler de RX más rápido (CW / SSB):** el Doppler se recalculaba una vez por segundo, así que cerca del cenit el tono de CW/SSB se deslizaba y saltaba (el «desplazamiento progresivo en recepción»). En pasadas de **CW, SSB o transpondedor lineal** se comprueba ahora cada 100 ms en **ambas bandas**, y la radio solo se resintoniza al llegar al paso de 50 Hz (≈6 veces/s cerca del TCA, mucho menos lejos): seguimiento suave, sin castigar al PLL y sin tocar el refresco. *A verificar en radio.* (Reporte de Mathias, ZP5DXS.)
+- **Flash — sectores reorganizados y tarjeta QR/ICE persistente (Fase 1):** los sectores propios de WAVE-X+ pasan a un bloque libre (`0xFF0000–0xFF4000`), dejando `0xFBC000/0xFBD000` alineados con WaveX 1.7 para futuros ports. Migración automática al primer arranque (no pierdes ajustes ni inbox). Corrige una colisión latente: la tarjeta QR/ICE compartía sector con los ajustes del fork; ahora tiene el suyo y **persiste de verdad**. `ok_area` nunca toca codeplug ni calibración. *A verificar en hardware que `0xFF0000` es escribible (si no, reversible y sin corrupción).*
+- Lo demás, como en la 2.0.13. Comprobada en el PC.
 
 ## 2.0.13
 
