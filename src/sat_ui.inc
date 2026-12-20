@@ -162,6 +162,15 @@ static void sat_bg_tick(void)	// background Doppler when outside the SAT app (VF
 	look_t L; look(&sats[sat_view], jd_now(), obs_lat(), obs_lon(), obs_alt(), &L);
 	if (sat_follow(&L, 0) && screen == S_HOME && !entry[0] && !chn_entry[0]) { home_live(); home_side_b(); }
 }
+// EA7JRS: Doppler checked ~10x/s so a CW/SSB downlink stays on pitch. sat_follow still only re-tunes the radio when the
+// drift reaches the 50 Hz step, so near TCA it re-tunes about 6x/s and far fewer away from it: smooth, without hammering
+// the PLL. The screen keeps its 1 Hz refresh (this re-tunes the radio only, no redraw). Called from the 100 ms tick.
+static void sat_track_fast(void)
+{
+	if (!sat_tuned || sat_view < 0 || sat_view >= NSATS || !sat_ready() || rv.tx) return;
+	look_t L; look(&sats[sat_view], jd_now(), obs_lat(), obs_lon(), obs_alt(), &L);
+	sat_follow(&L, 0);
+}
 static void sat_line(int y, const char *l, color_t lc, const char *r, color_t rc)
 {
 	gfx_fill(12, y, 198, 18, C_CARD);
