@@ -15,6 +15,9 @@ typedef struct {
 	int head_syms;
 	int rrc5;			// the RRC matched filter at 5 samples a symbol: 1 M17's (0.5), 2 NXDN 9600's (0.2)
 	int idump;			// EA7JRS: P25 (C4FM): integrate and dump over each symbol, clicks clipped
+	int gmsk;			// EA7JRS: D-STAR GMSK matched filter (integrate and dump over the symbol centre)
+	int (*gmsk_voice)(int j);	// EA7JRS: with gmsk, 1 if symbol j of the chunk is a voice bit (filter it); the slow-data
+					// bits are left on a single sample so the matched filter's spill doesn't touch them
 	// EA7JRS: D-STAR: a real sync only every this many frames (its data sync starts every third 672-symbol chunk). The
 	// frames between are taken where they fall, with no sync looked for; only a missing real sync counts as a miss, and
 	// there, where it must be, a weaker match is enough (0 or 1: a sync every frame, as before)
