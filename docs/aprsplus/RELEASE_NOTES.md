@@ -1,10 +1,38 @@
-# WAVE-X+ 2.1.1 · release notes · notas de la versión
+# WAVE-X+ 2.1.2 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.1.bin`, `wavexplus-dm32-2.1.1-baofeng.bin` and the installer `wavexplus-dm32-2.1.1-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.2.bin`, `wavexplus-dm32-2.1.2-baofeng.bin` and the installer `wavexplus-dm32-2.1.2-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.2
+
+**English**
+
+- **Air band — 121.5 MHz distress-beacon detector:** the SAR app homes on 121.5 by signal strength, but a bar cannot tell a real ELT/EPIRB/PLB from any AM carrier. The audio **distress tone** is now decoded (ICAO Annex 10 / ITU-R M.690: a downward sweep ~300–1600 Hz, 2–4 times a second): the *HOMING 121.5* screen shows **"! DISTRESS TONE !"** in red and a two-note alarm fires when it is confirmed. The air-band AM decoder now runs across 108–137 MHz. Validated against a real recording (confidence 100) and in `make test`.
+- **Air band — AIR app and VOR/ILS ident:** the AIR app with the 8.33 kHz grid is restored, with the **1020 Hz Morse ident decoder** for VOR/ILS in AM NAV (108–117.975 MHz).
+- **Contacts:** full talkgroup list, **DMR ID** directory, and **call or message** from any contact.
+- **Marine:** the **INT/USA/CAN** channel group is picked from GPS, then from the region.
+- **FM broadcast:** band and channel spacing set by **region** and by **GPS country** (special cases for Japan, Brazil and the Americas).
+- **Repeaters:** channel **width** from the band plan when a repeater is picked; the list shows **distance in the chosen units** (km); and **analog FM repeater roaming** by GPS proximity.
+- **APRS:** **QSY** data in the position beacon (freq/tone/shift of the active FM channel); and the manual beacon can send the **last known position** when GPS is off.
+- **Satellites:** background **Doppler tracking stops at LOS** (elevation < 0°), nothing left running on leaving the app.
+- **Safety & emergency:** automatic **1750 Hz tone burst** on PTT in FM; **Lone worker** (inactivity timer that raises your emergency); and **emergency revert** (any emergency switches to the region's 2 m calling channel for a voice call while the beacons go out).
+- Settings kept in the fork's record `LPSF` (an older record is taken over, the new rows as they come). Built and checked on the PC; `make test` includes the new core cases (the 121.5 detector among them).
+
+**Español**
+
+- **Banda aérea — detector de baliza de socorro 121,5 MHz:** la app SAR hace *homing* por intensidad, pero una barra no distingue una ELT/EPIRB/PLB real de cualquier portadora AM. Ahora se decodifica el **tono de socorro** (OACI Anexo 10 / UIT-R M.690: barrido descendente ~300–1600 Hz, 2–4 veces por segundo): la pantalla *HOMING 121.5* muestra **«! DISTRESS TONE !»** en rojo y suena una alarma de dos notas al confirmarlo. El decodificador de AM aérea corre en 108–137 MHz. Validado contra una grabación real (confianza 100) y en `make test`.
+- **Banda aérea — app AIR e ident VOR/ILS:** se recupera la app AIR con la rejilla de 8,33 kHz y el **decodificador del ident Morse de 1020 Hz** de VOR/ILS en AM NAV (108–117,975 MHz).
+- **Contactos:** lista completa de *talkgroups*, directorio de **DMR ID** y **llamar o enviar mensaje** desde cada contacto.
+- **Marítimo:** el grupo de canales **INT/USA/CAN** se elige por GPS y, en su defecto, por la región.
+- **FM broadcast:** banda y espaciado por **región** y por **país según el GPS** (casos de Japón, Brasil y América).
+- **Repetidores:** **ancho de canal** del plan de banda al elegir un repetidor; la lista muestra la **distancia en las unidades elegidas** (km); y **roaming de repetidores analógicos FM** por cercanía GPS.
+- **APRS:** datos **QSY** en la baliza de posición (frecuencia/tono/*shift* del canal FM activo); y la baliza manual puede enviar la **última posición conocida** con el GPS apagado.
+- **Satélites:** el **seguimiento Doppler en segundo plano se detiene al LOS** (elevación < 0°), sin dejar nada corriendo al salir de la app.
+- **Seguridad y emergencia:** **tono de 1750 Hz automático** al PTT en FM; **Lone worker** (temporizador de inactividad que lanza tu emergencia); y **reversión de emergencia** (cualquier emergencia salta al canal de llamada de 2 m de tu región para pedir ayuda por voz mientras salen las balizas).
+- Ajustes guardados en el registro propio `LPSF` (un registro anterior se conserva, con las filas nuevas en su valor de serie). Compilado y comprobado en el PC; `make test` incluye los casos de núcleo nuevos (el detector de 121,5 entre ellos).
 
 ## 2.1.1
 
