@@ -1929,6 +1929,7 @@ static void pump(uint32_t ms)
 		 | (net_audio_on() && !digital_now() ? DEC_AUDIO : 0)	// someone listens on the computer
 		 | (noaa_ch(rf.hz) && !digital_now() ? DEC_SAME : 0)	// SAME on the NOAA channels
 		 | (vfo && vfo_cw ? DEC_SIG : 0)	// EA7JRS: the Morse decoder in Mode CW
+		 | (vfo && vfo_am && rf.hz >= 108000000u && rf.hz <= 117975000u ? DEC_SIG : 0)	// EA7JRS: VOR/ILS 1020 Hz ident decoder in Air NAV AM
 		 | (adsp_mode() && !digital_now() ? DEC_DSP : 0));	// EA7JRS: Analog DSP
 	int dual_aprs = dual && !b_peek && (want & DEC_APRS);		// Dual Watch: decode APRS on active side A or B (pause only during b_peek)
 	int dec_on = want != 0 && !scanning && (!dual || dual_aprs);

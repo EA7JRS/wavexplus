@@ -1265,6 +1265,11 @@ static void home_side_b(void)
 		else if (p25.lc_ok && p25.src) { p = put_s(t, "From "); put_u(p, p25.src, 1, ' '); }
 		else put_s(t, "P25 app: calls and details");
 		SB_FIT(&f_small, 14, B_Y + 46, t, p25.es_ok && p25.alg != 0x80 ? C_ORANGE : rv.rx ? C_TEXT : C_DIM);
+	} else if (sm == 10 && rv.hz >= 108000000u && rv.hz <= 117975000u) {	// EA7JRS: VOR/ILS 1020 Hz Morse ident in Air NAV AM
+		SB_FIT(&f_small, 14, B_Y + 6, rv.rx ? "VOR/ILS  1020 Hz ident" : "VOR/ILS  AM NAV", rv.rx ? C_GREEN : C_DIM);
+		const char *cw = an_heard.cw; int n = (int)strlen(cw);
+		SB_FIT(&f_med, 14, B_Y + 24, n ? (n > 16 ? cw + n - 16 : cw) : "Listening", n ? C_CYAN : C_TEXT);
+		SB_FIT(&f_small, 14, B_Y + 46, "108-117.975 MHz  Morse 1020 Hz", C_DIM);
 	} else if (sm == 11) {			// EA7JRS: CW: what the Morse decoder reads, newest at the right
 		SB_FIT(&f_small, 14, B_Y + 6, rv.tx ? "CW  KEYING (A1A)" : "CW  700 Hz note", rv.tx ? C_RED : rv.rx ? C_GREEN : C_DIM);
 		const char *cw = an_heard.cw; int n = (int)strlen(cw);
@@ -1413,7 +1418,7 @@ static uint8_t vis[NAPPS]; static int nvis = -1;
 // EA7JRS: SCAN and CLOCK are off the grid for good (Scan stays on the keys: Settings > Keys); their places in the list
 // are kept, for the mask's bits
 static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER
-	|| apps[i].id == A_WEATHER || apps[i].id == A_AIR || apps[i].id == A_SVC	// EA7JRS: off the grid; reached from the band (Preset RX / SK2)
+	|| apps[i].id == A_WEATHER || apps[i].id == A_SVC	// EA7JRS: off the grid; reached from the band (Preset RX / SK2). AIR is back on the grid (Manuel 2026-12-20)
 	|| apps[i].id == A_SIGNALS	// EA7JRS: off the grid; reached from Tools > Measure > Signals
 	|| (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
 static uint8_t app_az;		// EA7JRS: Settings > Display & sound > App order: A-Z as it comes (1), or Classic, the list's (0)
