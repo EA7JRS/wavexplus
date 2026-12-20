@@ -3069,6 +3069,18 @@ static void home_live(void);
 static int id_edit;
 static int id_only, id_only_want;	// EA7JRS: Contacts shows the personal / User-ID fields (opened from Settings > User / ID) or the talkgroups (from the grid)
 static uint32_t id_val;
+// EA7JRS: the grid Contacts has three views: the talkgroups, the DMR ID directory, and the action menu (Call / Send
+// message) for the contact just picked. The talkgroups come from the installed database when there is one, else the
+// short built-in list; a reflector (4000-4999) is marked DMR+, the rest are DMR (Brandmeister) and left unmarked.
+enum { CV_TG, CV_ID, CV_ACT };
+static uint8_t cview;
+static uint32_t cont_peer; static uint8_t cont_grp;	// the contact picked: a talk group (group 1) or a DMR ID (private, group 0)
+static uint32_t cont_tg_total(void) { uint32_t n = tgdb_count(); return n ? n : (uint32_t)NTGS; }
+static void cont_tg_at(int t, uint32_t *id, char *name, int max)
+{
+	if (tgdb_count()) { if (!tgdb_get((uint32_t)t, id, name, max)) { *id = 0; name[0] = 0; } return; }
+	*id = tgs[t].id; int n = 0; while (tgs[t].name[n] && n < max - 1) { name[n] = tgs[t].name[n]; n++; } name[n] = 0;
+}
 // Contacts: your IDs first (DMR / P25 ID, NXDN ID, NXDN talk group, NXDN RAN), then the talk groups
 #define C_IDS 9
 static const char *const id_title[C_IDS] = { "My DMR ID", "My NXDN ID", "NXDN talk group", "NXDN RAN", "My MDC ID", "Emergency calls", "DMR privacy", "Privacy key", "Encrypt my TX" };
@@ -3093,7 +3105,29 @@ static uint32_t id_get(int k)
 }
 static void contact_row(int i, char *a, char *b)
 {
-	if (!id_only) { put_u(a, tgs[i].id, 1, ' '); put_s(b, tgs[i].name); return; }	// EA7JRS: Contacts (from the grid) is talkgroups only
+	if (!id_only) {		// EA7JRS: Contacts from the grid — talkgroups, the DMR ID directory, or the action menu
+		if (cview == CV_ACT) {
+			if (i == 0) { put_s(a, "Call"); put_s(b, cont_grp ? "group" : "private"); }
+			else { put_s(a, "Send message"); b[0] = 0; }
+			return;
+		}
+		if (cview == CV_ID) {
+			if (i == 0) { put_s(a, "Talkgroups"); put_s(b, "< back"); return; }
+			uint32_t id = 0; char call[8], name[16];
+			if (iddb_get((uint32_t)(i - 1), &id, call, name)) {
+				put_s(a, call[0] ? call : "-");
+				char *p = put_u(b, id, 1, ' '); if (name[0]) { p = put_s(p, "  "); put_s(p, name); }
+			} else { put_u(a, (uint32_t)(i - 1), 1, ' '); b[0] = 0; }
+			return;
+		}
+		// CV_TG
+		if (i == 0) { put_s(a, "DMR IDs"); char *p = put_u(b, iddb_count(), 1, ' '); put_s(p, " >"); return; }
+		uint32_t id = 0; char name[20]; cont_tg_at(i - 1, &id, name, (int)sizeof name);
+		put_u(a, id, 1, ' ');
+		char *p = put_s(b, name);
+		if (id >= 4000 && id <= 4999) put_s(p, "  DMR+");	// a reflector: DMR+ (the rest work on Brandmeister / DMR, unmarked)
+		return;
+	}
 	// EA7JRS: Settings > User / ID: the personal fields, then Send alias (moved here from the Settings group)
 	if (i == C_IDS) { put_s(a, "Send alias"); put_s(b, settings[SET_TALIAS].v ? "On" : "Off"); return; }
 	if (i == 5) { put_s(a, id_title[i]); put_s(b, dmr_emergency ? "ON" : "Off"); return; }
@@ -3122,9 +3156,38 @@ static void contacts_draw(void)
 		gfx_text_c(&f_small, SAFE_W / 2, 184, "Back: delete    OK: save", C_DIM, C_BG);
 		return;
 	}
-	if (id_only) list_draw("User / ID", "OK: edit this field");	// EA7JRS: opened from Settings > User / ID
-	else list_draw("Contacts", "OK: call it on the VFO (DMR)");
+	if (id_only) { list_draw("User / ID", "OK: edit this field"); return; }	// EA7JRS: opened from Settings > User / ID
+	if (cview == CV_ACT) {		// EA7JRS: the action menu for the contact picked
+		char t[32]; char *p = put_s(t, cont_grp ? "TG " : "ID "); put_u(p, cont_peer, 1, ' ');
+		list_draw(t, "OK: do it");
+		return;
+	}
+	if (cview == CV_ID) list_draw("DMR IDs", "OK: this contact");
+	else list_draw("Contacts", "OK: open   DMR+ = reflector");
 }
+// EA7JRS: Call the contact picked (a talk group as a group call, a DMR ID as a private call)
+static void cont_call(void)
+{
+	uint32_t id = cont_peer; int grp = cont_grp;
+	if (radio_chan_dmr()) {		// a DMR channel: keep the channel, just set the destination
+		radio_chan_call(id, grp); screen = S_HOME; home_draw();
+		toast(grp ? "Talk group on this channel\n(until you change channel)" : "Private call on this channel\n(until you change channel)");
+		return;
+	}
+	if (grp) {			// a talk group: show it in the settings as Custom (or one of the short list)
+		settings[SET_TG].v = TG_CUSTOM; memcpy(&saved.x[130], &id, 4);
+		for (int t = 0; t < 12; t++) if (tg_ids[t] == id) settings[SET_TG].v = (uint8_t)t;
+		saved.v[SET_TG] = settings[SET_TG].v;
+	}
+	settings[SET_MODE].v = 1; saved.v[SET_MODE] = 1; settings_dirty();
+	int was = 0;
+	if (!radio_is_vfo()) { was = vfo_clean(); radio_toggle_vfo(); }
+	radio_set_dmr(1, settings[SET_CC].v, settings[SET_TS].v + 1, id);
+	if (!grp) radio_chan_call(id, 0);	// make the VFO call private to this ID
+	screen = S_HOME; home_draw(); vfo_clean_note(was);
+}
+// EA7JRS: open the DMR text chat with the contact picked, ready to type
+static void cont_msg(void) { uint32_t id = cont_peer; int grp = cont_grp; open_app(A_CHATS); chat_open(id, grp); }
 
 // 1.2.1: the standard DCS code in a 23-bit word the chip read off the air (0x69 / 0x6A), which can sit at any
 // rotation and either way up, as the stock firmware's code search takes it. An inverted code is also some other
@@ -3585,7 +3648,7 @@ static void open_app(int id)
 	if (id == A_APRS) { aprs_open(); led_unread &= (uint8_t)~1; }
 	if (id == A_PAGER) { pager_open(); led_unread &= (uint8_t)~4; }
 	if (id == A_SSTV) sstv_open();
-	if (id == A_CONTACTS) { id_edit = 0; id_only = id_only_want; id_only_want = 0; list_set(id_only ? C_IDROWS : NTGS, 0, contact_row); }	// EA7JRS: personal (Settings) or talkgroups (grid)
+	if (id == A_CONTACTS) { id_edit = 0; id_only = id_only_want; id_only_want = 0; cview = CV_TG; list_set(id_only ? C_IDROWS : 1 + (int)cont_tg_total(), 0, contact_row); }	// EA7JRS: personal (Settings) or the talkgroups / DMR IDs (grid)
 	if (id == A_CHATS) chats_open();	// EA7JRS
 	if (id == A_PRCVR) prcvr_open();	// EA7JRS
 	if (id == A_SAT) { if (!(sat_tuned && sat_view >= 0 && sat_view < NSATS)) { sat_view = -1; sat_stop_track(); lst_row = 0; sats_open(0); } }
@@ -3696,6 +3759,12 @@ static void app_key(int k)
 	if (k == K_BACK && app_id == A_CHANNELS && ch_edit) { int n = (int)strlen(ch_name); if (n) ch_name[n - 1] = 0; else ch_edit = 0; ch_tap = -1; channels_draw(); return; }
 	if (k == K_BACK && app_id == A_CONTACTS && id_edit) { id_val /= 10; contacts_draw(); return; }
 	if (k == K_BACK && app_id == A_CONTACTS && id_only) { id_only = 0; screen = S_SETTINGS; settings_draw(); return; }	// EA7JRS: User / ID back to Settings
+	if (k == K_BACK && app_id == A_CONTACTS && !id_edit && cview == CV_ACT) {	// EA7JRS: the action menu back to its list
+		cview = cont_grp ? CV_TG : CV_ID; list_set(cont_grp ? 1 + (int)cont_tg_total() : 1 + (int)iddb_count(), 0, contact_row); contacts_draw(); return;
+	}
+	if (k == K_BACK && app_id == A_CONTACTS && !id_edit && cview == CV_ID) {	// EA7JRS: the DMR ID directory back to the talkgroups
+		cview = CV_TG; list_set(1 + (int)cont_tg_total(), 0, contact_row); contacts_draw(); return;
+	}
 	if (k == K_BACK && app_id == A_SAT && sat_view >= 0) { if (sat_tuned) { screen = S_HOME; home_draw(); toast("Doppler active: A=RX B=TX"); return; } int was = sat_view; sat_view = -1; sats_open(0); for (int i = 0; i < NSATS; i++) if (sat_ord[i] == was) sats_open(i); sats_draw(); return; }
 	if (app_id == A_SSTV && sstv_key(k)) return;	// typing its frequency
 	if (k == K_BACK && app_id == A_APRS && aprs_back_key()) return;	// APRS+: inside the APRS app (aprs_ui.inc)
@@ -4109,17 +4178,20 @@ static void app_key(int k)
 		if (list_key(k)) contacts_draw();
 		break;
 		}
-		if (k == K_OK) {	// EA7JRS: the talkgroups (Contacts from the grid)
-			uint32_t id = tgs[lst_i].id;
-			if (radio_chan_dmr()) { radio_chan_tg(id); screen = S_HOME; home_draw(); toast("Talk group on this channel\n(until you change channel)"); return; }	// EA7JRS (bug 29): the channel stays
-			settings[SET_TG].v = TG_CUSTOM; memcpy(&saved.x[130], &id, 4);	// a talk group not in the short list: kept as Custom
-			for (int t = 0; t < 12; t++) if (tg_ids[t] == id) settings[SET_TG].v = (uint8_t)t;
-			settings[SET_MODE].v = 1;
-			saved.v[SET_TG] = settings[SET_TG].v; saved.v[SET_MODE] = 1; settings_dirty();
-			int was = 0;
-			if (!radio_is_vfo()) { was = vfo_clean(); radio_toggle_vfo(); }
-			radio_set_dmr(1, settings[SET_CC].v, settings[SET_TS].v + 1, id);
-			screen = S_HOME; home_draw(); vfo_clean_note(was);
+		if (k == K_OK) {	// EA7JRS: talkgroups, the DMR ID directory, and the action menu
+			if (cview == CV_ACT) { if (lst_i == 0) cont_call(); else cont_msg(); return; }
+			if (cview == CV_ID) {
+				if (lst_i == 0) { cview = CV_TG; list_set(1 + (int)cont_tg_total(), 0, contact_row); contacts_draw(); return; }
+				uint32_t id = 0; char call[8], name[16];
+				if (iddb_get((uint32_t)(lst_i - 1), &id, call, name) && id) { cont_peer = id; cont_grp = 0; cview = CV_ACT; list_set(2, 0, contact_row); contacts_draw(); }
+				return;
+			}
+			if (lst_i == 0) {	// CV_TG: open the DMR ID directory
+				if (!iddb_count()) { toast("No DMR ID database loaded\n(install it from the web page)"); return; }
+				cview = CV_ID; list_set(1 + (int)iddb_count(), 0, contact_row); contacts_draw(); return;
+			}
+			uint32_t id = 0; char nm[20]; cont_tg_at(lst_i - 1, &id, nm, (int)sizeof nm);
+			if (id) { cont_peer = id; cont_grp = 1; cview = CV_ACT; list_set(2, 0, contact_row); contacts_draw(); }
 			return;
 		}
 		if (list_key(k)) contacts_draw();
