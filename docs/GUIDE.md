@@ -21,7 +21,7 @@ Where to find what is new. The rest of this guide has the details.
 - **SCOPE**: a marker, S units, peak hold and the noise floor.
 - **HUNT**: keeps the six strongest signals it found: <kbd>1</kbd>-<kbd>6</kbd> listens there, <kbd>&#42;</kbd> clears the list. <kbd>0</kbd>: the attenuator.
 - **TOOLS**: SSDV images, Waypoints with an arrow, distance and bearing. **Morse**: <kbd>Down</kbd> opens the CW beacon, the fox and ARTS (all Off until you set them).
-- **Settings**: Channel \> High power (Full or 5 W); FM \> Roger (Off, On, Long, Low, Melody), Roger level, RX gain, DTMF lead-in; DMR & digital \> Mic TX, RX AGC, RX gain; Scan & more \> Freq trim in 0.1 ppm steps; Zones & region \> Region; Display & sound \> the Outdoor theme and LED patterns. On the Time zone row, <kbd>&#35;</kbd> opens the UTC offset.
+- **Settings**: Channel \> High power (Full or 5 W); FM \> Roger (Off, On, Long, Low, Melody), Roger level, RX gain, DTMF lead-in, Tone burst (a 1750 Hz burst on PTT); DMR & digital \> Mic TX, RX AGC, RX gain; Lock & power \> Lone worker (an inactivity timer that raises your emergency); Scan & more \> Freq trim in 0.1 ppm steps, Emerg. revert (any emergency jumps to the 2 m calling channel); Zones & region \> Region; Display & sound \> the Outdoor theme and LED patterns. On the Time zone row, <kbd>&#35;</kbd> opens the UTC offset.
 - **VOX** is not in 1.5: it is being rebuilt. dPMR, SSB and AM are receive only, and say (RX).
 
 <a id="keys"></a>

@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.1)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.2)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,33 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.1-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.1-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.2-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.2-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.1-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.2-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.1-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.2-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
-> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
+> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSF`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.2
+
+- **Banda aérea · detector de baliza de socorro 121,5 MHz:** la app SAR ya hacía *homing* por intensidad de señal, pero una barra no distingue una ELT/EPIRB/PLB real de cualquier portadora AM. Ahora se decodifica el **tono barrido de socorro** (OACI Anexo 10 / UIT-R M.690: barrido descendente ~300–1600 Hz, 2–4 veces por segundo): la pantalla *HOMING 121.5* muestra **«! DISTRESS TONE !»** en rojo y suena una alarma de dos notas al confirmarlo. El decodificador de AM aérea corre en toda la banda 108–137 MHz. Validado contra una grabación real (confianza 100) y en `make test`.
+- **Banda aérea · app AIR e ident VOR/ILS:** se recupera la app AIR con la rejilla de 8,33 kHz y se añade el **decodificador del ident Morse de 1020 Hz** de VOR/ILS en AM NAV (108–117,975 MHz).
+- **Contactos:** lista completa de *talkgroups*, directorio de **DMR ID**, y desde cada contacto se puede **llamar o enviar mensaje**.
+- **Marítimo:** el grupo de canales **INT/USA/CAN** se elige por GPS y, en su defecto, por la región.
+- **FM broadcast:** la banda y el espaciado de canal se ajustan por **región** y por **país según el GPS** (casos especiales de Japón, Brasil y América).
+- **Repetidores:** el **ancho de canal** se toma del plan de banda al elegir un repetidor; la lista muestra la **distancia en las unidades elegidas** (km); y **roaming de repetidores analógicos FM** por cercanía GPS.
+- **APRS:** datos **QSY** en la baliza de posición (frecuencia/tono/*shift* del canal FM activo) para que otros salten a tu canal; y la **baliza manual** puede enviar la **última posición conocida** cuando el GPS está apagado.
+- **Satélites:** el **seguimiento Doppler en segundo plano se detiene al LOS** (elevación < 0°), sin quedar nada corriendo al salir de la app.
+- **Seguridad y emergencia:** **tono de 1750 Hz automático** al pulsar PTT en FM (apertura de repetidores europeos); **Lone worker** (temporizador de inactividad que lanza tu emergencia si no respondes); y **reversión de emergencia** (al arrancar cualquier emergencia, salta al canal de llamada de 2 m de tu región para pedir ayuda por voz mientras salen las balizas).
+
+Comprobada en el PC (pruebas de host y simulador); el núcleo nuevo va con sus casos en `make test`.
 
 ## Novedades de la 2.1.1
 
