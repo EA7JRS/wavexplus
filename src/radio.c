@@ -402,6 +402,7 @@ uint16_t radio_p25_nac(void) { return p25_tx_nac; }
 uint16_t radio_p25_tg(void) { return p25_tx_tg; }
 int radio_p25_tx(void) { return p25_tx; }
 static int changed = 1;
+static void radio_roam_fm_reset(void);	// EA7JRS: analog roaming — forget the baseline after a hand pick
 
 int radio_zone(void) { return zone; }
 int radio_index(void) { return idx; }
@@ -1121,13 +1122,13 @@ void radio_set_dmr(int on, int cc, int ts, uint32_t tg)
 void radio_select(int z, int i)
 {
 	if (z < 0 || z >= zone_count() || !zone_len(z)) return;
-	zone = z; idx = i % zone_len(z); vfo = 0; rpt_mode = 0; roam_keep = 0; ch_over_tg = 0;
+	zone = z; idx = i % zone_len(z); vfo = 0; rpt_mode = 0; roam_keep = 0; ch_over_tg = 0; radio_roam_fm_reset();
 	tune(); remember();
 }
 void radio_vfo(uint32_t hz)
 {
 	if (hz < 16000000 || hz > rf_rx_max()) return;
-	vfo = 1; vfo_hz = hz; rpt_mode = 0; roam_keep = 0; ch_over_tg = 0;
+	vfo = 1; vfo_hz = hz; rpt_mode = 0; roam_keep = 0; ch_over_tg = 0; radio_roam_fm_reset();
 	tune(); remember();
 }
 void radio_toggle_vfo(void)
@@ -2169,6 +2170,40 @@ static void roam_tick(uint32_t ms)
 	tune(); changed = 1;
 }
 
+// EA7JRS: analog repeater roaming. On the Repeaters zone (the list is sorted by distance), as you move the radio hops
+// to a nearer FM repeater on its own. It is GPS-driven, not RSSI-driven: an idle FM repeater sends no carrier, so the
+// signal level cannot tell whether you are in range -- the nearest is the best guess. The new repeater's CTCSS/DCS
+// output tone becomes the receive tone (applied by tune()), so you only hear the right one. A hand-picked repeater is
+// left alone until you move about 1.5 km.
+static int32_t roam_fm_lat = 0x7FFFFFFF, roam_fm_lon;
+static uint32_t roam_fm_ms;
+static void radio_roam_fm_reset(void) { roam_fm_lat = 0x7FFFFFFF; roam_fm_ms = 0; }	// after a hand pick: a fresh baseline, no instant hop
+static void roam_fm_tick(uint32_t ms)
+{
+	if (!roam_on || vfo || txing || scanning || zone != 2) return;	// only on the Repeaters zone (nearest first), with roaming on
+	const chan_t *c = zone_chan(zone, idx);
+	if (!c || c->digital || c->am || c->rx == c->tx || !gps.fix) return;	// only an FM repeater, with a fix
+	if ((roam_fm_ms += ms) < 8000) return;				// look every 8 s
+	roam_fm_ms = 0;
+	if (roam_fm_lat == 0x7FFFFFFF) { roam_fm_lat = gps.lat_e5; roam_fm_lon = gps.lon_e5; return; }	// set the baseline, don't hop yet
+	int64_t dy = (int64_t)gps.lat_e5 - roam_fm_lat, dx = (int64_t)gps.lon_e5 - roam_fm_lon;
+	if (dy * dy + dx * dx < 1350LL * 1350LL) return;		// moved less than ~1.5 km: nothing to do
+	uint32_t cur_rx = c->rx;
+	radio_sort_repeaters(gps.lat_e5, gps.lon_e5);
+	roam_fm_lat = gps.lat_e5; roam_fm_lon = gps.lon_e5;
+	if (rnear_n < 1) return;
+	int cur_km10 = -1, cur_k = -1;					// the current repeater's new distance and index
+	for (int k = 0; k < rnear_n; k++) { const chan_t *s = zone_chan(zone, k); if (s && s->rx == cur_rx) { cur_km10 = (int)rnear_km10[k]; cur_k = k; break; } }
+	const chan_t *best = zone_chan(zone, 0);
+	if (!best) return;
+	if (best->rx == cur_rx) { idx = cur_k >= 0 ? cur_k : idx; return; }	// the nearest is the one in use: stay (re-point idx after the sort)
+	if (cur_km10 < 0 || (int)rnear_km10[0] * 10 < cur_km10 * 7) {	// the nearest is at least 30% closer (or we moved off its list)
+		idx = 0; tune(); changed = 1;
+		strcpy(roam_note, "Roamed: "); strncpy(roam_note + 8, zone_chan(zone, 0)->name, 14); roam_note[22] = 0;
+		why = roam_note;
+	} else idx = cur_k >= 0 ? cur_k : idx;				// keep the current repeater, re-point idx
+}
+
 // EA7JRS: Settings > Cable > KISS on: This channel. KISS then works where the radio is tuned (an FM channel or the
 // VFO): what is heard there goes to the computer, and its frames go out there, on the channel's TX frequency, once the
 // channel is clear. That is what Winlink over packet needs (Pat, Winlink Express, to an RMS gateway), or any other
@@ -2596,6 +2631,7 @@ void radio_tick(uint32_t ms)
 	acc += ms;
 	if (acc < 20) return;
 	uint32_t dt = acc; acc = 0;
+	roam_fm_tick(dt);	// EA7JRS: analog repeater roaming (on the Repeaters zone, by GPS; no-op otherwise), before any idle early-out
 	if (!scanning && idle_extra(dt)) return;
 	rf_poll(mon ? -1 : b_peek ? side_sq(&sb) : sq_now());	// (EA7JRS: a look at B: B's squelch) (1.3: Monitor is told apart from squelch 0: it opens past a tone or code too)
 	// 1.1.3: the meter shows S0 while the squelch is shut (as the UV-32 does), and takes off whatever this radio's
