@@ -2074,10 +2074,11 @@ static const char *beacon_go(void)
 {
 	if (txing) return "Transmitting";
 	if (!saved.call[0]) return "Set your callsign first";
-	if (!gps.fix) return "No GPS fix yet";
+	if (!gps.fix && !aprs_has_pos()) return "No GPS fix yet";	// EA7JRS: a typed position, or a manual beacon's last known position, sends without a live fix
 	if (digital_now() == 1 && dmr_active()) {	// on DMR: an LRRP report to BrandMeister's APRS gateway (310999)
 		if (!saved.dmr_id) return "Set your DMR ID (Contacts)";
-		if (!dmr_send_position(radio_tx_hz(), power_now(), 310999, saved.dmr_id, gps.lat_e5, gps.lon_e5)) return "Can't send now";
+		int32_t bla, blo; aprs_my_pos(&bla, &blo);
+		if (!dmr_send_position(radio_tx_hz(), power_now(), 310999, saved.dmr_id, bla, blo)) return "Can't send now";
 		sms_tx = 2; txing = 1; rv.tx = 1; changed = 1;
 		return "Position sent over DMR";
 	}

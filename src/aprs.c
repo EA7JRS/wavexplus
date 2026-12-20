@@ -325,13 +325,21 @@ static uint16_t last_course;
 // EA7JRS: the position sent, as the FT5DE's MY POSITION: the GPS, or a typed one / a memory P1..P10 (then the GPS is
 // not used for APRS)
 static int typed_pos(void) { int i = aprs_cfg.pos_src - 1; return aprs_cfg.pos_src && i < APRS_NPOS && aprs_cfg.pos[i][0] != 0x7FFFFFFF ? i : -1; }
-int aprs_has_pos(void) { return typed_pos() >= 0 || gps.fix; }
+// EA7JRS: a manual beacon (APRS app, P2) may fall back to the last valid GPS position when the GPS is off / has no fix,
+// so you can still put out a position. Only while this flag is on (set just around the manual send); the automatic
+// beacon never uses a stale position. aprs_beacon_used_last() reports whether the fallback was taken, for the notice.
+static uint8_t beacon_last_on, beacon_used_last;
+static int have_last_pos(void) { return saved.last_lat != 0x7FFFFFFF && saved.last_lon != 0x7FFFFFFF; }
+void aprs_beacon_last_pos(int on) { beacon_last_on = (uint8_t)(on != 0); if (on) beacon_used_last = 0; }
+int aprs_beacon_used_last(void) { return beacon_used_last; }
+int aprs_has_pos(void) { return typed_pos() >= 0 || gps.fix || (beacon_last_on && have_last_pos()); }
 void aprs_my_pos(int32_t *lat, int32_t *lon)
 {
 	int i = typed_pos();
 	if (i >= 0) { *lat = aprs_cfg.pos[i][0]; *lon = aprs_cfg.pos[i][1]; return; }
+	if (gps.fix) { *lat = gps.lat_e5; *lon = gps.lon_e5; gps_best(lat, lon); return; }	// (standing still, the averaged position)
+	if (beacon_last_on && have_last_pos()) { *lat = saved.last_lat; *lon = saved.last_lon; beacon_used_last = 1; return; }	// EA7JRS: last known position
 	*lat = gps.lat_e5; *lon = gps.lon_e5;
-	if (gps.fix) gps_best(lat, lon);	// (standing still, the averaged position)
 }
 static void fill_pos(aprs_pos_t *qp)	// our position report from the GPS and the APRS app's settings
 {
