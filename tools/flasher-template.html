@@ -182,6 +182,15 @@
       <div class="row" style="margin-top:8px"><button id="idWrite" class="alt" disabled>Write ID database</button><button id="idClear" class="alt">Remove ID database</button></div>
       <div class="bar"><div id="idFill"></div></div>
 
+      <h2 style="margin-top:18px">Databases from the internet</h2>
+      <p class="small">EA7JRS: downloads ready-to-flash databases (built by CI, hosted on GitHub Pages) and writes them to the radio's external flash &mdash; never the CPS codeplug. Pick a filter and a cap so writes stay quick. Needs the radio connected above (Settings &gt; Scan &amp; more &gt; Cable = PC link). Talkgroup names load by themselves on connect.</p>
+      <div class="row"><label>Source <input id="dbBase" style="width:24em" value="https://ea7jrs.github.io/wavexplus/db/"></label></div>
+      <div class="row"><label>DMR IDs &mdash; country MCC <input id="dbCountry" placeholder="214 = Spain, blank = all" style="width:13em"></label><label>cap <input id="dbIdCap" type="number" value="50000" style="width:7em"></label><button id="dbIds" class="alt">Download &amp; write DMR IDs</button></div>
+      <div class="row"><label>Repeaters <input type="checkbox" id="dbNear" checked> nearest to me</label><label>cap <input id="dbRptCap" type="number" value="500" style="width:6em"></label><button id="dbRpt" class="alt">Download &amp; write repeaters</button></div>
+      <div class="row"><label>Satellites <select id="dbSatGroup"><option>amateur</option><option>weather</option><option>noaa</option><option>goes</option><option>cubesat</option><option>stations</option><option>science</option></select></label><button id="dbSat" class="alt">Download &amp; write satellites</button></div>
+      <p class="small" id="dbInfo"></p>
+      <div class="bar"><div id="dbFill"></div></div>
+
       <h2 style="margin-top:18px">iGate (KISS TNC mode)</h2>
       <p class="small">With Cable port = KISS TNC the radio sends every APRS packet it hears on the APRS frequency (Settings &gt; Zones &amp; region) to the PC. Any iGate program that takes a serial KISS TNC works (APRSIS32, YAAC, Xastir) - that is the dependable way. Or use this page: it lists the packets and can pass them to APRS-IS with your callsign and passcode (HTTP, sent blind: the browser can't read APRS-IS's answer).</p>
       <div class="grid"><label>Passcode <input id="ig_pass" type="number"></label><label>Upload to APRS-IS <select id="ig_up"><option value="0">No, just list</option><option value="1">Yes</option></select></label></div>
@@ -1195,6 +1204,70 @@ $("idWrite").onclick = () => guard(async () => {
   pcSt(n.toLocaleString() + " IDs written. The radio shows callsigns and names now.", "ok");
 });
 $("idClear").onclick = () => guard(async () => { if (!pc) throw new Error("connect first"); const r = await pcCmd("K", [], 4000); pcSt(r[0] ? "ID database removed." : "Couldn't erase it.", r[0] ? "ok" : "bad"); });
+
+// EA7JRS — databases from the internet: fetch the ready-to-flash blobs from your Pages and write them to the radio's
+// external flash (DMR IDs 'D', repeaters 'Q', satellites 'U'), with a country / proximity / type filter and a cap.
+// Same flash areas and cable protocol as the manual buttons above; it cannot reach the CPS codeplug (low flash).
+const dbBase = () => (($("dbBase").value || "").trim().replace(/\/+$/, "")) + "/";
+async function dbGet(name) {
+  const r = await fetch(dbBase() + name, { cache: "no-store" });
+  if (!r.ok) throw new Error(name + ": HTTP " + r.status + " — is it published on your Pages?");
+  return new Uint8Array(await r.arrayBuffer());
+}
+const le16 = (b, o) => b[o] | b[o + 1] << 8, le24 = (b, o) => b[o] | b[o + 1] << 8 | b[o + 2] << 16;
+const magic = (b, s) => b.length >= 4 && b[0] === s.charCodeAt(0) && b[1] === s.charCodeAt(1) && b[2] === s.charCodeAt(2) && b[3] === s.charCodeAt(3);
+// write whole 4 KB sectors: the records in sectors 1.., the header sector 0 LAST (a cut-short write leaves no valid list)
+async function dbWriteSectored(cmd, header, records, recLen, what) {
+  const bytes = new Uint8Array(records.length * recLen);
+  records.forEach((r, i) => bytes.set(r, i * recLen));
+  const sectors = Math.ceil(bytes.length / 4096) || 0;
+  const send = async (s, buf) => { for (let p = 0; p < 4; p++) { const r = await pcCmd(cmd, [s & 255, s >> 8, p, ...buf.slice(p * 1024, p * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the flash write failed at sector " + s); } };
+  for (let s = 0; s < sectors; s++) { const b = new Uint8Array(4096); b.set(bytes.slice(s * 4096, s * 4096 + 4096)); await send(1 + s, b); const d = (s + 1) / (sectors + 1); $("dbFill").style.width = (100 * d) + "%"; pcSt("Writing " + what + ": " + Math.round(100 * d) + "%"); }
+  await send(0, header);
+  $("dbFill").style.width = "100%";
+}
+$("dbIds").onclick = () => guard(async () => {
+  if (!pc) throw new Error("connect first");
+  pcSt("Downloading DMR IDs…");
+  const blob = await dbGet("dmrid.bin");
+  if (!magic(blob, "WXID") || blob[8] !== 24) throw new Error("dmrid.bin: not a DMR-ID blob");
+  const n = le16(blob, 4), mcc = ($("dbCountry").value || "").trim(), cap = Math.max(1, parseInt($("dbIdCap").value) || 50000);
+  const recs = [];
+  for (let i = 0; i < n && recs.length < cap; i++) { const o = 16 + 24 * i; if (mcc && !String(le24(blob, o)).startsWith(mcc)) continue; recs.push(blob.slice(o, o + 24)); }
+  if (!recs.length) throw new Error("no IDs matched that country");
+  await pcCmd("K", [], 4000);				// the old header away first
+  const h = new Uint8Array(4096).fill(0xFF); h.set([0x57, 0x58, 0x49, 0x44, recs.length & 255, recs.length >> 8 & 255, recs.length >> 16 & 255, recs.length >>> 24, 24]);
+  await dbWriteSectored("D", h, recs, 24, "DMR IDs");
+  pcSt(recs.length + " DMR IDs written.", "ok");
+});
+$("dbRpt").onclick = () => guard(async () => {
+  if (!pc) throw new Error("connect first");
+  pcSt("Downloading repeaters…");
+  const blob = await dbGet("repeaters.bin");
+  if (!magic(blob, "WXRP") || blob[8] !== 32) throw new Error("repeaters.bin: not a repeater blob");
+  const n = le16(blob, 4), cap = Math.max(1, parseInt($("dbRptCap").value) || 500);
+  let recs = []; for (let i = 0; i < n; i++) recs.push(blob.slice(4096 + 32 * i, 4096 + 32 * (i + 1)));
+  if ($("dbNear").checked) {
+    const c = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { timeout: 8000, enableHighAccuracy: false }));
+    const kx = Math.cos(c.latitude * Math.PI / 180);
+    const d2 = r => { const v = new DataView(r.buffer, r.byteOffset); const la = v.getInt32(10, true) / 1e5, lo = v.getInt32(14, true) / 1e5; const dla = la - c.latitude, dlo = (lo - c.longitude) * kx; return dla * dla + dlo * dlo; };
+    recs.sort((a, b) => d2(a) - d2(b));
+  }
+  recs = recs.slice(0, cap);
+  const h = new Uint8Array(4096); h.set([0x57, 0x58, 0x52, 0x50, recs.length & 255, recs.length >> 8 & 255, 0, 0, 32]);
+  await dbWriteSectored("Q", h, recs, 32, "repeaters");
+  pcSt(recs.length + " repeaters written.", "ok");
+});
+$("dbSat").onclick = () => guard(async () => {
+  if (!pc) throw new Error("connect first");
+  const g = $("dbSatGroup").value;
+  pcSt("Downloading satellites (" + g + ")…");
+  const blob = await dbGet("tle-" + g + ".bin");
+  if (!magic(blob, "WXTL") || blob[8] !== 176) throw new Error("tle-" + g + ".bin: not a satellite blob");
+  const sect = new Uint8Array(4096); sect.set(blob.slice(0, 4096));	// TLE is one sector, written in 4 parts ('U')
+  for (let p = 0; p < 4; p++) { const r = await pcCmd("U", [p, ...sect.slice(p * 1024, p * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the satellite write failed"); $("dbFill").style.width = (25 * (p + 1)) + "%"; }
+  pcSt(((le16(blob, 4)) + " satellites written (" + g + ")."), "ok");
+});
 // iGate: KISS frames from the radio, decoded to TNC2 text; optionally posted to APRS-IS (HTTP port 8080)
 function ax25Text(f) {
   const call = o => { let s = ""; for (let i = 0; i < 6; i++) { const c = f[o + i] >> 1; if (c !== 32) s += String.fromCharCode(c); } const ss = (f[o + 6] >> 1) & 15; return s + (ss ? "-" + ss : ""); };
