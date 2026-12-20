@@ -1,9 +1,0 @@
--rw-r--r-- 1 runner runner 7488016 Dec 20 12:50 dmrid.bin
--rw-r--r-- 1 runner runner  106239 Dec 20 12:50 tgs.bin
--rw-r--r-- 1 runner runner    4064 Dec 20 12:50 tle-amateur.bin
--rw-r--r-- 1 runner runner    4064 Dec 20 12:50 tle-cubesat.bin
--rw-r--r-- 1 runner runner    1072 Dec 20 12:50 tle-goes.bin
--rw-r--r-- 1 runner runner      16 Dec 20 12:50 tle-noaa.bin
--rw-r--r-- 1 runner runner    4064 Dec 20 12:50 tle-science.bin
--rw-r--r-- 1 runner runner    1952 Dec 20 12:50 tle-stations.bin
--rw-r--r-- 1 runner runner    4064 Dec 20 12:50 tle-weather.bin
