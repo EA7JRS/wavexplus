@@ -5143,6 +5143,8 @@ void ui_tick(uint32_t ms)
 		if (screen == S_APP && app_id == A_HUNT && !hunt_mode) hunt_tick();
 		{ static int fx, fb; if (screen == S_APP && app_id == A_HUNT && hunt_mode) { if (++fx >= 2) { fx = 0; hunt_draw(0); } if (fox_beep && rf.dbm > -118 && ++fb >= 4) { fb = 0; int fhz = 400 + (rf.dbm + 118) * 16; if (fhz > 1800) fhz = 1800; beep_quick((uint32_t)fhz, 35); } } else fb = 0; }
 	}
+	{ static uint32_t sat_acc; sat_acc += ms;	// EA7JRS: fast Doppler for a CW/SSB sat downlink (the 1 Hz update let the tone slide near TCA)
+	  if (sat_acc >= 100) { sat_acc = 0; if (sat_tuned && (rv.mode == 9 || rv.mode == 11 || sat_inv)) sat_track_fast(); } }
 	redraw_acc += ms;
 	if (redraw_acc >= 1000) {			// once a second: live screens
 		{	// a text came in with Text not open: a banner, as the UV-32 shows it
