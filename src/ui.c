@@ -1196,7 +1196,7 @@ static const char *dmr_country(uint32_t id)
 	for (unsigned i = 0; i < sizeof c / sizeof c[0]; i++) if (p >= c[i].lo && p <= c[i].hi) return c[i].n;
 	return 0;
 }
-#include "tgs_db.inc"
+#include "tgdb.h"	// EA7JRS: the talkgroup names now live in the data flash (FLASH_TGDB), not the program flash
 #include "ysf_wiresx_db.inc"
 static const char *tg_name(uint32_t id)		// 1.3: your own name first, then full Flash TG DB, then quick-pick tgs[]
 {

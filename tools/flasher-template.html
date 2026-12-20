@@ -222,7 +222,7 @@
 //   01 -> 43; 00 FF + 128-byte header (name, 0, size) + CRC16 -> 06 43 (after erasing, up to 15 s);
 //   per 1 KB block: 02 -> 43, then n, FF-n, 1024 bytes, CRC16 -> 06; finally 04 (the radio restarts).
 // It writes only the application area: the loader itself is never touched.
-const WAVEX = { version: "__VERSION__", b64: "__B64__", sha256: "__SHA__" };
+const WAVEX = { version: "__VERSION__", b64: "__B64__", sha256: "__SHA__", tgdb: "__TGDB_B64__" };
 const BAUD = 115200, BLOCK = 1024, MAX_APP = 0xF4000;
 
 const $ = id => document.getElementById(id);
@@ -1018,6 +1018,34 @@ async function pcWriteAll() {
   pcSt(r[0] ? "Saved in the radio. Turn the radio off and on to use it." : "Written, but the flash read-back failed: try again.", r[0] ? "ok" : "bad");
 }
 async function guard(f) { if (pcBusy) return; pcBusy = true; try { await f(); } catch (e) { pcSt(String(e.message || e), "bad"); log("pc: " + e); } finally { pcBusy = false; } }
+// EA7JRS: the DMR talkgroup names ship with the firmware and live in the radio's data flash (FLASH_TGDB), not the
+// program flash. On connect the page writes them once, if they are missing or a different set (header check, so it
+// isn't rewritten every time); the names then show instead of talkgroup numbers. Data sectors first, header last, so
+// a cut-short write leaves no valid header and the radio just shows numbers (no corruption).
+const TGDB = Uint8Array.from(atob(WAVEX.tgdb), c => c.charCodeAt(0));
+const PCR_TGDB = 4, TG_SECT = 4096;
+function tgCount(b, o = 0) { return b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] * 0x1000000; }
+async function writeTgdb() {
+  const sectors = Math.ceil(TGDB.length / TG_SECT), t0 = performance.now();
+  const send = async (s, buf) => { for (let part = 0; part < 4; part++) { const r = await pcCmd("d", [s & 255, s >> 8, part, ...buf.slice(part * 1024, part * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the talkgroup-name write failed at sector " + s); } };
+  for (let s = 1; s < sectors; s++) {
+    const b = new Uint8Array(TG_SECT); b.set(TGDB.subarray(s * TG_SECT, s * TG_SECT + TG_SECT));
+    await send(s, b);
+    pcSt("Loading talkgroup names: " + Math.round(100 * s / (sectors - 1)) + "%");
+  }
+  const b0 = new Uint8Array(TG_SECT); b0.set(TGDB.subarray(0, Math.min(TG_SECT, TGDB.length))); await send(0, b0);
+  pcSt("Talkgroup names loaded (" + Math.round((performance.now() - t0) / 1000) + " s).", "ok");
+}
+async function ensureTgdb() {	// non-fatal: never let it break the connection
+  try {
+    const caps = await pcCmd("N");
+    if (caps.length < 14 || !(caps[13] & 8)) return;				// this firmware doesn't know the 'd' command
+    const have = await pcCmd("r", [PCR_TGDB, 0, 0, 0], 2000, 0, 1024).catch(() => null);
+    if (have && have.length >= 8 && have[0] === 0x57 && have[1] === 0x58 && have[2] === 0x54 && have[3] === 0x47
+        && tgCount(have, 4) === tgCount(TGDB, 4)) return;			// already loaded, same set
+    await writeTgdb();
+  } catch (e) { log("tgdb: " + e); }
+}
 $("pcConnect").onclick = () => guard(async () => {
   if (pc) { await pc.close(); pc = null; }
   const port = await pickPort(); pc = new LazyLink(port);
@@ -1026,7 +1054,7 @@ $("pcConnect").onclick = () => guard(async () => {
   let r; try { r = await pcCmd("I"); } catch (e) { if (pc && pc.err) throw e; throw new Error("The radio didn't answer. Check: the radio is on and running WaveX (not in update mode), Settings > Scan & more > Cable is PC link, and the plug is pushed all the way in. If it still doesn't answer, unplug the cable from the computer and plug it back in (twice if needed), then Connect again."); }
   let name = ""; for (let i = 0; i < 24 && r[i]; i++) name += String.fromCharCode(r[i]);
   if (u16(r, 24) !== L.size) throw new Error(`connected to ${name}, but its settings are a different size (${u16(r, 24)} vs ${L.size}): use the page from the same WaveX version`);
-  pcSt("Connected: " + name, "ok"); $("pcRead").disabled = false; $("bootWrite").disabled = !bootImg; await pcRead(); rmStart();
+  pcSt("Connected: " + name, "ok"); $("pcRead").disabled = false; $("bootWrite").disabled = !bootImg; await pcRead(); await ensureTgdb(); rmStart();
 });
 $("pcRead").onclick = () => guard(pcRead);
 $("pcWrite").onclick = () => guard(pcWriteAll);

@@ -18,6 +18,7 @@ static int area(int a, uint32_t *base, uint32_t *nsec)
 	case PCR_IDS: *base = FLASH_IDDB; *nsec = (FLASH_IDDB_END - FLASH_IDDB) / 4096u; return 1;
 	case PCR_RPT: *base = FLASH_RPT; *nsec = (FLASH_RPT_END - FLASH_RPT) / 4096u; return 1;
 	case PCR_SATS: *base = FLASH_TLE; *nsec = 1; return 1;
+	case PCR_TGDB: *base = FLASH_TGDB; *nsec = (FLASH_TGDB_END - FLASH_TGDB) / 4096u; return 1;	// EA7JRS
 	}
 	return 0;
 }
@@ -29,7 +30,7 @@ int pcread_area(int a, uint32_t sc, int part, uint8_t out[1024])
 }
 const char *pcread_area_name(int a)
 {
-	return a == PCR_BOOT ? "reading start-up picture" : a == PCR_IDS ? "reading DMR IDs" : a == PCR_RPT ? "reading repeaters" : "reading satellites";
+	return a == PCR_BOOT ? "reading start-up picture" : a == PCR_IDS ? "reading DMR IDs" : a == PCR_RPT ? "reading repeaters" : a == PCR_TGDB ? "reading talkgroup names" : "reading satellites";
 }
 uint32_t pcread_area_used(int a)	// the header sector and the records after it (as the PC asks for them)
 {

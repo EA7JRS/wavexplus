@@ -13,6 +13,7 @@
 #include "flash.h"
 #include "track.h"
 #include "iddb.h"
+#include "tgdb.h"
 #include "gfx.h"
 #include "ui.h"
 #include "radio.h"
@@ -276,6 +277,17 @@ static void pc_frame(uint8_t cmd, const uint8_t *p, int n)
 		reply(cmd, a, 1);
 		return;
 	}
+	case 'd': {					// EA7JRS: the talkgroup names (tgdb.c): sector (2), part 0-3, 1024 bytes; sector 0 (the header) last
+		if (n != 3 + 1024) break;
+		uint32_t sc = (uint32_t)(p[0] | p[1] << 8); int part = p[2];
+		if (sc >= (FLASH_TGDB_END - FLASH_TGDB) / 4096u || part > 3) break;
+		memcpy(sect + 1024 * part, p + 3, 1024);
+		a[0] = 1;
+		if (part == 3) { a[0] = (uint8_t)flash_save(FLASH_TGDB + 4096u * sc, sect, 4096); if (sc == 0) tgdb_reset(); }
+		if (part == 3) { if (sc) ui_pc_note("writing talkgroup names", sc, 0, 0); else ui_pc_note("Talkgroup names written", 0, 0, 1); }
+		reply(cmd, a, 1);
+		return;
+	}
 	case 'Q': {					// repeaters from the website: sector (2), part 0-3, 1024 bytes; sector 0 (the header) last
 		if (n != 3 + 1024) break;
 		uint32_t sc = (uint32_t)(p[0] | p[1] << 8); int part = p[2];
@@ -348,7 +360,7 @@ static void pc_frame(uint8_t cmd, const uint8_t *p, int n)
 		uint32_t ids = iddb_count(); int rp = radio_repeaters_web();
 		memcpy(o, &ids, 4); memcpy(o + 4, &rp, 4); o[8] = (uint8_t)nsats; o[9] = (uint8_t)sats_from_web(); { uint8_t h[4]; o[10] = flash_read(BOOT_IMG_ADDR, h, 4) && !memcmp(h, "WXBI", 4); }
 		{ extern int chans_zones(void); o[11] = (uint8_t)chans_zones(); o[12] = 1; }	// your channel zones; o[12]: knows 'H'/'L'/'Y' (1.1)
-		o[13] = 7;			// 1.4.1: bit 0 knows 'r' (read back), bit 1 'k' / 'c' (every zone), bit 2 'h' (sector checksums)
+		o[13] = 15;			// 1.4.1: bit 0 'r' (read back), bit 1 'k' / 'c' (every zone), bit 2 'h' (sector checksums); EA7JRS bit 3 'd' (talkgroup names)
 		reply(cmd, o, 16);
 		return;
 	}
