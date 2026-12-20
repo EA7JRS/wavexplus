@@ -42,3 +42,19 @@ const char *tgs_db_find(uint32_t id)
 	return 0;
 }
 void tgdb_reset(void) { loaded = 0; cache_id = 0xFFFFFFFFu; cache[0] = 0; }
+
+uint32_t tgdb_count(void) { if (!loaded) tgdb_load(); return ready ? tg_n : 0; }	// EA7JRS: for browsing the talkgroups
+
+int tgdb_get(uint32_t i, uint32_t *id, char *name, int max)	// EA7JRS: entry i (sorted by id)
+{
+	if (!loaded) tgdb_load();
+	if (!ready || i >= tg_n || max < 1) return 0;
+	uint8_t rec[8];
+	if (!flash_read(FLASH_TGDB + 16u + i * 8u, rec, 8)) return 0;
+	*id = rd32(rec);
+	char tmp[32];
+	if (!flash_read(FLASH_TGDB + tg_pool + rd32(rec + 4), (uint8_t *)tmp, sizeof tmp - 1)) return 0;
+	tmp[sizeof tmp - 1] = 0;
+	int n = 0; while (tmp[n] && n < max - 1) { name[n] = tmp[n]; n++; } name[n] = 0;
+	return 1;
+}

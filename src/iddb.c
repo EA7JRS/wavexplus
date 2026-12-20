@@ -22,6 +22,19 @@ uint32_t iddb_count(void)
 	return n;
 }
 void iddb_reset(void) { known = -1; }
+
+int iddb_get(uint32_t i, uint32_t *id, char call[8], char name[16])	// EA7JRS: entry i (sorted by id), for browsing
+{
+	if (i >= iddb_count()) return 0;
+	uint8_t r[REC];
+	if (!flash_read(FLASH_IDDB + 4096u + i * REC, r, REC)) return 0;
+	*id = (uint32_t)(r[0] | r[1] << 8 | r[2] << 16);
+	memcpy(call, r + 3, 7); call[7] = 0;
+	memcpy(name, r + 10, 14); name[14] = 0; name[15] = 0;
+	for (int k = 0; k < 7; k++) if (call[k] && (call[k] < 32 || call[k] > 126)) call[k] = '?';
+	for (int k = 0; k < 14; k++) if (name[k] && (name[k] < 32 || name[k] > 126)) name[k] = '?';
+	return 1;
+}
 int iddb_find(uint32_t id, char call[8], char name[16])
 {
 	static uint32_t last_id; static int last_ok; static char lc[8], ln[16];
