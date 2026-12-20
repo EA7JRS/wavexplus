@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.0 · release notes · notas de la versión
+# WAVE-X+ 2.1.1 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.0.bin`, `wavexplus-dm32-2.1.0-baofeng.bin` and the installer `wavexplus-dm32-2.1.0-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.1.bin`, `wavexplus-dm32-2.1.1-baofeng.bin` and the installer `wavexplus-dm32-2.1.1-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.1
+
+**English**
+
+- **D-STAR — weak-signal sensitivity:** D-STAR is binary GMSK, but each symbol was sliced from a single sample of the discriminator, with no matched filter. An integrate-and-dump matched filter is now applied **to the 72 voice bits only** of each frame; the 24 slow-data bits stay on a single sample, so D-PRS, D-RATS and the RF header are exact. On the realistic GMSK channel, voice at C/N 5 dB goes 73/81/85 % → **75/85/88 %** with fewer noise frames taken as good; 30 dB unchanged (100 %).
+- **YSF (C4FM) — weak-signal sensitivity:** YSF is C4FM 4800 like P25, but was the only 4-level mode **without** a matched filter. It now uses P25's integrate-and-dump: C/N 3 dB 27 → **42 %**, 5 dB 90 → **94 %**, 6 dB 99 → **100 %**; FICH callsigns up too.
+- P25, M17 and NXDN already had their matched filters (integrate-and-dump, RRC 0.5 and RRC): unchanged. The rest as in 2.1.0. Checked on the PC (tests and simulator).
+
+**Español**
+
+- **D-STAR — sensibilidad en señal débil:** D-STAR es GMSK binaria, pero cada símbolo se decidía con una sola muestra del discriminador, sin filtro adaptado. Ahora se aplica un filtro adaptado (integrate-and-dump) **solo a los 72 bits de voz** de cada trama; los 24 bits de datos lentos siguen con muestra única, así que D-PRS, D-RATS y la cabecera quedan exactos. En el canal GMSK realista, la voz a C/N 5 dB pasa de 73/81/85 % a **75/85/88 %** con menos tramas de ruido coladas; a 30 dB igual (100 %).
+- **YSF (C4FM) — sensibilidad en señal débil:** YSF es C4FM 4800 como P25, pero era el único modo de 4 niveles **sin** filtro adaptado. Ahora usa el integrate-and-dump de P25: a C/N 3 dB 27 → **42 %**, a 5 dB 90 → **94 %**, a 6 dB 99 → **100 %**; los indicativos (FICH) también suben.
+- P25, M17 y NXDN ya tenían su filtro adaptado (integrate-and-dump, RRC 0.5 y RRC): sin cambios. Lo demás, como en la 2.1.0. Comprobado en el PC (pruebas y simulador).
 
 ## 2.1.0
 
