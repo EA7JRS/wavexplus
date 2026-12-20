@@ -20,8 +20,47 @@ static const uint16_t mar_can[] = { 1, 2, 3, 1004, 1005, 6, 1007, 8, 9, 10, 11, 
 	75 | M_LO, 76 | M_LO, 77 | M_LO, 1078, 1079, 1080, 1081, 1082, 1083, 2083, 84, 85, 86, 87, 88, 4008, 4009, 4010 };
 static const struct { const char *name; const uint16_t *ch; uint8_t n; } mar_grp[3] = {
 	{ "INT", mar_int, sizeof mar_int / 2 }, { "USA", mar_usa, sizeof mar_usa / 2 }, { "CAN", mar_can, sizeof mar_can / 2 } };
-static uint8_t mar_g = 0xFF;	// the group in use (0xFF: not chosen yet: by the region, INT or USA)
+static uint8_t mar_g = 0xFF;	// the group in use (0xFF: not chosen yet)
+static uint8_t mar_auto = 1;	// EA7JRS: still picking the group from GPS / region on each open (0 once the user chose with 0)
 static int mar_sel;
+// EA7JRS: approximate US/Canada border latitude (1e-5 deg) at a longitude, by segments: 49 N across the west, lower
+// through the Great Lakes, the 45th parallel up the St Lawrence, and the Maritimes. Canada is north of it.
+static int32_t mar_us_ca_lat(int32_t lo)
+{
+	if (lo < -12300000) return 4830000;	// Pacific coast / Vancouver Island
+	if (lo < -9500000)  return 4900000;	// the Prairies: 49 N
+	if (lo < -8400000)  return 4750000;	// Lake Superior
+	if (lo < -8200000)  return 4600000;	// Sault / north Huron
+	if (lo < -7900000)  return 4330000;	// Huron-Erie-Ontario (Toronto north = Canada)
+	if (lo < -7400000)  return 4340000;	// Lake Ontario / Niagara
+	if (lo < -6700000)  return 4500000;	// St Lawrence / 45th parallel (Montreal = Canada)
+	return 4300000;				// Maritimes / Newfoundland
+}
+// EA7JRS: approximate US/Mexico border latitude; US waters are north of it, Mexico (International) south
+static int32_t mar_us_mx_lat(int32_t lo)
+{
+	if (lo >= -11700000 && lo < -10600000) return 3230000;	// California / Arizona border
+	if (lo >= -10600000 && lo < -9400000)  return 2800000;	// Texas border
+	return 2400000;						// Gulf / Florida / Atlantic: down to the Keys
+}
+// EA7JRS: the marine group from the GPS position (US / Canadian waters -> USA / CAN, elsewhere INT); with no fix, from
+// the region (USA in IARU Region 2, else INT). Near the Detroit-Windsor corridor and the Alaska panhandle it is only a
+// guess, so the user can still set the group by hand with the 0 key.
+static int mar_group_for(void)
+{
+	if (gps.fix) {
+		int32_t la = gps.lat_e5, lo = gps.lon_e5;
+		if (lo < -14100000 && la >= 5100000) return 1;		// mainland / western Alaska
+		if (lo < -13000000 && la >= 5500000) return 1;		// the Alaska panhandle (north of ~55 N)
+		if (lo >= -16100000 && lo <= -15400000 && la >= 1800000 && la <= 2300000) return 1;	// Hawaii
+		if (lo >= -14100000 && lo <= -5200000) {		// North America
+			if (la >= mar_us_ca_lat(lo)) return 2;		// Canada
+			if (la >= mar_us_mx_lat(lo)) return 1;		// USA
+		}
+		return 0;						// Mexico, the Caribbean, anywhere else: International
+	}
+	return ui_region() == 2 ? 1 : 0;				// no fix: by the region
+}
 static uint8_t mar_b_mode;	// VFO B watch: 0 CH 16, 1 DSC 70, 2 EPIRB 406, 3 AIS/SART, 4 tri-watch (16 and 09 in turn)
 static uint8_t mar_lock[2];	// 1 = rotary Up/Down steps by marine channel on side A (0) / B (1)
 static uint8_t mar_scan;	// the favourites are being scanned on side A (channel 16 watched on B)
@@ -34,7 +73,7 @@ static const struct { const char *name; uint32_t hz; } mar_b_opts[5] = {
 	{ "AIS/SART",  161975000u },
 	{ "TRI 16+09", 156800000u },
 };
-static int mar_n(void) { if (mar_g > 2) mar_g = (uint8_t)(ui_region() == 2 ? 1 : 0); return mar_grp[mar_g].n; }
+static int mar_n(void) { if (mar_g > 2) mar_g = (uint8_t)mar_group_for(); return mar_grp[mar_g].n; }	// EA7JRS: INT / USA / CAN by GPS or region
 static uint16_t mar_code(int i) { int n = mar_n(); return mar_grp[mar_g].ch[i >= 0 && i < n ? i : 0]; }
 static uint32_t mar_ship(int base) { return base == 37 ? 157850000u : dsc_ch_hz(1000 + base); }
 static uint32_t mar_rx_of(uint16_t c)
@@ -130,6 +169,7 @@ static void marvfo_draw(void)
 }
 static void marvfo_open(void)
 {
+	if (mar_auto) mar_g = (uint8_t)mar_group_for();		// EA7JRS: re-pick INT / USA / CAN from the current GPS / region until the user chooses one
 	int cur = mar_idx_of_hz(rv.hz);
 	if (cur >= 0) mar_sel = cur;
 	else if (mar_sel >= mar_n() || !mar_sel) { mar_sel = 0; for (int i = 0; i < mar_n(); i++) if ((mar_code(i) & 0xFFF) == 16) mar_sel = i; }	// (channel 16 to start)
@@ -188,6 +228,8 @@ static void marvfo_key(int k)
 	}
 	if (k == K_0) {		// the group: INT, USA, CAN; on the channel of the same number, or 16
 		int was = mar_code(mar_sel) & 0xFFF, at = -1, c16 = 0;
+		mar_auto = 0;		// EA7JRS: a hand-picked group sticks (no more GPS / region auto-select)
+		if (mar_g > 2) mar_g = (uint8_t)mar_group_for();	// (settle the current one before stepping)
 		mar_g = (uint8_t)((mar_g + 1) % 3);
 		for (int i = 0; i < mar_n(); i++) { int c = mar_code(i) & 0xFFF; if (c == was) at = i; if (c == 16) c16 = i; }
 		list_set(mar_n(), at >= 0 ? at : c16, marvfo_row); lst_small = 1; mar_sel = lst_i;
