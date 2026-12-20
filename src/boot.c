@@ -100,6 +100,7 @@ void boot_emblem(int cx, int ey, int pc)
 }
 void boot_word(int y) { logo_draw(y, WORD_W, WORD_H, word_pal, word_x0, word_n, word_px); }	// the "WAVE-X+" word, centred
 void boot_mylogo(int y) { logo_draw(y, MY_W, MY_H, my_pal, my_x0, my_n, my_px); }	// EA7JRS: the brand logo, centred
+void boot_mylogo_sm(int y) { logo_draw(y, MY_SM_W, MY_SM_H, my_sm_pal, my_sm_x0, my_sm_n, my_sm_px); }	// EA7JRS: the small brand logo (About)
 void boot_logo(void)
 {
 	gfx_clear(C_BG);

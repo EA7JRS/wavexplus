@@ -4373,7 +4373,7 @@ static void about_draw(void)
 {
 	gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG);
 	status_bar();
-	boot_emblem(SAFE_W / 2, 76, 56);
+	boot_mylogo_sm(28);		// EA7JRS: the brand logo (was WaveX's antenna emblem)
 	boot_word(119);
 	char id[12], cpu[24], *p = id;
 	uint32_t v = cal_radio_id();
