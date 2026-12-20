@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.0)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.1)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.0-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.0-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.1-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.1-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.0-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.1-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.0-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.1-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.1
+
+- **D-STAR · más sensibilidad en señal débil:** D-STAR es GMSK binaria, pero cada símbolo se decidía con una sola muestra del discriminador, sin filtro adaptado. Se añade un filtro adaptado (integrate-and-dump) **solo sobre los 72 bits de voz** de cada trama; los 24 bits de datos lentos siguen con muestra única, así que GPS (D-PRS), D-RATS y la cabecera quedan exactos. Medido en el canal GMSK realista: a C/N 5 dB la voz pasa de 73/81/85 % a **75/85/88 %** con menos tramas de ruido coladas; a 30 dB igual (100 %).
+- **YSF (C4FM) · más sensibilidad:** YSF es C4FM 4800 como P25, pero era el único modo de 4 niveles **sin** filtro adaptado. Se activa el mismo integrate-and-dump de P25: a C/N 3 dB 27 → **42 %**, a 5 dB 90 → **94 %**, a 6 dB 99 → **100 %**; los indicativos (FICH) también suben.
+- P25, M17 y NXDN ya tenían su filtro adaptado (integrate-and-dump, RRC 0.5 y RRC): sin cambios. Lo demás, como en la 2.1.0. Comprobada en el PC (pruebas y simulador).
 
 ## Novedades de la 2.1.0
 
