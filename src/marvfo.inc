@@ -143,7 +143,7 @@ static int marine_hz_label(uint32_t hz, char *out)
 	int idx = mar_idx_of_hz(hz);
 	if (idx < 0) {
 		int cb = radio_cb_channel(hz);		// EA7JRS: 11 m CB channel label, e.g. "CB 19 RX" (receive only)
-		if (cb) { char *p = put_s(out, "CB "); p = put_u(p, (uint32_t)cb, 1, ' '); put_s(p, " RX"); return 1; }
+		if (cb) { char *p = put_s(out, "CB "); p = put_u(p, (uint32_t)cb, 1, ' '); put_s(p, cb == 9 ? " EMERG" : " RX"); return 1; }	// CH 9 (27.065) = national distress channel (CNAF UN-3)
 		return 0;
 	}
 	uint16_t c = mar_code(idx); int ch = c & 0xFFF;
