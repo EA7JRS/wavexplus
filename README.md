@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.13)
+# WAVE-X+ para Baofeng DM-32UV (v2.0.14)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.13-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.13-baofeng.bin.sig
+  -in wavexplus-dm32-2.0.14-baofeng.bin \
+  -sigfile wavexplus-dm32-2.0.14-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.13-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.0.14-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.13-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.0.14-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.0.14
+
+- **Satélites · Doppler de RX más rápido (CW / SSB):** el seguimiento Doppler se recalculaba una vez por segundo, así que cerca del paso por el cenit el tono de CW/SSB se deslizaba y saltaba (el «desplazamiento progresivo en recepción»). Ahora, en pasadas de **CW, SSB o transpondedor lineal**, el Doppler se comprueba cada 100 ms en **ambas bandas**, y la radio solo se resintoniza cuando la deriva llega al paso de 50 Hz (≈6 veces/s cerca del TCA, mucho menos lejos): seguimiento suave, sin castigar al PLL y sin tocar el refresco de pantalla. *A verificar en radio.* (Reporte de Mathias, ZP5DXS — Asunción, Paraguay.)
+- **Flash · sectores reorganizados y tarjeta QR/ICE persistente (Fase 1):** los sectores propios de WAVE-X+ pasan a un bloque dedicado y libre (`0xFF0000–0xFF4000`), dejando `0xFBC000/0xFBD000` alineados con WaveX 1.7 (contactos/waypoints) para futuros ports. Migración automática al primer arranque (lee lo viejo, comprobado por *magic*, y lo reescribe en el sitio nuevo: no pierdes ajustes ni inbox). Además se corrige una **colisión latente**: la tarjeta QR/ICE compartía sector con los ajustes del fork; ahora tiene el suyo y **persiste de verdad**. `ok_area` nunca toca el codeplug ni la calibración de fábrica. *A verificar en hardware que la zona `0xFF0000` es escribible en el DM-32 (si no, es reversible y sin corrupción).*
+- Lo demás, como en la 2.0.13. Comprobada en el PC (pruebas y simulador).
 
 ## Novedades de la 2.0.13
 
@@ -223,7 +229,7 @@ make test
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
-python3 tools/make_flasher.py "WAVE-X+ 2.0.13"
+python3 tools/make_flasher.py "WAVE-X+ 2.0.14"
 ```
 
 ---
