@@ -86,14 +86,22 @@ jobs:
         with:
           subject-path: 'dist/wavexplus-dm32-*.bin'
 
+      - name: Get the database blobs (webdb branch)
+        # EA7JRS: db-blobs.yml builds the flash databases daily and force-pushes them to the orphan branch `webdb`
+        # (latest set only, no history). Check it out here, continue if it does not exist yet (fresh repo).
+        uses: actions/checkout@v4
+        with:
+          ref: webdb
+          path: _webdb
+        continue-on-error: true
+
       - name: Add the database blobs to the Pages site (db/)
-        # EA7JRS: the flash database blobs are built weekly by db-blobs.yml and committed to webdb/; copy them into
-        # dist/db/ so this one Pages deploy carries both the installer and the databases (the installer's Source field
-        # defaults to .../wavexplus/db/). Nothing to copy on a fresh repo until db-blobs has run once.
+        # Copy the blobs into dist/db/ so this one Pages deploy carries both the installer and the databases (the
+        # installer's Source field defaults to .../wavexplus/db/).
         run: |
           mkdir -p dist/db
-          cp webdb/*.bin dist/db/ 2>/dev/null || true
-          cp webdb/index.txt webdb/db-built.json dist/db/ 2>/dev/null || true
+          cp _webdb/*.bin dist/db/ 2>/dev/null || true
+          cp _webdb/index.txt _webdb/db-built.json dist/db/ 2>/dev/null || true
           ls -l dist/db/ || true
 
       - name: Upload GitHub Pages artifact
