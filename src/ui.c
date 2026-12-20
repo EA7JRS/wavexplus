@@ -2874,8 +2874,7 @@ static void rpt_row(int i, char *a, char *b)
 	a[n] = 0;
 	char *p = put_freq(b, c->rx, 3);
 	p = put_s(p, c->tx > c->rx ? "+ " : "- ");
-	uint32_t mi10 = (uint32_t)radio_repeater_km10(i) * 621 / 1000;	// 0.1 mile
-	if (have_pos()) { p = put_u(p, mi10 / 10, 1, ' '); put_s(p, "mi"); }
+	if (have_pos()) put_dist10(p, (uint32_t)radio_repeater_km10(i));	// EA7JRS: distance in the chosen units (km / nm / mi), not always miles
 	else if (c->rx_tone && !(c->rx_tone & 0x8000)) put_fix(p, c->rx_tone, 1);
 }
 static void repeaters_open(void)
