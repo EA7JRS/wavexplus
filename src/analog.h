@@ -12,6 +12,8 @@ typedef struct {
 	uint32_t mdc_count, dtmf_count;
 	char cw[40];		// Morse text heard (the newest at the end)
 	uint16_t cw_wpm;
+	uint8_t elt;		// EA7JRS: 121.5 MHz distress beacon heard now (the swept AM tone), 0..100 confidence
+	uint32_t elt_count;	// how many times the swept distress tone has been detected
 	uint32_t seq;		// changes when anything new is heard
 } an_heard_t;
 extern an_heard_t an_heard;

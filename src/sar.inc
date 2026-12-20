@@ -140,6 +140,10 @@ static void sar_homing_draw(int full)	// a big signal bar and its peak (held 5 s
 		if (xp >= 2) { row[10 + xp - 1] = C_ORANGE; row[10 + xp - 2] = C_ORANGE; }
 		gfx_row(10, 176 + y, row, 200);
 	}
+	// EA7JRS: the swept 121.5 distress tone decoded from the AM audio confirms this is a real beacon, not just any carrier
+	{ const char *s = an_heard.elt ? "! DISTRESS TONE !" : "listening for swept tone";
+	  int tx = (208 - gfx_text_w(&f_small, s)) / 2; if (tx < 0) tx = 0;
+	  gfx_text_box(&f_small, 6, 222, 208, 18, tx, 1, s, an_heard.elt ? C_RED : C_DIM, C_BG); }
 }
 static void sar_draw(void) { if (sar_homing) sar_homing_draw(1); else if (sar_view >= 0 && sar_view < nb406) sar_card_draw(); else { sar_view = -1; sar_list_draw(); } }
 static void sar_tune(void)
@@ -196,7 +200,9 @@ static int sar_tick(uint32_t ms)
 	if ((sar_ms += ms) >= 1000) { sar_ms -= 1000; sar_s++; b406_tick_s(sar_s); }
 	int f = b406_new();
 	if (screen == S_APP && app_id == A_SAR) {
-		if (sar_homing) { static uint32_t t, bt; if ((t += ms) >= 200) { t = 0; if (!sar_hold_inf && (sar_peak_ms += 200) >= 5000) { sar_peak = (int16_t)rf.dbm; sar_peak_ms = 0; } sar_homing_draw(0); }
+		if (sar_homing) { static uint32_t t, bt; static uint8_t was_elt; if ((t += ms) >= 200) { t = 0; if (!sar_hold_inf && (sar_peak_ms += 200) >= 5000) { sar_peak = (int16_t)rf.dbm; sar_peak_ms = 0; } sar_homing_draw(0); }
+		  if (an_heard.elt && !was_elt) { beep_quick(1800, 120); beep_quick(1400, 120); }	// EA7JRS: a distinct alarm the moment the swept distress tone is confirmed
+		  was_elt = an_heard.elt ? 1 : 0;
 		  if (sar_tone_on && rf.dbm > -115 && (bt += ms) >= 400) { bt = 0; int fhz = 400 + (rf.dbm + 115) * 16; if (fhz > 1800) fhz = 1800; beep_quick((uint32_t)fhz, 40); } }
 		else if (f >= 0 && sar_view < 0) sar_list_draw();
 		else { static uint32_t t; if ((t += ms) >= 5000 && sar_view < 0) { t = 0; sar_list_draw(); } }	// the ages

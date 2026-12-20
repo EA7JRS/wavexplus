@@ -14,7 +14,8 @@
 
 an_heard_t an_heard;
 static void cw_reset(void);
-void an_clear(void) { memset(&an_heard, 0, sizeof an_heard); cw_reset(); }
+static void elt_reset(void);
+void an_clear(void) { memset(&an_heard, 0, sizeof an_heard); cw_reset(); elt_reset(); }
 
 // ---- Goertzel (Q14 coefficients: 2 cos(2 pi f / 8000)) ----
 static int16_t coef(uint16_t f)
@@ -326,6 +327,67 @@ static void wa_block(void)
 	if (wa_e > 160LL * 200 * 200 && p * 4 > wa_e * 160) an_1050_ms += 20; else an_1050_ms = 0;	// a strong tone, mostly 1050 Hz
 	wa_e = 0;
 }
+
+// ---- EA7JRS: 121.5 MHz distress beacon: the ELT / EPIRB / PLB swept AM audio tone ----
+// ICAO Annex 10 / ITU-R M.690: an AM tone that sweeps DOWNWARD across roughly 300-1600 Hz, 2-4 sweeps per second (a
+// measured real recording: ~2.4 sweeps/s). Narrow Goertzel bins miss a wide sweep, and the absolute high/low band of
+// an off-air beacon drifts (its harmonics keep the detected tone above the low end), so the detector is band-agnostic:
+// each 20 ms block estimates the dominant audio frequency by the zero-crossing rate of the DC-blocked audio after a
+// one-pole low-pass near 2 kHz (the low-pass kills the HF hiss that would over-count crossings). Over a 2.5 s window
+// we look at that frequency track and count how many times it crosses its own mean going downward (one per sweep) and
+// how far it swings (max - min). A distress beacon gives ~2-4 downward crossings per second over a wide swing; a steady
+// CW note or DTMF pair barely swings and is rejected, voice is not loud enough often enough, and an over-fast siren
+// crosses too many times. an_heard.elt is a 0..100 confidence, latched ~2 s past the last hit so the screen and alarm
+// do not flicker.
+static int elt_n, elt_dc, elt_lp, elt_prev, elt_zc, elt_pk;	// per-sample: DC, 2 kHz low-pass, last sign; per-block: crossings, peak
+#define ELT_WIN 125				// 125 blocks of 20 ms = 2.5 s
+static uint8_t elt_ring[ELT_WIN];		// per block: the dominant frequency in 16 Hz steps (1..254), 0 = quiet
+static int elt_head, elt_fill, elt_hold;
+static void elt_block(void);
+static void elt_reset(void) { elt_n = elt_dc = elt_lp = elt_prev = elt_zc = elt_pk = 0; elt_head = elt_fill = elt_hold = 0; }
+static inline void elt_sample(int32_t v)	// one 8 kHz sample: DC-block, low-pass to 2 kHz, count zero crossings and the peak
+{
+	elt_dc += (v - elt_dc) >> 6;			// slow running mean (~8 ms) removes any DC offset
+	int32_t a = v - elt_dc;
+	elt_lp += ((a - elt_lp) * 203) >> 8;		// one-pole low-pass, cutoff ~2 kHz (drops the HF hiss)
+	int32_t s = elt_lp >= 0 ? 1 : -1, m = elt_lp < 0 ? -elt_lp : elt_lp;
+	if (s != elt_prev && elt_prev) elt_zc++;
+	elt_prev = (int)s;
+	if (m > elt_pk) elt_pk = (int)m;
+	if (++elt_n == 160) { elt_block(); elt_n = elt_zc = elt_pk = 0; }
+}
+static void elt_block(void)
+{
+	int f = elt_zc * 8000 / (2 * 160);		// dominant audio frequency this 20 ms block, Hz
+	int code = elt_pk > 300 ? f / 16 : 0;		// quantise to 16 Hz steps, 0 when too quiet to count
+	if (code > 254) code = 254; else if (code == 0 && elt_pk > 300) code = 1;
+	if (elt_fill < ELT_WIN) elt_fill++;
+	elt_ring[elt_head] = (uint8_t)code; elt_head = (elt_head + 1) % ELT_WIN;
+	int tone = 0, sum = 0, lo = 255, hi = 0;
+	for (int i = 0; i < elt_fill; i++) {
+		int v = elt_ring[(elt_head + ELT_WIN - elt_fill + i) % ELT_WIN];
+		if (v) { tone++; sum += v; if (v < lo) lo = v; if (v > hi) hi = v; }
+	}
+	int down = 0;
+	if (tone) {
+		int mean = sum / tone, above = -1;
+		for (int i = 0; i < elt_fill; i++) {		// count downward crossings of the frequency's own mean
+			int v = elt_ring[(elt_head + ELT_WIN - elt_fill + i) % ELT_WIN];
+			if (!v) continue;
+			int a = v >= mean;
+			if (above == 1 && !a) down++;
+			above = a;
+		}
+	}
+	int ok = elt_fill >= ELT_WIN && tone * 10 >= elt_fill * 6	// a loud tone present >= 60 % of the window
+		 && (hi - lo) * 16 >= 400				// the frequency swings at least ~400 Hz (not a steady note)
+		 && down >= 4 && down <= 16;				// ~1.6 .. 6.4 downward sweeps per second
+	if (ok) {
+		if (!elt_hold) { an_heard.elt_count++; an_heard.seq++; }
+		an_heard.elt = (uint8_t)(down >= 6 && (hi - lo) * 16 >= 700 ? 100 : 70);
+		elt_hold = 100;						// keep it latched ~2 s past the last hit
+	} else if (elt_hold > 0 && --elt_hold == 0) { an_heard.elt = 0; an_heard.seq++; }
+}
 void an_samples(const int16_t *x, int n)
 {
 	if (!dt_ready) {
@@ -346,6 +408,7 @@ void an_samples(const int16_t *x, int n)
 		if (++cw_n == 80) { cw_block(); cw_n = 0; }
 		gz_step(&wa_g, v); wa_e += (int64_t)v * v;
 		if (++wa_n == 160) { wa_block(); wa_n = 0; }
+		elt_sample(v);		// EA7JRS: 121.5 MHz distress swept-tone detector
 	}
 }
 

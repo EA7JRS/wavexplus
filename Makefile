@@ -81,6 +81,8 @@ test: sim
 	./build/region_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/same_test tests/same_test.c src/same.c src/mini.c
 	./build/same_test
+	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/elt_test tests/elt_test.c src/analog.c -lm
+	./build/elt_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/led_test tests/led_test.c src/led.c
 	./build/led_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/dstar_gw_test tests/dstar_gw_test.c src/dstar.c src/fsk4.c -lm
