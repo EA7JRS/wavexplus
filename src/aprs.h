@@ -135,6 +135,8 @@ enum { APK_MICE, APK_POS, APK_WX, APK_OBJ, APK_ITEM, APK_STATUS, APK_OTHER, APK_
 extern const char *const aprs_kind_names[N_APK];
 int aprs_has_pos(void);			// EA7JRS: a position to send: a GPS fix, or a typed one / a memory chosen
 void aprs_my_pos(int32_t *lat, int32_t *lon);	// EA7JRS: the position the beacons send
+void aprs_beacon_last_pos(int on);	// EA7JRS: allow a manual beacon to use the last known GPS position when there is no fix (set just around the send)
+int aprs_beacon_used_last(void);	// EA7JRS: 1 if the last send fell back to the last known position
 int aprs_kind_of(int type, int wx);	// EA7JRS: AP_* -> APK_*
 int aprs_heard_kind(void);		// EA7JRS: the kind of the last station heard (APK_*)
 int aprs_ring_new(void);		// EA7JRS: a sound wanted for a kind (APK_* + 1), 0 none

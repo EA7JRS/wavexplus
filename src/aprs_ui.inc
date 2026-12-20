@@ -1131,7 +1131,7 @@ static void aprs_key(int k)
 	}
 	if (aprs_v == AV_GROUP) { aprs_group_key(k); return; }
 	if (aprs_v == AV_BEACON) {		// 1.5: My beacon
-		if (k == K_P2) { const char *w = radio_beacon(); aprs_beacon_draw(0); toast(w); }
+		if (k == K_P2) { aprs_beacon_last_pos(1); const char *w = radio_beacon(); int last = aprs_beacon_used_last(); aprs_beacon_last_pos(0); aprs_beacon_draw(0); toast(last && (w[0] == 'B' || w[0] == 'P') ? "Beacon sent\n(last known position)" : w); }
 		else if (k == K_HASH) { beacon_next(); aprs_beacon_draw(0); }
 		else if (k == K_STAR) { call_edit = 1; call_len = (int)strlen(saved.call); tap_key = 0; aprs_v = AV_LIST; aprs_list_set(); aprs_draw(); }
 		return;
@@ -1252,7 +1252,7 @@ static void aprs_key(int k)
 	if (k == K_2) { aprs_v = AV_BEACON; aprs_beacon_draw(1); return; }	// 1.5: My beacon
 	if (k == K_STAR) { call_edit = 1; call_len = (int)strlen(saved.call); tap_key = 0; aprs_draw(); return; }
 	if (k == K_HASH) { beacon_next(); aprs_draw(); return; }
-	if (k == K_P2) { const char *w = radio_beacon(); aprs_draw(); toast(w); return; }
+	if (k == K_P2) { aprs_beacon_last_pos(1); const char *w = radio_beacon(); int last = aprs_beacon_used_last(); aprs_beacon_last_pos(0); aprs_draw(); toast(last && (w[0] == 'B' || w[0] == 'P') ? "Beacon sent\n(last known position)" : w); return; }
 	if (k == K_OK && lst_n) { aprs_info_i = flt_st(lst_i); aprs_v = AV_INFO; aprs_draw(); return; }
 	if (list_key(k)) aprs_draw();
 }
