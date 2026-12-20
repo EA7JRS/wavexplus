@@ -601,7 +601,7 @@ static void asu_row(int i, char *a, char *b)
 	strcpy(a, asu_name[i]);
 	char *p;
 	switch (i) {
-	case ASU_MODEM: strcpy(b, v_aprsmodem[settings[SET_APRSMODEM].v % 3]); break;
+	case ASU_MODEM: strcpy(b, v_aprsmodem[settings[SET_APRSMODEM].v % 4]); break;
 	case ASU_AFSKHZ: put_freq(b, aprs_hz_now(settings[SET_APRSF].v), 3); break;
 	case ASU_FSKHZ: put_freq(b, aprs_fsk_hz_now(), 3); break;
 	case ASU_PATH: { int v = settings[SET_APATH].v % 9; if (v < 5) strcpy(b, v_apath[v]); else if (aprs_cfg.path[v - 5][0]) { strncpy(b, aprs_cfg.path[v - 5], 13); b[13] = 0; if (strlen(aprs_cfg.path[v - 5]) > 13) strcpy(b + 11, ".."); } else { p = put_s(b, "Own "); put_u(p, (uint32_t)(v - 4), 1, ' '); } break; }
@@ -1057,14 +1057,18 @@ static void aprs_show_card(int i)	// a station's card, from elsewhere (the Weath
 static void aprs_open(void)
 {
 	call_edit = 0; aprs_v = AV_LIST;
-	if (rf.hz != radio_aprs_hz()) {			// the APRS frequency (Settings > APRS frequency)
-		if (!aprs_moved) { aprs_moved = 1; aprs_pv = radio_is_vfo(); aprs_pz = radio_zone(); aprs_pi = radio_index(); aprs_ph = rv.hz; }
-		radio_vfo(radio_aprs_hz());
-		if (settings[SET_MODE].v != 0 && aprs_pm < 0) { aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
-	}
-	if (!radio_aprs_off() && !radio_aprs_fsk()) {	// EA7JRS: AFSK 1200 needs FM Wide (25 kHz) even when already on the APRS frequency
-		if (settings[SET_MODE].v != 0) { if (aprs_pm < 0) aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
-		if (!settings[SET_BW].v) { if (aprs_pbw < 0) aprs_pbw = settings[SET_BW].v; settings[SET_BW].v = 1; *slot(SET_BW) = 1; radio_set_wide(1); }
+	// EA7JRS: HF 300 bd is receive only on an HF band in SSB -- leave the VFO where the user put it, do not tune to the
+	// VHF APRS frequency or force FM/Wide. The HF 300 bd decoder runs from the HF SSB audio (radio.c aprs_hf300).
+	if (!radio_aprs_300()) {
+		if (rf.hz != radio_aprs_hz()) {			// the APRS frequency (Settings > APRS frequency)
+			if (!aprs_moved) { aprs_moved = 1; aprs_pv = radio_is_vfo(); aprs_pz = radio_zone(); aprs_pi = radio_index(); aprs_ph = rv.hz; }
+			radio_vfo(radio_aprs_hz());
+			if (settings[SET_MODE].v != 0 && aprs_pm < 0) { aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
+		}
+		if (!radio_aprs_off() && !radio_aprs_fsk()) {	// EA7JRS: AFSK 1200 needs FM Wide (25 kHz) even when already on the APRS frequency
+			if (settings[SET_MODE].v != 0) { if (aprs_pm < 0) aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
+			if (!settings[SET_BW].v) { if (aprs_pbw < 0) aprs_pbw = settings[SET_BW].v; settings[SET_BW].v = 1; *slot(SET_BW) = 1; radio_set_wide(1); }
+		}
 	}
 	radio_decoders(DEC_APRS);
 	aprs_list_set();
@@ -1232,7 +1236,7 @@ static void aprs_key(int k)
 				asu_setting(id, k == K_P1 ? -1 : 1);
 				if (nument_want == 5 || nument_want == 4) { asu_number(nument_want, lst_i); return; }	// FSK 4800 with no frequency, Custom: type it
 				if (lst_i == ASU_MODEM) { list_set(N_ASU, lst_i, asu_row); lst_small = 1; aprs_setup_draw();
-					toast(settings[SET_APRSMODEM].v == 2 ? "APRS modem off: nothing heard or sent" : settings[SET_APRSMODEM].v == 1 ? "FSK 4800: APRS LoRa+ trackers and iGates" : "AFSK 1200: any APRS radio"); return; }
+					toast(settings[SET_APRSMODEM].v == 2 ? "APRS modem off: nothing heard or sent" : settings[SET_APRSMODEM].v == 3 ? "HF 300 bd: receive only, tune an HF band in SSB" : settings[SET_APRSMODEM].v == 1 ? "FSK 4800: APRS LoRa+ trackers and iGates" : "AFSK 1200: any APRS radio"); return; }
 				list_row(lst_i); return;
 			}
 			asu_change(k == K_P1 ? -1 : 1);

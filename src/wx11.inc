@@ -549,7 +549,7 @@ static void nument_key(int k)
 				if (hz < 420000000u || hz > 450000000u) { toast("FSK 4800: 420.000-450.000 MHz"); return; }
 				uint32_t save_hz = hz == aprs_fsk_default_hz() ? 0 : hz;
 				memcpy(xplus() + XP_FSKHZ, &save_hz, 4); xplus_save();
-				settings[SET_APRSMODEM].v = 1; settings_dirty(); radio_set_aprs_fsk(1, hz); nument_want = 0;
+				settings[SET_APRSMODEM].v = 1; *slot(SET_APRSMODEM) = 1; settings_dirty(); xplus_save(); radio_set_aprs_fsk(1, hz); nument_want = 0;	// EA7JRS: persist the modem row (xplus) too, not just the FSK frequency
 				const char *n = bandplan_note(ui_region(), hz, BP_DATA, 0); toast(n ? n : "APRS FSK 4800 frequency saved");
 			}
 			else if (ne_kind == 6) { pe_lat = (int32_t)ne_val * (ne_neg ? -1 : 1); nument_open(7); return; }	// EA7JRS: then the longitude

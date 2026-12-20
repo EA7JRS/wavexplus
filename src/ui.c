@@ -189,7 +189,7 @@ static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
 static const char *const v_gpssys[] = { "As is", "GPS + BeiDou", "GPS only" }, *const v_gpsdyn[] = { "As is", "Walk", "Car", "Sea" };	// EA7JRS: the GPS module set up (CASIC, experimental)
 static const char *const v_aprspop[] = { "New stations", "All", "Off" };
-static const char *const v_aprsmodem[] = { "AFSK 1200", "FSK 4800", "Off" };	// (Off: the APRS modem off; kept as 2 so 0 and 1 mean what they did)	// EA7JRS: FSK 4800 for the APRS LoRa+ trackers' FSK profile (UHF)	// EA7JRS: the notice of a station heard (APRS app closed)
+static const char *const v_aprsmodem[] = { "AFSK 1200", "FSK 4800", "Off", "HF 300 bd" };	// (Off: the APRS modem off; kept as 2 so 0 and 1 mean what they did; EA7JRS: HF 300 bd = 3, receive only on HF SSB)	// EA7JRS: FSK 4800 for the APRS LoRa+ trackers' FSK profile (UHF)	// EA7JRS: the notice of a station heard (APRS app closed)
 static const char *const v_beeplvl[] = { "Mid", "Low", "High" };	// EA7JRS: the beeps' level (OE1PNN bug 33; High: as before)
 static const char *const v_msgpop[] = { "DMR, calls", "All", "Off", "DMR, silent", "All, silent" };	// EA7JRS: the message and missed-call window (OE1PNN bugs 41, 42)	// EA7JRS: dual watch, PTT talks on A or on the side heard
 static const char *const v_roger[] = { "Off", "On", "Long", "Low", "Melody" };	// 1.5 (Discord): longer, lower and three-note roger beeps
@@ -442,7 +442,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_GPSSYS] = { "GPS systems", IC_GPS, C_BLUE, 3, v_gpssys, 0 },	// (2.0.10: the module is GPS + BeiDou: no GLONASS to ask for)
 	[SET_GPSDYN] = { "GPS motion", IC_GPS, C_BLUE, 4, v_gpsdyn, 0 },
 	[SET_APRSPOP] = { "APRS heard", IC_APRS, C_GREEN, 3, v_aprspop, 0 },
-	[SET_APRSMODEM] = { "Modem", IC_APRS, C_GREEN, 3, v_aprsmodem, 0 },	// (EA7JRS: shown in APRS setup, not in a Settings group)
+	[SET_APRSMODEM] = { "Modem", IC_APRS, C_GREEN, 4, v_aprsmodem, 0 },	// (EA7JRS: AFSK 1200 / FSK 4800 / Off / HF 300 bd; in the Settings APRS group and the app Setup)
 	[SET_LANG] = { "Language", IC_SETTINGS, C_BLUE, NLANG, v_lang, 0 },	// EA7JRS: xplus[XP_LANG] (EN/ES/CA/PT/FR/IT/DE)
 	[SET_CWKEYER] = { "CW keyer", IC_RADIO, C_ORANGE, 3, v_cwkeyer, 0 },
 	[SET_CWWPM] = { "CW speed", IC_RADIO, C_ORANGE, 8, v_cwwpm, 0 },
@@ -561,7 +561,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 		if (v == APRSF_CUSTOM && !restoring) { nument_want = 4; break; }	// EA7JRS: type it (or keep the one typed)
 		if (!restoring) { const char *n = bandplan_note(ui_region(), aprs_hz_now(v), BP_DATA, 0); if (n) toast(n); }	// EA7JRS: a note
 		break;
-	case SET_APRSMODEM: radio_set_aprs_off(v == 2); radio_set_aprs_fsk(v == 1, aprs_fsk_hz_now()); if (v == 0) radio_set_aprs_hz(aprs_hz_now(settings[SET_APRSF].v)); break;	// EA7JRS: default APRS frequency follows IARU region
+	case SET_APRSMODEM: radio_set_aprs_off(v == 2); radio_set_aprs_fsk(v == 1, aprs_fsk_hz_now()); radio_set_aprs_300(v == 3); if (v == 0) radio_set_aprs_hz(aprs_hz_now(settings[SET_APRSF].v)); break;	// EA7JRS: default APRS frequency follows IARU region; v==3 HF 300 bd (receive only)
 	case SET_APATH: aprs_set_path(v); break;	// 1.2
 	case SET_REGION: region_update(); if (!restoring) aprs_region_sync(1); break;
 	case SET_PAGERMODE: pager_mode = v; break;
