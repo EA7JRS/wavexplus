@@ -23,6 +23,7 @@ int radio_aprs_raw(const uint8_t *f, int n)
 	return 1;
 }
 static int khere, kraw;
+void radio_qsy_now(uint32_t *rx, uint32_t *tx, uint16_t *tone) { *rx = 0; (void)tx; (void)tone; }	// no QSY in the host test
 int radio_kiss_here(void) { return khere; }
 int radio_kiss_raw(const uint8_t *f, int n) { kraw++; return radio_aprs_raw(f, n); }
 const char *radio_beacon(void) { beacons++; aprs_beacon_now(); return "Beacon sent"; }
