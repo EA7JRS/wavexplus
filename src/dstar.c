@@ -213,7 +213,16 @@ static void frame(const int8_t *s, int n)
 	chunk = (chunk + 1) % 3;		// counted from the lock (a pattern like the sync can turn up in voice bits)
 	(void)n;
 }
-static const fsk4_cfg_t cfg = { 5, sync_syms, 24, 672, frame, 0, 0, 0, 0, 3 };	// (EA7JRS: the sync every third chunk)
+// EA7JRS: which symbols of the chunk being sliced are voice bits (the matched filter goes on those; the slow data is
+// left on a single sample). The superframe is the 24-symbol sync then 21 frames of 72 voice + 24 slow-data bits; the
+// chunk counter says where in it this chunk falls
+static int voice_sym(int j)
+{
+	int pos = 672 * chunk + j;
+	if (pos < 24) return 0;			// the sync
+	return ((pos - 24) % 96) < 72;		// the 72 voice bits of the frame, not its 24 slow-data bits
+}
+static const fsk4_cfg_t cfg = { 5, sync_syms, 24, 672, frame, 0, 0, 0, 0, 1, voice_sym, 3 };	// EA7JRS: GMSK matched filter on the voice bits, sync every third chunk
 void dstar_start(void)
 {
 	for (int i = 0; i < 24; i++) sync_syms[i] = (int8_t)(gl(SLOW_SYNC, i) ? 3 : -3);

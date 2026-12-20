@@ -78,15 +78,21 @@ static const int16_t rrc5b[21] = { 873, 809, 634, 395, 151, -43, -153, -172, -12
 // would spread over the symbol. On the PC (tests/p25_air_test.c) voice played at C/N 6 dB goes 38 % -> 74 %, at
 // 7 dB 70 % -> 92 %, at 8 dB 90 % -> 97 %.
 static int32_t clip_lo, clip_hi;	// the click limits while a frame is sliced (equal: none)
+static inline int32_t clipv(int32_t v) { return clip_hi > clip_lo ? (v > clip_hi ? clip_hi : v < clip_lo ? clip_lo : v) : v; }
 static int32_t dump(uint32_t p, int32_t f)
 {
 	int32_t a = 0;
-	for (int t = -2; t <= 2; t++) {
-		int32_t v = at_fr(p + (uint32_t)t, f);
-		if (clip_hi > clip_lo) v = v > clip_hi ? clip_hi : v < clip_lo ? clip_lo : v;
-		a += v;
-	}
+	for (int t = -2; t <= 2; t++) a += clipv(at_fr(p + (uint32_t)t, f));
 	return a * 205 >> 10;		// / 5
+}
+// EA7JRS: D-STAR GMSK matched filter: integrate and dump over the centre of the symbol (+-1 of the 5 samples a symbol),
+// clicks clipped like the C4FM dump, unity DC gain. It takes the discriminator noise above the symbol rate out of the
+// decision (voice at C/N 5 dB, tests/dstar_air_test.c: 73/81/85 % -> 75/85/88 %, with fewer wrong frames taken as good);
+// a wider window would catch more noise but also the slow data's inter-symbol spill (D-STAR's data bits sit tight)
+static int32_t gmsk_mf(uint32_t p, int32_t f)
+{
+	int32_t a = clipv(at_fr(p, f)) + clipv(at_fr(p + 1u, f)) + clipv(at_fr(p - 1u, f));
+	return a * 341 >> 10;			// / 3
 }
 static int32_t val(uint32_t p, int32_t f)	// the value a symbol is decided on, at sample p + f/256
 {
@@ -185,7 +191,9 @@ static void slice(uint32_t nx, int32_t nf)	// the frame between this sync and th
 		int64_t off = (int64_t)span * j / fsyms + bf;
 		uint32_t p = base + (uint32_t)(off >> 8);
 		int32_t f = (int32_t)(off & 255);
-		int32_t v = (val(p, f) - dc) * pol;
+		// EA7JRS: the GMSK matched filter on the voice bits only; the slow data stays on a single sample
+		int32_t raw = (c->gmsk && (!c->gmsk_voice || c->gmsk_voice(j))) ? gmsk_mf(p, f) : val(p, f);
+		int32_t v = (raw - dc) * pol;
 		syms[j] = decide(v, g, &rel[j]);
 	}
 	clip_lo = clip_hi = 0;
