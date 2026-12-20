@@ -86,6 +86,16 @@ jobs:
         with:
           subject-path: 'dist/wavexplus-dm32-*.bin'
 
+      - name: Add the database blobs to the Pages site (db/)
+        # EA7JRS: the flash database blobs are built weekly by db-blobs.yml and committed to webdb/; copy them into
+        # dist/db/ so this one Pages deploy carries both the installer and the databases (the installer's Source field
+        # defaults to .../wavexplus/db/). Nothing to copy on a fresh repo until db-blobs has run once.
+        run: |
+          mkdir -p dist/db
+          cp webdb/*.bin dist/db/ 2>/dev/null || true
+          cp webdb/index.txt webdb/db-built.json dist/db/ 2>/dev/null || true
+          ls -l dist/db/ || true
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

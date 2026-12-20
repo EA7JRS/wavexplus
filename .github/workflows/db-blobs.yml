@@ -1,20 +1,19 @@
-# EA7JRS — build the ready-to-flash database blobs and publish them to GitHub Pages, so the web installer can download
-# them and write them to the radio's external flash (TLE 'U', repeaters 'Q', DMR IDs 'D', talkgroup names 'd').
-# The installer filters them (country / proximity / satellite type) and caps them before writing, so what is hosted here
-# is the full set. Runs weekly and on demand. NOTE (Manuel): enable Pages for this repo (Settings > Pages > GitHub
-# Actions) and check each source below is reachable from Actions; the repeater source needs a token or a committed CSV.
+# EA7JRS — build the ready-to-flash database blobs and commit them to webdb/ on main, so the release workflow
+# (build.yml) copies them into the Pages deploy (dist/db/) and the web installer can download them and write them to
+# the radio's external flash (TLE 'U', repeaters 'Q', DMR IDs 'D', talkgroup names 'd').
+# One Pages deploy carries everything (installer + db/): build.yml is the only Pages publisher, so the two workflows no
+# longer clobber each other's site. The installer filters the blobs (country / proximity / satellite type) and caps
+# them before writing, so what is hosted is the full set. Runs weekly and on demand; the commit triggers build.yml,
+# which redeploys Pages with the fresh blobs.
+# NOTE (Manuel): the repeater source needs a token or a committed CSV (tools/repeaters.csv); check each source below is
+# reachable from Actions.
 name: db-blobs
 on:
   workflow_dispatch:
   schedule:
     - cron: "17 4 * * 1"   # weekly, Monday 04:17 UTC
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,14 +22,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Make output dir
-        run: mkdir -p public/db
+        run: mkdir -p webdb
 
       # ---- DMR IDs: the whole RadioID database (the installer filters by country via the ID prefix) ----
       - name: DMR IDs (RadioID)
         continue-on-error: true
         run: |
           curl -fsSL --retry 3 -o user.csv "https://radioid.net/static/user.csv"
-          python3 tools/make_db_blobs.py dmrid user.csv public/db/dmrid.bin 312000
+          python3 tools/make_db_blobs.py dmrid user.csv webdb/dmrid.bin 312000
 
       # ---- Satellites: one blob per CelesTrak group, so the installer offers the types ----
       - name: Satellites (CelesTrak)
@@ -40,7 +39,7 @@ jobs:
             curl -fsSL --retry 3 -o "$g.tle" "https://celestrak.org/NORAD/elements/gp.php?GROUP=$g&FORMAT=tle" || continue
             # tools/sat_freqs.json (optional, committed): { "ISS (ZARYA)": {"down":..,"up":..,"tone":..,"note":..}, ... }
             if [ -f tools/sat_freqs.json ]; then F="tools/sat_freqs.json "; else F=""; fi
-            python3 tools/make_db_blobs.py tle "$g.tle" ${F}"public/db/tle-$g.bin" || true
+            python3 tools/make_db_blobs.py tle "$g.tle" ${F}"webdb/tle-$g.bin" || true
           done
 
       # ---- Repeaters: a committed CSV (name,rx,tx,tone,lat,lon,wide) or your own export; the installer filters by
@@ -50,7 +49,7 @@ jobs:
         continue-on-error: true
         run: |
           if [ -f tools/repeaters.csv ]; then
-            python3 tools/make_db_blobs.py rpt tools/repeaters.csv public/db/repeaters.bin 6000
+            python3 tools/make_db_blobs.py rpt tools/repeaters.csv webdb/repeaters.bin 6000
           fi
 
       # ---- Talkgroup names: the same source and packer as the firmware's embedded table, as a flash blob ----
@@ -58,20 +57,22 @@ jobs:
         continue-on-error: true
         run: |
           python3 tools/update_dmr_db.py || true   # refreshes src/tgs_db.inc from the TG networks
-          gcc -Isrc -o /tmp/tgdb_dump tools/tgdb_dump.c && /tmp/tgdb_dump public/db/tgs.bin || true
+          gcc -Isrc -o /tmp/tgdb_dump tools/tgdb_dump.c && /tmp/tgdb_dump webdb/tgs.bin || true
 
       - name: A tiny index of what was built
         run: |
-          cd public/db && ls -l *.bin > index.txt 2>/dev/null || true
-          printf '{"built":"%s"}\n' "$(date -u +%FT%TZ)" > ../db-built.json
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: public }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          cd webdb && ls -l *.bin > index.txt 2>/dev/null || true
+          printf '{"built":"%s"}\n' "$(date -u +%FT%TZ)" > db-built.json
+
+      # ---- Commit the blobs to main; build.yml copies webdb/ into the Pages deploy and redeploys ----
+      - name: Commit the blobs
+        run: |
+          git config user.name "db-blobs"
+          git config user.email "noreply@github.com"
+          git add -A webdb
+          if git diff --cached --quiet; then
+            echo "No database change; nothing to commit."
+          else
+            git commit -m "db-blobs: refresh flash database blobs"
+            git push origin HEAD:main
+          fi
