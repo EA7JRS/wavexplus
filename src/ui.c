@@ -392,6 +392,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_TRACK] = { "GPS track", IC_GPS, C_BLUE, 5, v_track, 0 },
 	[SET_SATALARM] = { "Pass alarm", IC_SAT, C_ORANGE, 3, v_satalarm, 0 },
 	[SET_LONEWORK] = { "Lone worker", IC_GPS, C_ORANGE, 5, v_lonework, 0 },	// EA7JRS: no activity for this long -> a warning, then your emergency
+	[SET_EREV] = { "Emerg. revert", IC_GPS, C_ORANGE, 2, v_onoff, 0 },	// EA7JRS: on an emergency, go to the region's calling channel to call for help by voice
 	[SET_TALIAS] = { "Send alias", IC_CONTACTS, C_GREEN, 2, v_onoff, 0 },
 	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 20, v_keyact, 0 },
 	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 20, v_keyact, 0 },
@@ -503,10 +504,20 @@ static void region_update(void)
 }
 _Static_assert(NSET <= 121, "(2.0.8: rows 114-115 in xplus bytes 93-94) no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c). EA7JRS: rows 117-120 (Lone Worker, tone burst, AMS, Emergency revert) in the xplus record's new bytes XP_LONEWORK..XP_EREV");
 static uint8_t ysfvw_row;	// 1.7: YSF VW/DN stand-in (kept in saved.x[45] bit 1 by radio_set_ysf_vw)
-static uint8_t *slot(int i) { if (i == SET_YSFVW) return &ysfvw_row;
-	if (i == SET_LONEWORK) return &xplus()[XP_LONEWORK]; if (i == SET_TBURST) return &xplus()[XP_TBURST]; if (i == SET_AMS) return &xplus()[XP_AMS]; if (i == SET_EREV) return &xplus()[XP_EREV];	// EA7JRS: the new rows in the xplus record
-	if (i >= SET_CWSIDE) return &xplus()[XP_CWSIDE + i - SET_CWSIDE]; if (i >= SET_TXRANGE) return &xplus()[XP_TXRANGE + i - SET_TXRANGE]; if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG]; if (i >= 95) return &xplus()[XP_ROWS2 + i - 95]; if (i >= 91) return &xplus()[8 + i - 91];	// (EA7JRS: the fork's own sector)
-	return i < 19 ? &saved.v[i] : i < 28 ? &saved.x[32 + i] : i < 40 ? &saved.x[160 + i] : i < 65 ? &saved.x[165 + i] : &saved.x[86 + i]; }	// 1.3: rows 65 and up at x[151..187] (they ran into the waypoints at x[230..253])	// (x[200..204]: the PIN)	// where row i is kept (x[64..121] are taken)
+static uint8_t *slot(int i)
+{
+	if (i == SET_YSFVW) return &ysfvw_row;
+	if (i == SET_LONEWORK) return &xplus()[XP_LONEWORK];	// EA7JRS: the new rows in the xplus record
+	if (i == SET_TBURST) return &xplus()[XP_TBURST];
+	if (i == SET_AMS) return &xplus()[XP_AMS];
+	if (i == SET_EREV) return &xplus()[XP_EREV];
+	if (i >= SET_CWSIDE) return &xplus()[XP_CWSIDE + i - SET_CWSIDE];
+	if (i >= SET_TXRANGE) return &xplus()[XP_TXRANGE + i - SET_TXRANGE];
+	if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG];
+	if (i >= 95) return &xplus()[XP_ROWS2 + i - 95];
+	if (i >= 91) return &xplus()[8 + i - 91];	// (EA7JRS: the fork's own sector)
+	return i < 19 ? &saved.v[i] : i < 28 ? &saved.x[32 + i] : i < 40 ? &saved.x[160 + i] : i < 65 ? &saved.x[165 + i] : &saved.x[86 + i];	// 1.3: rows 65 and up at x[151..187] (they ran into the waypoints at x[230..253])	// (x[200..204]: the PIN)	// where row i is kept (x[64..121] are taken)
+}
 // 1.5: the new features' few bytes, packed (saved.x has 41 left): x[41..50] and, from x[187] down, x[166..187]. The
 // Settings rows take x[156..] going up (row 70 on), so a list kept from the top meets them last. A field is n bits from
 // bit b of x[at] on (little-endian bit order)
@@ -4298,7 +4309,7 @@ static const int8_t grp_rows[][22] = {
 	{ SET_SATALARM, SET_TEXTBG, -1 },
 	{ SET_LANG, SET_THEME, SET_APPORDER, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, -1 },
 	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, SET_LONEWORK, -1 },
-	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_DHOLD, SET_DTX, SET_SCANBOOT, SET_WXALERT, SET_WIDERX, SET_TRIM, SET_PORT, -1 },
+	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_DHOLD, SET_DTX, SET_SCANBOOT, SET_WXALERT, SET_EREV, SET_WIDERX, SET_TRIM, SET_PORT, -1 },
 	{ SET_SK1K, SET_SK2, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, -1 },
 	{ SET_ZWX, SET_ZOLD, SET_TZ, SET_REGION, SET_TXRANGE, -1 },
 	{ -1 },
@@ -5163,6 +5174,16 @@ void ui_tick(uint32_t ms)
 			if ((lw_bz += ms) >= 1000) { lw_bz = 0; beep_tone(1200, 150); beep_tone(0, 60); beep_tone(1200, 150); beep_done(); if (screen == S_HOME) toast("LONE WORKER\nPress a key"); }
 			if (lw_warn_ms >= 30000) { lw_warn = 0; lw_ms = 0; aprs_emergency(1); beep_tone(1600, 500); beep_done(); toast("LONE WORKER\nEmergency sent"); }
 		}
+	}
+	{	// EA7JRS: Emergency revert -- when an emergency starts, go to the region's 2 m calling channel to call for help by voice
+		static uint8_t em_was;
+		int em = aprs_emergency_on();
+		if (em && !em_was && settings[SET_EREV].v) {
+			radio_vfo(ui_region() == 2 ? 146520000u : 145500000u);
+			if (screen == S_HOME) home_draw();
+			toast("Emergency: on the calling channel");
+		}
+		em_was = (uint8_t)em;
 	}
 	mo_tap_ms += ms; ch_tap_ms += ms;
 	cwb_tick(ms);		// the CW beacon and the fox (cwb.inc)
