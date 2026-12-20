@@ -2364,9 +2364,12 @@ static void dual_tick(uint32_t dt, int busy)	// busy: the side on the receiver h
 		if (dual_ms >= wait) { b_peek = 0; dual_ms = 0; tune(); }	// back to the side in use
 		return;
 	}
-	if (busy) { dual_ms = 0; return; }
+	// EA7JRS (test): an APRS side on B still gets a periodic peek even while A is busy, so A's open audio does not mask
+	// packets on B. Every other B side keeps the old rule (A in use wins, no peek while it hears something).
+	int b_aprs_side = side_aprs(&sb) || side_fsk48(&sb);
+	if (busy && !b_aprs_side) { dual_ms = 0; return; }
 	dual_ms += dt;
-	uint32_t poll_ms = (digital_now() || rf.carrier) ? 1000u : side_b406(&sb) ? 120u : side_dsc(&sb) ? 150u : (side_aprs(&sb) || side_fsk48(&sb) || side_pager(&sb)) ? 200u : 300u;
+	uint32_t poll_ms = busy ? 1000u : (digital_now() || rf.carrier) ? 1000u : side_b406(&sb) ? 120u : side_dsc(&sb) ? 150u : (side_aprs(&sb) || side_fsk48(&sb) || side_pager(&sb)) ? 200u : 300u;
 	if (dual_ms >= poll_ms) b_look();	// 1.2.1: a second for a carrier whose code is still being read
 }
 
