@@ -1,10 +1,28 @@
-# WAVE-X+ 2.0.14 · release notes · notas de la versión
+# WAVE-X+ 2.1.0 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.0.14.bin`, `wavexplus-dm32-2.0.14-baofeng.bin` and the installer `wavexplus-dm32-2.0.14-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.0.bin`, `wavexplus-dm32-2.1.0-baofeng.bin` and the installer `wavexplus-dm32-2.1.0-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.0
+
+**English**
+
+- **Own identity — EA7JRS:** the start-up screen shows the **EA7JRS logo** (in place of WaveX's antenna emblem) and the model line now reads **"by EA7JRS"** (was "DM-32"). WAVE-X+ goes its own way, for the licensed amateur.
+- **Flash — talkgroup database to external memory (~49 KB freed):** the 2273 DMR talkgroup names are no longer compiled into program flash; they live in data flash (`FLASH_TGDB`), freeing ~49 KB. The installer writes them on connect (header-checked, so no needless rewrites). Verified against the firmware readers (2277 checks, 0 mismatches).
+- **Reorganised UI:** a dedicated **C4FM** settings group (DG-ID RX and YSF voice leave "DMR & digital"); the personal fields (My DMR ID, NXDN ID/TG/RAN, MDC, privacy, encrypt TX) and "Send alias" move to **Settings > User/ID**, and **Contacts** is talkgroups only; the **Signals** app leaves the grid for **Tools > Measure**; cleaner empty-state cards (no icon box).
+- **Installer — databases from the internet:** downloads ready-to-flash databases (DMR IDs, repeaters, satellites) from GitHub Pages and writes them to external flash, with a country / proximity / satellite-type filter and a cap. It never touches the CPS codeplug (low flash), so it stays compatible with programming channels with the official Baofeng CPS. *Pending Pages enablement and a cable test.*
+- The rest as in 2.0.14. Checked on the PC (tests and simulator).
+
+**Español**
+
+- **Identidad propia — EA7JRS:** la pantalla de arranque muestra el **logo de EA7JRS** (en vez del emblema de WaveX) y la línea del modelo pasa a decir **«by EA7JRS»** (antes «DM-32»). WAVE-X+ sigue su propio camino, para el radioaficionado con licencia.
+- **Flash — base de talkgroups a memoria externa (~49 KB libres):** los 2273 nombres de talkgroup DMR dejan de compilarse en la flash de programa; viven en la flash de datos (`FLASH_TGDB`), liberando ~49 KB. El instalador los escribe al conectar (comprobación de cabecera, sin reescrituras inútiles). Verificado contra los lectores del firmware (2277 comprobaciones, 0 discrepancias).
+- **Interfaz reorganizada:** grupo de ajustes **C4FM** propio (DG-ID RX e YSF voice salen de «DMR & digital»); los campos personales (My DMR ID, NXDN ID/TG/RAN, MDC, privacidad, cifrar TX) y «Send alias» pasan a **Ajustes > User/ID**, y **Contactos** queda solo con los talkgroups; la app **Signals** sale de la rejilla a **Tools > Measure**; tarjetas de estado vacío más limpias (sin cuadro de icono).
+- **Instalador — bases de datos desde internet:** descarga de GitHub Pages las BDs listas para flash (DMR-ID, repetidores, satélites) y las escribe en flash externa, con filtro (país MCC / cercanía por geolocalización / tipo de satélite) y tope. Nunca toca el codeplug del CPS (flash baja), así que es compatible con programar canales con el Baofeng CPS oficial. *Pendiente de activar Pages y probar con cable.*
+- Lo demás, como en la 2.0.14. Comprobada en el PC.
 
 ## 2.0.14
 

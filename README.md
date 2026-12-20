@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.0.14)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.0)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.0.14-baofeng.bin \
-  -sigfile wavexplus-dm32-2.0.14-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.0-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.0-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.0.14-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.0-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.0.14-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.0-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPS9`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.0
+
+- **Identidad propia · EA7JRS:** la pantalla de arranque muestra el **logo de EA7JRS** (sustituye el emblema de WaveX) y la línea del modelo pasa a decir **«by EA7JRS»** (antes «DM-32»). WAVE-X+ sigue su propio camino, enfocado al radioaficionado con licencia.
+- **Flash · base de talkgroups a memoria externa (~49 KB libres):** los 2273 nombres de talkgroup DMR dejan de compilarse en la flash de programa y se leen de la flash de datos (`FLASH_TGDB`), liberando ~49 KB para nuevas funciones. El instalador los escribe solos al conectar (comprobación de cabecera para no reescribir). Verificado contra los lectores del firmware (2277 comprobaciones, 0 discrepancias).
+- **Interfaz reorganizada:** grupo de ajustes **C4FM** propio (DG-ID RX e YSF voice salen de «DMR & digital»); los campos personales (My DMR ID, NXDN ID/TG/RAN, MDC, privacidad, cifrar TX) y «Send alias» pasan a **Ajustes > User/ID**, y **Contactos** queda solo con los talkgroups; la app **Signals** sale de la rejilla a **Tools > Measure**; las tarjetas de estado vacío se ven más limpias (sin el cuadro de icono).
+- **Instalador · bases de datos desde internet:** descarga de GitHub Pages las BDs ya listas para flash (DMR-ID, repetidores, satélites) y las escribe en flash externa, con filtro (país MCC / cercanía por geolocalización / tipo de satélite) y tope. Nunca toca el codeplug del CPS (flash baja), así que es compatible con programar canales con el Baofeng CPS oficial. *Pendiente de activar GitHub Pages y probar con cable.*
+- Lo demás, como en la 2.0.14. Comprobada en el PC (pruebas y simulador).
 
 ## Novedades de la 2.0.14
 
