@@ -1151,9 +1151,25 @@ static uint32_t step_apply(uint32_t hz, uint32_t s, int dir)
 	else         { if (sub == 0u) { if (b > 0u) { b--; sub = 2u; } } else sub--; }
 	return b * 25000u + (sub == 0u ? 0u : sub == 1u ? 8333u : 16667u);
 }
+// EA7JRS: 11 m CB, the 40 standard channels (international / CEPT numbering, including the historic 23/24/25 swap:
+// ch 23 = 27.255, 24 = 27.235, 25 = 27.245). The gaps (26.995, 27.045, 27.095, 27.145, 27.195) are the R/C channels,
+// not CB voice channels, so a plain 10 kHz VFO step did not match the plan. Receive only here (no TX below 136 MHz).
+static const uint32_t cb_ch[40] = {
+	26965000u, 26975000u, 26985000u, 27005000u, 27015000u, 27025000u, 27035000u, 27055000u, 27065000u, 27075000u,
+	27085000u, 27105000u, 27115000u, 27125000u, 27135000u, 27155000u, 27165000u, 27175000u, 27185000u, 27205000u,
+	27215000u, 27225000u, 27255000u, 27235000u, 27245000u, 27265000u, 27275000u, 27285000u, 27295000u, 27305000u,
+	27315000u, 27325000u, 27335000u, 27345000u, 27355000u, 27365000u, 27375000u, 27385000u, 27395000u, 27405000u };
+int radio_cb_channel(uint32_t hz) { for (int i = 0; i < 40; i++) if (cb_ch[i] == hz) return i + 1; return 0; }	// 1..40, else 0
+static int cb_nearest(uint32_t hz) { int best = 0; uint32_t bd = 0xFFFFFFFFu; for (int i = 0; i < 40; i++) { uint32_t d = cb_ch[i] > hz ? cb_ch[i] - hz : hz - cb_ch[i]; if (d < bd) { bd = d; best = i; } } return best; }
+static int cb_voice_band(void) { return !vfo_ssb && !vfo_cw && vfo_hz >= 26965000u && vfo_hz <= 27405000u; }	// 11 m in FM/AM: step by CB channel (SSB/CW tune freely)
 void radio_step(int dir)
 {
 	if (vfo) {
+		if (cb_voice_band()) {			// EA7JRS: 11 m steps channel by channel (CH 1..40), not by the generic step
+			int i = cb_nearest(vfo_hz) + dir;
+			vfo_hz = cb_ch[i < 0 ? 0 : i > 39 ? 39 : i];
+			tune(); remember(); return;
+		}
 		uint32_t s = vfo_ssb || vfo_cw ? ssb_step : step_hz;	// SSB by its own step (EA7JRS: Settings > SSB step, 10 Hz to start)
 		vfo_hz = step_apply(vfo_hz, s, dir);
 		if (vfo_hz < 16000000) vfo_hz = 16000000;
