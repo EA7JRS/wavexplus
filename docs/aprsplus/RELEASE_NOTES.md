@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.3 · release notes · notas de la versión
+# WAVE-X+ 2.1.4 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.3.bin`, `wavexplus-dm32-2.1.3-baofeng.bin` and the installer `wavexplus-dm32-2.1.3-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.4.bin`, `wavexplus-dm32-2.1.4-baofeng.bin` and the installer `wavexplus-dm32-2.1.4-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.4
+
+**English**
+
+- **11m (CB) by channel:** turning the knob on 11m in FM or AM now steps **channel by channel (CB 1-40)** with the exact international plan frequencies (Spanish CNAF note UN-3: 10 kHz, including the 23/24/25 order), instead of the generic step that did not match. The home card shows "CB n", and **channel 9 (27.065 MHz) shows "EMERG"** as the national distress channel. SSB/CW still tune freely. Receive only (no TX below 136 MHz).
+- **Small-boat 27 MHz safety channels (CNAF UN-5):** added 26.905/26.915/26.925/26.935/26.945 MHz, for safety and operations on small boats, just below CB 1 on the knob ("BOAT 1-5"). Receive only.
+- **8m band widened:** from 40.660-40.700 to **40.650-40.750 MHz**, Spain's experimental amateur allocation (URE/SETID, 100 W PEP, fixed stations). Receive only here.
+
+Checked against the CNAF (Orden TDF/732/2026) and Orden IET/1311/2013: amateur transmit was already correct by region (2m 144-146 and 70cm 430-440 MHz in Region 1).
+
+**Español**
+
+- **Banda de 11m (CB) por canales:** al girar el dial en 11m en FM o AM, ahora salta **canal a canal (CB 1-40)** con las frecuencias exactas del plan internacional (CNAF UN-3: 10 kHz, con el salto 23/24/25), en vez del paso genérico que no cuadraba. La pantalla muestra «CB n», y el **canal 9 (27,065 MHz) sale como «EMERG»** por ser el canal de socorro nacional. En SSB/CW sigue con sintonía libre. Solo recepción (no transmite por debajo de 136 MHz).
+- **Canales de embarcaciones en 27 MHz (CNAF UN-5):** añadidos 26,905/26,915/26,925/26,935/26,945 MHz, de seguridad y operaciones en pequeñas embarcaciones, justo debajo de CB 1 en el dial («BOAT 1-5»). Solo recepción.
+- **Banda de 8m ampliada:** de 40,660-40,700 a **40,650-40,750 MHz**, la banda experimental de aficionado autorizada en España (URE/SETID, 100 W PEP, estaciones fijas). Solo recepción aquí.
+
+Contrastado con el CNAF (Orden TDF/732/2026) y la Orden IET/1311/2013: la emisión de aficionado ya quedaba correcta por región (2m 144-146 y 70cm 430-440 MHz en Región 1).
 
 ## 2.1.3
 
