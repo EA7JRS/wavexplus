@@ -395,7 +395,7 @@ Every signal heard, newest first. <kbd>OK</kbd>: go to that frequency. <kbd>&#35
 <tr><td align="center" valign="top" width="220"><img src="guide/aprs.png" width="200" alt="APRS: stations heard (made-up examples)."><br><sub>APRS: stations heard (made-up examples).</sub></td><td align="center" valign="top" width="220"><img src="guide/aprs_map.png" width="200" alt="The map (0)."><br><sub>The map (0).</sub></td><td align="center" valign="top" width="220"><img src="guide/aprs_card.png" width="200" alt="A station&#x27;s card."><br><sub>A station&#x27;s card.</sub></td></tr>
 </table>
 
-Stations heard with their distance, and your own beacons. It transmits on the frequency of its setup (<kbd>9</kbd>): the modem (AFSK 1200, FSK 4800 or Off), the frequencies, path and heard notice are all there.
+Stations heard with their distance, and your own beacons. It transmits on the frequency of its setup (<kbd>9</kbd>): the modem (AFSK 1200, FSK 4800, Off or HF 300 bd — the last receive only, for an HF band in SSB), the frequencies, path and heard notice are all there.
 
 - <kbd>OK</kbd>: the station's card. <kbd>1</kbd>: messages. <kbd>2</kbd>: My beacon. <kbd>5</kbd>: your group. <kbd>0</kbd>: the map. <kbd>9</kbd>: setup (Packet sound Off keeps packets off the speaker).
 - <kbd>P2</kbd>: send a beacon now. <kbd>&#42;</kbd>: your call sign. <kbd>&#35;</kbd>: how often it beacons.

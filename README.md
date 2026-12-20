@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.2)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.3)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.2-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.2-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.3-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.3-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.2-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.3-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.2-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.3-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSF`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.3
+
+- **APRS · módem HF 300 bd seleccionable (solo recepción):** el receptor de 300 bd en HF (1600/1800 Hz, 200 Hz shift, Bell 103) ya existía pero estaba oculto. Ahora **«HF 300 bd»** es una opción de módem más (AFSK 1200 / FSK 4800 / Off / HF 300 bd), elegible desde el grupo APRS del menú Settings y desde el Setup de la app, y persistente. Al seleccionarlo, la app no fuerza FM/VHF: deja el VFO donde lo pongas (una banda HF en SSB) y decodifica. El DM-32 no transmite por debajo de 136 MHz, así que es solo RX.
+- **APRS · los ajustes de la app ahora persisten:** cambiar Modem, frecuencia APRS, Path o APRS heard desde el Setup de la app se aplicaba pero se perdía al reiniciar (solo persistía al cambiarlo desde el menú Settings). Ahora ambas vías guardan igual. Mismo arreglo en el ajuste de frecuencia FSK 4800 del WX3in1.
+- **Vigilancia dual · no enmascarar APRS con la voz (experimental):** con APRS en el lado B y voz en A, antes el dual watch no miraba a B mientras A tenía señal abierta, perdiendo tramas que empezaban durante la conversación. Ahora un lado B de APRS sigue recibiendo un vistazo cada ~1 s aunque A esté ocupado; una trama entrante se queda en B hasta terminar. Compromiso de un solo receptor: un pequeño corte en el audio de A.
+
+Comprobada en el PC (pruebas de host y simulador).
 
 ## Novedades de la 2.1.2
 

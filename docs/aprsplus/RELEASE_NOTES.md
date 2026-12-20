@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.2 · release notes · notas de la versión
+# WAVE-X+ 2.1.3 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.2.bin`, `wavexplus-dm32-2.1.2-baofeng.bin` and the installer `wavexplus-dm32-2.1.2-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.3.bin`, `wavexplus-dm32-2.1.3-baofeng.bin` and the installer `wavexplus-dm32-2.1.3-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.3
+
+**English**
+
+- **APRS — HF 300 bd selectable modem (receive only):** the HF 300 bd receiver (1600/1800 Hz, 200 Hz shift, Bell 103) already existed but was hidden. "HF 300 bd" is now a fourth modem value (AFSK 1200 / FSK 4800 / Off / HF 300 bd), selectable from the Settings APRS group and the app Setup, and it persists. When selected the APRS app does not force FM/VHF -- it leaves the VFO on your HF band in SSB and decodes. The DM-32 cannot transmit below 136 MHz, so this mode is receive only.
+- **APRS — app settings now persist:** changing Modem, APRS frequency, Path or APRS heard from the app Setup took effect but was lost on reboot (only a change from the Settings menu persisted). Both paths now save the same way. Same fix for the WX3in1 FSK 4800 frequency entry.
+- **Dual watch — do not let voice mask APRS (experimental):** with APRS on side B and voice on A, dual watch did not look at B while A had an open signal, missing packets that started during a conversation. An APRS side B now still gets a ~1 s peek while A is busy; an incoming packet stays on B until it finishes. Single-receiver trade-off: a brief gap in A's audio.
+
+**Español**
+
+- **APRS — módem HF 300 bd seleccionable (solo recepción):** el receptor de 300 bd en HF (1600/1800 Hz, 200 Hz shift, Bell 103) ya existía pero estaba oculto. «HF 300 bd» es ahora una cuarta opción de módem (AFSK 1200 / FSK 4800 / Off / HF 300 bd), elegible desde el grupo APRS del menú Settings y desde el Setup de la app, y persiste. Al seleccionarlo la app no fuerza FM/VHF: deja el VFO en tu banda HF en SSB y decodifica. El DM-32 no transmite por debajo de 136 MHz, así que es solo recepción.
+- **APRS — los ajustes de la app ahora persisten:** cambiar Modem, frecuencia APRS, Path o APRS heard desde el Setup de la app se aplicaba pero se perdía al reiniciar (solo persistía al cambiarlo desde el menú Settings). Ahora ambas vías guardan igual. Mismo arreglo en el ajuste de frecuencia FSK 4800 del WX3in1.
+- **Vigilancia dual — no enmascarar APRS con la voz (experimental):** con APRS en el lado B y voz en A, el dual watch no miraba a B mientras A tenía señal abierta, perdiendo tramas que empezaban durante la conversación. Un lado B de APRS recibe ahora un vistazo cada ~1 s aunque A esté ocupado; una trama entrante se queda en B hasta terminar. Compromiso de un solo receptor: un pequeño corte en el audio de A.
 
 ## 2.1.2
 
