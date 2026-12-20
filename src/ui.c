@@ -2540,6 +2540,16 @@ static void fm_draw_part(int full)
 	}
 	fm_draw_rds(full);
 }
+// EA7JRS: the FM broadcast band by region (VHF Band II). Americas: 88.1-107.9 MHz, 200 kHz, odd decimals; Asia/Pacific:
+// 76-108 MHz, 100 kHz (covers Japan's 76-95); Europe/Africa: 87.5-108 MHz, 100 kHz. Low bands (OIRT, Japan) are also
+// reachable by typing a frequency. De-emphasis follows the region too (75 us in the Americas, 50 us elsewhere).
+static void fm_band(uint32_t *lo, uint32_t *hi, uint32_t *step)
+{
+	int r = ui_region();
+	if (r == 2)      { *lo = 88100; *hi = 107900; *step = 200; }	// Americas
+	else if (r == 3) { *lo = 76000; *hi = 108000; *step = 100; }	// Asia / Pacific (Japan included)
+	else             { *lo = 87500; *hi = 108000; *step = 100; }	// Europe / Africa
+}
 static void fm_toggle(void)
 {
 	if (fm_on) { bcast_off(); fm_on = 0; radio_hold(0); }
@@ -4073,11 +4083,13 @@ static void app_key(int k)
 			uint32_t v = 0; for (int i = 0; i < fm_n; i++) v = v * 10 + (uint32_t)(fm_dig[i] - '0');
 			fm_n = 0;
 			v *= 100;					// tenths of a MHz to kHz
-			if (v >= 65000 && v <= 108000) {
+			if (v >= 65800 && v <= 108000) {
+				uint32_t lo, hi, st; fm_band(&lo, &hi, &st);	// EA7JRS: snap to the band grid; the low bands stay typeable
+				if (v >= lo && v <= hi) v = lo + (v - lo + st / 2) / st * st;
 				fm_khz = v;
 				if (!fm_on) fm_toggle(); else bcast_tune(fm_khz);
 				saved.fm_khz = fm_khz; settings_dirty();
-			} else toast("65.0 to 108.0 MHz");
+			} else toast("65.8 to 108.0 MHz");
 			fm_draw_part(0);
 			return;
 		}
@@ -4114,10 +4126,12 @@ static void app_key(int k)
 		}
 		if (k == K_OK) { fm_toggle(); return; }
 		if (fm_on && (k == K_UP || k == K_DOWN)) bcast_seek(k == K_UP);
-		if (k == K_P1 || k == K_P2) {
-			fm_khz = k == K_P2 ? fm_khz + 100 : fm_khz - 100;
-			if (fm_khz > 108000) fm_khz = 65000;		// 65-108 MHz (65-76: the old OIRT band, 76-88: Japan)
-			if (fm_khz < 65000) fm_khz = 108000;
+		if (k == K_P1 || k == K_P2) {			// EA7JRS: step on the region's channel grid, with wrap
+			uint32_t lo, hi, st; fm_band(&lo, &hi, &st);
+			int64_t cnt = (hi - lo) / st, n = ((int64_t)fm_khz - (int64_t)lo + (int64_t)st / 2) / (int64_t)st;
+			n += (k == K_P2 ? 1 : -1);
+			if (n < 0) n = cnt; else if (n > cnt) n = 0;
+			fm_khz = lo + (uint32_t)n * st;
 			bcast_tune(fm_khz);
 		}
 		saved.fm_khz = fm_khz; settings_dirty();
