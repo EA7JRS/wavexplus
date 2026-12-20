@@ -71,6 +71,7 @@ static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
 static uint32_t toast_ms, idle_key_ms;
+static uint32_t lw_ms, lw_warn_ms; static uint8_t lw_warn;	// EA7JRS: Lone Worker inactivity timer and the 30 s warning before the emergency
 static int theme_redraw;
 static uint8_t auto_theme_was;	// 0 unset, 1 night, 2 day (reset on theme change or GPS lock)
 // Auto & APRS+ themes (Copyright (C) 2026 Manuel - EA7JRS): light while the sun is up where we are
@@ -214,6 +215,8 @@ static const char *const v_scanall[] = { "This zone", "My zones", "All zones" };
 static const char *const v_sleep[] = { "Off", "15 min", "30 min", "1 hour", "2 hours" };
 static const char *const v_track[] = { "Off", "Every 10 s", "Every 30 s", "Every 1 min", "Every 5 min" };
 static const char *const v_satalarm[] = { "Off", "5 min before", "10 min before" };
+static const char *const v_lonework[] = { "Off", "5 min", "15 min", "30 min", "60 min" };	// EA7JRS: Lone Worker inactivity timer
+static const uint16_t lonework_min[] = { 0, 5, 15, 30, 60 };
 static const char *const v_keyact[] = { "Default", "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
 	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up", "Preset RX" };	// EA7JRS: Preset RX = cycle the preset receivers (P.RCVR)
 static const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
@@ -388,6 +391,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_WXALERT] = { "Weather alert", IC_WEATHER, C_ORANGE, 2, v_onoff, 0 },
 	[SET_TRACK] = { "GPS track", IC_GPS, C_BLUE, 5, v_track, 0 },
 	[SET_SATALARM] = { "Pass alarm", IC_SAT, C_ORANGE, 3, v_satalarm, 0 },
+	[SET_LONEWORK] = { "Lone worker", IC_GPS, C_ORANGE, 5, v_lonework, 0 },	// EA7JRS: no activity for this long -> a warning, then your emergency
 	[SET_TALIAS] = { "Send alias", IC_CONTACTS, C_GREEN, 2, v_onoff, 0 },
 	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 20, v_keyact, 0 },
 	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 20, v_keyact, 0 },
@@ -4293,7 +4297,7 @@ static const int8_t grp_rows[][22] = {
 	{ GRP_IDS, -1 },	// EA7JRS: User / ID opens the personal fields (Contacts id_only), with Send alias; not standard rows
 	{ SET_SATALARM, SET_TEXTBG, -1 },
 	{ SET_LANG, SET_THEME, SET_APPORDER, SET_BRIGHT, SET_LIGHT, SET_DIM, SET_LED, SET_HOURS, SET_TZ, SET_BOOTSND, SET_ENDBEEP, SET_BEEPLVL, -1 },
-	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, -1 },
+	{ SET_AUTOLOCK, SET_PIN, SET_APO, SET_SLEEP, SET_SAVER, SET_WDOG, SET_LATCH, SET_BTRIM, SET_LONEWORK, -1 },
 	{ SET_SCANRES, SET_SCANALL, SET_PRIOW, SET_DHOLD, SET_DTX, SET_SCANBOOT, SET_WXALERT, SET_WIDERX, SET_TRIM, SET_PORT, -1 },
 	{ SET_SK1K, SET_SK2, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, -1 },
 	{ SET_ZWX, SET_ZOLD, SET_TZ, SET_REGION, SET_TXRANGE, -1 },
@@ -4909,11 +4913,12 @@ void ui_crash_screen(uint32_t vec, uint32_t pc)
 void ui_key(int k)
 {
 	if (toast_ms > 60500) { toast_ms = 1; return; }	// (EA7JRS 2.0.11: an APRS notice kept "until a key": this key closes it)
+	if (lw_warn) { lw_warn = 0; lw_ms = 0; toast("Lone worker: still here"); return; }	// EA7JRS: any key answers the Lone Worker warning
 	if (radio_cw() && screen == S_HOME && !key_lock) {
 		int pm = settings[SET_CWPADDLE].v;
 		if ((!(pm & 1) && (k == K_P1 || k == K_P2)) || ((pm & 1) && (k == K_SK1 || k == K_SK2))) return;
 	}
-	idle_key_ms = 0; led_emerg_rx = 0;
+	idle_key_ms = 0; lw_ms = 0; led_emerg_rx = 0;	// EA7JRS: a key is Lone Worker activity too
 	mar_scan = 0;		// (EA7JRS: a key ends the marine favourites scan)
 	radio_wake();
 	if (screen == S_PIN) { pin_key(k); return; }
@@ -5147,6 +5152,17 @@ void ui_tick(uint32_t ms)
 		idle_key_ms += ms;
 		uint32_t lim = al[settings[SET_AUTOLOCK].v % 5];
 		if (lim && !key_lock && idle_key_ms > lim && screen != S_PIN) { key_lock = 1; if (screen == S_HOME) { status_bar(); toast("Keys locked"); } }
+	}
+	{	// EA7JRS: Lone Worker -- no key and no transmission for the set time -> a 30 s warning, then your emergency
+		uint16_t m = lonework_min[settings[SET_LONEWORK].v % 5];
+		if (!m || rv.tx) { lw_ms = 0; lw_warn = 0; }	// off, or transmitting = active
+		else if (!lw_warn) { lw_ms += ms; if (lw_ms >= (uint32_t)m * 60000u) { lw_warn = 1; lw_warn_ms = 0; } }
+		else {
+			static uint32_t lw_bz;
+			lw_warn_ms += ms;
+			if ((lw_bz += ms) >= 1000) { lw_bz = 0; beep_tone(1200, 150); beep_tone(0, 60); beep_tone(1200, 150); beep_done(); if (screen == S_HOME) toast("LONE WORKER\nPress a key"); }
+			if (lw_warn_ms >= 30000) { lw_warn = 0; lw_ms = 0; aprs_emergency(1); beep_tone(1600, 500); beep_done(); toast("LONE WORKER\nEmergency sent"); }
+		}
 	}
 	mo_tap_ms += ms; ch_tap_ms += ms;
 	cwb_tick(ms);		// the CW beacon and the fox (cwb.inc)
