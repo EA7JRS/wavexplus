@@ -62,6 +62,7 @@ static void wave(int r, color_t c) { half_disc(CX, CY, r, c); half_disc(CX, CY, 
 // EA7JRS: the start-up screen: WaveX's antenna and waves, drawn (emblem, below), the "WAVE-X+" word (a picture,
 // src/logo_wavexplus.h, 7 KB) over the subtitle and the radio's model; the jingle goes without WaveX's waves (they would land on it)
 #include "logo_wavexplus.h"
+#include "logo_ea7jrs.h"	// EA7JRS: the brand logo for the start-up screen
 static void logo_draw(int y0, int w, int h, const uint16_t *pal, const uint8_t *x0, const uint8_t *n, const uint8_t *px)
 {
 	color_t line[240];
@@ -98,10 +99,11 @@ void boot_emblem(int cx, int ey, int pc)
 #undef Z
 }
 void boot_word(int y) { logo_draw(y, WORD_W, WORD_H, word_pal, word_x0, word_n, word_px); }	// the "WAVE-X+" word, centred
+void boot_mylogo(int y) { logo_draw(y, MY_W, MY_H, my_pal, my_x0, my_n, my_px); }	// EA7JRS: the brand logo, centred
 void boot_logo(void)
 {
 	gfx_clear(C_BG);
-	boot_emblem(CX, EY, 100);
+	boot_mylogo(20);		// EA7JRS: the brand logo (was WaveX's antenna emblem)
 	boot_word(186);
 	{	// RADIO . APRS+ . DATA NETWORK, the brand sheet's subtitle, with its dots
 		static const char *const w[3] = { "RADIO", "APRS+", "DATA NETWORK" };
@@ -113,7 +115,7 @@ void boot_logo(void)
 			if (i < 2) { gfx_fill(x + gap / 2 - 1, 243, 3, 3, RGB(0xA8, 0xB4, 0xC4)); x += gap; }
 		}
 	}
-	gfx_text_c(&f_small, CX, 262, "DM-32", RGB(0x00, 0xE6, 0x76), C_BG);
+	gfx_text_c(&f_small, CX, 262, "by EA7JRS", RGB(0x00, 0xE6, 0x76), C_BG);	// EA7JRS (was "DM-32")
 	gfx_text_c(&f_tiny, CX, 286, WAVEXPLUS_VERSION, C_SEP, C_BG);
 	gfx_fill(CX - 41, 303, 24, 4, RGB(0xFF, 0x1E, 0x6E));	// the brand's magenta, green and blue, apart
 	gfx_fill(CX - 12, 303, 24, 4, RGB(0x00, 0xE6, 0x76));
