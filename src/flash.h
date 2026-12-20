@@ -20,13 +20,21 @@ uint32_t flash_id(void);
 #define FLASH_APRS2    0xFB9000u
 #define FLASH_APMSG    0xFBA000u	// APRS+: the APRS messages, two sectors used in turn
 #define FLASH_APMSG2   0xFBB000u
-#define FLASH_XPLUS    0xFBC000u	// APRS+: the fork's own settings, xplus.c, two sectors used in turn (the SAME county codes before 1.5
-#define FLASH_XPLUS2   0xFBD000u	// took them to saved.x)
-#define FLASH_INBOX    0xFBE000u	// EA7JRS: MESSAGES > Inbox kept over power-off (inbox.c), two sectors used in turn
-#define FLASH_INBOX2   0xFBF000u
+// WaveX 1.7 compatibility: 0xFBC000 (FLASH_CONTACTS) and 0xFBD000 (FLASH_WAYPT) kept free of WAVE-X+ sectors
+#define FLASH_CONTACTS 0xFBC000u	// WaveX 1.7: DMR contacts made on the radio (one sector)
+#define FLASH_WAYPT    0xFBD000u	// WaveX 1.7: waypoints (one sector)
+#define FLASH_XPLUS_OLD  0xFBC000u	// legacy WAVE-X+ <= 2.0.13 xplus.c sectors (migrated once on boot)
+#define FLASH_XPLUS2_OLD 0xFBD000u
+#define FLASH_INBOX_OLD  0xFBE000u	// legacy WAVE-X+ <= 2.0.13 inbox.c sectors (migrated once on boot)
+#define FLASH_INBOX2_OLD 0xFBF000u
 #define FLASH_RPT      0xFC0000u	// repeaters from the website: "WXRP" header sector, then 32-byte records
 #define FLASH_RPT_END  0xFF0000u
-#define FLASH_CARD     0xFF0000u	// EA7JRS: QR / ICE card (card.c), first free sector after the repeaters (was 0xFBC000, which clashed with FLASH_XPLUS)
+// WAVE-X+ dedicated area (0xFF0000..0xFFEFFF, 60 KB free below FLASH_SETTINGS_OLD, zero overlap with WaveX 1.7)
+#define FLASH_XPLUS    0xFF0000u	// WAVE-X+ fork settings (xplus.c), two sectors used in turn
+#define FLASH_XPLUS2   0xFF1000u
+#define FLASH_INBOX    0xFF2000u	// WAVE-X+ MESSAGES > Inbox kept over power-off (inbox.c), two sectors used in turn
+#define FLASH_INBOX2   0xFF3000u
+#define FLASH_CARD     0xFF4000u	// WAVE-X+ Contact QR / ICE card (card.c), dedicated 4 KB sector
 int flash_save(uint32_t addr, const void *buf, uint32_t len);
 int flash_erase(uint32_t addr);			// a sector to FF
-int flash_program(uint32_t addr, const void *buf, uint32_t len);	// into erased bytes (within one sector)	// erase that sector, write it					// JEDEC ID, 0 if it doesn't answer
+int flash_program(uint32_t addr, const void *buf, uint32_t len);	// into erased bytes (within one sector)

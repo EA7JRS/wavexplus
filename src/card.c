@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
-// WaveX+ DM-32: Contact QR (MECARD:) & ICE card persistence (FLASH_CARD 0xFF0000u) and formatting.
+// WaveX+ DM-32: Contact QR (MECARD:) & ICE card persistence (FLASH_CARD 0xFF4000u) and formatting.
 #include <string.h>
 #include "card.h"
 
-// Weak flash hooks so host unit tests can override or link cleanly
-extern void flash_read(uint32_t addr, void *buf, uint32_t len) __attribute__((weak));
-extern void flash_erase_4k(uint32_t addr) __attribute__((weak));
-extern void flash_write(uint32_t addr, const void *buf, uint32_t len) __attribute__((weak));
+// Uses flash_read / flash_save from flash.h (dedicated FLASH_CARD sector at 0xFF4000u)
 
 static uint32_t crc32_calc(const uint8_t *p, size_t n)
 {
@@ -44,8 +41,7 @@ int card_valid(const card_t *c)
 int card_load(card_t *c)
 {
 	if (!c) return 0;
-	if (!flash_read) { card_defaults(c); return 0; }
-	flash_read(FLASH_CARD, c, (uint32_t)sizeof *c);
+	if (!flash_read(FLASH_CARD, c, (uint32_t)sizeof *c)) { card_defaults(c); return 0; }
 	if (!card_valid(c)) {
 		card_defaults(c);
 		return 0;
@@ -68,10 +64,7 @@ int card_save(card_t *c)
 	c->magic = CARD_MAGIC;
 	c->version = 1;
 	c->crc32 = card_crc32(c);
-	if (!flash_erase_4k || !flash_write) return 0;
-	flash_erase_4k(FLASH_CARD);
-	flash_write(FLASH_CARD, c, (uint32_t)sizeof *c);
-	return 1;
+	return flash_save(FLASH_CARD, c, (uint32_t)sizeof *c) ? 1 : 0;
 }
 
 // Append raw literal string if it fits (leaving room for reserve bytes + NUL)

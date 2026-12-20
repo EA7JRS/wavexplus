@@ -45,7 +45,7 @@ static int xp_get(uint32_t addr, xp_rec_t *r)	// 1: a good record there
 		memset(r, 0, sizeof *r); r->magic = XP_MAGICN; r->seq = o.seq; memcpy(r->b, o.b, (size_t)n); r->sum = xp_sum(r);
 		return 1;
 	}
-	if (addr != FLASH_XPLUS) return 0;
+	if (addr != FLASH_XPLUS && addr != FLASH_XPLUS_OLD) return 0;
 	struct { uint32_t magic; uint8_t b[XP_N2]; uint32_t sum; } o;	// before: no count
 	if (!flash_read(addr, &o, sizeof o) || o.magic != XP_MAGIC || o.sum != xp_hash(2166136261u, o.b, XP_N2)) return 0;
 	memset(r, 0, sizeof *r); r->magic = XP_MAGICN; r->seq = 0; memcpy(r->b, o.b, XP_N2); r->sum = xp_sum(r);
@@ -56,7 +56,15 @@ uint8_t *xplus(void)
 	if (!xp_read) {
 		xp_read = 1;
 		xp_rec_t a, b; int ga = xp_get(FLASH_XPLUS, &a), gb = xp_get(FLASH_XPLUS2, &b);
-		if (ga && (!gb || a.seq >= b.seq)) xp = a; else if (gb) xp = b; else memset(&xp, 0, sizeof xp);
+		if (ga && (!gb || a.seq >= b.seq)) xp = a;
+		else if (gb) xp = b;
+		else {
+			// One-time migration from legacy 0xFBC000/0xFBD000 (magic-checked, never misreads WaveX 1.7 WXCT)
+			ga = xp_get(FLASH_XPLUS_OLD, &a); gb = xp_get(FLASH_XPLUS2_OLD, &b);
+			if (ga && (!gb || a.seq >= b.seq)) { xp = a; xplus_save(); }
+			else if (gb) { xp = b; xplus_save(); }
+			else memset(&xp, 0, sizeof xp);
+		}
 	}
 	return xp.b;
 }
