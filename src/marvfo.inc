@@ -141,7 +141,11 @@ static int marine_hz_label(uint32_t hz, char *out)
 	if (hz == 161975000u) { put_s(out, "AIS-1 SART"); return 1; }
 	if (hz == 162025000u) { put_s(out, "AIS-2 SART"); return 1; }
 	int idx = mar_idx_of_hz(hz);
-	if (idx < 0) return 0;
+	if (idx < 0) {
+		int cb = radio_cb_channel(hz);		// EA7JRS: 11 m CB channel label, e.g. "CB 19 RX" (receive only)
+		if (cb) { char *p = put_s(out, "CB "); p = put_u(p, (uint32_t)cb, 1, ' '); put_s(p, " RX"); return 1; }
+		return 0;
+	}
 	uint16_t c = mar_code(idx); int ch = c & 0xFFF;
 	char *p = mar_put_ch(out, c);
 	if (ch == 70) put_s(p, " DSC");
