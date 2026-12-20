@@ -20,7 +20,7 @@ void an_clear(void) { memset(&an_heard, 0, sizeof an_heard); cw_reset(); }
 static int16_t coef(uint16_t f)
 {
 	static const struct { uint16_t f; int16_t c; } t[] = {
-		{ 697, 27980 }, { 770, 26956 }, { 852, 25701 }, { 941, 24219 }, { 1209, 19073 }, { 1336, 16325 }, { 1477, 13085 }, { 1633, 9315 }, { 1200, 19261 }, { 1800, 5126 }, { 500, 30274 }, { 600, 29197 }, { 700, 27939 }, { 800, 26510 }, { 900, 24917 }, { 1000, 23170 }, { 1050, 22243 },
+		{ 697, 27980 }, { 770, 26956 }, { 852, 25701 }, { 941, 24219 }, { 1209, 19073 }, { 1336, 16325 }, { 1477, 13085 }, { 1633, 9315 }, { 1200, 19261 }, { 1800, 5126 }, { 500, 30274 }, { 600, 29197 }, { 700, 27939 }, { 800, 26510 }, { 900, 24917 }, { 1000, 23170 }, { 1020, 22804 }, { 1050, 22243 },
 	};
 	for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) if (t[i].f == f) return t[i].c;
 	return 0;
@@ -212,7 +212,7 @@ static void mdc_sample(int32_t x)
 // edge chatter; Q3 dot tracker (1/8 block) adapts cleanly across 5..40 WPM and QSB fading.
 #define CW_MIN_POW 150000LL	// absolute floor (rejects digital silence and low idle hum)
 #define CW_MIN_FLR 20000LL
-static gz_t cw_g[6];
+static gz_t cw_g[7];
 static int64_t cw_e;		// block energy over 80 samples (10 ms)
 static int cw_n, cw_on, cw_len, cw_off, cw_pend, cw_spaced;
 static int cw_dot_x8 = 48;	// dot length in 1/8 of a 10 ms block (48 = 60 ms = 20 WPM)
@@ -225,7 +225,7 @@ static void cw_reset(void)
 	cw_dot_x8 = 48;
 	cw_floor = CW_MIN_FLR;
 	cw_peak = CW_MIN_POW;
-	for (int i = 0; i < 6; i++) cw_g[i].s1 = cw_g[i].s2 = 0;
+	for (int i = 0; i < 7; i++) cw_g[i].s1 = cw_g[i].s2 = 0;
 	cw_n = 0; cw_e = 0;
 }
 static void cw_letter(void)
@@ -249,9 +249,9 @@ static void cw_space(void)
 }
 static void cw_block(void)	// every 80 samples (10 ms)
 {
-	int64_t p[6], best = 0;
+	int64_t p[7], best = 0;
 	int bi = 0;
-	for (int i = 0; i < 6; i++) {
+	for (int i = 0; i < 7; i++) {
 		p[i] = gz_pow(&cw_g[i]);
 		if (p[i] > best) { best = p[i]; bi = i; }
 	}
@@ -263,7 +263,7 @@ static void cw_block(void)	// every 80 samples (10 ms)
 	int64_t sig = best + nb;
 	// Out-of-tone background from bins >= 200 Hz away from peak
 	int64_t bg_sum = 0; int bg_cnt = 0;
-	for (int i = 0; i < 6; i++) if (i < bi - 1 || i > bi + 1) { bg_sum += p[i]; bg_cnt++; }
+	for (int i = 0; i < 7; i++) if (i < bi - 1 || i > bi + 1) { bg_sum += p[i]; bg_cnt++; }
 	int64_t bg = bg_cnt ? bg_sum / bg_cnt : 0;
 	// Pure in-band tone gives sig ~ 32..40 * e; broadband noise gives ~ 2..4 * e; out-of-band tone gives < 1 * e
 	int tonal_hi = sig > e * 10 && best > bg * 6;
@@ -330,8 +330,8 @@ void an_samples(const int16_t *x, int n)
 {
 	if (!dt_ready) {
 		for (int i = 0; i < 8; i++) dt[i].c = coef(dt_f[i]);
-		static const uint16_t cf[6] = { 500, 600, 700, 800, 900, 1000 };
-		for (int i = 0; i < 6; i++) cw_g[i].c = coef(cf[i]);
+		static const uint16_t cf[7] = { 500, 600, 700, 800, 900, 1000, 1020 };	// EA7JRS: 1020 Hz = VOR/ILS ident
+		for (int i = 0; i < 7; i++) cw_g[i].c = coef(cf[i]);
 		wa_g.c = coef(1050);
 		dt_ready = 1;
 	}
