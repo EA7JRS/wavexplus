@@ -72,6 +72,8 @@ int radio_aprs_fsk(void);
 const char *radio_pager_call(uint16_t a, uint16_t b);	// EA7JRS: a two-tone CTCSS page (0.1 Hz each); what happened
 void radio_set_aprs_off(int off);	// EA7JRS: the APRS modem off: nothing heard or sent on APRS (APRS setup > Modem)
 int radio_aprs_off(void);
+void radio_set_aprs_300(int on);	// EA7JRS: HF 300 bd APRS mode (receive only; tune an HF band in SSB)
+int radio_aprs_300(void);
 int radio_kiss_here(void);		// EA7JRS: KISS works on the channel tuned (Settings > Cable > KISS on), not the APRS frequency
 void radio_set_kiss_here(int on);
 int radio_kiss_raw(const uint8_t *f, int n);	// a KISS frame on the channel tuned (its TX frequency); 0 if it couldn't go now

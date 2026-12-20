@@ -394,7 +394,8 @@ static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat
 static int dsc_on;			// EA7JRS: Marine DSC: channel 70 calls from the flat audio (tap 14)
 static int pager_on;			// the Pager app is open: POCSAG from the flat discriminator audio (tap 10)
 static int ssdv_baud;			// APRS+ (EA7JRS): the SSDV app is open: FSK images from the flat audio (tap 12), 4800 or 2400 Bd
-static int aprs_fsk, aprs_off; static uint32_t fsk_hz;	// (EA7JRS: aprs_off: APRS setup > Modem Off, no APRS heard or sent)	// EA7JRS: Settings > APRS modem FSK 4800, its frequency (tap 15; radio_set_aprs_fsk)
+static int aprs_fsk, aprs_off, aprs_300;	// (EA7JRS: aprs_off: APRS setup > Modem Off, no APRS heard or sent; aprs_300: HF 300 bd mode, receive only)
+static uint32_t fsk_hz;	// EA7JRS: Settings > APRS modem FSK 4800, its frequency (tap 15; radio_set_aprs_fsk)
 static int text_on, text_tx, sms_tx;	// text_on 1: the Text app (raw audio), 2: in the background (Text alerts, normal FM audio)	// the Text app listening (WaveX texts), a text going out, a DMR text going out
 int radio_sending_data(void) { return sms_tx || text_tx; }	// 1.5 (#76): a text, a reply or a position going out (no mic)
 void radio_set_p25(uint16_t nac, uint16_t tg) { p25_tx_nac = nac & 0xFFF; p25_tx_tg = tg; }
@@ -1890,6 +1891,8 @@ static int is_pager_hz(uint32_t hz)	// DAPNET VHF/UHF, P2000 FLEX, or user's con
 // 4.8 kbps and 1.2 kHz deviation: the APRS app then listens and sends there in FSK (the tap, the physical layer)
 void radio_set_aprs_fsk(int on, uint32_t hz) { int was = aprs_fsk && fsk_hz; uint32_t old = fsk_hz; aprs_fsk = on && hz; fsk_hz = hz; if ((was != (aprs_fsk != 0) || (aprs_fsk && old != fsk_hz)) && r_up) tune(); }
 void radio_set_aprs_off(int off) { if ((off != 0) != aprs_off) { aprs_off = off != 0; if (r_up) tune(); } }	// EA7JRS: the APRS modem off
+void radio_set_aprs_300(int on) { if ((on != 0) != aprs_300) { aprs_300 = on != 0; if (r_up) tune(); } }	// EA7JRS: HF 300 bd mode (receive only, HF SSB)
+int radio_aprs_300(void) { return aprs_300; }
 int radio_aprs_off(void) { return aprs_off; }
 int radio_aprs_fsk(void) { return aprs_fsk; }
 static uint32_t aprs_rf(void) { return aprs_fsk ? fsk_hz : aprs_freq; }	// where the APRS app is
