@@ -2674,9 +2674,10 @@ static void fm_button(void)
 	}
 }
 
-// The mode button (SK1, the first below PTT): Channel -> VFO FM -> Analog (a list: AM, SSB, CW) -> DV (a list: DMR,
-// D-STAR, C4FM, P25, NXDN 4800 / 9600, M17) -> Channel (EA7JRS; 1.1.3 stepped through every mode; dPMR taken out).
-// Each step keeps the frequency; the VFO's mode is Settings > Mode, so it is saved like any setting.
+// The mode button (SK1, the first below PTT): from a memory channel it goes to the VFO in FM; on the VFO it toggles the
+// mode only -- FM -> Analog (a list: AM, SSB, CW) -> DV (a list: DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17) -> FM.
+// It does not roll into the memory channels: the # key is the VFO / MR toggle. Each step keeps the frequency; the VFO's
+// mode is Settings > Mode, so it is saved like any setting (EA7JRS).
 static int chan_zone(void)	// a zone with channels: the radio's own, else the first that has any; -1 none
 {
 	if (zone_len(radio_zone())) return radio_zone();
@@ -2710,14 +2711,14 @@ static void mode_button(void)
 		saved.v[SET_MODE] = (uint8_t)(ssb ? 9 : 0); settings_dirty();
 		radio_toggle_vfo();
 	} else {
-		// EA7JRS: FM, then the analog modes in one list (AM, SSB, CW), then the digital voice modes in another (DV), then
-		// back to the channels; from a digital mode, back to the channels (1.1.3 stepped through every mode one by one)
-		static const int8_t next[12] = { -3, -1, -1, -1, -1, -1, -1, -1, -1, -2, -2, -2 };	// by Settings' Mode value (11 CW)
+		// EA7JRS: SK1 toggles the VFO mode only: FM -> Analog list (AM, SSB, CW) -> DV list (DMR, D-STAR, C4FM, P25,
+		// NXDN, M17) -> FM. It no longer rolls into the memory channels (those have their own key); a digital mode goes
+		// back to FM, not to the channels.
+		static const int8_t next[12] = { -3, 0, 0, 0, 0, 0, 0, 0, 0, -2, -2, -2 };	// by Settings' Mode value (11 CW)
 		int m = settings[SET_MODE].v;
 		int nx = m >= 0 && m < 12 ? next[m] : 0;
-		if (rf_is_air(rv.hz)) nx = -1;		// 1.3.1: the air band is AM only (the radio hears it as AM in any mode): back to the channels
+		if (rf_is_air(rv.hz)) { toast("Air band: AM only, nothing to switch"); return; }	// AM only, and no jump to channels
 		if (nx == -2 || nx == -3) { mode_pick(nx == -3); return; }
-		if (nx < 0) { to_channels(); home_draw(); if (!radio_is_vfo()) ch_note(); return; }
 		settings[SET_MODE].v = (uint8_t)nx;
 		settings_apply(SET_MODE);
 	}
@@ -2752,7 +2753,7 @@ static void dvmode_key(int k)
 	if (k == K_UP || k == K_DOWN) { list_key(k); dvmode_draw(); return; }
 	if (k == K_SK1) {
 		if (pick_an) { mode_pick(0); return; }		// Analog -> DV
-		to_channels(); screen = S_HOME; home_draw(); if (!radio_is_vfo()) ch_note(); return;
+		settings[SET_MODE].v = 0; settings_apply(SET_MODE); screen = S_HOME; home_draw(); return;	// EA7JRS: DV -> FM (the mode toggle loops, no channels step)
 	}
 	if (k == K_OK || (k >= K_1 && k < K_1 + pick_n())) {
 		int i = k == K_OK ? lst_i : k - K_1;
