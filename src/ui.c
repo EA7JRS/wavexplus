@@ -155,6 +155,7 @@ static uint8_t app_az; static int nvis;	// (the app grid, below)
 static const char *const v_txrange[] = { "Ham", "Wide" };	// EA7JRS: Settings > TX range (rf.c rf_tx_wide)
 static const uint16_t cwhang_ms[] = { 800, 500, 1000, 1500, 2000 };
 static const char *const v_cwside[] = { "Off", "Low", "Mid", "High" };	// EA7JRS 2.0.8: the key heard in the speaker (voice_side)
+static const char *const v_extkey[] = { "Off", "Straight (PTT)" };	// EA7JRS: external straight key on the PTT line of the accessory jack
 static const uint32_t step_hz[] = { 2500, 5000, 6250, 12500, 25000, 8333 };
 static const char *const v_bw[] = { "Narrow", "Wide" };
 static const uint16_t ctcss[] = { 0, 670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109,
@@ -328,7 +329,7 @@ static const uint32_t tg_ids[] = { 91, 93, 3100, 92, 95, 8, 9, 2, 310, 311, 9990
 enum { SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_TONE, SET_DCS, SET_CC, SET_TS, SET_TG, SET_POWER, SET_TOT, SET_ROGER, SET_BUSY, SET_MIC,
        SET_LIGHT, SET_GPS, SET_TZ, SET_HOURS, SET_VOX, SET_DECODE, SET_MDC, SET_PERMIT, SET_PORT, SET_TRUNK, SET_ROAM, SET_TEXTBG, SET_BOOTSND, SET_THEME, SET_AUTOLOCK, SET_PIN, SET_DLEVEL, SET_APO, SET_LATCH, SET_CALLCH, SET_SCANRES, SET_SCANBOOT, SET_BTRIM, SET_AUTOOFS, SET_WIDERX, SET_SHAREPOS, SET_SK2, SET_TRIM, SET_BRIGHT, SET_DIM, SET_ENDBEEP,
        SET_SCANALL, SET_PRIOW, SET_SAVER, SET_SLEEP, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_TALIAS, SET_SK1K, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, SET_WDOG,
-       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, NSET };	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
+       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, NSET };	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
 // EA7JRS: the rows as they start, in flash; the working copy (settings[]) is made at power-on (ui_init). It was
 // initialised data, copied from flash into .data, which is full (past 3072 bytes the vectors' alignment takes 1 KB of stack)
 static setting_t settings[NSET];
@@ -450,6 +451,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_CWHANG] = { "CW break-in", IC_RADIO, C_ORANGE, 5, v_cwhang, 0 },
 	[SET_CWSIDE] = { "CW sidetone", IC_RADIO, C_ORANGE, 4, v_cwside, 0 },	// EA7JRS 2.0.8
 	[SET_CWPRAC] = { "CW practice", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },	// (the key sounds, nothing is sent)
+	[SET_EXTKEY] = { "External key", IC_RADIO, C_ORANGE, 2, v_extkey, 0 },	// EA7JRS: a straight key on the PTT line (3.5 mm sleeve to ground) keys CW in Mode CW
 	[SET_APPORDER] = { "App order", IC_SETTINGS, C_BLUE, 2, v_apporder, 0 },	// EA7JRS: xplus[XP_APPORDER]
 	[SET_CWFLT] = { "CW filter", IC_SCOPE, C_YELLOW, 3, v_cwflt, 0 },	// EA7JRS: xplus[XP_CWFLT] on: with RX DSP on (adsp.c)
 	[SET_CWPITCH] = { "CW pitch", IC_SCOPE, C_YELLOW, 3, v_cwpitch, 0 },
@@ -502,7 +504,7 @@ static void region_update(void)
 	if (reg_last && reg_last != r) aprs_region_sync(0);
 	reg_last = r;
 }
-_Static_assert(NSET <= 121, "(2.0.8: rows 114-115 in xplus bytes 93-94) no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c). EA7JRS: rows 117-120 (Lone Worker, tone burst, AMS, Emergency revert) in the xplus record's new bytes XP_LONEWORK..XP_EREV");
+_Static_assert(NSET <= 122, "(2.0.8: rows 114-115 in xplus bytes 93-94) no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c). EA7JRS: rows 117-120 (Lone Worker, tone burst, AMS, Emergency revert) in the xplus record's new bytes XP_LONEWORK..XP_EREV");
 static uint8_t ysfvw_row;	// 1.7: YSF VW/DN stand-in (kept in saved.x[45] bit 1 by radio_set_ysf_vw)
 static uint8_t *slot(int i)
 {
@@ -511,6 +513,7 @@ static uint8_t *slot(int i)
 	if (i == SET_TBURST) return &xplus()[XP_TBURST];
 	if (i == SET_AMS) return &xplus()[XP_AMS];
 	if (i == SET_EREV) return &xplus()[XP_EREV];
+	if (i == SET_EXTKEY) return &xplus()[XP_EXTKEY];	// EA7JRS: external straight key on the PTT line
 	if (i >= SET_CWSIDE) return &xplus()[XP_CWSIDE + i - SET_CWSIDE];
 	if (i >= SET_TXRANGE) return &xplus()[XP_TXRANGE + i - SET_TXRANGE];
 	if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG];
@@ -4302,7 +4305,7 @@ static const int8_t grp_rows[][22] = {
 #else
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
-	{ SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, -1 },	// EA7JRS: CW group
+	{ SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_EXTKEY, -1 },	// EA7JRS: CW group
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
 	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
@@ -4611,8 +4614,9 @@ void ui_ptt(int down)
 	if (screen == S_PIN && !pin_new) return;		// locked until the PIN
 	if (down && screen == S_APP && app_id == A_DSC) { toast("Marine DSC: receive only"); return; }	// EA7JRS: never on channel 70
 	if (radio_cw()) {			// EA7JRS 2.0.11 (Manuel): Mode CW: PTT keys nothing (it was a straight key): the paddle keys do, the
-		// straight key too (ui_tick)
-		if (down) toast(settings[SET_CWPADDLE].v & 1 ? "CW: key with SK1 / SK2" : "CW: key with P1 / P2");
+		// straight key too (ui_tick). EA7JRS: with External key = Straight, the PTT line IS the straight key (ui_tick reads
+		// it); no toast, so it can key freely.
+		if (down && settings[SET_EXTKEY].v != 1) toast(settings[SET_CWPADDLE].v & 1 ? "CW: key with SK1 / SK2" : "CW: key with P1 / P2");
 		return;
 	}
 	if (latch_on()) { if (!down) return; down = !rv.tx; }
@@ -5097,6 +5101,7 @@ void ui_tick(uint32_t ms)
 		if (pm & 2) { int tmp = dit; dit = dah; dah = tmp; }
 		static uint8_t late;		// (the tick after the transmitter came up: the time that took is not the element's)
 		int kd = settings[SET_CWKEYER].v > 0 ? cwkeyer_tick(ms > late ? ms - late : 0, dit, dah) : (dit | dah); late = 0;
+		if (settings[SET_EXTKEY].v == 1 && keys_ptt()) kd = 1;	// EA7JRS: external straight key on the PTT line (3.5 mm sleeve to ground)
 		if (kd && !cwk_was) {
 			int st = cw_start();
 			if (!st) { cwkeyer_reset(); kd = 0; } else { if (st == 2) late = cw_late; cw_late = 0; cw_set(1); }

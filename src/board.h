@@ -33,6 +33,7 @@ int board_rtc_read(uint8_t values[7]);
 enum { RTC_WRITE_FAILED, RTC_WRITE_UPDATED, RTC_WRITE_IN_SYNC };
 int board_rtc_write(uint16_t day, uint8_t hour, uint8_t minute, uint8_t second);
 int keys_pads(void);		// EA7JRS: the CW paddles held at the last scan, both at once: bit 0 P1, 1 P2, 2 SK1, 3 SK2
+int keys_ptt(void);		// EA7JRS: the PTT line held now (external straight key on the jack), masking PC serial data
 int keys_scan(void);		// the key held now (K_*), K_NONE if none
 int battery_mv(void);		// pack voltage from the ADC
 int adc_poll(int ch);		// 1.5: a channel of the ADC without waiting (VOX: channel 1, the mic level), -1 not ready

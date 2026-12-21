@@ -3,6 +3,7 @@
 // row driven) and PTT.
 #include "hw.h"
 #include "ui.h"
+#include "port.h"
 
 void lcd_bus_on(void);
 void lcd_bus_off(void);
@@ -49,3 +50,5 @@ int keys_scan(void)
 	if (key == K_NONE && !pin_get(PIN_PTT)) key = K_PTT;
 	return key;
 }
+// EA7JRS: the PTT line held (an external straight key wired to the 3.5 mm sleeve to ground), not PC serial data on it
+int keys_ptt(void) { return !pin_get(PIN_PTT) && !port_ptt_masked(); }
