@@ -205,6 +205,20 @@ static void marvfo_apply(void)
 // the big channel and the real VFO S-meter, the CH 16 / DSC / EPIRB watch on VFO B, Up/Down stepping the marine
 // channels. A MARITIME badge shows it, and Back asks to confirm before dropping the distress watch.
 int mar_in_mode(void) { return mar_lock[0] || mar_lock[1]; }
+// EA7JRS: on a numbered marine channel, the big "CH nn" the maritime home layout shows in place of the frequency (the
+// channel number in the frequency font, cyan), with its role (Distress, Call, Safety...) as the small line. M1/M2/WX
+// keep the normal layout (0).
+int mar_home_label(char *num, const char **role)
+{
+	if (!mar_in_mode() || !radio_is_vfo()) return 0;
+	int i = mar_idx_of_hz(rv.hz);
+	if (i < 0) return 0;
+	int n = mar_code(i) & 0xFFF;
+	if (n == 1037 || n == 3076 || n >= 4008) return 0;	// M1 / M2 / WX: no big channel number
+	put_u(num, (uint32_t)n, 2, '0');
+	*role = mar_role(n % 1000);
+	return 1;
+}
 void mar_cancel_exit(void) { mar_exit_ask = 0; }	// any other home key cancels a pending maritime exit
 int mar_home_back(void)		// 1: handled (asked, or left maritime mode); 0: not in maritime mode
 {
