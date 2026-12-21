@@ -11,6 +11,7 @@
 #define SAT_OLD 14			// days after which the orbit data is called old
 static int sat_view = -1, sat_tuned;	// the satellite on screen (its number, not its row)
 static int sat_was_up;			// EA7JRS: the satellite has been above the horizon during this background track (so LOS ends it)
+static int sat_moved, sat_pv, sat_pz, sat_pi; static uint32_t sat_ph;	// EA7JRS: the VFO/channel before tracking, to restore on leaving the app
 static uint8_t sat_ord[MAXSATS], sat_page, sat_arm, sat_inv, sat_was_tx;	// sat_inv: 0 FM/RX trim, 1 inverting linear, 2 non-inverting linear
 static int16_t sat_trim;		// Hz, on the downlink
 static uint32_t sat_dn, sat_up;	// where the radio was left
@@ -141,6 +142,7 @@ static int sat_follow(const look_t *L, int force)
 	uint32_t dn = (uint32_t)((int32_t)doppler(d->down, L->rate_kms, 0) + sat_trim);
 	uint32_t up = (uint32_t)((int32_t)doppler(d->up, L->rate_kms, 1) + sat_up_trim());
 	if (!sat_tuned) { sat_was_tx = 0; return 0; }
+	if (!d->down) return 0;		// EA7JRS: this satellite has no downlink frequency (bad or missing data): do not tune the VFO to ~0 Hz
 	if (rv.tx) { sat_was_tx = 1; return 0; }
 	// If the user switched to a memory channel or manually tuned >50 kHz away, release background tracking
 	if (!force && sat_dn) {
@@ -151,11 +153,19 @@ static int sat_follow(const look_t *L, int force)
 	uint32_t step = (rv.mode == 9 || rv.mode == 11 || sat_inv) ? 50u : (uint32_t)SAT_STEP;
 	uint32_t a = dn > sat_dn ? dn - sat_dn : sat_dn - dn, b = up > sat_up ? up - sat_up : sat_up - up;
 	if (force || a >= step || b >= step) {
+		if (!sat_moved) { sat_moved = 1; sat_pv = radio_is_vfo(); sat_pz = radio_zone(); sat_pi = radio_index(); sat_ph = rv.hz; }	// EA7JRS: remember the VFO before the first Doppler tune
 		radio_sat_vfo(dn, up, sat_tone(), d->name);
 		sat_dn = dn; sat_up = up;
 		return 1;
 	}
 	return 0;
+}
+// EA7JRS: leaving the SAT app: stop the Doppler tracking (so nothing keeps re-tuning the VFO in the background) and put
+// the VFO / channel back where it was before tracking started.
+static void sat_leave(void)
+{
+	sat_stop_track();
+	if (sat_moved) { sat_moved = 0; if (sat_pv) radio_vfo(sat_ph); else radio_select(sat_pz, sat_pi); }
 }
 static void sat_bg_tick(void)	// background Doppler when outside the SAT app (VFO A=RX, VFO B=TX)
 {
@@ -273,6 +283,13 @@ static void sat_sky(int cx, int cy, int r, const look_t *L, int pass)
 		sat_sky_xy(cx, cy, r, trk_az[0], trk_el[0], &x0, &y0); circle(x0, y0, 9, C_GREEN, NV_FACE);
 		if (trk_n == SAT_TRK) { sat_sky_xy(cx, cy, r, trk_az[trk_n - 1], trk_el[trk_n - 1], &x0, &y0); circle(x0, y0, 9, C_RED, NV_FACE); }
 	}
+	{				// EA7JRS: a needle from the centre pointing at the satellite being tracked (which way to aim)
+		int nx, ny, bx0, by0, bx1, by1;
+		if (L->el > 0) sat_sky_xy(cx, cy, r, (int)L->az, (int)L->el, &nx, &ny); else nav_at(cx, cy, (int)L->az, r - 10, 0, &nx, &ny);
+		nav_at(cx, cy, (int)L->az, 0, -4, &bx0, &by0); nav_at(cx, cy, (int)L->az, 0, 4, &bx1, &by1);
+		nav_tri(bx0, by0, nx, ny, cx, cy, NV_AMB); nav_tri(bx1, by1, nx, ny, cx, cy, NV_AMB);
+		circle(cx, cy, 5, NV_AMB, NV_FACE);
+	}
 	if (L->el > 0) { sat_sky_xy(cx, cy, r, (int)L->az, (int)L->el, &x0, &y0); circle(x0, y0, 13, RGB(0x0F, 0x17, 0x2A), NV_FACE); circle(x0, y0, 9, NV_AMB, RGB(0x0F, 0x17, 0x2A)); }
 	else {				// below the horizon: where it is, on the rim
 		color_t c = gfx_blend(NV_AMB, NV_FACE, 7);
@@ -306,39 +323,9 @@ static void sat_page_sky(int full, const look_t *L, double now)
 	p = put_freq(t, up, 4); *p++ = ' '; put_shift(p, up, (uint32_t)((int32_t)d->up + sat_up_trim())); nav_row(2, "TX", t, C_TEXT);
 	sat_status(215 + 3 * 18, C_CARD);
 }
-// Pointing: the APRS LoRa+ dial with the satellite's azimuth in amber. Walking, the top is your course (no compass in the radio)
-static void sat_page_point(int full, const look_t *L, double now)
-{
-	char t[40], lab[12], *p;
-	const int cx = SAFE_W / 2, cy = 129, r = 72;
-	if (full) { gfx_round(CARD_X, 211, CARD_W, 80, 14, C_CARD, C_BG); sat_last = -1; }
-	int hdg = gps.hdg_conf ? (gps.hdg10 + 5) / 10 % 360 : -1, moving = gps.fix && gps.speed_kmh10 > 0;
-	int rot = moving && hdg >= 0 ? hdg : 0, az = (int)L->az % 360, up = L->el > 0;
-	int key = rot | (hdg + 1) << 9 | az << 18 | moving << 27 | up << 28;
-	if (key != sat_last) { sat_last = key; nav_dial(cx, cy, r, rot, hdg, moving, az, up); }
-	*put_u(t, (uint32_t)az, 3, '0') = 0; nav_corner(0, "AZ T", t, NV_AMB);
-	p = t; if (L->el < 0) *p++ = '-'; *put_u(p, (uint32_t)(L->el < 0 ? -L->el : L->el), 1, ' ') = 0; nav_corner(1, "EL", t, up ? C_GREEN : C_DIM);
-	if (hdg < 0) put_s(t, "---"); else *put_u(t, (uint32_t)hdg, 3, '0') = 0;
-	nav_corner(2, "COG T", t, moving ? NV_B1 : C_DIM);
-	int have = sat_when(lab, t, now);
-	nav_corner(3, lab, t, !have ? C_DIM : lab[0] == 'L' ? C_GREEN : C_CYAN);
-	if (moving && hdg >= 0) {
-		int dd = (az - hdg + 540) % 360 - 180, a = dd < 0 ? -dd : dd;
-		if (a < 5) put_s(t, "ahead"); else { p = put_u(t, (uint32_t)a, 1, ' '); put_s(p, dd < 0 ? " left" : " right"); }
-		nav_row(0, "Turn", t, a < 5 ? C_GREEN : C_TEXT);
-	} else nav_row(0, "Top of the dial", "north", C_DIM);
-	// the elevation: a bar from the horizon to overhead, the peak of the pass marked
-	nav_row(1, "Raise", "", C_DIM);
-	gfx_round(70, 215 + 18 + 5, 134, 8, 4, NV_RING, C_CARD);
-	if (up) gfx_round(70, 215 + 18 + 5, 8 + (int)(L->el * 126 / 90), 8, 4, C_GREEN, NV_RING);
-	if (have) gfx_fill(70 + 4 + (int)(passes[sat_view].max_el * 126 / 90), 215 + 18 + 3, 2, 12, NV_AMB);
-	if (!up) put_s(t, "below the horizon"); else { p = put_deg(t, L->el); put_s(p, L->el > 60 ? ", overhead" : L->el < 15 ? ", low" : ""); }
-	nav_row(2, "", t, up ? C_TEXT : C_DIM);
-	sat_status(215 + 3 * 18, C_CARD);
-}
 static void sat_detail(int full)
 {
-	static const char *const hint[3] = { "Up Dn: sky, pointing   * #: trim", "Up Dn: pointing, figures  * #: trim", "Up Dn: figures, sky   * #: trim" };
+	static const char *const hint[2] = { "Up Dn: sky view   * #: trim", "Up Dn: figures   * #: trim" };
 	if (full) {
 		app_title(satdefs[sat_view].name);
 		gfx_fill(0, 48, SAFE_W, 246, C_BG);
@@ -349,7 +336,7 @@ static void sat_detail(int full)
 	double now = jd_now();
 	look(&sats[sat_view], now, obs_lat(), obs_lon(), obs_alt(), &L);
 	sat_follow(&L, 0);
-	if (sat_page == 1) sat_page_sky(full, &L, now); else if (sat_page == 2) sat_page_point(full, &L, now); else sat_page_data(full, &L, now);
+	if (sat_page == 1) sat_page_sky(full, &L, now); else sat_page_data(full, &L, now);
 }
 static void sats_draw(void)
 {
@@ -378,7 +365,7 @@ static void sats_key(int k)
 	}
 	look_t L;
 	int force = 0;
-	if (k == K_UP || k == K_DOWN) { sat_page = (uint8_t)((sat_page + (k == K_DOWN ? 1 : 2)) % 3); sat_detail(1); return; }
+	if (k == K_UP || k == K_DOWN) { sat_page = (uint8_t)((sat_page + 1) % 2); sat_detail(1); return; }	// EA7JRS: two pages now (figures and the combined sky view)
 	if (k == K_OK) { if (sat_tuned) { sat_stop_track(); toast("Doppler tracking off"); sat_detail(0); return; } sat_tuned = 1; force = 1; toast("A=RX  B=TX  Doppler on"); }
 	else if (k == K_STAR || k == K_HASH) { int ts = (rv.mode == 9 || rv.mode == 11 || sat_inv) ? 50 : 500; int v = sat_trim + (k == K_HASH ? ts : -ts); sat_trim = (int16_t)(v > 5000 ? 5000 : v < -5000 ? -5000 : v); force = 1; }
 	else if (k == K_1) { sat_inv = (uint8_t)((sat_inv + 1) % 3); force = 1; toast(sat_inv == 1 ? "Linear: inverting transponder" : sat_inv == 2 ? "Linear: non-inverting" : "FM: RX trim only"); }
