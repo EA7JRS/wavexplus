@@ -80,6 +80,20 @@ void sats_init(void)
 	// empty and the hint tells the user to download them.
 }
 
+#ifdef SATS_TEST
+// EA7JRS: test fixture only -- load the built-in ISS/SO-50 elements so the propagator, pass and Doppler tests have a
+// known reference. The app never defines SATS_TEST, so no factory satellites reach the real satellite list.
+void sats_load_builtin(void)
+{
+	nsats = 0; web = 0; s_busy = 0;
+	for (int i = 0; i < NBUILT && nsats < MAXSATS; i++) {
+		if (!sgp4_init(&sats[nsats], builtin[i].l1, builtin[i].l2)) continue;
+		satdefs[nsats] = builtin[i];
+		passes[nsats].state = 0; nsats++;
+	}
+}
+#endif
+
 // Next pass search, a little at a time: 2-minute steps forward (up to a day), then the rise and the set by halving
 // (to 2 s) and the peak every 30 s around the best step. state 0 = start, 1 = searching, 2 = found, 3 = none in a day
 #define PSTEP (2.0 / 1440.0)

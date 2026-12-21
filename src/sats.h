@@ -19,4 +19,7 @@ int sats_from_web(void);		// 1: the list came from the website (My radio > Satel
 void sats_init(void);
 void sats_step(double jd_now, double lat, double lon, int budget);	// pass search, budget look() calls
 void sats_reset(void);
+#ifdef SATS_TEST
+void sats_load_builtin(void);	// EA7JRS: test fixture only -- the built-in ISS/SO-50 elements (never used by the app)
+#endif
 uint32_t doppler(uint32_t hz, double rate_kms, int uplink);

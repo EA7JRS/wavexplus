@@ -38,7 +38,7 @@ static int find(int i, double from, pass_t *p)	// the looks it took
 }
 int main(void)
 {
-	sats_init();
+	sats_load_builtin();	// EA7JRS: the test fixture; the app (sats_init) shows only downloaded satellites, no factory ones
 	CHECK(nsats == 8 && !sats_from_web() && !strcmp(satdefs[0].name, "ISS") && !strcmp(satdefs[2].name, "SO-50"), "the built-in list");
 	// look angles against the reference propagator, below the horizon and in a pass
 	ref(0, 2461385.5, 111.518, -35.389, 8067.80, -0.5123, "ISS 1");
