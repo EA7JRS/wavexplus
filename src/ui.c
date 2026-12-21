@@ -993,6 +993,7 @@ static void home_name(void)
 	else if (fm_on) put_s(t, "FM RADIO ON");
 	else if (rv.tx) put_s(t, rv.vox ? "VOX TX" : "TX");
 	else if (rv.ch) put_s(t, rv.name);
+	else if (mar_in_mode()) put_s(t, "MARINE");	// EA7JRS: the maritime layout shows the big CH nn below, so the name line is just the mode
 	else if (!marine_hz_label(rv.hz, t)) put_s(t, (side_b_now() ^ (rv.dual == 2)) ? "VFO-B" : "VFO-A");	// 1.2: VOX says it keyed (Discord)	// (EA7JRS: which VFO)
 	// EA7JRS: at the right of the name, the repeater shift (+ / -) and, in FM, the tone in use: T (sent), TSQ (sent
 	// and listened for), DCS; left out when the name has no room for them
@@ -1007,9 +1008,24 @@ static void home_name(void)
 	gfx_round(194, NAME_Y + 5, 12, 12, 6, rv.tx ? C_RED : rv.rx ? C_GREEN : C_CARD, C_CARD);
 }
 
+int mar_home_label(char *num, const char **role);	// EA7JRS: the big marine channel for the maritime home layout (marvfo.inc)
 static void home_freq(void)
 {
 	char t[80];
+	{	// EA7JRS: maritime mode -- the big channel number (CH nn) and its role, in place of the big frequency
+		char marnum[8]; const char *marrole = 0;
+		if (!chn_entry[0] && !entry[0] && !rv.tx && mar_home_label(marnum, &marrole)) {
+			char sub[40], *sp = put_s(sub, "MHz "); put_freq(sp, rv.hz, 4);
+			int x = 44 + gfx_text_w(&f_freq, marnum);
+			gfx_item_t it[4] = {
+				{ &f_small, 12, FREQ_Y + 19, C_DIM, "CH" },
+				{ &f_freq, 44, FREQ_Y, C_CYAN, marnum },
+				{ &f_tiny, (int16_t)(x + 10), FREQ_Y + 8, C_TEXT, marrole ? marrole : "" },
+				{ &f_tiny, (int16_t)(x + 10), FREQ_Y + 28, C_DIM, sub + 4 } };	// just the frequency
+			gfx_text_panel(10, FREQ_Y, 206, 46, C_CARD, it, 4);
+			return;
+		}
+	}
 	if (chn_entry[0]) {		// 1.1.3: typing a channel number: "CH" small, the digits big (the frequency font is digits only)
 		int x = 44 + gfx_text_w(&f_freq, chn_entry);
 		gfx_item_t it[3] = { { &f_small, 12, FREQ_Y + 19, C_DIM, "CH" }, { &f_freq, 44, FREQ_Y, C_CYAN, chn_entry }, { &f_tiny, (int16_t)(x + 8), FREQ_Y + 24, C_DIM, "OK: go  *: MHz" } };
