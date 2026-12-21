@@ -3505,7 +3505,7 @@ static void dmrchk_key(int k)
 	dmrchk_draw(0);
 }
 
-static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
+static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static int marvfo_back(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -3840,7 +3840,7 @@ static void app_key(int k)
 		if (app_id == A_SSDV || app_id == A_SSTV) { open_app(A_IMAGES); return; }	// EA7JRS: back to Images
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine
 		if (app_id == A_DSC) { if (dsc_back()) return; open_app(A_MARINE); return; }
-		if (app_id == A_MARVFO) { open_app(A_MARINE); return; }
+		if (app_id == A_MARVFO) { if (marvfo_back()) return; open_app(A_MARINE); return; }	// EA7JRS: confirm before leaving maritime mode
 		if (app_id == A_NET) { open_app(A_TOOLS); return; }
 		if (app_id == A_CHANNELS && zone_count() > 1) { open_app(A_ZONES); return; }
 		app_leave(); return;

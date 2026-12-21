@@ -62,6 +62,7 @@ static int mar_group_for(void)
 	return ui_region() == 2 ? 1 : 0;				// no fix: by the region
 }
 static uint8_t mar_b_mode;	// VFO B watch: 0 CH 16, 1 DSC 70, 2 EPIRB 406, 3 AIS/SART, 4 tri-watch (16 and 09 in turn)
+static uint8_t mar_exit_ask;	// EA7JRS: Back pressed once in maritime mode, waiting for a second Back to confirm the exit
 static uint8_t mar_lock[2];	// 1 = rotary Up/Down steps by marine channel on side A (0) / B (1)
 static uint8_t mar_scan;	// the favourites are being scanned on side A (channel 16 watched on B)
 static uint32_t mar_scan_ms;
@@ -179,6 +180,7 @@ static void marvfo_draw(void)
 }
 static void marvfo_open(void)
 {
+	mar_exit_ask = 0;		// EA7JRS: a fresh entry, no pending exit
 	if (mar_auto) mar_g = (uint8_t)mar_group_for();		// EA7JRS: re-pick INT / USA / CAN from the current GPS / region until the user chooses one
 	int cur = mar_idx_of_hz(rv.hz);
 	if (cur >= 0) mar_sel = cur;
@@ -226,8 +228,17 @@ static void marine_tick(uint32_t ms)
 	for (int k = 1; k <= n; k++) { int i = (cur + k) % n; if (mar_fav(mar_code(i)) && mar_tx_of(mar_code(i)) != 156525000u) { mar_tune(i, 0); home_live(); return; } }
 	mar_scan = 0;
 }
+// EA7JRS (Manuel, 2026-12-21): maritime mode is a focused "sea walkie" -- Back asks to confirm before leaving, so the
+// distress watch (CH 16 / DSC / EPIRB on VFO B) is not dropped by accident. Any other marine key cancels the pending exit.
+static int marvfo_back(void)		// 1: stay (asked to confirm), 0: leave the maritime mode
+{
+	if (!mar_exit_ask) { mar_exit_ask = 1; toast("Leave maritime mode?\nPress BACK again to exit"); return 1; }
+	mar_exit_ask = 0;
+	return 0;
+}
 static void marvfo_key(int k)
 {
+	mar_exit_ask = 0;		// any marine key cancels a pending exit
 	if (list_key(k)) { mar_sel = lst_i; marvfo_draw(); return; }
 	mar_sel = lst_i;
 	if (k == K_HASH) { radio_marine_low(!radio_marine_low(-1)); marvfo_draw(); return; }	// EA7JRS: Low 1 W / 5 W
