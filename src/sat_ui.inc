@@ -102,8 +102,9 @@ static void sat_hint(void)		// under the list: what OK does, or that the orbit d
 	int old = 0, y = LIST_Y + LROWS * LROW_H + 8;
 	if (gps.have_time) for (int i = 0; i < NSATS; i++) { int a = sats_age_days(i, jd_now()); if (a > old) old = a; }
 	gfx_fill(0, y, SAFE_W, 14, C_BG);
-	if (old > SAT_OLD) { p = put_s(t, "Orbit data "); p = put_u(p, (uint32_t)old, 1, ' '); put_s(p, " days old: update it"); gfx_text_c(&f_tiny, SAFE_W / 2, y, t, C_ORANGE, C_BG); }
-	else gfx_text_c(&f_tiny, SAFE_W / 2, y, "OK: pass, sky, pointing and tuning", C_DIM, C_BG);
+	if (!NSATS) gfx_text_c(&f_tiny, SAFE_W / 2, y, "No satellites: download a list in the WebUI", C_ORANGE, C_BG);	// EA7JRS: no factory satellites
+	else if (old > SAT_OLD) { p = put_s(t, "Orbit data "); p = put_u(p, (uint32_t)old, 1, ' '); put_s(p, " days old: update it"); gfx_text_c(&f_tiny, SAFE_W / 2, y, t, C_ORANGE, C_BG); }
+	else gfx_text_c(&f_tiny, SAFE_W / 2, y, "OK: pass, sky and tuning", C_DIM, C_BG);
 }
 
 // ---- the work between ticks: the path of the pass, then the two passes after it, then everybody's next pass ----
@@ -199,6 +200,7 @@ static void sat_status(int y, color_t bg)	// what OK did, the trim and the tone
 {
 	char t[40], *p;
 	if (bg == C_BG) gfx_fill(0, y, SAFE_W, 18, bg); else gfx_fill(12, y, 198, 18, bg);
+	if (!satdefs[sat_view].down) { gfx_text_c(&f_small, SAFE_W / 2, y, "No frequency: pass tracking only", C_DIM, bg); return; }	// EA7JRS: a TLE with no known frequency
 	if (!sat_tuned) { gfx_text_c(&f_small, SAFE_W / 2, y, "OK: tune the radio", C_ORANGE, bg); return; }
 	p = put_s(t, "Following Doppler");
 	if (sat_trim) { p = put_s(p, " "); *p++ = sat_trim < 0 ? '-' : '+'; p = put_u(p, (uint32_t)(sat_trim < 0 ? -sat_trim : sat_trim) / 1000, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)(sat_trim < 0 ? -sat_trim : sat_trim) / 100 % 10, 1, '0'); *p++ = 'k'; *p = 0; }
@@ -231,10 +233,14 @@ static void sat_page_data(int full, const look_t *L, double now)
 	uint32_t dn = (uint32_t)((int32_t)doppler(d->down, L->rate_kms, 0) + sat_trim);
 	uint32_t up = (uint32_t)((int32_t)doppler(d->up, L->rate_kms, 1) + sat_up_trim());
 	gfx_fill(12, 114, 198, 50, C_CARD);
-	p = put_s(t, "RX "); put_freq(p, dn, 4); gfx_text(&f_med, 16, 114, t, C_TEXT, C_CARD);
-	put_shift(r, dn, (uint32_t)((int32_t)d->down + sat_trim)); gfx_text_r(&f_small, 204, 118, r, C_CYAN, C_CARD);
-	p = put_s(t, "TX "); put_freq(p, up, 4); gfx_text(&f_med, 16, 139, t, C_TEXT, C_CARD);
-	put_shift(r, up, (uint32_t)((int32_t)d->up + sat_up_trim())); gfx_text_r(&f_small, 204, 143, r, C_CYAN, C_CARD);
+	if (d->down) {
+		p = put_s(t, "RX "); put_freq(p, dn, 4); gfx_text(&f_med, 16, 114, t, C_TEXT, C_CARD);
+		put_shift(r, dn, (uint32_t)((int32_t)d->down + sat_trim)); gfx_text_r(&f_small, 204, 118, r, C_CYAN, C_CARD);
+		p = put_s(t, "TX "); put_freq(p, up, 4); gfx_text(&f_med, 16, 139, t, C_TEXT, C_CARD);
+		put_shift(r, up, (uint32_t)((int32_t)d->up + sat_up_trim())); gfx_text_r(&f_small, 204, 143, r, C_CYAN, C_CARD);
+	} else {		// EA7JRS: a raw TLE with no frequency: pass prediction only
+		gfx_text(&f_med, 16, 114, "RX --", C_DIM, C_CARD); gfx_text(&f_med, 16, 139, "TX --", C_DIM, C_CARD);
+	}
 	int c = sat_class(sat_view, now);
 	char lab[12], val[12];
 	if (sat_when(lab, val, now)) {
@@ -319,8 +325,9 @@ static void sat_page_sky(int full, const look_t *L, double now)
 	nav_row(0, "Pass", t, C_TEXT);
 	uint32_t dn = (uint32_t)((int32_t)doppler(d->down, L->rate_kms, 0) + sat_trim);
 	uint32_t up = (uint32_t)((int32_t)doppler(d->up, L->rate_kms, 1) + sat_up_trim());
-	p = put_freq(t, dn, 4); *p++ = ' '; put_shift(p, dn, (uint32_t)((int32_t)d->down + sat_trim)); nav_row(1, "RX", t, C_TEXT);
-	p = put_freq(t, up, 4); *p++ = ' '; put_shift(p, up, (uint32_t)((int32_t)d->up + sat_up_trim())); nav_row(2, "TX", t, C_TEXT);
+	if (d->down) { p = put_freq(t, dn, 4); *p++ = ' '; put_shift(p, dn, (uint32_t)((int32_t)d->down + sat_trim)); nav_row(1, "RX", t, C_TEXT);
+		p = put_freq(t, up, 4); *p++ = ' '; put_shift(p, up, (uint32_t)((int32_t)d->up + sat_up_trim())); nav_row(2, "TX", t, C_TEXT); }
+	else { nav_row(1, "RX", "--", C_DIM); nav_row(2, "TX", "--", C_DIM); }	// EA7JRS: a raw TLE with no frequency
 	sat_status(215 + 3 * 18, C_CARD);
 }
 static void sat_detail(int full)
@@ -366,7 +373,9 @@ static void sats_key(int k)
 	look_t L;
 	int force = 0;
 	if (k == K_UP || k == K_DOWN) { sat_page = (uint8_t)((sat_page + 1) % 2); sat_detail(1); return; }	// EA7JRS: two pages now (figures and the combined sky view)
-	if (k == K_OK) { if (sat_tuned) { sat_stop_track(); toast("Doppler tracking off"); sat_detail(0); return; } sat_tuned = 1; force = 1; toast("A=RX  B=TX  Doppler on"); }
+	if (k == K_OK) { if (sat_tuned) { sat_stop_track(); toast("Doppler tracking off"); sat_detail(0); return; }
+		if (!satdefs[sat_view].down) { toast("No frequency for this satellite\nDownload a list with frequencies"); return; }	// EA7JRS: a raw TLE has none
+		sat_tuned = 1; force = 1; toast("A=RX  B=TX  Doppler on"); }
 	else if (k == K_STAR || k == K_HASH) { int ts = (rv.mode == 9 || rv.mode == 11 || sat_inv) ? 50 : 500; int v = sat_trim + (k == K_HASH ? ts : -ts); sat_trim = (int16_t)(v > 5000 ? 5000 : v < -5000 ? -5000 : v); force = 1; }
 	else if (k == K_1) { sat_inv = (uint8_t)((sat_inv + 1) % 3); force = 1; toast(sat_inv == 1 ? "Linear: inverting transponder" : sat_inv == 2 ? "Linear: non-inverting" : "FM: RX trim only"); }
 	else if (k == K_0 && satdefs[sat_view].tone) { sat_arm = !sat_arm; force = 1; toast(sat_arm ? "Tone 74.4 Hz (arms SO-50)" : "The satellite's tone"); }
