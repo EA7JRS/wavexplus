@@ -187,7 +187,7 @@
       <div class="row"><label>Source <input id="dbBase" style="width:24em" value="https://ea7jrs.github.io/wavexplus/db/"></label></div>
       <div class="row"><label>DMR IDs &mdash; country MCC <input id="dbCountry" placeholder="214 = Spain, blank = all" style="width:13em"></label><label>cap <input id="dbIdCap" type="number" value="50000" style="width:7em"></label><button id="dbIds" class="alt">Download &amp; write DMR IDs</button></div>
       <div class="row"><label>Repeaters <input type="checkbox" id="dbNear" checked> nearest to me</label><label>cap <input id="dbRptCap" type="number" value="500" style="width:6em"></label><button id="dbRpt" class="alt">Download &amp; write repeaters</button></div>
-      <div class="row"><label>Satellites <select id="dbSatGroup"><option>amateur</option><option>weather</option><option>noaa</option><option>goes</option><option>cubesat</option><option>stations</option><option>science</option></select></label><button id="dbSat" class="alt">Download &amp; write satellites</button></div>
+      <div class="row"><label>Satellites (live from CelesTrak) <select id="dbSatGroup"><option>amateur</option><option>weather</option><option>noaa</option><option>goes</option><option>cubesat</option><option>stations</option><option>science</option></select></label><button id="dbSat" class="alt">Download &amp; write satellites</button></div>
       <p class="small" id="dbInfo"></p>
       <div class="bar"><div id="dbFill"></div></div>
 
@@ -1258,15 +1258,46 @@ $("dbRpt").onclick = () => guard(async () => {
   await dbWriteSectored("Q", h, recs, 32, "repeaters");
   pcSt(recs.length + " repeaters written.", "ok");
 });
+// EA7JRS: satellites are fetched live from CelesTrak when you press the button (no daily copy kept in the repo), then
+// packed in the browser into the radio's TLE sector ("WXTL", one 4 KB sector, up to 23 records of 176 bytes: name 0-15,
+// line 1 at 16, line 2 at 86; the down/up/tone fields stay 0). A raw TLE carries no frequencies, so the radio fills
+// them for the amateur satellites it knows by their NORAD catalog number. Same packing as tools/make_db_blobs.py (tle).
+function packTleBlob(text) {
+  const rows = text.split(/\r?\n/).map(s => s.replace(/\s+$/, "")).filter(s => s.trim());
+  const enc = (s, n) => { const b = new Uint8Array(n); for (let i = 0; i < s.length && i < n; i++) b[i] = s.charCodeAt(i) & 0x7f; return b; };
+  const recs = [];
+  for (let i = 0; i + 2 < rows.length && recs.length < 23; ) {
+    const name = rows[i].trim();
+    if (name.startsWith("1 ") || name.startsWith("2 ") || !rows[i + 1].startsWith("1 ") || !rows[i + 2].startsWith("2 ")) { i++; continue; }
+    const r = new Uint8Array(176);
+    r.set(enc(name, 15), 0);		// name 0-14, byte 15 stays 0
+    r.set(enc(rows[i + 1], 70), 16);	// line 1
+    r.set(enc(rows[i + 2], 70), 86);	// line 2
+    recs.push(r); i += 3;
+  }
+  const blob = new Uint8Array(16 + recs.length * 176);
+  blob.set([0x57, 0x58, 0x54, 0x4c, recs.length & 255, recs.length >> 8 & 255, 0, 0, 176], 0);
+  recs.forEach((r, k) => blob.set(r, 16 + k * 176));
+  return blob;
+}
 $("dbSat").onclick = () => guard(async () => {
   if (!pc) throw new Error("connect first");
   const g = $("dbSatGroup").value;
-  pcSt("Downloading satellites (" + g + ")…");
-  const blob = await dbGet("tle-" + g + ".bin");
-  if (!magic(blob, "WXTL") || blob[8] !== 176) throw new Error("tle-" + g + ".bin: not a satellite blob");
+  pcSt("Downloading satellites (" + g + ") from CelesTrak…");
+  let text;
+  try {
+    const r = await fetch("https://celestrak.org/NORAD/elements/gp.php?GROUP=" + encodeURIComponent(g) + "&FORMAT=tle", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    text = await r.text();
+  } catch (e) {
+    throw new Error("Couldn't fetch the elements from CelesTrak (" + e.message + "). Check the connection and try again.");
+  }
+  const blob = packTleBlob(text);
+  const n = le16(blob, 4);
+  if (!n) throw new Error("CelesTrak returned no elements for the " + g + " group");
   const sect = new Uint8Array(4096); sect.set(blob.slice(0, 4096));	// TLE is one sector, written in 4 parts ('U')
   for (let p = 0; p < 4; p++) { const r = await pcCmd("U", [p, ...sect.slice(p * 1024, p * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the satellite write failed"); $("dbFill").style.width = (25 * (p + 1)) + "%"; }
-  pcSt(((le16(blob, 4)) + " satellites written (" + g + ")."), "ok");
+  pcSt(n + " satellites written (" + g + "). The radio fills frequencies for the amateur satellites it knows.", "ok");
 });
 // iGate: KISS frames from the radio, decoded to TNC2 text; optionally posted to APRS-IS (HTTP port 8080)
 function ax25Text(f) {
