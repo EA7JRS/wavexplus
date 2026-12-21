@@ -762,6 +762,7 @@ static void envelope_row(color_t *row, int y, color_t c)	// row y (0..12) of an 
 	}
 }
 static void status_icons(void);
+int mar_in_mode(void);		// EA7JRS: maritime (sea-walkie) mode on the home screen (marvfo.inc)
 static void status_bar(void)
 {
 	char t[80];
@@ -774,6 +775,7 @@ static void status_bar(void)
 	if (radio_vox_on()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, rv.vox ? C_RED : C_GREEN, "VOX" }; x += gfx_text_w(&f_tiny, "VOX") + 5; }
 #endif
 	if (key_lock) it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_ORANGE, x > 74 ? "LOCK" : "LOCKED" };
+	if (n < 3 && mar_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "MARITIME" }; x += gfx_text_w(&f_tiny, "MARITIME") + 5; }	// EA7JRS: the sea-walkie badge
 	gfx_text_panel(0, 0, SB_X, 22, C_BG, it, n);
 	status_icons();
 }
@@ -3505,7 +3507,7 @@ static void dmrchk_key(int k)
 	dmrchk_draw(0);
 }
 
-static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static int marvfo_back(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
+static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static int marvfo_back(void); int mar_in_mode(void); int mar_home_back(void); void mar_cancel_exit(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -4794,6 +4796,7 @@ static void chn_done(void)
 }
 static void home_key(int k)
 {
+	if (k != K_BACK) mar_cancel_exit();	// EA7JRS: any key other than a second Back cancels a pending maritime-mode exit
 	if (chn_entry[0]) {		// 1.1.3: typing a channel number
 		int n = (int)strlen(chn_entry);
 		if (k >= K_0 && k <= K_9 && n < 4) { chn_entry[n] = (char)('0' + k - K_0); chn_entry[n + 1] = 0; if (chn_full()) chn_done(); else home_freq(); }
@@ -4831,7 +4834,10 @@ static void home_key(int k)
 		// PTT stop it too; the VFO's own scan is on the keys as well (Settings > Keys > Scan)
 		if (rv.scan) { radio_scan(0); home_live(); return; }
 		star_wait = K_HASH; star_fired = 0; return;
-	case K_BACK: if (rv.scan) { radio_scan(0); home_live(); } return;	// EA7JRS: Back stops the scan where it is (as PTT does)
+	case K_BACK:
+		if (rv.scan) { radio_scan(0); home_live(); return; }	// EA7JRS: Back stops the scan where it is (as PTT does)
+		if (mar_home_back()) return;			// EA7JRS: confirm before leaving the maritime (sea-walkie) mode
+		return;
 	case K_STAR:
 		if (rv.scan) {		// *: this one out until power-off; * again within 3 s: for good (1.3)
 			if (skip_ms < 3000) { skip_ms = 999999; toast(radio_scan_skip_last() ? "Left out of scans for good" : "Skipped until off only"); return; }
