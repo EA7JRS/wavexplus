@@ -55,9 +55,10 @@ check "scan, My zones, started in a zone that is not ticked: on into the ticked 
 # the mode button: a press on the VFO goes to the next mode (v0 10 = AM), SK1 held goes back to the channels
 check "SK1 from a channel, then held on the VFO: the channel again" "$(run 1001 "$P" "$A up who sk1 t:300 who hold:sk1 t:300 who")" "A2|VFO|A2|"
 check "SK1 pressed on the VFO still steps the mode (EA7JRS: the Analog list, 2 = AM)" "$(run 1001 "$P" "$A sk1 t:300 sk1 t:300 2 t:300 who" "v0")" "VFO|v0=10 "
-check "SK1 held in another mode (two steps on): back to the channel, the VFO left in FM" "$(run 1001 "$P" "$A up sk1 t:300 sk1 t:300 sk1 t:300 hold:sk1 t:300 who" "v0")" "A2|v0=0 "
-# 1.3.1 (video IMG_0029): the air band is AM only: SK1 on its VFO goes back to the channel; elsewhere it steps the mode
-check "air band: SK1 to the VFO, SK1 again: the channel" "$(run 0000 "$P,m0=128500000" "open:4 down ok ok who sk1 t:300 who sk1 t:300 who")" "M0|VFO|M0|"
+# EA7JRS: SK1 on the VFO cycles the mode (FM -> analog picker -> DV picker -> FM); it no longer rolls into the memory channels
+check "SK1 on the VFO stays on the VFO, never the channels (the mode picker, no selection, leaves FM)" "$(run 1001 "$P" "$A up sk1 t:300 sk1 t:300 sk1 t:300 hold:sk1 t:300 who" "v0")" "VFO|v0=0 "
+# 1.3.1 (video IMG_0029): the air band is AM only: SK1 on its VFO has nothing to switch (EA7JRS: no jump to channels)
+check "air band: SK1 to the VFO, SK1 again stays (AM only, nothing to switch)" "$(run 0000 "$P,m0=128500000" "open:4 down ok ok who sk1 t:300 who sk1 t:300 who")" "M0|VFO|VFO|"
 check "not air band: SK1 again on the VFO steps the mode (EA7JRS: the Analog list, 2 = AM)" "$(run 0000 "$P,m0=146520000" "open:4 down ok ok who sk1 t:300 who sk1 t:300 2 t:300 who" "v0")" "M0|VFO|VFO|v0=10 "
 # SK1 held on a channel: the next zone in channel mode, its first channel
 check "SK1 held on a channel: A to D to A" "$(run 1001 "$P" "$A up who hold:sk1 t:300 who up who hold:sk1 t:300 who")" "A2|D1|D2|A1|"
