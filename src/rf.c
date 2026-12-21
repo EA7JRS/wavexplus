@@ -421,7 +421,10 @@ void rf_tune_tone(uint32_t hz, int wide, uint16_t ctcss_x10, uint16_t dcs)
 	am_set(am && !want_ssb);
 	ssb_set(want_ssb);
 	if (want_ssb) am = 1;		// the squelch / level code takes it as AM below
-	cur_hz = hz; cur_wide = wide; settle = 2; sq_over = 12;	// a new frequency: no tail carried over
+	// EA7JRS: AM and SSB have no carrier squelch -- they open on the channel's own noise, so after a retune the speaker
+	// came back almost at once and each step of the knob or Up/Down was heard as a burst of noise. Hold the mute longer
+	// for them (about 160 ms at the poll rate) so navigating an AM/SSB band is quiet; FM keeps the short settle.
+	cur_hz = hz; cur_wide = wide; settle = am ? 8 : 2; sq_over = 12;	// a new frequency: no tail carried over
 	if (decode_route) c7_fm_rx(wide);
 	rf.hz = hz; rf.am = (uint8_t)am; rf.open = 0; rf.carrier = 0;
 }
