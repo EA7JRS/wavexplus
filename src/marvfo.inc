@@ -201,6 +201,21 @@ static void marvfo_apply(void)
 	p = put_s(p, "  B:"); put_s(p, mar_b_opts[mar_b_mode].name);
 	toast(t);
 }
+// EA7JRS (Manuel, 2026-12-21): the home screen is the maritime "sea walkie" view while a marine channel is locked --
+// the big channel and the real VFO S-meter, the CH 16 / DSC / EPIRB watch on VFO B, Up/Down stepping the marine
+// channels. A MARITIME badge shows it, and Back asks to confirm before dropping the distress watch.
+int mar_in_mode(void) { return mar_lock[0] || mar_lock[1]; }
+void mar_cancel_exit(void) { mar_exit_ask = 0; }	// any other home key cancels a pending maritime exit
+int mar_home_back(void)		// 1: handled (asked, or left maritime mode); 0: not in maritime mode
+{
+	if (!mar_in_mode()) return 0;
+	if (!mar_exit_ask) { mar_exit_ask = 1; toast("Leave maritime mode?\nPress BACK again to exit"); return 1; }
+	mar_exit_ask = 0;
+	mar_lock[0] = mar_lock[1] = 0;
+	if (radio_dual_on()) radio_dual(0);		// stop the CH 16 / DSC / EPIRB watch on VFO B
+	home_live();
+	return 1;
+}
 static int marine_step(int dir)
 {
 	if (rv.dual == 2) return 0;	// do not step or unlock while dual watch is peeking the other side
