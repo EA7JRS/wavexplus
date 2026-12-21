@@ -31,16 +31,9 @@ jobs:
           curl -fsSL --retry 3 -o user.csv "https://radioid.net/static/user.csv"
           python3 tools/make_db_blobs.py dmrid user.csv out/dmrid.bin 312000
 
-      # ---- Satellites: one blob per CelesTrak group, so the installer offers the types ----
-      - name: Satellites (CelesTrak)
-        continue-on-error: true
-        run: |
-          for g in amateur weather noaa goes cubesat stations science; do
-            curl -fsSL --retry 3 -o "$g.tle" "https://celestrak.org/NORAD/elements/gp.php?GROUP=$g&FORMAT=tle" || continue
-            # tools/sat_freqs.json (optional, committed): { "ISS (ZARYA)": {"down":..,"up":..,"tone":..,"note":..}, ... }
-            if [ -f tools/sat_freqs.json ]; then F="tools/sat_freqs.json "; else F=""; fi
-            python3 tools/make_db_blobs.py tle "$g.tle" ${F}"out/tle-$g.bin" || true
-          done
+      # ---- Satellites: fetched live from CelesTrak by the installer when the user presses the button and packed in the
+      #      browser, so no daily copy is kept here (EA7JRS, 2026-12-21). tools/make_db_blobs.py still has the "tle"
+      #      packer if a hosted blob is ever wanted again. ----
 
       # ---- Repeaters: a committed CSV (name,rx,tx,tone,lat,lon,wide) or your own export; the installer filters by
       #      proximity using the lat/lon in each record. No free bulk source without a token, so keep repeaters.csv in
