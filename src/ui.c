@@ -3758,6 +3758,7 @@ static void app_leave(void)
 	if (app_id == A_SSDV) ssdv_leave();	// APRS+ (EA7JRS)
 	if (app_id == A_SAR) sar_leave();
 	if (app_id == A_DSC) dsc_leave();
+	if (app_id == A_SAT) sat_leave();	// EA7JRS: stop Doppler tracking and restore the VFO (it was staying active in the background)
 	if (app_id == A_HUNT || app_id == A_SCOPE || app_id == A_SAR) rf_atten(0);	// attenuator off on leaving Hunt, Scope or SAR
 	if (app_id == A_SCOPE || app_id == A_HUNT) scope_stop();
 	if (app_id == A_TEXT) radio_text_listen(0);
@@ -4281,25 +4282,26 @@ static void app_key(int k)
 // Settings come in groups: the first page lists them, OK opens one
 #define GRP_IDS (-2)	// EA7JRS: a group that opens the personal / User-ID fields (Contacts id_only) instead of standard rows
 static const char *const grp_name[] = {
-	"Channel", "FM", "DMR & digital", "C4FM", "APRS", "GPS", "Pager", "User / ID", "Images",	// EA7JRS: C4FM (System Fusion) its own group
+	"Channel", "FM", "CW", "DMR & digital", "C4FM", "APRS", "GPS", "Pager", "User / ID", "Images",	// EA7JRS: CW and C4FM each their own group
 	"Display & sound", "Lock & power", "Scan & more", "Keys", "Zones & region", "About",
 	"CTCSS", "DCS"
 };
 static const uint8_t grp_icon[] = {
-	IC_RADIO, IC_FM, IC_P25, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_IMAGE,
+	IC_RADIO, IC_FM, IC_RADIO, IC_P25, IC_P25, IC_APRS, IC_GPS, IC_PAGER, IC_CONTACTS, IC_IMAGE,
 	IC_WEATHER, IC_TOOLS, IC_SCAN, IC_RADIO, IC_ZONES, IC_RADIO
 };
 static const color_t grp_color[] = {
-	C_BLUE, C_PINK, C_PURPLE, C_TEAL, C_GREEN, C_BLUE, C_PURPLE, C_TEAL, C_ORANGE,
+	C_BLUE, C_PINK, C_CYAN, C_PURPLE, C_TEAL, C_GREEN, C_BLUE, C_PURPLE, C_TEAL, C_ORANGE,
 	C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY
 };
 static const int8_t grp_rows[][22] = {
-	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, -1 },
+	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, -1 },	// EA7JRS: CW rows moved to their own CW group
 #ifdef WAVEX_VOX
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_TBURST, SET_MIC, SET_FMRXG, SET_VOX, SET_MDC, SET_DTMFLEAD, -1 },
 #else
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
+	{ SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, -1 },	// EA7JRS: CW group
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
 	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
@@ -4316,7 +4318,7 @@ static const int8_t grp_rows[][22] = {
 	{ SET_RTONE, SET_TONE, -1 },		// [NGRP]: the CTCSS page
 	{ SET_RDCS, SET_DCS, -1 },		// [NGRP + 1]: the DCS page
 };
-#define NGRP 15		// EA7JRS: +1 for the C4FM group (CTCSS/DCS stay the last two, reached by NGRP / NGRP+1)
+#define NGRP 16		// EA7JRS: +1 for the CW group and +1 for C4FM (CTCSS/DCS stay the last two, reached by NGRP / NGRP+1)
 // set_grp -1: the group list; else the open group (set_grp_i: where the list was)
 static int set_n(void) { if (set_grp < 0) return NGRP; int n = 0; while (grp_rows[set_grp][n] >= 0) n++; return n; }
 static int set_id(int i) { return grp_rows[set_grp][i]; }	// the setting on row i of the open group
