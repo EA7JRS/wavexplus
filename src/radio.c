@@ -1168,6 +1168,16 @@ int radio_cb_channel(uint32_t hz) { for (int i = CB_BOAT; i < CB11_N; i++) if (c
 int radio_cb_boat(uint32_t hz) { for (int i = 0; i < CB_BOAT; i++) if (cb11[i] == hz) return i + 1; return 0; }			// small-boat 1..5, else 0
 static int cb_nearest(uint32_t hz) { int best = 0; uint32_t bd = 0xFFFFFFFFu; for (int i = 0; i < CB11_N; i++) { uint32_t d = cb11[i] > hz ? cb11[i] - hz : hz - cb11[i]; if (d < bd) { bd = d; best = i; } } return best; }
 static int cb_voice_band(void) { return !vfo_ssb && !vfo_cw && vfo_hz >= 26905000u && vfo_hz <= 27405000u; }	// 11 m in FM/AM: step the UN-5/CB-27 channels (SSB/CW tune freely)
+// EA7JRS: the personal radio services, channel by channel on the VFO like the CB band. PMR446 (16 ch, 12.5 kHz) and
+// FRS/GMRS (the 22 shared channels: 1-7 on 462.5625+, 8-14 the 467 MHz interstitials, 15-22 on 462.55+). GMRS/FRS is not
+// a single linear grid, so the knob snaps to the plan; the home card shows "PMR n" / "CH n".
+static uint32_t pmr_hz(int i) { return 446006250u + 12500u * (uint32_t)i; }			// PMR446 1..16 -> i 0..15
+static uint32_t frs_hz(int i) { return i < 7 ? 462562500u + 25000u * (uint32_t)i : i < 14 ? 467562500u + 25000u * (uint32_t)(i - 7) : 462550000u + 25000u * (uint32_t)(i - 14); }	// FRS/GMRS 1..22 -> i 0..21
+int radio_pmr_channel(uint32_t hz) { for (int i = 0; i < 16; i++) if (pmr_hz(i) == hz) return i + 1; return 0; }
+int radio_frs_channel(uint32_t hz) { for (int i = 0; i < 22; i++) if (frs_hz(i) == hz) return i + 1; return 0; }
+static int svc_nearest(uint32_t hz, uint32_t (*f)(int), int n) { int best = 0; uint32_t bd = 0xFFFFFFFFu; for (int i = 0; i < n; i++) { uint32_t fh = f(i), d = fh > hz ? fh - hz : hz - fh; if (d < bd) { bd = d; best = i; } } return best; }
+static int pmr_band(void) { return !vfo_ssb && !vfo_cw && vfo_hz >= 446000000u && vfo_hz <= 446200000u; }
+static int frs_band(void) { return !vfo_ssb && !vfo_cw && vfo_hz >= 462537500u && vfo_hz <= 467737500u; }
 void radio_step(int dir)
 {
 	if (vfo) {
@@ -1176,6 +1186,8 @@ void radio_step(int dir)
 			vfo_hz = cb11[i < 0 ? 0 : i >= CB11_N ? CB11_N - 1 : i];
 			tune(); remember(); return;
 		}
+		if (pmr_band()) { int i = svc_nearest(vfo_hz, pmr_hz, 16) + dir; vfo_hz = pmr_hz(i < 0 ? 0 : i > 15 ? 15 : i); tune(); remember(); return; }	// EA7JRS: PMR446 channel by channel
+		if (frs_band()) { int i = svc_nearest(vfo_hz, frs_hz, 22) + dir; vfo_hz = frs_hz(i < 0 ? 0 : i > 21 ? 21 : i); tune(); remember(); return; }	// EA7JRS: FRS/GMRS channel by channel
 		uint32_t s = vfo_ssb || vfo_cw ? ssb_step : step_hz;	// SSB by its own step (EA7JRS: Settings > SSB step, 10 Hz to start)
 		vfo_hz = step_apply(vfo_hz, s, dir);
 		if (vfo_hz < 16000000) vfo_hz = 16000000;
