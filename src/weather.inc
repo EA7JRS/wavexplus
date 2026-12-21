@@ -89,7 +89,6 @@ static void wx_page_title(void)
 	static const char *const nm[WXP_N] = { "Weather", "Weather alerts", "APRS weather", "Alert area" };
 	app_title(nm[wx_page]);
 	gfx_fill(0, 286, SAFE_W, 24, C_BG);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 290, "P1 P2: NOAA, alerts, APRS, area", C_DIM, C_BG);
 }
 static int wx_listening(int i) { return rv.hz == zone_chan(0, WX_FIRST + i)->rx; }
 static void wx_noaa_row(int i)
@@ -240,27 +239,18 @@ static void weather_draw(void)
 	else if (wx_page == WXP_APRS) wx_aprs_draw(1);
 	else wx_area_draw(1);
 }
+// EA7JRS (Manuel, 2026-12-21): the Weather app is gone as a preset receiver -- the "Weather alert" setting now guards
+// the NOAA channels in the background (radio.c: every 5 s the strongest NOAA channel is sampled for the 1050 Hz tone
+// and a SAME header, like the manual's "triple guard"), and an alert pops the alert screen (wx11.inc) by itself. What
+// is left of the app is the SAME area editor (your county codes), reached from Settings > Weather alert (OK).
 static void weather_open(void)
 {
-	toast("Finding your station...");
-	int best = 0;
-	for (int i = 0; i < 7; i++) {
-		wx_dbm[i] = (int16_t)radio_measure(zone_chan(0, WX_FIRST + i)->rx);
-		if (wx_dbm[i] > wx_dbm[best]) best = i;
-	}
-	toast_ms = 0;
-	wx_detail = 0; wx_edit_n = 0; wx_i = (uint8_t)best; wx_page = WXP_NOAA;
-	if (wx_dbm[best] >= -118) radio_select(0, WX_FIRST + best);	// a NOAA station is heard: on it, as before
-	else {					// none here (outside North America): back where it was, the APRS weather if any
-		radio_select(radio_zone(), radio_index());
-		int16_t ix[NSTATIONS];
-		if (wx_aprs_list(ix)) { wx_page = WXP_APRS; wx_i = 0; }
-	}
+	wx_detail = 0; wx_edit_n = 0; wx_i = 0; wx_page = WXP_AREA;
 }
 static void aprs_show_card(int i);	// (aprs_ui.inc)
 static int weather_key(int k)		// 1: the app is left
 {
-	if (k == K_P1 || k == K_P2) { wx_page = (uint8_t)((wx_page + (k == K_P2 ? 1 : WXP_N - 1)) % WXP_N); wx_i = 0; wx_detail = 0; wx_edit_n = 0; weather_draw(); return 0; }
+	// EA7JRS: only the SAME area editor remains; no P1/P2 page switching (the other pages were dropped with the app)
 	if (wx_page == WXP_NOAA) {
 		if (k == K_OK) { radio_select(0, WX_FIRST + wx_i); screen = S_HOME; home_draw(); return 1; }
 		if (k == K_UP || k == K_DOWN) { wx_i = (uint8_t)((wx_i + (k == K_DOWN ? 1 : 6)) % 7); radio_select(0, WX_FIRST + wx_i); wx_noaa_draw(0); }
