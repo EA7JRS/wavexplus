@@ -1605,7 +1605,10 @@ void radio_rename(int i, const char *name)	// a memory's name (the Channels app,
 	mem_build(); settings_dirty(); view();
 }
 void radio_monitor(int on) { mon = on; changed = 1; }
-void radio_hold(int on) { hold = on; rf_mute(on); if (!on) tune(); }
+// EA7JRS: broadcast FM (the separate chip) holds the main receiver. rf_mute silences the analog audio, but DMR and the
+// other digital modes play through the HR_C7000, not that path, so they kept being heard under the FM radio. Stop the
+// DMR receiver and the C7000 audio pump too; radio_hold(0) retunes the channel, which restarts them.
+void radio_hold(int on) { hold = on; rf_mute(on); if (on) { if (dmr_active()) dmr_stop(); c7_audio_off(); } else tune(); }
 
 // ---- recent: every signal heard (squelch opened), newest first ----
 recent_t recent[NRECENT];
