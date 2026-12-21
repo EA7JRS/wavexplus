@@ -36,6 +36,22 @@ int sats_from_web(void) { return web; }
 // The website's list (FLASH_TLE): "WXTL", count (u16), record size 176 at byte 8, records from byte 16. A record: name 0-15,
 // TLE line 1 16-85, line 2 86-155, down 156, up 160 (u32 Hz), tone 164 (u16, 0.1 Hz), note 166-175. Lines are parsed, then dropped.
 static char names[MAXSATS][16], notes[MAXSATS][12];
+// EA7JRS: the NORAD catalog number from a TLE line 1 (columns 3-7)
+static uint32_t tle_catnum(const char *l1)
+{
+	uint32_t n = 0;
+	for (int i = 2; i < 7; i++) { char c = l1[i]; if (c >= '0' && c <= '9') n = n * 10 + (uint32_t)(c - '0'); }
+	return n;
+}
+// EA7JRS: known amateur-satellite frequencies, matched by catalog number, used to enrich a raw downloaded TLE that has
+// no frequencies of its own (the factory list is no longer shown as satellites, only used here as a frequency source).
+static const satdef_t *sat_known_freq(const char *l1)
+{
+	uint32_t cat = tle_catnum(l1);
+	if (!cat) return 0;
+	for (int i = 0; i < NBUILT; i++) if (builtin[i].down && tle_catnum(builtin[i].l1) == cat) return &builtin[i];
+	return 0;
+}
 void sats_init(void)
 {
 	uint8_t h[12]; static uint8_t r[176];
@@ -53,11 +69,15 @@ void sats_init(void)
 			d->up = (uint32_t)(r[160] | r[161] << 8 | r[162] << 16) | (uint32_t)r[163] << 24;
 			d->tone = (uint16_t)(r[164] | r[165] << 8);
 			if (l1[0] != '1' || l2[0] != '2' || !sgp4_init(&sats[nsats], l1, l2)) continue;
+			// EA7JRS: a raw TLE carries no frequencies. If the record has none, look the satellite up by its NORAD catalog
+			// number among the known amateur satellites and borrow their down/up/tone, so Doppler still works.
+			if (!d->down) { const satdef_t *k = sat_known_freq(l1); if (k) { d->down = k->down; d->up = k->up; d->tone = k->tone; } }
 			passes[nsats].state = 0; nsats++;
 		}
 		web = nsats > 0;
 	}
-	if (!nsats) for (int i = 0; i < NBUILT; i++) { satdefs[i] = builtin[i]; sgp4_init(&sats[i], builtin[i].l1, builtin[i].l2); passes[i].state = 0; nsats++; }
+	// EA7JRS: the app shows only the satellites the user downloaded; no factory satellites. With none loaded the list is
+	// empty and the hint tells the user to download them.
 }
 
 // Next pass search, a little at a time: 2-minute steps forward (up to a day), then the rise and the set by halving
