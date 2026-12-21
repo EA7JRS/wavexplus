@@ -1440,7 +1440,7 @@ static uint8_t vis[NAPPS]; static int nvis = -1;
 // EA7JRS: SCAN and CLOCK are off the grid for good (Scan stays on the keys: Settings > Keys); their places in the list
 // are kept, for the mask's bits
 static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER
-	|| apps[i].id == A_WEATHER || apps[i].id == A_SVC	// EA7JRS: off the grid; reached from the band (Preset RX / SK2). AIR is back on the grid (Manuel 2026-12-20)
+	|| apps[i].id == A_WEATHER || apps[i].id == A_SVC	// EA7JRS: off the grid. A_SVC from the band (Preset RX / SK2); A_WEATHER only its SAME area editor, from Settings > Weather alert (OK). AIR is back on the grid (Manuel 2026-12-20)
 	|| apps[i].id == A_SIGNALS	// EA7JRS: off the grid; reached from Tools > Measure > Signals
 	|| (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
 static uint8_t app_az;		// EA7JRS: Settings > Display & sound > App order: A-Z as it comes (1), or Classic, the list's (0)
@@ -3724,7 +3724,8 @@ static void home_live(void);
 // marine, air and the licence-free channels, each tuned on the band from its own list. Reached by SK2 (Settings > SK2
 // key = Preset RX) or a held key = Weather goes straight to the weather receiver ----
 static const struct { const char *name; uint8_t app; } prcvr[] = {
-	{ "Weather (WX)",      A_WEATHER },	// NOAA weather channels + alerts (weather.inc)
+	// EA7JRS (Manuel, 2026-12-21): Weather is no longer a preset receiver -- Settings > Weather alert guards the NOAA
+	// channels in the background and pops the alert by itself (the manual's "triple guard"); its SAME area editor stays
 	{ "Marine VHF",        A_MARVFO },	// channels 01..88, DSC, SART (marvfo.inc)
 	{ "Air band",          A_AIR },		// 108-137 MHz AM, to listen (air.inc)
 	{ "PMR / FRS / GMRS",  A_SVC },		// licence-free channels (svc.inc)
@@ -4466,6 +4467,7 @@ static void settings_key(int k)
 	} else if (k == K_P2 || k == K_P1 || k == K_OK || k == K_HASH) {
 		int id = set_id(set_i);
 		setting_t *s = &settings[id];
+		if (id == SET_WXALERT && k == K_OK) { open_app(A_WEATHER); return; }	// EA7JRS: OK opens the SAME area (county) editor; P1/P2 toggle the guard On/Off
 		if (id == SET_CTCSSM || id == SET_DCSM) {	// 1.2.1: its own page (Receive, Transmit); # here turns both off
 			int rx = id == SET_CTCSSM ? SET_RTONE : SET_RDCS, tx = id == SET_CTCSSM ? SET_TONE : SET_DCS;
 			if (k == K_HASH) { settings[rx].v = settings[tx].v = 0; settings_apply(rx); settings_apply(tx); set_row(set_i); return; }
