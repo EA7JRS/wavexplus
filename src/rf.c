@@ -794,8 +794,7 @@ int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value)
 	cw_tx = (uint8_t)cw; cw_down = 0;
 	if (cw_tx) {				// EA7JRS: CW: no audio, the key up (rf_cw_key)
 		fd_wr(0x50, 0xBB18); DAC_B = 0;
-		speaker(1);			// EA7JRS: CW (A1A) sends an unmodulated carrier, so the mic path isn't used -- put the speaker back on
-		txing = 1; tx_since = millis();	// the analog route so the CW sidetone (the HR_C7000's tone, mixed into that path) is heard while keying
+		txing = 1; tx_since = millis();
 		return 1;
 	}
 	pin_out(uhf ? PIN_UHF_PA : PIN_VHF_PA, 1);
