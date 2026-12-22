@@ -20,6 +20,7 @@ Files · Ficheros: `wavexplus-dm32-2.1.5.bin`, `wavexplus-dm32-2.1.5-baofeng.bin
 - **AM/SSB navigation:** turning the knob or Up/Down on AM/SSB is quiet now (the mute holds a little longer after each retune, so no burst of noise per step).
 - **Weather is a background guard:** the openable Weather app is gone; **Settings > Weather alert** guards the NOAA channels in the background (the 1050 Hz tone and SAME), like the manual's "triple guard", and pops the alert by itself. OK on that setting opens the SAME area (county code) editor; the APRS heard pop-up now defaults to "All".
 - **Maritime (sea-walkie) mode:** picking a marine channel keeps you on a dedicated maritime screen — the big channel and the radio's own VFO S-meter, the CH 16 / DSC / EPIRB watch on VFO B, Up/Down stepping the channels, a MARITIME badge, and Back-to-confirm before leaving (so the distress watch isn't dropped by accident). A DSC distress or a 406 EPIRB beacon pops a distress alert.
+- **Aviation (cockpit) mode:** picking an air-band frequency in the Air app keeps you on a dedicated screen — the big frequency and the radio's own VFO S-meter, with **121.5 MHz guarded on VFO B** (the aeronautical parallel of the marine DSC/EPIRB watch), an AVIATION badge, and Back-to-confirm before dropping the guard. Receive only below 136 MHz; VOR/ILS stays listen-only with the 1020 Hz Morse ident, no CDI (the hardware can't demodulate the navigation subcarriers).
 
 **Español**
 
@@ -33,6 +34,7 @@ Files · Ficheros: `wavexplus-dm32-2.1.5.bin`, `wavexplus-dm32-2.1.5-baofeng.bin
 - **Navegación en AM/SSB:** girar el dial o Arriba/Abajo en AM/SSB es silencioso (el mute se mantiene un poco más tras cada reajuste, sin ruido en cada paso).
 - **Weather como guardia de fondo:** desaparece la app Weather abrible; **Ajustes > Weather alert** vigila los canales NOAA en segundo plano (el tono de 1050 Hz y SAME), como el "triple guard" del manual, y abre la alerta solo. OK sobre ese ajuste abre el editor de zona/condado SAME; la tarjeta de baliza APRS pasa a "All" de serie.
 - **Modo marítimo (walkie de mar):** al elegir un canal náutico te quedas en una pantalla marina dedicada — el canal grande y el S-meter nativo del VFO, la guardia CH 16 / DSC / EPIRB en VFO B, Arriba/Abajo cambia canal, insignia MARITIME y Back para confirmar antes de salir (para no soltar la guardia de socorro sin querer). Una llamada DSC de socorro o una baliza EPIRB 406 abren la tarjeta de alerta.
+- **Modo aeronáutico (cabina):** al elegir una frecuencia de banda aérea en la app Air te quedas en una pantalla dedicada — la frecuencia grande y el S-meter nativo del VFO, con **121.5 MHz de guardia en VFO B** (el equivalente aeronáutico de la escucha DSC/EPIRB del marítimo), insignia AVIATION y Back para confirmar antes de soltar la guardia. Solo RX por debajo de 136 MHz; VOR/ILS sigue siendo solo escucha con el ident Morse de 1020 Hz, sin CDI (el hardware no demodula las subportadoras de navegación).
 
 ## 2.1.4
 
