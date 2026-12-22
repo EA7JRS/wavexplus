@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.6)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.7)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,29 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.6-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.6-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.7-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.7-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.6-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.7-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.6-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.7-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
-> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSF`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
+> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSG`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.7
+
+- **CW: manipulador de memorias (memory keyer).** El antiguo Morse es ahora un keyer con **4 memorias en flash**; en modo CW, las teclas **1–4 envían** cada memoria al aire, **OK** edita la elegida (teclado T9, `*` inserta `{CALL}`) y `{CALL}/{LOC}/{VBAT}` se expanden como en la baliza. Se abre desde **Ajustes > CW > CW keyer** (ya no está en Herramientas). La baliza automática sigue, con su texto 6 = «Memory n».
+- **CW: pitch y filtro ampliados.** Pitch **300–1000 Hz en pasos de 50** (antes 700/600/800) y filtro de audio de **6 anchos** (50/100/150/250/350/500 Hz, antes 225/100/500). Por defecto 700 Hz / 250 Hz.
+- **CW: peso del manipulador (weight).** Relación raya/punto **2.5–4.5** (por defecto 3.0, el 3:1 habitual).
+- **CW: zero‑beat (SPOT y ZIN).** Dos acciones asignables a tecla (Ajustes > Keys): **SPOT** suena un tono de referencia al pitch para batir cero de oído; **ZIN**, en modo CW sobre el VFO, mide el tono recibido y mueve el dial para dejarlo en el pitch.
+- **CW: espaciado automático (ACS).** «CW auto space»: el manipulador retiene un carácter nuevo hasta completar el espacio de 3 puntos, limpiando el espaciado (los elementos en squeeze dentro de un carácter no se tocan).
+- **Marina y aeronáutica abren directas al modo.** Las apps Marine CH y Air entran ya en su pantalla dedicada (canal/cabina) en vez de en la lista; la lista de frecuencias queda a un toque de **OK** dentro del modo (OK mantenido sigue abriendo Ajustes, Back sale con confirmación).
+- **Repetidores:** la lista muestra solo **indicativo y distancia**; **OK sintoniza el repetidor en el VFO** (salida, offset de entrada y tono de acceso) para poder trabajarlo. Los repetidores digitales mantienen modo canal (conservan CC/TS/TG).
 
 ## Novedades de la 2.1.6
 

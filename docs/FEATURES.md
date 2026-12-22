@@ -23,7 +23,7 @@
 - [x] VOR: the nearest VORs (OurAirports), tune, ident check, the radial from the GPS (EA7JRS, #54)
 - [x] SSDV images in FSK, 4800 / 2400 Bd, kept in flash (EA7JRS, #68)
 - [x] Tone finder: CTCSS and DCS from the flat audio (EA7JRS, #45)
-- [x] Morse app: CW beacon, fox and ARTS (EA7JRS, #44, #72), all Off until set
+- [x] CW memory keyer (Settings > CW): 4 message memories, 1-4 send on air, {CALL}/{LOC}/{VBAT} expand; CW beacon, fox and ARTS (EA7JRS, #44, #72), all Off until set; CW weight, auto character spacing (ACS), SPOT and ZIN zero-beat key actions
 - [x] Repeaters with their mode (48-byte records), tools/repeaters.html (EA7JRS, #69)
 - [x] IARU region (Auto from the GPS, or set) for what the radio sends by itself (EA7JRS, #50)
 - [x] Audio: Mic TX for FM and for the digital modes, FM RX gain, digital RX AGC and RX gain (EA7JRS, #78, #76); Roger Off / On / Long / Low / Melody and Roger level

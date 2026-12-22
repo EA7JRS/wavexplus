@@ -20,7 +20,7 @@ Where to find what is new. The rest of this guide has the details.
 - **APRS**: <kbd>2</kbd> My beacon, <kbd>5</kbd> your group (who is in range, ping, man down, emergency). Setup (<kbd>9</kbd>) has Packet sound.
 - **SCOPE**: a marker, S units, peak hold and the noise floor.
 - **HUNT**: keeps the six strongest signals it found: <kbd>1</kbd>-<kbd>6</kbd> listens there, <kbd>&#42;</kbd> clears the list. <kbd>0</kbd>: the attenuator.
-- **TOOLS**: SSDV images, Waypoints with an arrow, distance and bearing. **Morse**: <kbd>Down</kbd> opens the CW beacon, the fox and ARTS (all Off until you set them).
+- **TOOLS**: SSDV images, Waypoints with an arrow, distance and bearing. (The CW keyer is now in **Settings > CW**, not Tools.)
 - **Settings**: Channel \> High power (Full or 5 W); FM \> Roger (Off, On, Long, Low, Melody), Roger level, RX gain, DTMF lead-in, Tone burst (a 1750 Hz burst on PTT); DMR & digital \> Mic TX, RX AGC, RX gain; Lock & power \> Lone worker (an inactivity timer that raises your emergency); Scan & more \> Freq trim in 0.1 ppm steps, Emerg. revert (any emergency jumps to the 2 m calling channel); Zones & region \> Region; Display & sound \> the Outdoor theme and LED patterns. On the Time zone row, <kbd>&#35;</kbd> opens the UTC offset.
 - **VOX** is not in 1.5: it is being rebuilt. dPMR, SSB and AM are receive only, and say (RX).
 
@@ -480,7 +480,7 @@ A few small games.
 - **Signal graph**: dBm on this frequency over the last 20 s, even with the squelch shut. <kbd>OK</kbd>: auto or fixed scale.
 - **Tone scan**: which CTCSS tone a station sends (it must be talking). <kbd>OK</kbd> keeps it.
 - **Reverse**, **Talkaround**: <kbd>OK</kbd> turns them on or off on a repeater channel ("No repeater split here" otherwise).
-- **Morse**: type a message; <kbd>OK</kbd> plays it here, <kbd>&#35;</kbd> sends it on the air (FM). <kbd>Down</kbd>: the CW beacon, the fox and ARTS (all Off until you set them).
+- **CW keyer** (Settings > CW): four message memories kept in flash. In Mode CW, <kbd>1</kbd>–<kbd>4</kbd> send a memory on the air; <kbd>OK</kbd> edits the picked one (<kbd>&#42;</kbd> inserts `{CALL}`); `{CALL}` / `{LOC}` / `{VBAT}` expand on send. <kbd>Down</kbd>: the CW beacon, the fox and ARTS (all Off until you set them).
 - **S-meter**: a needle. <kbd>OK</kbd>: reset the peak. <kbd>&#35;</kbd>: antenna check (save antenna A, then swap).
 - **Waypoints**: three places, with an arrow, distance and bearing. <kbd>1</kbd>-<kbd>3</kbd> pick, <kbd>OK</kbd> saves here, <kbd>&#35;</kbd> GO TO, <kbd>&#42;</kbd> deletes.
 - **SSDV images**: pictures sent in FSK (as the APRS LoRa+ tracker sends them), drawn as they come; the last one is kept.
