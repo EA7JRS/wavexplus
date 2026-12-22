@@ -167,8 +167,10 @@ int main(void)
 			if (r != r_on) { r_on = r; pin_out(PIN_LED_RED, r); }
 			if (g != g_on) { g_on = g; pin_out(PIN_LED_GREEN, g); }
 		}
-		if (k != K_NONE || ptt_now || rv.rx) apo_ms = 0;
-		else if (ui_apo_ms() && (apo_ms += dt) > ui_apo_ms()) { track_flush(); settings_flush(); power_off(); }
+		{ extern int ui_fm_radio_on(void);		// EA7JRS (issue #44): broadcast FM plays through the RDA5807, not the main
+			// receiver, so rv.rx stays 0 while you listen; count it as activity so Auto off does not power the radio down mid-song
+		if (k != K_NONE || ptt_now || rv.rx || ui_fm_radio_on()) apo_ms = 0;
+		else if (ui_apo_ms() && (apo_ms += dt) > ui_apo_ms()) { track_flush(); settings_flush(); power_off(); } }
 		if (ui_sleep_due() && !rf_transmitting()) { track_flush(); settings_flush(); power_off(); }	// 1.1: the sleep timer
 		track_tick(dt);
 		if (k == held) {

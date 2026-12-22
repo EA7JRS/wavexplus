@@ -714,6 +714,7 @@ int ui_page_wake(void) { int w = page_wake; page_wake = 0; return w; }	// a page
 uint32_t ui_backlight_ms(void) { static const uint32_t ms[] = { 10000, 30000, 60000, 300000, 0 }; return ms[settings[SET_LIGHT].v]; }
 int ui_watchdog_on(void) { return settings[SET_WDOG].v; }
 uint32_t ui_apo_ms(void) { static const uint32_t a[] = { 0, 1800000, 3600000, 7200000, 14400000 }; return a[settings[SET_APO].v % 5]; }
+int ui_fm_radio_on(void) { return fm_on; }	// EA7JRS: broadcast FM playing (RDA5807), so Auto off counts it as activity (issue #44: it powered off after 30-60 min)
 int ui_batt_trim_mv(void) { static const int16_t t[] = { 0, 100, 200, 300, -300, -200, -100 }; return t[settings[SET_BTRIM].v % 7]; }
 int ui_boot_sound(void) { return settings[SET_BOOTSND].v == 0; }
 int ui_gps_on(void) { return settings[SET_GPS].v; }
