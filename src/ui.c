@@ -1172,7 +1172,7 @@ static int mic_seg_now(void)
 static void mic_guide(int seg)
 {
 	static uint8_t frames, pegged, maxseg, warned;
-	if (seg < 0 || !rv.tx || !rv.mode) { frames = pegged = maxseg = warned = 0; return; }	// digital TX only
+	if (seg < 0 || !rv.tx || !rv.mode || rv.mode >= 9) { frames = pegged = maxseg = warned = 0; return; }	// digital voice TX only (modes 1-8; not FM, SSB, AM or CW)
 	frames++;
 	if (seg >= 15) pegged++;
 	if (seg > maxseg) maxseg = (uint8_t)seg;
@@ -5234,7 +5234,7 @@ void ui_tick(uint32_t ms)
 		if (pm & 2) { int tmp = dit; dit = dah; dah = tmp; }
 		static uint8_t late;		// (the tick after the transmitter came up: the time that took is not the element's)
 		int kd = settings[SET_CWKEYER].v > 0 ? cwkeyer_tick(ms > late ? ms - late : 0, dit, dah) : (dit | dah); late = 0;
-		if (settings[SET_EXTKEY].v == 1 && keys_ptt()) kd = 1;	// EA7JRS: external straight key on the PTT line (3.5 mm sleeve to ground)
+		if (settings[SET_EXTKEY].v == 1 && keys_ptt_raw()) kd = 1;	// EA7JRS: external straight key on the PTT line; raw read, or the UART break from each make/break masks it (port.c)
 		if (kd && !cwk_was) {
 			int st = cw_start();
 			if (!st) { cwkeyer_reset(); kd = 0; } else { if (st == 2) late = cw_late; cw_late = 0; cw_set(1); }
