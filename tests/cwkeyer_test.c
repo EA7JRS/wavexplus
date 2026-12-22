@@ -7,13 +7,13 @@
 int main(void)
 {
 	// 1. Straight mode mirrors paddle directly
-	cwkeyer_config(CWK_STRAIGHT, 15);
+	cwkeyer_config(CWK_STRAIGHT, 15, 30);
 	assert(cwkeyer_tick(10, 0, 0) == 0);
 	assert(cwkeyer_tick(10, 1, 0) == 1);
 	assert(cwkeyer_tick(10, 0, 0) == 0);
 
 	// 2. Iambic A at 15 WPM (dit = 80 ms, dah = 240 ms, space = 80 ms)
-	cwkeyer_config(CWK_IAMBIC_A, 15);
+	cwkeyer_config(CWK_IAMBIC_A, 15, 30);
 	cwkeyer_reset();
 	assert(cwkeyer_tick(10, 1, 0) == 1); // start dit (80 ms)
 	assert(cwkeyer_tick(70, 0, 0) == 1); // 10 ms left
@@ -29,12 +29,24 @@ int main(void)
 	assert(cwkeyer_tick(40, 0, 0) == 0);  // enters space
 
 	// 4. Iambic B completes squeeze with extra opposite element after release
-	cwkeyer_config(CWK_IAMBIC_B, 20); // dit = 60 ms, dah = 180 ms
+	cwkeyer_config(CWK_IAMBIC_B, 20, 30); // dit = 60 ms, dah = 180 ms
 	cwkeyer_reset();
 	assert(cwkeyer_tick(10, 1, 1) == 1); // starts dit (60 ms), latches dah
 	assert(cwkeyer_tick(60, 0, 0) == 0); // released during dit -> space (60 ms)
 	assert(cwkeyer_tick(60, 0, 0) == 1); // Iambic B sends latched dah!
 
-	printf("cwkeyer_test: PASS (Straight, Iambic A/B, PARIS timing ok)\n");
+	// 5. EA7JRS: weight (dash/dot ratio). dit stays 80 ms at 15 WPM; the dash scales.
+	cwkeyer_config(CWK_IAMBIC_A, 15, 45);	// dash = 80 * 4.5 = 360 ms
+	cwkeyer_reset();
+	assert(cwkeyer_tick(10, 0, 1) == 1);	// start dah
+	assert(cwkeyer_tick(350, 0, 0) == 1);	// 10 ms left (360 total)
+	assert(cwkeyer_tick(10, 0, 0) == 0);	// enters space
+	cwkeyer_config(CWK_IAMBIC_A, 15, 25);	// dash = 80 * 2.5 = 200 ms
+	cwkeyer_reset();
+	assert(cwkeyer_tick(10, 0, 1) == 1);
+	assert(cwkeyer_tick(190, 0, 0) == 1);	// 10 ms left (200 total)
+	assert(cwkeyer_tick(10, 0, 0) == 0);
+
+	printf("cwkeyer_test: PASS (Straight, Iambic A/B, PARIS timing, weight ok)\n");
 	return 0;
 }
