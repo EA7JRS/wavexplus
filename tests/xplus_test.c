@@ -86,6 +86,17 @@ int main(void)
 	xplus()[XP_LONEWORK] = 0x03; xplus()[XP_TBURST] = 1; xplus_save();
 	RESTART();
 	check("  and the new feature bytes saved and read back", xplus()[XP_LONEWORK] == 0x03 && xplus()[XP_TBURST] == 1 && xplus()[XP_FMPN] == 0x41);
+	// EA7JRS 2.1.7: the 191-byte record ("LPSF") taken over into the 319 (the CW keyer's 4 memories, empty to start)
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NF]; uint32_t sum; } of = { 0x4653504Cu, 13, { 0 }, 0 };
+	of.b[XP_CWWEIGHT] = 5; of.b[XP_LANG] = 2; h = 2166136261u ^ 13; for (int i = 0; i < XP_NF; i++) h = (h ^ of.b[i]) * 16777619u; of.sum = h;
+	memcpy(mem[0], &of, sizeof of);
+	RESTART();
+	{ int z = 1; for (int i = XP_CWMEM; i < XP_N; i++) z &= xplus()[i] == 0;
+	  check("the 191-byte record taken over: CW weight kept, the CW memories zero", xplus()[XP_CWWEIGHT] == 5 && xplus()[XP_LANG] == 2 && z); }
+	xplus()[XP_CWMEM] = 'C'; xplus()[XP_CWMEM + 1] = 'Q'; xplus_save();
+	RESTART();
+	check("  and a CW memory saved and read back", xplus()[XP_CWMEM] == 'C' && xplus()[XP_CWMEM + 1] == 'Q' && xplus()[XP_CWWEIGHT] == 5);
 	// saved later: nothing written until 3 s after the last change, then once
 	xplus()[XP_SIDE] = 1; xplus_later(); xplus_tick(2000);
 	xplus()[XP_SIDE] = 2; xplus_later(); xplus_tick(2900);

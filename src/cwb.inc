@@ -55,7 +55,7 @@ static void cwb_expand(char *out, int max, const char *in)	// {CALL} {LOC} {VBAT
 	while (n && out[n - 1] == ' ') n--;		// (a field with nothing to say leaves no gap at the end)
 	out[n] = 0;
 }
-static const char *cwb_text(void) { return CWB_TEXT < 5 ? cwb_preset[CWB_TEXT] : mo_n ? mo_txt : cwb_preset[0]; }
+static const char *cwb_text(void) { return CWB_TEXT < 5 ? cwb_preset[CWB_TEXT] : cwmem(mo_sel)[0] ? cwmem(mo_sel) : cwb_preset[0]; }	// EA7JRS: text 6 = the picked CW keyer memory
 static int cwb_wait(uint32_t ms)		// 0: a key was pressed (stop)
 {
 	// (1.5: the watchdog fed meanwhile: a beacon text or the fox's minute is far longer than its 4 s, Settings > Watchdog)
@@ -202,7 +202,7 @@ static void cwb_draw(int full)
 		else if (arts) { if (i == 1) { p = put_u(p, arts_s[ARTS_EVERY % 3], 1, ' '); put_s(p, " s"); } else put_s(p, "--"); }
 		else if (i == 1 && fox) { p = put_s(p, cwb_fox[CWB_FOX]); if (CWB_FOX) { p = put_s(p, "  min "); p = put_u(p, (uint32_t)CWB_FOX, 1, ' '); put_s(p, " of 5"); } else { p = put_s(p, "  "); p = put_u(p, cwb_min[CWB_EVERY & 7], 1, ' '); put_s(p, " min"); } }
 		else if (i == 1) { p = put_u(p, cwb_min[CWB_EVERY & 7], 1, ' '); put_s(p, " min"); }
-		else if (i == 2) { if (fox) put_s(p, "--"); else if (CWB_TEXT < 5) { p = put_s(p, "Text "); *put_u(p, (uint32_t)CWB_TEXT + 1, 1, ' ') = 0; } else put_s(p, "Typed in Morse"); }
+		else if (i == 2) { if (fox) put_s(p, "--"); else if (CWB_TEXT < 5) { p = put_s(p, "Text "); *put_u(p, (uint32_t)CWB_TEXT + 1, 1, ' ') = 0; } else { p = put_s(p, "Memory "); *put_u(p, (uint32_t)mo_sel + 1, 1, ' ') = 0; } }	// EA7JRS: the CW keyer memory
 		else if (i == 3) { p = put_u(p, (uint32_t)mo_wpm, 1, ' '); put_s(p, " wpm"); }
 		else put_s(p, fox ? "--" : CWB_DASH == 2 ? "High Low" : CWB_DASH == 3 ? "High Mid Low" : "Off");
 		gfx_text_r(&f_small, 204, y, t, SEL_TX(i == 0 && CWB_MODE ? C_GREEN : C_TEXT, sel), bg);

@@ -336,7 +336,7 @@ static const uint32_t tg_ids[] = { 91, 93, 3100, 92, 95, 8, 9, 2, 310, 311, 9990
 enum { SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_TONE, SET_DCS, SET_CC, SET_TS, SET_TG, SET_POWER, SET_TOT, SET_ROGER, SET_BUSY, SET_MIC,
        SET_LIGHT, SET_GPS, SET_TZ, SET_HOURS, SET_VOX, SET_DECODE, SET_MDC, SET_PERMIT, SET_PORT, SET_TRUNK, SET_ROAM, SET_TEXTBG, SET_BOOTSND, SET_THEME, SET_AUTOLOCK, SET_PIN, SET_DLEVEL, SET_APO, SET_LATCH, SET_CALLCH, SET_SCANRES, SET_SCANBOOT, SET_BTRIM, SET_AUTOOFS, SET_WIDERX, SET_SHAREPOS, SET_SK2, SET_TRIM, SET_BRIGHT, SET_DIM, SET_ENDBEEP,
        SET_SCANALL, SET_PRIOW, SET_SAVER, SET_SLEEP, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_TALIAS, SET_SK1K, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, SET_WDOG,
-       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_SMUTE, SET_SCRAMBLE, SET_CWWEIGHT, NSET };	// EA7JRS 2.1.7: CW keyer weight in the spare xplus byte (XP_CWWEIGHT = old XP_SPARE1)	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
+       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_SMUTE, SET_SCRAMBLE, SET_CWWEIGHT, SET_CWKEY, NSET };	// EA7JRS 2.1.7: CW keyer weight in the spare xplus byte (XP_CWWEIGHT = old XP_SPARE1); SET_CWKEY opens the keyer app (n=0, no storage)	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
 // EA7JRS: the rows as they start, in flash; the working copy (settings[]) is made at power-on (ui_init). It was
 // initialised data, copied from flash into .data, which is full (past 3072 bytes the vectors' alignment takes 1 KB of stack)
 static setting_t settings[NSET];
@@ -456,6 +456,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_CWWPM] = { "CW speed", IC_RADIO, C_ORANGE, 8, v_cwwpm, 0 },
 	[SET_CWPADDLE] = { "CW paddles", IC_RADIO, C_ORANGE, 4, v_cwpaddle, 0 },
 	[SET_CWWEIGHT] = { "CW weight", IC_RADIO, C_ORANGE, 7, v_cwweight, 0 },	// EA7JRS: dash/dot ratio (index 0 = 3.0)
+	[SET_CWKEY] = { "CW keyer", IC_RADIO, C_ORANGE, 0, 0, 0 },	// EA7JRS: a launcher row (n=0, no storage): OK opens the memory keyer app
 	[SET_CWHANG] = { "CW break-in", IC_RADIO, C_ORANGE, 5, v_cwhang, 0 },
 	[SET_CWSIDE] = { "CW sidetone", IC_RADIO, C_ORANGE, 4, v_cwside, 0 },	// EA7JRS 2.0.8
 	[SET_CWPRAC] = { "CW practice", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },	// (the key sounds, nothing is sent)
@@ -3798,6 +3799,7 @@ static void open_app(int id)
 	if (id == A_TONE) tone_open();
 	if (id == A_WEATHER) weather_open();
 	if (id == A_REPEAT) repeaters_open();
+	if (id == A_MORSE) morse_open();	// EA7JRS: the CW keyer opens on the memory list (not editing, not the beacon page)
 	if (id == A_APRS) { aprs_open(); led_unread &= (uint8_t)~1; }
 	if (id == A_PAGER) { pager_open(); led_unread &= (uint8_t)~4; }
 	if (id == A_SSTV) sstv_open();
@@ -3928,7 +3930,7 @@ static void app_key(int k)
 		if (app_id == A_CHATS) { if (chats_back()) return; open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == A_CHATS) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == app_id) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
 		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT || app_id == A_SIGNALS) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }	// EA7JRS: Signals back to Tools
-		if (app_id == A_MORSE) { if (!morse_back()) open_app(A_TOOLS); return; }
+		if (app_id == A_MORSE) { if (!morse_back()) { screen = S_SETTINGS; set_grp = 2; set_i = set_top = 0; settings_draw(); } return; }	// EA7JRS: back to Settings > CW (group 2), where the keyer lives
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
 		if (app_id == A_GW) { if (!gw_back()) group_back(A_GW); return; }
@@ -4414,7 +4416,7 @@ static const int16_t grp_rows[][22] = {	// EA7JRS 2.1.7: int16_t now -- with SET
 #else
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_SMUTE, SET_SCRAMBLE, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
-	{ SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWWEIGHT, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_EXTKEY, -1 },	// EA7JRS: CW group
+	{ SET_CWKEY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWWEIGHT, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_EXTKEY, -1 },	// EA7JRS: CW group (SET_CWKEY opens the memory keyer)
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
 	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
@@ -4576,6 +4578,7 @@ static void settings_key(int k)
 		int id = set_id(set_i);
 		setting_t *s = &settings[id];
 		if (id == SET_WXALERT && k == K_OK) { open_app(A_WEATHER); return; }	// EA7JRS: OK opens the SAME area (county) editor; P1/P2 toggle the guard On/Off
+		if (id == SET_CWKEY && k == K_OK) { open_app(A_MORSE); return; }		// EA7JRS: OK opens the CW memory keyer
 		if (id == SET_CTCSSM || id == SET_DCSM) {	// 1.2.1: its own page (Receive, Transmit); # here turns both off
 			int rx = id == SET_CTCSSM ? SET_RTONE : SET_RDCS, tx = id == SET_CTCSSM ? SET_TONE : SET_DCS;
 			if (k == K_HASH) { settings[rx].v = settings[tx].v = 0; settings_apply(rx); settings_apply(tx); set_row(set_i); return; }

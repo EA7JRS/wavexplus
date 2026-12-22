@@ -9,12 +9,13 @@ static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reve
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
-static const uint8_t tool_ord[NTOOL] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP,
-	T_WAYPT,  T_MORSE, T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)	// EA7JRS: Signals in the Measure group, after Signal graph
-static const uint8_t tool_g0[] = { 0, 5, 10, 11, 13, NTOOL };	// (EA7JRS 2.0.11: the S-meter tool is gone: its peak is on the home screen's meter)	// where each group starts
+static const uint8_t tool_ord[] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP,
+	T_WAYPT,  T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// EA7JRS 2.1.7: Morse is gone from Tools (it is the CW keyer, in Settings > CW)	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)
+#define NTOOLV ((int)(sizeof tool_ord / sizeof tool_ord[0]))	// EA7JRS: how many tiles the Tools grid shows (<= NTOOL)
+static const uint8_t tool_g0[] = { 0, 5, 10, 11, 12, NTOOLV };	// where each group starts	// (EA7JRS 2.0.11: the S-meter tool is gone)
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
 #define NTGRP 5
-static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOL ? i : 0]; }
+static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOLV ? i : 0]; }
 static int tool_grp(int i) { int g = 0; while (g < NTGRP - 1 && i >= tool_g0[g + 1]) g++; return g; }
 static void tool_row(int i, char *a, char *b)
 {
@@ -24,7 +25,7 @@ static void tool_row(int i, char *a, char *b)
 	else if (i == T_TALK) put_s(b, radio_repeater_mode_get() == 2 ? "On" : "Off");
 	else put_s(b, ">");
 }
-static void tools_list(void) { list_set(NTOOL, tool_i, tool_row); }
+static void tools_list(void) { list_set(NTOOLV, tool_i, tool_row); }
 static void tools_draw(void)
 {
 	char t[80], *p = put_s(t, tool_gname[tool_grp(lst_i)]);
@@ -661,32 +662,58 @@ static void tone_key(int k)
 }
 
 static void cwb_draw(int full); static void cwb_key_in(int k); static uint8_t mo_page;	// (cwb.inc: the CW beacon, the app's second page)
-// ---- Morse: type a message; OK plays it here (practice), # sends it on the air (FM, a 700 Hz tone);
-// * a practice group: five random letters played, shown after ----
+static void cwb_expand(char *out, int max, const char *in);	// (cwb.inc: {CALL} {LOC} {VBAT})
+// ---- CW keyer (was "Morse"): four message memories, kept in flash. 1..4 send a memory on the air (FM 700 Hz tone, or
+// A1A carrier in Mode CW); OK edits the one picked; {CALL} {LOC} {VBAT} expand as in the beacon. * is a practice group
+// (five random letters, shown after). Down opens the CW beacon / fox (cwb.inc). Moved out of Tools into Settings > CW. ----
 static char mo_txt[33]; static int mo_n, mo_tap = -1, mo_tapi, mo_wpm = 15; static uint32_t mo_tap_ms;
 static char mo_quiz[8]; static int mo_show;
+static uint8_t mo_sel, mo_edit;		// EA7JRS: the memory picked (0..3) and whether it is being edited
 static const char *const mo_code[36] = { ".-", "-...", "-.-.", "-..", ".", "..-.", "--.", "....", "..", ".---", "-.-",
 	".-..", "--", "-.", "---", ".--.", "--.-", ".-.", "...", "-", "..-", "...-", ".--", "-..-", "-.--", "--..",
 	"-----", ".----", "..---", "...--", "....-", ".....", "-....", "--...", "---..", "----." };
+static char *cwmem(int i) { return (char *)&xplus()[XP_CWMEM + i * XP_CWMEM_LEN]; }	// EA7JRS: memory i's text (32 bytes)
+static void morse_open(void) { mo_page = 0; mo_edit = 0; mo_n = 0; mo_txt[0] = 0; mo_tap = -1; mo_quiz[0] = 0; }	// EA7JRS: a fresh entry
 static void morse_draw(int full)
 {
 	char t[80], *p;
 	if (mo_page) { cwb_draw(full); return; }
+	if (mo_edit) {					// editing the picked memory
+		if (full) {
+			app_title("CW memory");
+			gfx_text_c(&f_tiny, SAFE_W / 2, 254, "Digits: type   *: insert {CALL}", C_DIM, C_BG);
+			gfx_text_c(&f_tiny, SAFE_W / 2, 270, "OK: save   Back: delete", C_DIM, C_BG);
+			gfx_text_c(&f_tiny, SAFE_W / 2, 286, "P1 P2: speed", C_DIM, C_BG);
+		}
+		gfx_round(CARD_X, 52, CARD_W, 190, 14, C_CARD, C_BG);
+		p = put_s(t, "M"); p = put_u(p, (uint32_t)mo_sel + 1, 1, ' '); put_s(p, mo_n ? "" : "   (empty)");
+		gfx_text_c(&f_small, SAFE_W / 2, 60, t, C_DIM, C_CARD);
+		text_fit(&f_med, 16, 92, mo_n ? mo_txt : "Type a message", mo_n ? C_TEXT : C_DIM, C_CARD, 206);
+		if (mo_n) {				// the code of the last letter, as dots and dashes
+			char c = mo_txt[mo_n - 1]; int k = c >= 'A' && c <= 'Z' ? c - 'A' : c >= '0' && c <= '9' ? 26 + c - '0' : -1;
+			if (k >= 0) gfx_text_c(&f_big, SAFE_W / 2, 150, mo_code[k], C_YELLOW, C_CARD);
+		}
+		return;
+	}
 	if (full) {
-		app_title("Morse");
+		app_title("CW keyer");
+		gfx_text_c(&f_tiny, SAFE_W / 2, 254, "1-4: send on air   OK: edit", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 270, "P1 P2: speed   *: practice", C_DIM, C_BG);
 		gfx_text_c(&f_tiny, SAFE_W / 2, 286, "Down: CW beacon and fox", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 254, "OK: play here   #: send on air", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 270, "*: practice   P1 P2: speed   Back: del", C_DIM, C_BG);
 	}
-	gfx_round(CARD_X, 52, CARD_W, 190, 14, C_CARD, C_BG);
+	gfx_round(CARD_X, 52, CARD_W, 150, 14, C_CARD, C_BG);
 	p = put_u(t, (uint32_t)mo_wpm, 1, ' '); put_s(p, " words a minute");
-	gfx_text_c(&f_small, SAFE_W / 2, 60, t, C_DIM, C_CARD);
-	text_fit(&f_med, 16, 92, mo_n ? mo_txt : "Type a message", mo_n ? C_TEXT : C_DIM, C_CARD, 206);
-	if (mo_n) {				// the code of the last letter, as dots and dashes
-		char c = mo_txt[mo_n - 1]; int k = c >= 'A' && c <= 'Z' ? c - 'A' : c >= '0' && c <= '9' ? 26 + c - '0' : -1;
-		if (k >= 0) gfx_text_c(&f_big, SAFE_W / 2, 130, mo_code[k], C_YELLOW, C_CARD);
+	gfx_text_c(&f_small, SAFE_W / 2, 56, t, C_DIM, C_CARD);
+	for (int i = 0; i < XP_CWMEM_N; i++) {		// the four memories
+		int y = 76 + i * 30, sel = i == mo_sel;
+		color_t bg = sel ? C_GROUP : C_CARD;
+		gfx_fill(12, y, 198, 29, bg);
+		p = put_s(t, "M"); *put_u(p, (uint32_t)i + 1, 1, ' ') = 0;
+		gfx_text(&f_small, 16, y + 6, t, sel ? C_GREEN : C_DIM, bg);
+		const char *s = cwmem(i);
+		text_fit(&f_small, 40, y + 6, s[0] ? s : "(empty)", s[0] ? C_TEXT : C_DIM, bg, 166);
 	}
-	if (mo_quiz[0]) gfx_text_c(&f_med, SAFE_W / 2, 196, mo_show ? mo_quiz : "? ? ? ? ?", mo_show ? C_GREEN : C_DIM, C_CARD);
+	if (mo_quiz[0]) gfx_text_c(&f_med, SAFE_W / 2, 214, mo_show ? mo_quiz : "? ? ? ? ?", mo_show ? C_GREEN : C_DIM, C_BG);
 }
 static int morse_send(const char *s, int air)	// plays (air: keys the radio, a tone instead of the mic); 0 refused
 {
@@ -708,21 +735,51 @@ static int morse_send(const char *s, int air)	// plays (air: keys the radio, a t
 	if (air) { delay_ms(200); radio_ptt(0); } else beep_done();
 	return 1;
 }
+static void morse_send_mem(int i)		// EA7JRS: a memory on the air, {CALL} / {LOC} / {VBAT} expanded as in the beacon
+{
+	const char *s = cwmem(i);
+	if (!s[0]) { toast("Memory empty: OK to edit"); return; }
+	char t[64]; cwb_expand(t, sizeof t, s);
+	morse_send(t, 1);
+	morse_draw(1);
+}
 static void morse_key(int k)
 {
 	if (mo_page) { cwb_key_in(k); return; }
-	if (k == K_DOWN || k == K_UP) { mo_tap = -1; mo_page = 1; cwb_draw(1); return; }
-	if (k >= K_0 && k <= K_9) {
-		static const char *const mt[10] = { " 0", "1", "ABC2", "DEF3", "GHI4", "JKL5", "MNO6", "PQRS7", "TUV8", "WXYZ9" };
-		int d = k - K_0, n = (int)strlen(mt[d]);
-		if (d == mo_tap && mo_tap_ms < 1000 && mo_n) { mo_tapi = (mo_tapi + 1) % n; mo_txt[mo_n - 1] = mt[d][mo_tapi]; }
-		else if (mo_n < 32) { mo_tapi = 0; mo_txt[mo_n++] = mt[d][0]; mo_txt[mo_n] = 0; }
-		mo_tap = d; mo_tap_ms = 0; morse_draw(0); return;
+	if (mo_edit) {					// ---- editing a memory ----
+		if (k >= K_0 && k <= K_9) {
+			static const char *const mt[10] = { " 0", "1", "ABC2", "DEF3", "GHI4", "JKL5", "MNO6", "PQRS7", "TUV8", "WXYZ9" };
+			int d = k - K_0, n = (int)strlen(mt[d]);
+			if (d == mo_tap && mo_tap_ms < 1000 && mo_n) { mo_tapi = (mo_tapi + 1) % n; mo_txt[mo_n - 1] = mt[d][mo_tapi]; }
+			else if (mo_n < XP_CWMEM_LEN - 1) { mo_tapi = 0; mo_txt[mo_n++] = mt[d][0]; mo_txt[mo_n] = 0; }
+			mo_tap = d; mo_tap_ms = 0; morse_draw(0); return;
+		}
+		mo_tap = -1;
+		if (k == K_STAR) {			// insert {CALL} (expands to the callsign when sent)
+			for (const char *c = "{CALL}"; *c && mo_n < XP_CWMEM_LEN - 1; c++) mo_txt[mo_n++] = *c;
+			mo_txt[mo_n] = 0; morse_draw(0); return;
+		}
+		if (k == K_P1 || k == K_P2) { mo_wpm = k == K_P2 ? (mo_wpm < 30 ? mo_wpm + 1 : 30) : (mo_wpm > 5 ? mo_wpm - 1 : 5); morse_draw(0); return; }
+		if (k == K_OK) {			// save the memory to flash
+			char *m = cwmem(mo_sel); int i = 0;
+			for (; i < XP_CWMEM_LEN - 1 && mo_txt[i]; i++) m[i] = mo_txt[i];
+			m[i] = 0; xplus_later();
+			mo_edit = 0; morse_draw(1); toast("Memory saved");
+			return;
+		}
+		return;
 	}
-	mo_tap = -1;
-	if (k == K_P1 || k == K_P2) { mo_wpm = k == K_P2 ? (mo_wpm < 30 ? mo_wpm + 1 : 30) : (mo_wpm > 5 ? mo_wpm - 1 : 5); morse_draw(0); return; }
-	if (k == K_OK && mo_n) { morse_send(mo_txt, 0); return; }
-	if (k == K_HASH && mo_n) { morse_send(mo_txt, 1); morse_draw(1); return; }
+	mo_tap = -1;					// ---- browsing the memories ----
+	if (k == K_DOWN) { if (mo_sel < XP_CWMEM_N - 1) { mo_sel++; morse_draw(1); } else { mo_page = 1; cwb_draw(1); } return; }
+	if (k == K_UP) { if (mo_sel) { mo_sel--; morse_draw(1); } return; }
+	if (k >= K_1 && k <= K_4) { morse_send_mem(k - K_1); return; }	// 1..4 send that memory on the air
+	if (k == K_OK) {				// edit the picked memory (load it into the buffer)
+		const char *m = cwmem(mo_sel); mo_n = 0;
+		while (m[mo_n] && mo_n < XP_CWMEM_LEN - 1) { mo_txt[mo_n] = m[mo_n]; mo_n++; } mo_txt[mo_n] = 0;
+		mo_edit = 1; mo_tap = -1; morse_draw(1); return;
+	}
+	if (k == K_HASH) { morse_send_mem(mo_sel); return; }
+	if (k == K_P1 || k == K_P2) { mo_wpm = k == K_P2 ? (mo_wpm < 30 ? mo_wpm + 1 : 30) : (mo_wpm > 5 ? mo_wpm - 1 : 5); morse_draw(1); return; }
 	if (k == K_STAR) {			// practice: listen first, then * again shows them
 		if (mo_quiz[0] && !mo_show) { mo_show = 1; morse_draw(0); return; }
 		for (int i = 0; i < 5; i++) mo_quiz[i] = (char)('A' + (board_ticks() >> (3 + i * 3)) % 26);
@@ -732,4 +789,13 @@ static void morse_key(int k)
 		return;
 	}
 }
-static int morse_back(void) { if (!mo_n) return 0; mo_txt[--mo_n] = 0; morse_draw(0); return 1; }
+static int morse_back(void)
+{
+	if (mo_page) { mo_page = 0; morse_draw(1); return 1; }	// EA7JRS: the beacon page -> the keyer
+	if (mo_edit) {						// editing: delete a char, or leave the editor when empty
+		if (mo_n) { mo_txt[--mo_n] = 0; morse_draw(0); }
+		else { mo_edit = 0; morse_draw(1); }
+		return 1;
+	}
+	return 0;						// browsing: let ui.c leave the app
+}
