@@ -188,6 +188,7 @@
       <div class="row"><label>DMR IDs &mdash; country MCC <input id="dbCountry" placeholder="214 = Spain, blank = all" style="width:13em"></label><label>cap <input id="dbIdCap" type="number" value="50000" style="width:7em"></label><button id="dbIds" class="alt">Download &amp; write DMR IDs</button></div>
       <div class="row"><label>Repeaters <input type="checkbox" id="dbNear" checked> nearest to me</label><label>cap <input id="dbRptCap" type="number" value="500" style="width:6em"></label><button id="dbRpt" class="alt">Download &amp; write repeaters</button></div>
       <div class="row"><label>Satellites (live from CelesTrak) <select id="dbSatGroup"><option>amateur</option><option>weather</option><option>noaa</option><option>goes</option><option>cubesat</option><option>stations</option><option>science</option></select></label><button id="dbSat" class="alt">Download &amp; write satellites</button></div>
+      <div class="row"><label>&hellip;or from a TLE file you downloaded (if CelesTrak is blocked) <input type="file" id="satFile" accept=".txt,.tle"></label></div>
       <p class="small" id="dbInfo"></p>
       <div class="bar"><div id="dbFill"></div></div>
 
@@ -1280,6 +1281,15 @@ function packTleBlob(text) {
   recs.forEach((r, k) => blob.set(r, 16 + k * 176));
   return blob;
 }
+async function writeTleText(text, label) {	// EA7JRS: pack a TLE text and write the one TLE sector ('U'), from CelesTrak or a local file
+  if (!pc) throw new Error("connect first");
+  const blob = packTleBlob(text);
+  const n = le16(blob, 4);
+  if (!n) throw new Error("No two-line elements found in " + label + " (expecting the 3-line TLE format: name, '1 ...', '2 ...')");
+  const sect = new Uint8Array(4096); sect.set(blob.slice(0, 4096));	// TLE is one sector, written in 4 parts ('U')
+  for (let p = 0; p < 4; p++) { const r = await pcCmd("U", [p, ...sect.slice(p * 1024, p * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the satellite write failed"); $("dbFill").style.width = (25 * (p + 1)) + "%"; }
+  pcSt(n + " satellites written (" + label + "). Reopen the SAT app on the radio; it fills frequencies for the amateur satellites it knows.", "ok");
+}
 $("dbSat").onclick = () => guard(async () => {
   if (!pc) throw new Error("connect first");
   const g = $("dbSatGroup").value;
@@ -1290,15 +1300,16 @@ $("dbSat").onclick = () => guard(async () => {
     if (!r.ok) throw new Error("HTTP " + r.status);
     text = await r.text();
   } catch (e) {
-    throw new Error("Couldn't fetch the elements from CelesTrak (" + e.message + "). Check the connection and try again.");
+    throw new Error("Couldn't fetch from CelesTrak (" + e.message + "). Your browser or network may be blocking it; download the TLE file from celestrak.org and use the file picker below instead.");
   }
-  const blob = packTleBlob(text);
-  const n = le16(blob, 4);
-  if (!n) throw new Error("CelesTrak returned no elements for the " + g + " group");
-  const sect = new Uint8Array(4096); sect.set(blob.slice(0, 4096));	// TLE is one sector, written in 4 parts ('U')
-  for (let p = 0; p < 4; p++) { const r = await pcCmd("U", [p, ...sect.slice(p * 1024, p * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the satellite write failed"); $("dbFill").style.width = (25 * (p + 1)) + "%"; }
-  pcSt(n + " satellites written (" + g + "). The radio fills frequencies for the amateur satellites it knows.", "ok");
+  await writeTleText(text, g);
 });
+$("satFile").onchange = function () {	// EA7JRS: load TLEs from a local file (no live fetch: works when CelesTrak is blocked)
+  const f = this.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => guard(() => writeTleText(rd.result, f.name));
+  rd.readAsText(f);
+};
 // iGate: KISS frames from the radio, decoded to TNC2 text; optionally posted to APRS-IS (HTTP port 8080)
 function ax25Text(f) {
   const call = o => { let s = ""; for (let i = 0; i < 6; i++) { const c = f[o + i] >> 1; if (c !== 32) s += String.fromCharCode(c); } const ss = (f[o + 6] >> 1) & 15; return s + (ss ? "-" + ss : ""); };
