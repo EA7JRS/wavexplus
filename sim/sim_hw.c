@@ -47,6 +47,7 @@ void bcast_off(void) {}
 void bcast_tune(uint32_t khz) {} void bcast_af_tune(uint32_t khz) {} void bcast_deemph50(int on50) {} int bcast_rssi(void) { return 42; }
 void bcast_seek(int up) {}
 void bcast_volume(int v) {}
+void bcast_bass(int b) { (void)b; } void bcast_mono(int m) { (void)m; } void bcast_seekth(int lvl) { (void)lvl; }
 const char *bcast_call(void) { return "WXFM"; } uint16_t bcast_pi(void) { return 0xB205; }
 int bcast_rds(const char **ps, const char **rt) { *ps = "WXFM"; *rt = "Demo station"; return 0; }
 void bcast_rds_counts(uint16_t *g, uint16_t *c) { *g = 120; *c = 118; }

@@ -15,6 +15,7 @@
 static uint16_t r02, r03, r05 = 0x88AF;	// int mode, seek threshold 8, LNA port 2, volume 15
 static int on;
 static uint8_t band;			// 2 = 76-108 MHz, 3 = 65-76 MHz
+static uint8_t cfg_bass, cfg_mono, cfg_seekth = 8, mono_now;	// EA7JRS: bass boost, force mono, seek threshold, and the MONO bit set now
 
 static void scl(int v) { pin_out(PIN_SCL, v); delay_us(2); }
 static void sda(int v) { if (v) pin_input(PIN_SDA); else pin_out(PIN_SDA, 0); delay_us(2); }
@@ -123,7 +124,11 @@ int bcast_on(uint32_t khz)
 {
 	if (!bcast_probe()) return 0;
 	r02 = 0xC000 | 0x0008 | 0x0004 | 0x0001;	// audio driven, unmuted, RDS on, new method, enabled; 32.768 kHz crystal
+	if (cfg_bass) r02 |= 0x1000;	// EA7JRS: bass boost (reg 0x02 bit 12)
+	if (cfg_mono) r02 |= 0x2000;	// EA7JRS: force mono (reg 0x02 bit 13)
+	mono_now = cfg_mono;
 	r03 = 0; r04 = de50;		// 75 us de-emphasis (the Americas); EA7JRS: 50 us elsewhere (bcast_deemph50)
+	r05 = (uint16_t)((r05 & ~0x0F00) | (uint16_t)(cfg_seekth & 0xF) << 8);	// EA7JRS: seek threshold (reg 0x05 bits 11-8)
 	r07 = (0x10 << 10) | 0x0002;	// soft blend
 	r02 |= 0x0002; wr_all();	// soft reset
 	delay_ms(5);
@@ -154,6 +159,30 @@ void bcast_seek(int up)
 void bcast_volume(int v)
 {
 	r05 = (uint16_t)((r05 & ~0xF) | (v < 0 ? 0 : v > 15 ? 15 : v));
+	if (on) wr_all();
+}
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): RDA5807 extras from the firmware we already have -- bass boost, forced
+// mono (less hiss on weak stations; the FM tick calls it each cycle, so it only writes on a change), and the seek
+// threshold (how strong a station the seek stops on). All kept across a power cycle (applied again in bcast_on).
+void bcast_bass(int b)
+{
+	cfg_bass = b ? 1 : 0;
+	if (cfg_bass) r02 |= 0x1000; else r02 &= ~0x1000;
+	if (on) wr_all();
+}
+void bcast_mono(int m)
+{
+	cfg_mono = m ? 1 : 0;
+	if (on && cfg_mono == mono_now) return;		// no change: do not spam the I2C bus from the tick
+	mono_now = cfg_mono;
+	if (cfg_mono) r02 |= 0x2000; else r02 &= ~0x2000;
+	if (on) wr_all();
+}
+void bcast_seekth(int lvl)	// 0 low sensitivity (stops on strong only), 1 normal, 2 high sensitivity (stops on weak too)
+{
+	static const uint8_t th[3] = { 12, 8, 4 };
+	cfg_seekth = th[lvl < 0 || lvl > 2 ? 1 : lvl];
+	r05 = (uint16_t)((r05 & ~0x0F00) | (uint16_t)(cfg_seekth & 0xF) << 8);
 	if (on) wr_all();
 }
 
