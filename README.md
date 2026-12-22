@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.4)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.5)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,32 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.4-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.4-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.5-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.5-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.4-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.5-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.4-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.5-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSF`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.5
+
+- **Arreglado el arrastre del tono en RX de CW:** en SSB/CW se apaga ahora el AFC del FD6818 (registro 0x73), que estaba quedándose activado del modo FM. El AFC perseguía la portadora y tiraba de la sintonía hacia el batido cero, así que el tono de CW recibido se deslizaba hasta perderse en los primeros caracteres y solo se re-centraba cada pocos segundos. Ahora queda fijo en el pitch. El TX ya iba bien; la SSB también mejora (BFO fijo).
+- **Ajustes de CW en su propio grupo:** keyer, WPM, pala, cola, sidetone, práctica, filtro y pitch pasan a un grupo **CW** en Ajustes.
+- **Llave vertical externa por PTT:** una llave conectada a la base del jack de 3,5 mm (PTT) a masa puntea en CW, con **Ajustes > CW > External key = Straight (PTT)** (apagado de serie).
+- **Satélites, una sola pantalla + sin satélites de fábrica:** vistas unidas con la aguja apuntando al satélite; la app usa solo los TLE descargados y rellena frecuencias por número NORAD (el VFO ya no marca 0, el Doppler sintoniza). El instalador descarga los TLE en directo de CelesTrak al pulsar.
+- **SK1 solo alterna el modo** (FM → analógico → digital → FM), sin entrar en canales memorizados.
+- **PMR446 / FRS / GMRS por canal** con el plan estándar («PMR n» / «CH n»).
+- **FM radio comercial silencia el DMR** (se detiene también el HR_C7000).
+- **AM/SSB: navegación silenciosa** (sin ruido al girar el dial).
+- **Weather como guardia de fondo:** fuera la app abrible; **Ajustes > Weather alert** vigila NOAA (1050 Hz + SAME) en segundo plano y abre la alerta sola; OK abre el editor de condado SAME.
+- **Modo marítimo (walkie de mar):** canal grande + S-meter nativo, guardia CH 16 / DSC / EPIRB en VFO B, insignia MARITIME y Back para confirmar la salida; el socorro DSC/EPIRB abre su alerta.
 
 ## Novedades de la 2.1.4
 
