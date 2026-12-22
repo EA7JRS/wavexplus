@@ -3448,7 +3448,8 @@ static void radiochk_draw(int full)
 	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
 	{ p = t;		// EA7JRS: scan ADC channels 0-7 live, to find which one an external key on the jack moves (press and watch)
 	  for (int ch = 0; ch < 8; ch++) { int v = -1; for (int i = 0; i < 10 && v < 0; i++) { v = adc_poll(ch); if (v < 0) delay_ms(2); }
-		if (ch) *p++ = ' '; *p++ = (char)('0' + ch); *p++ = ':'; if (v >= 0) p = put_u(p, (uint32_t)v, 1, ' '); else *p++ = '-'; *p = 0; } }
+		if (ch) *p++ = ' '; *p++ = (char)('0' + ch); *p++ = ':'; if (v >= 0) p = put_u(p, (uint32_t)v, 1, ' '); else *p++ = '-'; *p = 0; }
+	  p = put_s(p, "  PTT "); p = put_u(p, keys_ptt_raw() ? 1 : 0, 1, ' '); *p++ = '/'; put_u(p, keys_ptt() ? 1 : 0, 1, ' '); }	// EA7JRS: PIN_PTT live, raw / masked (press the accessory PTT and watch)
 	RC_FIT(&f_tiny, 10, y + 2, t, C_TEXT, 214); y += 22;
 	p = put_s(t, "Freq "); p = put_freq(p, rf.hz, 4); p = put_s(p, "  no-lock "); p = put_u(p, rf.pll_fail, 1, ' ');
 	if (voice_gaps()) { p = put_s(p, "  gaps "); p = put_u(p, voice_gaps(), 1, ' '); p = put_s(p, "/"); p = put_u(p, (uint32_t)voice_margin_ms(), 1, ' '); put_s(p, "ms"); }	// EA7JRS: digital voice gaps, the start margin
