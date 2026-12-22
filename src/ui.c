@@ -3446,12 +3446,10 @@ static void radiochk_draw(int full)
 		p = put_s(p, "  DSP "); p = put_u(p, dsp_load, 1, ' '); put_s(p, "%  ");
 	}
 	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
-	{ int k0 = -1, k1 = -1;		// EA7JRS: the accessory jack's ADC, live, to set up an external CW key (ch0 = the key line; ch1 = the mic)
-	  for (int i = 0; i < 20 && k0 < 0; i++) { k0 = adc_poll(0); if (k0 < 0) delay_ms(2); }
-	  for (int i = 0; i < 20 && k1 < 0; i++) { k1 = adc_poll(1); if (k1 < 0) delay_ms(2); }
-	  p = put_s(t, "Jack ADC0 "); if (k0 >= 0) p = put_u(p, (uint32_t)k0, 1, ' '); else p = put_s(p, "-");
-	  p = put_s(p, "  ADC1 "); if (k1 >= 0) put_u(p, (uint32_t)k1, 1, ' '); else put_s(p, "-"); }
-	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
+	{ p = put_s(t, "ADC");		// EA7JRS: scan ADC channels 0-3 live, to find which one an external key on the jack moves (press and watch)
+	  for (int ch = 0; ch < 4; ch++) { int v = -1; for (int i = 0; i < 12 && v < 0; i++) { v = adc_poll(ch); if (v < 0) delay_ms(2); }
+		*p++ = ' '; *p++ = (char)('0' + ch); *p++ = ':'; if (v >= 0) p = put_u(p, (uint32_t)v, 1, ' '); else *p++ = '-'; *p = 0; } }
+	RC_FIT(&f_small, 12, y, t, C_TEXT, 214); y += 24;
 	p = put_s(t, "Freq "); p = put_freq(p, rf.hz, 4); p = put_s(p, "  no-lock "); p = put_u(p, rf.pll_fail, 1, ' ');
 	if (voice_gaps()) { p = put_s(p, "  gaps "); p = put_u(p, voice_gaps(), 1, ' '); p = put_s(p, "/"); p = put_u(p, (uint32_t)voice_margin_ms(), 1, ' '); put_s(p, "ms"); }	// EA7JRS: digital voice gaps, the start margin
 	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
