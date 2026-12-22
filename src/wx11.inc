@@ -34,6 +34,20 @@ static void key_action(int a)
 	case 17: band_step_key(-1); return;
 	case 18: band_step_key(1); return;
 	case 19: prcvr_next(); return;	// EA7JRS: Preset RX cycle
+	case 20: 			// EA7JRS: CW SPOT -- a reference tone at the CW pitch, to zero-beat a station by ear
+		toast("Zero-beat to this tone");
+		beep_tone(radio_cw_pitch_hz(settings[SET_CWPITCH].v), 1200); beep_done();
+		return;
+	case 21: {			// EA7JRS: CW ZIN -- move the dial so the received tone lands on the CW pitch
+		if (!radio_is_vfo() || !radio_cw()) { toast("ZIN: use Mode CW on the VFO"); return; }
+		int hz = adsp_cw_zin();
+		if (!hz) { toast("ZIN: no steady CW tone (DSP on?)"); return; }
+		int d = hz - radio_cw_pitch_hz(settings[SET_CWPITCH].v);
+		if (d > 900) d = 900; else if (d < -900) d = -900;
+		radio_vfo((uint32_t)((int32_t)rv.hz + d));
+		char t[40], *p = put_s(t, "Zeroed "); *p++ = d < 0 ? '-' : '+'; p = put_u(p, (uint32_t)(d < 0 ? -d : d), 1, ' '); put_s(p, " Hz");
+		toast(t);
+		return; }
 	}
 }
 static int pend_key, pend_fired, k11_bypass;
