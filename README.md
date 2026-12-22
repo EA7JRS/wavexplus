@@ -45,6 +45,7 @@ gh attestation verify wavexplus-dm32-2.1.5-baofeng.bin --repo EA7JRS/wavexplus
 - **AM/SSB: navegación silenciosa** (sin ruido al girar el dial).
 - **Weather como guardia de fondo:** fuera la app abrible; **Ajustes > Weather alert** vigila NOAA (1050 Hz + SAME) en segundo plano y abre la alerta sola; OK abre el editor de condado SAME.
 - **Modo marítimo (walkie de mar):** canal grande + S-meter nativo, guardia CH 16 / DSC / EPIRB en VFO B, insignia MARITIME y Back para confirmar la salida; el socorro DSC/EPIRB abre su alerta.
+- **Modo aeronáutico (cabina):** en la app Air, frecuencia grande + S-meter nativo, **121.5 MHz de guardia en VFO B**, insignia AVIATION y Back para confirmar la salida. Solo RX por debajo de 136 MHz; VOR/ILS solo escucha (ident Morse 1020 Hz, sin CDI).
 
 ## Novedades de la 2.1.4
 
