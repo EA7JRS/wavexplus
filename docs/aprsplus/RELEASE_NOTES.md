@@ -1,10 +1,32 @@
-# WAVE-X+ 2.1.6 · release notes · notas de la versión
+# WAVE-X+ 2.1.7 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.6.bin`, `wavexplus-dm32-2.1.6-baofeng.bin` and the installer `wavexplus-dm32-2.1.6-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.7.bin`, `wavexplus-dm32-2.1.7-baofeng.bin` and the installer `wavexplus-dm32-2.1.7-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.7
+
+**English**
+
+- **CW memory keyer:** the old Morse tool is now a memory keyer with **four message memories kept in flash**. In Mode CW, **1–4 send** a memory on the air; **OK** edits the picked one (T9 typing, `*` inserts `{CALL}`); `{CALL}/{LOC}/{VBAT}` expand on send as in the beacon. Reached from **Settings > CW > CW keyer** (no longer in Tools). The automatic beacon stays, its sixth text now "Memory n".
+- **CW pitch and filter widened:** pitch **300–1000 Hz in 50 Hz steps** (was 700/600/800) and an audio filter of **six widths** (50/100/150/250/350/500 Hz, was 225/100/500). Defaults 700 Hz / 250 Hz.
+- **CW keyer weight:** the dash/dot ratio **2.5–4.5** (default 3.0, the usual 3:1).
+- **CW zero-beat (SPOT and ZIN):** two assignable key actions (Settings > Keys). **SPOT** sounds a reference tone at the CW pitch to zero-beat a station by ear; **ZIN**, on the VFO in Mode CW, measures the received tone and moves the dial so it lands on the pitch.
+- **CW auto character spacing (ACS):** with it on, the keyer holds a new character off until a full 3-dit character space, cleaning up loose spacing (squeezed elements within a character are unaffected).
+- **Marine and aviation open straight into their mode:** the Marine CH and Air apps now land on the dedicated screen (channel / cockpit) instead of a list; the frequency list is one **OK**-tap away (OK-hold still opens Settings, Back leaves with confirm).
+- **Repeaters:** the list shows just the **callsign and the distance**; **OK tunes the repeater onto the VFO** (output, input offset and access tone) so it can be worked. Digital repeaters keep channel mode (their colour code / timeslot / talkgroup).
+
+**Español**
+
+- **Manipulador de memorias CW:** el antiguo Morse es ahora un keyer con **4 memorias en flash**. En modo CW, **1–4 envían** una memoria al aire; **OK** edita la elegida (teclado T9, `*` inserta `{CALL}`); `{CALL}/{LOC}/{VBAT}` se expanden al enviar, como en la baliza. Se abre desde **Ajustes > CW > CW keyer** (ya no está en Herramientas). La baliza automática sigue, con su texto 6 = «Memory n».
+- **Pitch y filtro CW ampliados:** pitch **300–1000 Hz en pasos de 50** (antes 700/600/800) y filtro de audio de **6 anchos** (50/100/150/250/350/500 Hz, antes 225/100/500). Por defecto 700 Hz / 250 Hz.
+- **Peso del manipulador CW:** relación raya/punto **2.5–4.5** (por defecto 3.0, el 3:1 habitual).
+- **Zero-beat CW (SPOT y ZIN):** dos acciones asignables a tecla (Ajustes > Keys). **SPOT** suena un tono de referencia al pitch para batir cero de oído; **ZIN**, en modo CW sobre el VFO, mide el tono recibido y mueve el dial para dejarlo en el pitch.
+- **Espaciado automático CW (ACS):** con él activo, el manipulador retiene un carácter nuevo hasta completar el espacio de 3 puntos, limpiando el espaciado (los elementos en squeeze dentro de un carácter no se tocan).
+- **Marina y aeronáutica abren directas al modo:** las apps Marine CH y Air entran ya en la pantalla dedicada (canal / cabina) en vez de en una lista; la lista de frecuencias queda a un toque de **OK** (OK mantenido sigue abriendo Ajustes, Back sale con confirmación).
+- **Repetidores:** la lista muestra solo el **indicativo y la distancia**; **OK sintoniza el repetidor en el VFO** (salida, offset de entrada y tono de acceso) para poder trabajarlo. Los repetidores digitales mantienen modo canal (su código de color / timeslot / grupo).
 
 ## 2.1.6
 
