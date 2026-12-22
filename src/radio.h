@@ -112,6 +112,7 @@ uint16_t radio_nxdn_tg(void);		// EA7JRS: the talk group and RAN an NXDN transmi
 int radio_nxdn_ran(void);
 void radio_marine_ch(uint32_t rx, uint32_t tx, int low);	// EA7JRS: a marine channel on the VFO in use (tx 0: receive only; low: 1 W)
 void radio_marine_vfo(uint32_t rx_a, uint32_t tx_a, int low, uint32_t rx_b, uint32_t tri, int dual_on);	// Marine CH on VFO A + watch target on VFO B
+void radio_air_guard(uint32_t rx_b, int on);	// EA7JRS: aviation mode -- 121.5 MHz emergency guard on VFO B (AM dual watch; on 0: off)
 void radio_set_ssb_side(int side);		// 0 DSB/Auto, 1 USB (+1.5 kHz), 2 LSB (-1.5 kHz)
 int radio_ssb_side(void);
 void radio_set_ssb_agc(int fast);		// 0 slow, 1 fast

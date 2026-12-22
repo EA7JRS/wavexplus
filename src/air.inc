@@ -20,6 +20,7 @@ static const struct { const char *name; uint32_t hz; uint8_t k25; } air_ch[] = {
 #define NAIR ((int)(sizeof air_ch / sizeof air_ch[0]))
 static int air_sel;
 static uint8_t air_833, air_user, air_flt = 3;	// the step (0 25 kHz, 1 8.33 kHz; chosen with #, or the place's), the AM filter (3 Auto)
+static uint8_t air_mode, air_exit_ask;		// EA7JRS: in aviation mode (121.5 guarded on VFO B); Back pressed once, waiting for a second Back to exit
 // Voice is on 8.33 kHz channels in ICAO's European region, but not in the Canaries' flight information region (the same
 // article); elsewhere 25 kHz. The Canaries: a box round the islands, 27-30 N, 13-19 W (the region itself is far larger)
 static int air_default833(void)
@@ -35,7 +36,7 @@ static void air_draw(void)
 {
 	static const char *const f[] = { "1.7k", "2.5k", "3.0k", "Auto" };
 	char hint[48], *p = put_s(hint, "#:");
-	p = put_s(p, air_ch[air_sel].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK  RX");
+	p = put_s(p, air_ch[air_sel].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK:AIR");
 	list_draw("Air band", hint);
 }
 static void air_open(void) { if (!air_user) air_833 = (uint8_t)air_default833(); list_set(NAIR, air_sel, air_row); lst_small = 1; air_draw(); }
@@ -52,6 +53,26 @@ static void air_key(int k)
 	settings[SET_STEP].v = air_step833(air_sel) ? 5 : 4; *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
 	settings_dirty();
 	radio_vfo(air_ch[air_sel].hz);
+	// EA7JRS: aviation mode -- keep 121.5 MHz guarded on VFO B, unless this very frequency already is 121.5
+	radio_air_guard(121500000u, air_ch[air_sel].hz != 121500000u);
+	air_mode = 1; air_exit_ask = 0;
 	screen = S_HOME; home_draw();
-	toast(air_ch[air_sel].name);
+	char t[48], *p = put_s(t, air_ch[air_sel].name);
+	if (air_ch[air_sel].hz != 121500000u) put_s(p, "  B:121.5 guard");
+	toast(t);
+}
+// EA7JRS (Manuel, 2026-12-22): aviation mode is the air-band "cockpit" view on the home screen -- the big frequency and
+// the real VFO S-meter, with 121.5 MHz guarded on VFO B. An AVIATION badge shows it, and Back asks to confirm before
+// dropping the emergency guard (so a stray Back does not leave the pilot off guard).
+int air_in_mode(void) { return air_mode && rf_is_air(rv.hz); }
+void air_cancel_exit(void) { air_exit_ask = 0; }	// any other home key cancels a pending aviation exit
+int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in aviation mode
+{
+	if (!air_in_mode()) { air_mode = 0; return 0; }
+	if (!air_exit_ask) { air_exit_ask = 1; toast("Leave aviation mode?\nPress BACK again to exit"); return 1; }
+	air_exit_ask = 0;
+	air_mode = 0;
+	if (radio_dual_on()) radio_dual(0);	// stop the 121.5 MHz guard on VFO B
+	home_live();
+	return 1;
 }
