@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.9 · release notes · notas de la versión
+# WAVE-X+ 2.1.10 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.9.bin`, `wavexplus-dm32-2.1.9-baofeng.bin` and the installer `wavexplus-dm32-2.1.9-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.10.bin`, `wavexplus-dm32-2.1.10-baofeng.bin` and the installer `wavexplus-dm32-2.1.10-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.10
+
+Field report by Mathias Maidana (ZP5DXS); thanks. · Informe de campo de Mathias Maidana (ZP5DXS); gracias.
+
+**English**
+
+- **External straight key: correct input (ADC channel 0).** 2.1.9 read the digital PTT line, which is the radio's own PTT button, so the key on the accessory jack did nothing. The jack's key is read on **ADC channel 0**. It now reads that channel with a self-calibrating detector: the idle level is sampled when CW keying starts and a press is a large deviation from it (either polarity), with hysteresis. Enter CW with the key open (a key held then is taken as the idle level). *Thresholds are provisional until the real jack levels are measured.*
+- **Jack ADC in Radio check.** Tools > Radio check shows **`Jack ADC0 n  ADC1 n`** live (channel 0 = the key line, channel 1 = the mic), to read the idle and pressed levels.
+
+**Español**
+
+- **Llave recta externa: entrada correcta (ADC canal 0).** La 2.1.9 leía la línea PTT digital, que es la tecla PTT propia de la radio, así que la llave del jack de accesorios no hacía nada. La llave del jack se lee por el **ADC canal 0**. Ahora se lee ese canal con un detector auto-calibrado: toma el nivel de reposo al empezar a manipular en CW y detecta la pulsación como una desviación grande (en cualquier polaridad), con histéresis. Entra en CW con la llave suelta (si la mantienes pulsada al entrar, ese nivel se toma como reposo). *Los umbrales son provisionales hasta medir los niveles reales del jack.*
+- **ADC del jack en Radio check.** Tools > Radio check muestra **`Jack ADC0 n  ADC1 n`** en vivo (canal 0 = la línea de la llave, canal 1 = el micro), para leer los niveles en reposo y pulsado.
 
 ## 2.1.9
 
