@@ -1,10 +1,38 @@
-# WAVE-X+ 2.1.4 · release notes · notas de la versión
+# WAVE-X+ 2.1.5 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.4.bin`, `wavexplus-dm32-2.1.4-baofeng.bin` and the installer `wavexplus-dm32-2.1.4-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.5.bin`, `wavexplus-dm32-2.1.5-baofeng.bin` and the installer `wavexplus-dm32-2.1.5-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.5
+
+**English**
+
+- **CW receive drift fixed:** on SSB/CW the AFC is now turned off (FD6818 register 0x73), so a received CW tone stays fixed at the pitch instead of sliding toward zero-beat over the first characters and snapping back every few seconds. TX was already fine. SSB benefits too (a fixed BFO).
+- **CW settings grouped:** all CW parameters (keyer, WPM, paddle, hang, sidetone, practice, filter, pitch) now live in their own **CW** group in Settings, no longer mixed into the Channel group.
+- **External straight key:** a straight key wired to the **PTT line** of the accessory jack (3.5 mm sleeve to ground) can key CW. Enable it in **Settings > CW > External key = Straight (PTT)** (off by default). The mic line can't be used (its ADC doesn't change with the key).
+- **Satellites, one screen:** the two satellite views are merged into one, and the needle points at the tracked satellite. The app no longer ships factory satellites — it shows only the TLEs you download, and fills the frequencies for the amateur satellites it knows by their NORAD catalog number, so the VFO no longer reads 0 and Doppler tunes. The web installer now fetches the TLEs **live from CelesTrak** when you press the button (no daily copy kept in the repo).
+- **SK1 (mode) button:** SK1 now only cycles the mode (FM → analog → digital → FM) and no longer rolls into the memory channels.
+- **PMR446 / FRS / GMRS by channel:** the knob steps these bands channel by channel with the standard plan, showing "PMR n" / "CH n".
+- **FM broadcast radio:** with the VFO in DMR, turning on the FM radio now silences the DMR audio (the HR_C7000 is held too, not just the analog path).
+- **AM/SSB navigation:** turning the knob or Up/Down on AM/SSB is quiet now (the mute holds a little longer after each retune, so no burst of noise per step).
+- **Weather is a background guard:** the openable Weather app is gone; **Settings > Weather alert** guards the NOAA channels in the background (the 1050 Hz tone and SAME), like the manual's "triple guard", and pops the alert by itself. OK on that setting opens the SAME area (county code) editor; the APRS heard pop-up now defaults to "All".
+- **Maritime (sea-walkie) mode:** picking a marine channel keeps you on a dedicated maritime screen — the big channel and the radio's own VFO S-meter, the CH 16 / DSC / EPIRB watch on VFO B, Up/Down stepping the channels, a MARITIME badge, and Back-to-confirm before leaving (so the distress watch isn't dropped by accident). A DSC distress or a 406 EPIRB beacon pops a distress alert.
+
+**Español**
+
+- **Arreglado el arrastre del tono en RX de CW:** en SSB/CW se apaga ahora el AFC (registro 0x73 del FD6818), así el tono de CW queda fijo en el pitch en vez de deslizarse hacia el batido cero en los primeros caracteres y re-centrarse cada pocos segundos. El TX ya iba bien. La SSB también mejora (BFO fijo).
+- **Ajustes de CW agrupados:** todos los parámetros de CW (keyer, WPM, pala, cola, sidetone, práctica, filtro, pitch) están ahora en su propio grupo **CW** en Ajustes, ya no mezclados con el grupo Canal.
+- **Llave vertical externa:** una llave vertical conectada a la **línea PTT** del conector de accesorios (base del jack de 3,5 mm a masa) puntea en CW. Se activa en **Ajustes > CW > External key = Straight (PTT)** (apagado de serie). La línea de micro no sirve (su ADC no cambia con la llave).
+- **Satélites, una pantalla:** las dos vistas de satélites se unen en una, y la aguja apunta al satélite en seguimiento. La app ya no lleva satélites de fábrica — solo muestra los TLE que descargas y rellena las frecuencias de los satélites de aficionado que conoce por su número de catálogo NORAD, así el VFO ya no marca 0 y el Doppler sintoniza. El instalador web descarga ahora los TLE **en directo desde CelesTrak** al pulsar el botón (sin copia diaria en el repositorio).
+- **Botón SK1 (modo):** SK1 solo alterna el modo (FM → analógico → digital → FM) y ya no entra en los canales memorizados.
+- **PMR446 / FRS / GMRS por canal:** el dial cambia estas bandas canal a canal con el plan estándar, mostrando "PMR n" / "CH n".
+- **FM radio comercial:** con el VFO en DMR, al encender la FM radio ahora se silencia el audio de DMR (se detiene también el HR_C7000, no solo la ruta analógica).
+- **Navegación en AM/SSB:** girar el dial o Arriba/Abajo en AM/SSB es silencioso (el mute se mantiene un poco más tras cada reajuste, sin ruido en cada paso).
+- **Weather como guardia de fondo:** desaparece la app Weather abrible; **Ajustes > Weather alert** vigila los canales NOAA en segundo plano (el tono de 1050 Hz y SAME), como el "triple guard" del manual, y abre la alerta solo. OK sobre ese ajuste abre el editor de zona/condado SAME; la tarjeta de baliza APRS pasa a "All" de serie.
+- **Modo marítimo (walkie de mar):** al elegir un canal náutico te quedas en una pantalla marina dedicada — el canal grande y el S-meter nativo del VFO, la guardia CH 16 / DSC / EPIRB en VFO B, Arriba/Abajo cambia canal, insignia MARITIME y Back para confirmar antes de salir (para no soltar la guardia de socorro sin querer). Una llamada DSC de socorro o una baliza EPIRB 406 abren la tarjeta de alerta.
 
 ## 2.1.4
 
