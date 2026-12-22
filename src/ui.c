@@ -3014,16 +3014,19 @@ static void dual_key(int k)
 static int have_pos(void) { return gps.fix || saved.last_lat != 0x7FFFFFFF; }
 
 // ---- repeaters: nearest first (GPS), OK listens with the offset and tone set ----
+static char *rpt_call(const chan_t *c, char *a)	// EA7JRS: the callsign only, up to the first space (no town / province)
+{
+	int n = 0;
+	while (c->name[n] && c->name[n] != ' ' && n < 10) { a[n] = c->name[n]; n++; }
+	a[n] = 0;
+	return a + n;
+}
 static void rpt_row(int i, char *a, char *b)
 {
 	const chan_t *c = zone_chan(ZONE_RPT, i);
-	int n = 0;
-	while (c->name[n] && c->name[n] != ' ' && n < 7) { a[n] = c->name[n]; n++; }	// the callsign
-	a[n] = 0;
-	char *p = put_freq(b, c->rx, 3);
-	p = put_s(p, c->tx > c->rx ? "+ " : "- ");
-	if (have_pos()) put_dist10(p, (uint32_t)radio_repeater_km10(i));	// EA7JRS: distance in the chosen units (km / nm / mi), not always miles
-	else if (c->rx_tone && !(c->rx_tone & 0x8000)) put_fix(p, c->rx_tone, 1);
+	rpt_call(c, a);						// EA7JRS (Manuel, 2026-12-22): the list shows the callsign and the distance only
+	if (have_pos()) put_dist10(b, (uint32_t)radio_repeater_km10(i));	// distance in the chosen units (km / nm / mi)
+	else put_freq(b, c->rx, 3);				// no position yet: the output frequency instead, so the row still tells them apart
 }
 static void repeaters_open(void)
 {
@@ -3044,9 +3047,10 @@ static void repeaters_draw(void)
 	}
 	if (lst_n) {			// the selected one's town and tone under the list
 		const chan_t *c = zone_chan(ZONE_RPT, lst_i);
-		char t[80], *p = put_s(t, c->name);
-		if (c->rx_tone & 0x8000) { p = put_s(p, "  D"); uint16_t o = c->rx_tone & 0x1FF; *p++ = (char)('0' + (o >> 6 & 7)); *p++ = (char)('0' + (o >> 3 & 7)); *p++ = (char)('0' + (o & 7)); *p++ = c->rx_tone & 0x4000 ? 'I' : 'N'; *p = 0; }
-		else if (c->rx_tone) { p = put_s(p, "  T"); put_fix(p, c->rx_tone, 1); }
+		char t[80], *p = rpt_call(c, t);	// EA7JRS: callsign (no town / province); the access tone follows, to know how to open it
+		uint16_t at = c->tx_tone ? c->tx_tone : c->rx_tone;	// the tone that opens the repeater (transmit), else the receive one
+		if (at & 0x8000) { p = put_s(p, "  D"); uint16_t o = at & 0x1FF; *p++ = (char)('0' + (o >> 6 & 7)); *p++ = (char)('0' + (o >> 3 & 7)); *p++ = (char)('0' + (o & 7)); *p++ = at & 0x4000 ? 'I' : 'N'; *p = 0; }
+		else if (at) { p = put_s(p, "  T"); put_fix(p, at, 1); }
 		gfx_fill(0, 276, SAFE_W, 34, C_BG);
 		gfx_text_c(&f_tiny, SAFE_W / 2, 276, t, C_CYAN, C_BG);
 		gfx_text_c(&f_tiny, SAFE_W / 2, 292, gps.fix ? "Nearest first   OK: listen and talk" : have_pos() ? "From your last GPS position" : "No position yet: listed by area", C_DIM, C_BG);
@@ -4275,7 +4279,19 @@ static void app_key(int k)
 		fm_draw_part(0);
 		break;
 	case A_REPEAT:
-		if (k == K_OK && lst_n) { radio_select(ZONE_RPT, lst_i); screen = S_HOME; home_draw(); return; }
+		if (k == K_OK && lst_n) {
+			// EA7JRS (Manuel, 2026-12-22): OK tunes the repeater onto the VFO, so it can be worked and nudged.
+			const chan_t *c = zone_chan(ZONE_RPT, lst_i);
+			if (c->digital == 0) {		// FM repeater: VFO on the output, TX on the input, the access (transmit) tone
+				vfo_clean();
+				settings[SET_MODE].v = 0; *slot(SET_MODE) = 0;
+				radio_set_dmr(0, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
+				radio_split(c->rx, c->tx ? c->tx : c->rx, c->tx_tone);
+			} else radio_select(ZONE_RPT, lst_i);	// digital (DMR / NXDN / ...): channel mode keeps its CC / TS / TG
+			screen = S_HOME; home_draw();
+			char t[24]; rpt_call(c, t); toast(t);
+			return;
+		}
 		list_key(k); repeaters_draw();
 		break;
 	case A_RECENT:
