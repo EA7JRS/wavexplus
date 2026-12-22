@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.5 · release notes · notas de la versión
+# WAVE-X+ 2.1.6 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.5.bin`, `wavexplus-dm32-2.1.5-baofeng.bin` and the installer `wavexplus-dm32-2.1.5-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.6.bin`, `wavexplus-dm32-2.1.6-baofeng.bin` and the installer `wavexplus-dm32-2.1.6-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.6
+
+**English**
+
+- **Aviation (cockpit) mode:** picking an air-band frequency in the Air app keeps you on a dedicated screen — the big frequency and the radio's own VFO S-meter, with **121.5 MHz guarded on VFO B** (the aeronautical parallel of the marine DSC/EPIRB watch), an AVIATION badge, and Back-to-confirm before dropping the guard. Receive only below 136 MHz; VOR/ILS stays listen-only with the 1020 Hz Morse ident, no CDI (the hardware can't demodulate the navigation subcarriers).
+- **FM broadcast no longer auto-powers-off while playing:** broadcast FM plays through the RDA5807, a separate chip, so Auto off (30 min / 1 h) used to power the radio down mid-song. It now counts FM playback as activity.
+- **More from the RDA5807 FM chip:** **FM stereo** (Auto forces mono on a weak signal to cut the hiss / Stereo / Mono), **FM bass** boost, **FM seek** sensitivity (how weak a station the seek stops on), and **FM traffic** (RDS TA/EON): Off / Alert / Switch — Switch hops to the other network's traffic station and comes back when the announcement ends.
+- **More from the FD6818:** **Soft mute** (Off / Soft / Strong) — the chip quiets weak, low-SNR audio on its own, cutting the hiss between and during weak signals; the **SNR** reading is shown in the Tools signal diagnostics; and a **voice scrambler** (inversion, FM/AM, both ends must match, off by default).
+- **Digital TX mic-level guide:** while transmitting digital, the radio watches the mic peak and warns once per transmission if it is clipping ("lower Mic TX") or too low ("raise it"), so the AMBE+2 encoder gets the level it wants.
+
+**Español**
+
+- **Modo aeronáutico (cabina):** al elegir una frecuencia de banda aérea en la app Air te quedas en una pantalla dedicada — la frecuencia grande y el S-meter nativo del VFO, con **121.5 MHz de guardia en VFO B** (el equivalente aeronáutico de la escucha DSC/EPIRB del marítimo), insignia AVIATION y Back para confirmar antes de soltar la guardia. Solo RX por debajo de 136 MHz; VOR/ILS sigue siendo solo escucha con el ident Morse de 1020 Hz, sin CDI (el hardware no demodula las subportadoras de navegación).
+- **La FM broadcast ya no se autoapaga mientras suena:** suena por el RDA5807, un chip aparte, así que el Auto apagado (30 min / 1 h) apagaba la radio a mitad de canción. Ahora cuenta la FM como actividad.
+- **Más del chip de FM RDA5807:** **FM stereo** (Auto fuerza mono en señal débil para quitar el siseo / Stereo / Mono), realce de **graves (bass)**, sensibilidad del **seek** (en cuántas emisoras para), y **tráfico FM** (RDS TA/EON): Off / Alert / Switch — Switch salta a la emisora de tráfico de la otra red y vuelve cuando acaba el boletín.
+- **Más del FD6818:** **Soft mute** (Off / Soft / Strong) — el chip baja solo el audio débil y de bajo SNR, quitando el siseo entre y durante señales flojas; se muestra la lectura de **SNR** en el diagnóstico de señal; y un **scrambler de voz** (inversión, FM/AM, los dos extremos deben coincidir, apagado de serie).
+- **Guía de nivel de micro en TX digital:** al transmitir en digital, la radio vigila el pico del micro y avisa una vez por transmisión si recorta («lower Mic TX») o va demasiado bajo («raise it»), para que el codificador AMBE+2 reciba el nivel que pide.
 
 ## 2.1.5
 
