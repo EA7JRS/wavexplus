@@ -414,6 +414,7 @@ void rf_tune(uint32_t hz, int wide, uint16_t ctcss_x10) { rf_tune_tone(hz, wide,
 static int atten;
 void rf_atten(int on) { atten = on != 0; }
 int rf_atten_on(void) { return atten; }
+static void rf_rx_extras(void);		// EA7JRS: soft mute + scramble, defined below (used at the end of this tune)
 void rf_tune_tone(uint32_t hz, int wide, uint16_t ctcss_x10, uint16_t dcs)
 {
 	int am = rf_is_am(hz) || want_am;
@@ -434,6 +435,7 @@ void rf_tune_tone(uint32_t hz, int wide, uint16_t ctcss_x10, uint16_t dcs)
 	cur_hz = hz; cur_wide = wide; settle = am ? 8 : 2; sq_over = 12;	// a new frequency: no tail carried over
 	if (decode_route) c7_fm_rx(wide);
 	rf.hz = hz; rf.am = (uint8_t)am; rf.open = 0; rf.carrier = 0;
+	rf_rx_extras();		// EA7JRS: soft mute + scramble, re-applied for this tune
 }
 int rf_retune_hz(uint32_t hz)	// glitch-free PLL step for Doppler without resetting squelch or speaker
 {
@@ -448,6 +450,24 @@ void rf_mute(int m)
 	forced_mute = m;
 	if (m && open_now) { speaker(0); open_now = 0; rf.open = 0; }
 }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): FD6818 receive extras we were not using -- soft mute (the chip quiets
+// weak, low-SNR audio on its own, reg 0x90, using its own SNR + weak_rssi) and the voice-inversion scrambler (reg
+// 0x04 bit 5 + 0x54; both ends must match, FM/AM only). Re-applied after every analog tune (the mode set-up rewrites
+// 0x04), so the stored choice sticks.
+static uint8_t sm_level, scr_on;
+static void rf_rx_extras(void)
+{
+	if (section == '-') return;
+	static const uint16_t sm[3] = { 0x0000, 0x1244, 0x1046 };	// off / soft (-8 dB, SNR th 4) / strong (-16 dB, SNR th 6)
+	fd_wr(0x90, sm[sm_level < 3 ? sm_level : 0]);
+	uint16_t r04 = fd_rd(0x04);
+	if (scr_on && !dmr_mode && !cur_ssb) {
+		fd_wr(0x54, (uint16_t)(33u * 67108864u / 65000u));	// ~3.3 kHz inversion carrier = 3.3 kHz * 2^26 / 6500
+		fd_wr(0x04, (uint16_t)(r04 | 0x0020));
+	} else fd_wr(0x04, (uint16_t)(r04 & ~0x0020));
+}
+void rf_soft_mute(int level) { sm_level = (uint8_t)(level < 0 || level > 2 ? 0 : level); rf_rx_extras(); }
+void rf_scramble(int on) { scr_on = (uint8_t)(on ? 1 : 0); rf_rx_extras(); }
 
 static void am_step(uint16_t r67)	// keep a station's level near 0x67 = 142: overdriven AM distorts
 {
@@ -497,6 +517,7 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 	rf.rssi_raw = r67 & 0x1FF;
 	rf.noise = (uint8_t)noise;
 	rf.dbm = (int16_t)dbm;
+	rf.snr = (int16_t)(fd_rd(0x61) >> 8);		// EA7JRS: the chip's SNR reading (snr_out, dB/step)
 	int qs = quiet_slot(cur_hz);
 	if (!open_now && !cur_am && !cur_ssb && !forced_mute) {
 		if (!quiet_db[qs] || dbm < quiet_db[qs]) { quiet_db[qs] = (int16_t)dbm; quiet_t = 0; }

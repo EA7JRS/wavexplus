@@ -13,6 +13,7 @@ typedef struct {
 	uint8_t noise;		// the chip's noise reading (larger = more noise)
 	uint16_t rssi_raw;
 	int16_t dbm;
+	int16_t snr;		// EA7JRS: the chip's SNR reading (0x61, dB); shown in the signal diagnostics
 	int16_t quiet;		// 1.1.3: this radio's quiet-channel reading here (dBm), 0 until read
 	uint32_t pll_fail;	// key-ups refused: the synthesizer didn't lock
 	uint32_t pa_keys;	// 1.1.2 diag: DMR / digital bursts the PA was keyed for
@@ -28,6 +29,8 @@ void rf_tune(uint32_t hz, int wide, uint16_t ctcss_x10);	// receive; 108-136 MHz
 void rf_tune_tone(uint32_t hz, int wide, uint16_t ctcss_x10, uint16_t dcs);	// dcs: octal code, bit 15 inverted
 void rf_poll(int sq);			// the signal, the squelch, the speaker (every 20 ms)
 void rf_mute(int m);
+void rf_soft_mute(int level);		// EA7JRS: FD6818 soft mute 0 off / 1 soft / 2 strong (quiets weak, low-SNR audio)
+void rf_scramble(int on);		// EA7JRS: voice inversion scrambler on / off (both ends must match; FM/AM only)
 void rf_decode(int on);			// audio to the HR_C7000 for the APRS / pager decoders			// hold the speaker off (broadcast FM, scope)
 int rf_level(void);			// one signal reading in dBm
 int rf_quiet_dbm(void);			// 1.1.3: the quiet-channel reading at this frequency (0: not read yet)

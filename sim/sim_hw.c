@@ -37,6 +37,7 @@ void rf_poll(int sq)
 	rf.rssi_raw = (uint16_t)((rf.dbm + 160) * 2);
 }
 void rf_mute(int m) {}
+void rf_soft_mute(int level) { (void)level; } void rf_scramble(int on) { (void)on; }
 int rf_level(void) { return fake(at); }
 void rf_scope_bw(uint32_t step_hz) { (void)step_hz; }
 void rf_quick_tune(uint32_t hz) { at = hz; }
