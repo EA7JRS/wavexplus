@@ -23,10 +23,11 @@
 - [x] VOR: the nearest VORs (OurAirports), tune, ident check, the radial from the GPS (EA7JRS, #54)
 - [x] SSDV images in FSK, 4800 / 2400 Bd, kept in flash (EA7JRS, #68)
 - [x] Tone finder: CTCSS and DCS from the flat audio (EA7JRS, #45)
-- [x] CW memory keyer (Settings > CW): 4 message memories, 1-4 send on air, {CALL}/{LOC}/{VBAT} expand; CW beacon, fox and ARTS (EA7JRS, #44, #72), all Off until set; CW weight, auto character spacing (ACS), SPOT and ZIN zero-beat key actions
+- [x] CW memory keyer (Settings > CW): 4 message memories, 1-4 send on air, {CALL}/{LOC}/{VBAT} expand; CW beacon, fox and ARTS (EA7JRS, #44, #72), all Off until set; CW weight, auto character spacing (ACS), SPOT and ZIN zero-beat key actions, CW offset (RX pitch trim, Settings > CW)
 - [x] Repeaters with their mode (48-byte records), tools/repeaters.html (EA7JRS, #69)
 - [x] IARU region (Auto from the GPS, or set) for what the radio sends by itself (EA7JRS, #50)
 - [x] Audio: Mic TX for FM and for the digital modes, FM RX gain, digital RX AGC and RX gain (EA7JRS, #78, #76); Roger Off / On / Long / Low / Melody and Roger level
+- [x] SSB receive (USB/LSB, SK2 cycles the side): Settings > SSB offset sets the carrier offset (1500/1200/1000/800/500/0 Hz; 0 puts the carrier on the dial)
 - [b] Mic meter while transmitting in the digital modes
 - [x] Transmit: High power Full (default, as stock) or 5 W; never 406.0-406.1 MHz; factory range to 470 MHz; 50 % duty over 6 min for automatic sends (EA7JRS, #86); Freq trim in 0.1 ppm (#67)
 - [x] Encryption refused on the ham bands of Region 1 only when the region is known

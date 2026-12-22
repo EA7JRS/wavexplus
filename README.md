@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.7)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.8)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,29 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.7-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.7-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.8-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.8-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.7-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.8-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.7-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.8-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
-> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSG`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
+> **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.8
+
+Correcciones a partir del informe de campo de Mathias Maidana (ZP5DXS) sobre la 2.1.6; gracias.
+
+- **CW offset (batido cero).** Nuevo **Ajustes > CW > CW offset** (0 a ±300 Hz): desplaza el tono CW recibido para que coincida con tu pitch, y el decodificador Morse sigue ahora al pitch en vez de usar unas campanas fijas. Índice 0 = sin ajuste (las radios no cambian).
+- **SSB offset.** El offset de portadora USB/LSB era fijo en ±1500 Hz; ahora **Ajustes > SSB offset** lo elige (1500/1200/1000/800/500/**0** Hz), aplicado a ambas bandas laterales. **0 Hz deja la portadora en el dial** (LSB con offset cero). Índice 0 = 1500 Hz, así que nada cambia salvo que lo ajustes.
+- **Satélites desde un fichero TLE local.** Si el navegador o la red bloquean la descarga en vivo de CelesTrak, el instalador tiene ya un **selector de fichero**: descarga el .tle de celestrak.org y cárgalo en local. El error de CelesTrak apunta a esa vía.
+- **Insignias de modo que no se recortan.** La insignia AVIATION pasa a **AIR** y MARITIME a **MARINE** en la barra superior.
+- **El nivel de TX ya no se solapa con la línea CW.** Transmitiendo en CW, «TX High  N s» podía invadir «CW  A1A  NN WPM»: el WPM decodificado se oculta al transmitir y la línea de modo se recorta cuando fuese a solaparse.
 
 ## Novedades de la 2.1.7
 

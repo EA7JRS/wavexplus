@@ -1,10 +1,30 @@
-# WAVE-X+ 2.1.7 · release notes · notas de la versión
+# WAVE-X+ 2.1.8 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.7.bin`, `wavexplus-dm32-2.1.7-baofeng.bin` and the installer `wavexplus-dm32-2.1.7-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.8.bin`, `wavexplus-dm32-2.1.8-baofeng.bin` and the installer `wavexplus-dm32-2.1.8-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.8
+
+Field report by Mathias Maidana (ZP5DXS) on 2.1.6; thanks. · Informe de campo de Mathias Maidana (ZP5DXS) sobre la 2.1.6; gracias.
+
+**English**
+
+- **CW offset (zero-beat trim):** a new **Settings > CW > CW offset** (0 to ±300 Hz) shifts the received CW tone so it matches your chosen pitch, and the Morse **decoder now follows the pitch** instead of a fixed set of bins. Index 0 = no trim, so radios keep today's behaviour.
+- **SSB offset:** the USB/LSB carrier offset was fixed at ±1500 Hz. **Settings > SSB offset** now picks it (1500/1200/1000/800/500/**0** Hz), applied to both sidebands; **0 Hz puts the carrier on the dial** (LSB zero-offset). Index 0 = 1500 Hz, so nothing changes unless you set it.
+- **Satellites from a local TLE file:** when the browser or network blocks the live CelesTrak fetch, the installer now has a **file picker** — download the TLE file from celestrak.org and load it locally. The CelesTrak error points at it. (The write format itself was already correct.)
+- **Top-bar mode badges fit:** the AVIATION badge is now **AIR** and MARITIME is **MARINE**, so they no longer clip in the status bar.
+- **TX level no longer overlaps the CW line:** while keying CW, "TX High  N s" could run into "CW  A1A  NN WPM"; the decoded WPM is hidden on transmit and the mode line is dropped whenever it would overlap the level/TX line.
+
+**Español**
+
+- **CW offset (batido cero):** nuevo **Ajustes > CW > CW offset** (0 a ±300 Hz) que desplaza el tono CW recibido para que coincida con tu pitch, y el **decodificador Morse sigue ahora al pitch** en vez de unas campanas fijas. Índice 0 = sin ajuste, así que las radios mantienen el comportamiento actual.
+- **SSB offset:** el offset de portadora USB/LSB era fijo en ±1500 Hz. **Ajustes > SSB offset** lo elige ahora (1500/1200/1000/800/500/**0** Hz), aplicado a ambas bandas laterales; **0 Hz deja la portadora en el dial** (LSB con offset cero). Índice 0 = 1500 Hz, así que no cambia nada salvo que lo ajustes.
+- **Satélites desde un fichero TLE local:** cuando el navegador o la red bloquean la descarga en vivo de CelesTrak, el instalador tiene ya un **selector de fichero** — descarga el .tle de celestrak.org y cárgalo en local. El error de CelesTrak apunta a esa vía. (El formato de escritura ya era correcto.)
+- **Insignias de modo de la barra superior:** la insignia AVIATION pasa a **AIR** y MARITIME a **MARINE**, para que no se recorten.
+- **El nivel de TX ya no se solapa con la línea CW:** transmitiendo en CW, «TX High  N s» podía invadir «CW  A1A  NN WPM»; el WPM decodificado se oculta al transmitir y la línea de modo se recorta siempre que fuese a solaparse con la de nivel/TX.
 
 ## 2.1.7
 
