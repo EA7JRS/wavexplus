@@ -190,6 +190,8 @@ static const char *const v_fmn[] = { "12.5k", "6.25k" };	// EA7JRS: FM narrow re
 static const char *const v_adsp[] = { "Off", "Clean", "+ Notch", "+ NR", "Notch+NR", "+ NR2", "Notch+NR2" };
 static const char *const v_cwflt[] = { "250 Hz", "50 Hz", "100 Hz", "150 Hz", "350 Hz", "500 Hz" };	// EA7JRS: adsp.c (index 0 = 250 default)
 static const char *const v_cwpitch[] = { "700 Hz", "300 Hz", "350 Hz", "400 Hz", "450 Hz", "500 Hz", "550 Hz", "600 Hz", "650 Hz", "750 Hz", "800 Hz", "850 Hz", "900 Hz", "950 Hz", "1000 Hz" };	// EA7JRS: adsp.c (index 0 = 700 default)
+static const char *const v_cwweight[] = { "3.0", "2.5", "2.8", "3.2", "3.5", "4.0", "4.5" };	// EA7JRS: cwkeyer dash/dot ratio (index 0 = 3.0 default)
+static const uint8_t cwweight10[] = { 30, 25, 28, 32, 35, 40, 45 };	// EA7JRS: v_cwweight -> tenths
 static const char *const v_dhold[] = { "3 s", "5 s", "10 s", "Short", "1 s" };	// EA7JRS: dual watch, B kept after it goes quiet (point 31)
 static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
@@ -334,7 +336,7 @@ static const uint32_t tg_ids[] = { 91, 93, 3100, 92, 95, 8, 9, 2, 310, 311, 9990
 enum { SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_TONE, SET_DCS, SET_CC, SET_TS, SET_TG, SET_POWER, SET_TOT, SET_ROGER, SET_BUSY, SET_MIC,
        SET_LIGHT, SET_GPS, SET_TZ, SET_HOURS, SET_VOX, SET_DECODE, SET_MDC, SET_PERMIT, SET_PORT, SET_TRUNK, SET_ROAM, SET_TEXTBG, SET_BOOTSND, SET_THEME, SET_AUTOLOCK, SET_PIN, SET_DLEVEL, SET_APO, SET_LATCH, SET_CALLCH, SET_SCANRES, SET_SCANBOOT, SET_BTRIM, SET_AUTOOFS, SET_WIDERX, SET_SHAREPOS, SET_SK2, SET_TRIM, SET_BRIGHT, SET_DIM, SET_ENDBEEP,
        SET_SCANALL, SET_PRIOW, SET_SAVER, SET_SLEEP, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_TALIAS, SET_SK1K, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, SET_WDOG,
-       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_SMUTE, SET_SCRAMBLE, NSET };	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
+       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_SMUTE, SET_SCRAMBLE, SET_CWWEIGHT, NSET };	// EA7JRS 2.1.7: CW keyer weight in the spare xplus byte (XP_CWWEIGHT = old XP_SPARE1)	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
 // EA7JRS: the rows as they start, in flash; the working copy (settings[]) is made at power-on (ui_init). It was
 // initialised data, copied from flash into .data, which is full (past 3072 bytes the vectors' alignment takes 1 KB of stack)
 static setting_t settings[NSET];
@@ -453,6 +455,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_CWKEYER] = { "CW keyer", IC_RADIO, C_ORANGE, 3, v_cwkeyer, 0 },
 	[SET_CWWPM] = { "CW speed", IC_RADIO, C_ORANGE, 8, v_cwwpm, 0 },
 	[SET_CWPADDLE] = { "CW paddles", IC_RADIO, C_ORANGE, 4, v_cwpaddle, 0 },
+	[SET_CWWEIGHT] = { "CW weight", IC_RADIO, C_ORANGE, 7, v_cwweight, 0 },	// EA7JRS: dash/dot ratio (index 0 = 3.0)
 	[SET_CWHANG] = { "CW break-in", IC_RADIO, C_ORANGE, 5, v_cwhang, 0 },
 	[SET_CWSIDE] = { "CW sidetone", IC_RADIO, C_ORANGE, 4, v_cwside, 0 },	// EA7JRS 2.0.8
 	[SET_CWPRAC] = { "CW practice", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },	// (the key sounds, nothing is sent)
@@ -515,7 +518,7 @@ static void region_update(void)
 	if (reg_last && reg_last != r) aprs_region_sync(0);
 	reg_last = r;
 }
-_Static_assert(NSET <= 128, "(2.0.8: rows 114-115 in xplus bytes 93-94) no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c). EA7JRS: rows 117-120 (Lone Worker, tone burst, AMS, Emergency revert) in the xplus record's new bytes XP_LONEWORK..XP_EREV");
+_Static_assert(NSET <= 160, "(EA7JRS 2.1.7: grp_rows is int16_t so NSET may pass 127; keep it within the Settings machinery) (2.0.8: rows 114-115 in xplus bytes 93-94) no room for another Settings row (EA7JRS: rows 91-94 in xplus bytes 8-11, 95-102 in 16-23): x[151..176] is full (EA7JRS: x[177] Marine DSC's Auto channel and the DMR+ prefix; x[178..187]: 1.5's SAME county codes; the MMSIs and the WaveX zone skips 41..56 in their own flash, xplus.c). EA7JRS: rows 117-120 (Lone Worker, tone burst, AMS, Emergency revert) in the xplus record's new bytes XP_LONEWORK..XP_EREV");
 static uint8_t ysfvw_row;	// 1.7: YSF VW/DN stand-in (kept in saved.x[45] bit 1 by radio_set_ysf_vw)
 static uint8_t *slot(int i)
 {
@@ -531,6 +534,7 @@ static uint8_t *slot(int i)
 	if (i == SET_FMTA) return &xplus()[XP_FMTA];
 	if (i == SET_SMUTE) return &xplus()[XP_SMUTE];		// EA7JRS: FD6818 soft mute
 	if (i == SET_SCRAMBLE) return &xplus()[XP_SCRAMBLE];	// EA7JRS: voice inversion
+	if (i == SET_CWWEIGHT) return &xplus()[XP_CWWEIGHT];	// EA7JRS: CW keyer weight (the old spare byte)
 	if (i >= SET_CWSIDE) return &xplus()[XP_CWSIDE + i - SET_CWSIDE];
 	if (i >= SET_TXRANGE) return &xplus()[XP_TXRANGE + i - SET_TXRANGE];
 	if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG];
@@ -666,7 +670,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_CWFLT: case SET_CWPITCH: adsp_cw(settings[SET_CWFLT].v, settings[SET_CWPITCH].v); if (i == SET_CWPITCH) radio_cw_pitch(v); break;	// EA7JRS
 	case SET_DSPAGC: case SET_NB: adsp_opts(settings[SET_NB].v, settings[SET_DSPAGC].v); break;	// EA7JRS (the grid is laid out again: vis_init)
 	case SET_TXRANGE: rf_tx_wide(v); if (!restoring && v) toast("137-174 420-470: by licence"); break;	// EA7JRS
-	case SET_CWKEYER: case SET_CWWPM: cwkeyer_config(settings[SET_CWKEYER].v, cwwpm_val[settings[SET_CWWPM].v % 8]); break;
+	case SET_CWKEYER: case SET_CWWPM: case SET_CWWEIGHT: cwkeyer_config(settings[SET_CWKEYER].v, cwwpm_val[settings[SET_CWWPM].v % 8], cwweight10[settings[SET_CWWEIGHT].v % 7]); break;	// EA7JRS: weight added
 	case SET_THEME: auto_theme_was = 0; gfx_theme(v == 8 ? (sun_up() ? 3 : 0) : v == 9 ? 8 : v == 17 ? 15 : v >= 10 ? aprs_theme(v) : v); if (!restoring) theme_redraw = 1; break;	// Auto & APRS+ auto follow sun_up()
 	case SET_DLEVEL: voice_agc(v); break;
 	case SET_SSBFLT: case SET_AMFLT: case SET_FMNRW: radio_rx_filters(settings[SET_SSBFLT].v, settings[SET_AMFLT].v, settings[SET_FMNRW].v); break;	// EA7JRS
@@ -4387,14 +4391,14 @@ static const color_t grp_color[] = {
 	C_BLUE, C_PINK, C_CYAN, C_PURPLE, C_TEAL, C_GREEN, C_BLUE, C_PURPLE, C_TEAL, C_ORANGE,
 	C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY
 };
-static const int8_t grp_rows[][22] = {
+static const int16_t grp_rows[][22] = {	// EA7JRS 2.1.7: int16_t now -- with SET_CWWEIGHT, setting indices can pass 127 (int8_t's limit)
 	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, -1 },	// EA7JRS: CW rows moved to their own CW group
 #ifdef WAVEX_VOX
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_TBURST, SET_MIC, SET_FMRXG, SET_SMUTE, SET_SCRAMBLE, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_VOX, SET_MDC, SET_DTMFLEAD, -1 },
 #else
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_SMUTE, SET_SCRAMBLE, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
-	{ SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_EXTKEY, -1 },	// EA7JRS: CW group
+	{ SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWWEIGHT, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_EXTKEY, -1 },	// EA7JRS: CW group
 	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
 	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
 	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },

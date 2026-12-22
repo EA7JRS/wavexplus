@@ -7,17 +7,21 @@ enum { ST_IDLE = 0, ST_DIT, ST_DAH, ST_SPACE };
 
 static uint8_t  k_mode = CWK_STRAIGHT;
 static uint16_t k_dit_ms = 80;		// 15 WPM default (1200 / 15)
+static uint8_t  k_weight10 = 30;	// EA7JRS: dash/dot ratio in tenths (30 = 3:1)
 static uint8_t  k_st = ST_IDLE;
 static uint8_t  k_last = 0;		// 1 = dit, 2 = dah
 static uint8_t  k_mem_dit, k_mem_dah;
 static uint32_t k_rem;
 
-void cwkeyer_config(int mode, int wpm)
+void cwkeyer_config(int mode, int wpm, int weight10)
 {
 	k_mode = (uint8_t)((mode >= 0 && mode <= 2) ? mode : CWK_STRAIGHT);
 	if (wpm < 5) wpm = 5;
 	if (wpm > 45) wpm = 45;
 	k_dit_ms = (uint16_t)(1200 / wpm);
+	if (weight10 < 20) weight10 = 20;		// EA7JRS: keep the dash sane (2.0..5.0)
+	if (weight10 > 50) weight10 = 50;
+	k_weight10 = (uint8_t)weight10;
 }
 
 void cwkeyer_reset(void)
@@ -33,7 +37,7 @@ static void start_el(int el)
 {
 	k_last = (uint8_t)el;
 	k_st = (uint8_t)(el == 1 ? ST_DIT : ST_DAH);
-	k_rem = (uint32_t)(el == 1 ? k_dit_ms : (uint32_t)k_dit_ms * 3u);
+	k_rem = (uint32_t)(el == 1 ? k_dit_ms : (uint32_t)k_dit_ms * k_weight10 / 10u);	// EA7JRS: dash = dot * weight
 	if (el == 1) k_mem_dit = 0; else k_mem_dah = 0;
 }
 
