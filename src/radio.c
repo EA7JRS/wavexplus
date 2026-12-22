@@ -1293,6 +1293,20 @@ void radio_marine_vfo(uint32_t rx_a, uint32_t tx_a, int low, uint32_t rx_b, uint
 	dual = dual_on ? 1 : 0; b_dry = 0; dual_ms = 0; tri_hz = tri;
 	radio_marine_ch(rx_a, tx_a, low); side_view(&sb); view();
 }
+// EA7JRS (Manuel, 2026-12-22): aviation mode -- VFO A stays on the chosen air-band frequency (AM, receive only, set by
+// air.inc the usual way), and the 121.5 MHz emergency guard is watched on VFO B in turn (AM too). on 0: drop the guard.
+// Nothing is transmitted below 136 MHz on this hardware, so both sides are receive only.
+void radio_air_guard(uint32_t rx_b, int on)
+{
+	if (on_b || b_peek) b_back(0);
+	if (!on) { if (dual) radio_dual(0); return; }
+	sat_b_name[0] = 0;
+	memset(&sb, 0, sizeof sb);
+	sb.vfo = 1; sb.hz = rx_b; sb.step = 8333; sb.ssb_step = ssb_step; sb.wide = 0; sb.am = 1;
+	sb.power = (uint8_t)power; sb.sq = rv.sq; sb.set = 1;
+	dual = 1; b_dry = 0; dual_ms = 0; tri_hz = 0;
+	side_view(&sb); view(); changed = 1;
+}
 void radio_sat_vfo(uint32_t rx, uint32_t tx, uint16_t tone, const char *name)	// VFO A = RX downlink, VFO B = TX uplink
 {
 	if (dual) radio_dual(0);		// never jump RX to uplink VFO B while tracking a satellite
