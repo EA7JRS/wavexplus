@@ -5,6 +5,7 @@
 
 // Decoders: 8 kHz receive audio in (the decoder route), what was heard out
 void an_samples(const int16_t *x, int n);
+void an_cw_pitch(int hz);	// EA7JRS: centre the CW decoder on the pitch (300..1000 Hz)
 typedef struct {
 	char dtmf[24];		// the last DTMF digits heard
 	uint16_t mdc_unit;	// the last MDC-1200 ID

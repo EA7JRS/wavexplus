@@ -97,6 +97,16 @@ int main(void)
 	xplus()[XP_CWMEM] = 'C'; xplus()[XP_CWMEM + 1] = 'Q'; xplus_save();
 	RESTART();
 	check("  and a CW memory saved and read back", xplus()[XP_CWMEM] == 'C' && xplus()[XP_CWMEM + 1] == 'Q' && xplus()[XP_CWWEIGHT] == 5);
+	// EA7JRS 2.1.7: the 319-byte record ("LPSG") taken over into the 320 (the CW offset trim, 0 to start)
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NG]; uint32_t sum; } og = { 0x4753504Cu, 15, { 0 }, 0 };
+	og.b[XP_CWMEM] = 'C'; og.b[XP_CWACS] = 1; h = 2166136261u ^ 15; for (int i = 0; i < XP_NG; i++) h = (h ^ og.b[i]) * 16777619u; og.sum = h;
+	memcpy(mem[1], &og, sizeof og);
+	RESTART();
+	check("the 319-byte record taken over: CW memory and ACS kept, the CW offset zero", xplus()[XP_CWMEM] == 'C' && xplus()[XP_CWACS] == 1 && xplus()[XP_CWOFFSET] == 0);
+	xplus()[XP_CWOFFSET] = 4; xplus_save();
+	RESTART();
+	check("  and the CW offset saved and read back", xplus()[XP_CWOFFSET] == 4 && xplus()[XP_CWMEM] == 'C');
 	// saved later: nothing written until 3 s after the last change, then once
 	xplus()[XP_SIDE] = 1; xplus_later(); xplus_tick(2000);
 	xplus()[XP_SIDE] = 2; xplus_later(); xplus_tick(2900);

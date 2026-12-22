@@ -426,6 +426,8 @@ static int vfo_am;			// 1.3: the VFO receives AM wherever it is (Mode = AM): rec
 static int vfo_cw;
 static uint16_t cw_pitch = 700;	// (EA7JRS: Settings > CW pitch)
 #define CW_PITCH cw_pitch
+static int16_t cw_trim;		// EA7JRS: CW offset trim (Hz, signed): corrects the FD6818's fixed CW demod offset so the received tone really lands on the pitch
+static uint32_t cw_lo(uint32_t rx) { return (uint32_t)((int32_t)rx - (int32_t)cw_pitch - cw_trim); }	// EA7JRS: the CW LO (so the tone = pitch)
 int radio_cw(void) { return vfo && vfo_cw; }
 // EA7JRS: the analog receive filters (Settings): SSB and AM 0 1.7, 1 2.5, 2 3.0 kHz; FM narrower 6.25 kHz. CW keeps 1.7
 static uint8_t flt_ssb, flt_am, flt_fmn;
@@ -445,7 +447,8 @@ void radio_set_step(uint32_t hz) { int was = step_hz == 8333u; step_hz = hz; if 
 // cw_k and ui.c v_cwpitch, and the xplus zero-init default rule).
 static const uint16_t cw_pitch_tbl[15] = { 700, 300, 350, 400, 450, 500, 550, 600, 650, 750, 800, 850, 900, 950, 1000 };
 uint16_t radio_cw_pitch_hz(int i) { return cw_pitch_tbl[i >= 0 && i < 15 ? i : 0]; }
-void radio_cw_pitch(int i) { cw_pitch = radio_cw_pitch_hz(i); if (r_up && vfo && vfo_cw) tune(); }	// (EA7JRS)
+void radio_cw_pitch(int i) { cw_pitch = radio_cw_pitch_hz(i); an_cw_pitch(cw_pitch); if (r_up && vfo && vfo_cw) tune(); }	// (EA7JRS: the decoder follows the pitch)
+void radio_cw_trim(int hz) { cw_trim = (int16_t)(hz < -500 ? -500 : hz > 500 ? 500 : hz); if (r_up && vfo && vfo_cw) tune(); }	// EA7JRS: Settings > CW > CW offset
 void radio_rx_filters(int ssb, int am, int fmn) { flt_ssb = (uint8_t)ssb; flt_am = (uint8_t)am; flt_fmn = (uint8_t)fmn; if (r_up) tune(); }
 static uint32_t base_rx(void) { return vfo ? vfo_hz : zone_chan(zone, idx)->rx; }
 static uint32_t base_tx(void) { return vfo ? (uint32_t)((int32_t)vfo_hz + vfo_offset) : zone_chan(zone, idx)->tx; }
@@ -1071,7 +1074,7 @@ static void tune(void)
 	{ const chan_t *c = vfo ? 0 : zone_chan(zone, idx); rf_ssb(vfo ? vfo_ssb || vfo_cw : c->am == 2); rf_am(vfo ? vfo_am : c->am == 1); }
 	// (EA7JRS: AM filter Auto, 3: by the step, the 8.33 kHz channels of the air band the narrow one, the others 3.0 kHz)
 	rf_rx_filters(vfo && vfo_cw ? 0 : flt_ssb, flt_am < 3 ? flt_am : step_hz == 8333u ? 3 : 2, flt_fmn);
-	if (vfo && vfo_cw) tune_to(rx_now() - CW_PITCH, 0, 0);	// (EA7JRS: CW)
+	if (vfo && vfo_cw) tune_to(cw_lo(rx_now()), 0, 0);	// (EA7JRS: CW)
 	else if (vfo && vfo_ssb) tune_to((uint32_t)((int32_t)rx_now() + ssb_pll_off()), 0, 0);	// USB/LSB BFO offset
 	else if (vfo) tune_to(rx_now(), vfo_wide, vfo_rtone);
 	else { const chan_t *c = zone_chan(zone, idx); tune_to(rx_now(), c->wide, c->rx_tone); }
@@ -1255,7 +1258,7 @@ void radio_cat_tune(uint32_t rx, uint32_t tx)
 	if (vfo && vfo_hz == rx && vfo_offset == (int32_t)tx - (int32_t)rx) return;	// (nothing new: no retune)
 	int same_vfo = vfo && !digital_now() && !rpt_mode;
 	vfo = 1; vfo_hz = rx; vfo_offset = (int32_t)tx - (int32_t)rx; rpt_mode = 0; roam_keep = 0;
-	uint32_t pll = vfo_cw ? rx - CW_PITCH : vfo_ssb ? (uint32_t)((int32_t)rx + ssb_pll_off()) : rx;
+	uint32_t pll = vfo_cw ? cw_lo(rx) : vfo_ssb ? (uint32_t)((int32_t)rx + ssb_pll_off()) : rx;
 	if (!(same_vfo && rf_retune_hz(pll))) tune(); else { rv.hz = rx; changed = 1; }
 	cat_keep_ms = 20000;
 }
@@ -1272,7 +1275,7 @@ void radio_split(uint32_t rx, uint32_t tx, uint16_t tone)	// VFO on rx, transmit
 void radio_split_live(uint32_t rx, uint32_t tx, uint16_t tone)	// glitch-free Doppler step when already on VFO
 {
 	if (vfo && !txing && !digital_now() && vfo_tone == tone && vfo_rtone == 0) {
-		uint32_t pll = vfo_cw ? rx - CW_PITCH : vfo_ssb ? (uint32_t)((int32_t)rx + ssb_pll_off()) : rx;
+		uint32_t pll = vfo_cw ? cw_lo(rx) : vfo_ssb ? (uint32_t)((int32_t)rx + ssb_pll_off()) : rx;
 		if (rf_retune_hz(pll)) { vfo_hz = rx; vfo_offset = (int32_t)tx - (int32_t)rx; rv.hz = rx; changed = 1; return; }
 	}
 	radio_split(rx, tx, tone);
