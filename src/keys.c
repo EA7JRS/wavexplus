@@ -52,6 +52,3 @@ int keys_scan(void)
 }
 // EA7JRS: the PTT line held (an external straight key wired to the 3.5 mm sleeve to ground), not PC serial data on it
 int keys_ptt(void) { return !pin_get(PIN_PTT) && !port_ptt_masked(); }
-// EA7JRS: the PTT line read raw, no serial-traffic mask. With External key = Straight the user has declared the jack IS a
-// key, and each CW make/break looks like a UART break to port_ptt_masked(), which would mask the key away (port.c)
-int keys_ptt_raw(void) { return !pin_get(PIN_PTT); }

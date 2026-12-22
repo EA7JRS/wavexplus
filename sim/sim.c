@@ -366,7 +366,7 @@ int main(int argc, char **argv)
 			// ticks, down then up in turn ("8,8,24," a dit, a gap, a dash); "side" the sidetone: "-" off, else hz and level
 			if (!strncmp(t, "gpsant:", 7)) { gps.ant = (uint8_t)atoi(t + 7); gps.sentences = 1; gps.fix = 0; continue; }	// EA7JRS: tests: the antenna as the module says it (2 open, 3 short), no fix
 			if (!strncmp(t, "pads:", 5)) { extern int sim_pads; sim_pads = atoi(t + 5); continue; }
-				if (!strncmp(t, "ptt:", 4)) { extern int sim_ptt; sim_ptt = atoi(t + 4); continue; }	// EA7JRS: the external straight key on the PTT line (External key = Straight)
+				if (!strncmp(t, "kadc:", 5)) { extern int sim_key_adc; sim_key_adc = atoi(t + 5); continue; }	// EA7JRS: the accessory jack ADC ch0 (external CW key); -1 undriven
 			if (!strcmp(t, "side")) { extern int sim_side, sim_side_hz, sim_side_lvl; if (sim_side) printf("%d/%d|", sim_side_hz, sim_side_lvl); else printf("-|"); continue; }
 			if (!strncmp(t, "cwrun:", 6)) {
 				extern int sim_side, sim_cwkey; int was = 1, run = 0, any = 0;
