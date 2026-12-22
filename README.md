@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.9)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.10)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.9-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.9-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.10-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.10-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.9-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.10-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.9-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.10-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.10
+
+Corrección a partir del informe de campo de Mathias Maidana (ZP5DXS); gracias.
+
+- **Llave recta externa: entrada correcta (ADC canal 0).** La 2.1.9 leía la línea PTT digital, que es la tecla PTT propia de la radio, así que la llave del jack de accesorios no hacía nada. Ahora se lee el **ADC canal 0** con un detector auto-calibrado (nivel de reposo al entrar en CW y pulsación = desviación grande, con histéresis). *Umbrales provisionales hasta medir los niveles reales del jack.* **Tools > Radio check** muestra `Jack ADC0 n  ADC1 n` en vivo para leerlos.
 
 ## Novedades de la 2.1.9
 
