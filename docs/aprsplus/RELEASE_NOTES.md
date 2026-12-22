@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.8 · release notes · notas de la versión
+# WAVE-X+ 2.1.9 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.8.bin`, `wavexplus-dm32-2.1.8-baofeng.bin` and the installer `wavexplus-dm32-2.1.8-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.9.bin`, `wavexplus-dm32-2.1.9-baofeng.bin` and the installer `wavexplus-dm32-2.1.9-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.9
+
+Field report by Mathias Maidana (ZP5DXS) on 2.1.8; thanks. · Informe de campo de Mathias Maidana (ZP5DXS) sobre la 2.1.8; gracias.
+
+**English**
+
+- **External straight key (CW) keys again.** With **External key = Straight**, the key on the PTT line did nothing: it was read through the serial-traffic mask, and each CW make/break looks like a UART break, so the mask swallowed the key. It is now read raw (the jack is a key, not a serial cable), so it keys CW normally.
+- **No "Mic TX" warning in CW.** The digital-voice mic-level helper ("Mic TX low / Raise Mic TX in Settings") wrongly fired in Mode CW, which has no mic. It now runs only in the digital voice modes (DMR, P25, NXDN, YSF, M17, D-STAR). The "TX Mid  N s" line under the S-meter while keying is just the normal transmit indicator.
+
+**Español**
+
+- **La llave recta externa (CW) vuelve a manipular.** Con **External key = Straight**, la llave en la línea PTT no hacía nada: se leía a través de la máscara de tráfico serie, y cada cierre/apertura de CW parece un *break* de la UART, así que la máscara se la tragaba. Ahora se lee en bruto (el jack es una llave, no un cable serie) y manipula CW con normalidad.
+- **Sin aviso «Mic TX» en CW.** El ayudante de nivel de micro de voz digital («Mic TX low / Raise Mic TX in Settings») saltaba por error en modo CW, que no tiene micro. Ahora solo corre en los modos de voz digital (DMR, P25, NXDN, YSF, M17, D-STAR). La línea «TX Mid  N s» bajo el S-meter al manipular es solo el indicador normal de transmisión.
 
 ## 2.1.8
 
