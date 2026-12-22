@@ -15,6 +15,7 @@ Files · Ficheros: `wavexplus-dm32-2.1.6.bin`, `wavexplus-dm32-2.1.6-baofeng.bin
 - **More from the RDA5807 FM chip:** **FM stereo** (Auto forces mono on a weak signal to cut the hiss / Stereo / Mono), **FM bass** boost, **FM seek** sensitivity (how weak a station the seek stops on), and **FM traffic** (RDS TA/EON): Off / Alert / Switch — Switch hops to the other network's traffic station and comes back when the announcement ends.
 - **More from the FD6818:** **Soft mute** (Off / Soft / Strong) — the chip quiets weak, low-SNR audio on its own, cutting the hiss between and during weak signals; the **SNR** reading is shown in the Tools signal diagnostics; and a **voice scrambler** (inversion, FM/AM, both ends must match, off by default).
 - **Digital TX mic-level guide:** while transmitting digital, the radio watches the mic peak and warns once per transmission if it is clipping ("lower Mic TX") or too low ("raise it"), so the AMBE+2 encoder gets the level it wants.
+- **Build tooling:** the C-SKY toolchain script now builds on Fedora / GCC 15+ and stops on the first failing step instead of reporting success without a compiler — thanks to Vincent Larkin ([#87](https://github.com/EA7JRS/wavexplus/pull/87)). No change to the firmware binary.
 
 **Español**
 
@@ -23,6 +24,7 @@ Files · Ficheros: `wavexplus-dm32-2.1.6.bin`, `wavexplus-dm32-2.1.6-baofeng.bin
 - **Más del chip de FM RDA5807:** **FM stereo** (Auto fuerza mono en señal débil para quitar el siseo / Stereo / Mono), realce de **graves (bass)**, sensibilidad del **seek** (en cuántas emisoras para), y **tráfico FM** (RDS TA/EON): Off / Alert / Switch — Switch salta a la emisora de tráfico de la otra red y vuelve cuando acaba el boletín.
 - **Más del FD6818:** **Soft mute** (Off / Soft / Strong) — el chip baja solo el audio débil y de bajo SNR, quitando el siseo entre y durante señales flojas; se muestra la lectura de **SNR** en el diagnóstico de señal; y un **scrambler de voz** (inversión, FM/AM, los dos extremos deben coincidir, apagado de serie).
 - **Guía de nivel de micro en TX digital:** al transmitir en digital, la radio vigila el pico del micro y avisa una vez por transmisión si recorta («lower Mic TX») o va demasiado bajo («raise it»), para que el codificador AMBE+2 reciba el nivel que pide.
+- **Herramientas de compilación:** el script del toolchain C-SKY ahora compila en Fedora / GCC 15+ y para en el primer paso que falle, en vez de dar éxito sin compilador — gracias a Vincent Larkin ([#87](https://github.com/EA7JRS/wavexplus/pull/87)). No cambia el binario del firmware.
 
 ## 2.1.5
 

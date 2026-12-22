@@ -291,12 +291,23 @@ La documentación oficial de certificación y los planes de banda se encuentran 
 # Ejecutar la suite completa de pruebas en PC (incluye qr_test, card_test y lang_test)
 make test
 
+# Construir el toolchain csky-elf (Debian/Ubuntu: apt; Fedora: dnf — ver la cabecera del script)
+bash tools/build-csky-toolchain.sh
+
 # Compilar firmware para DM-32UV (requiere toolchain csky-elf)
 make TC="$HOME/tc/csky-elf/bin/csky-elf-"
 
 # Generar el instalador web offline autocontenido
 python3 tools/make_flasher.py "WAVE-X+ 2.0.14"
 ```
+
+---
+
+## Contribuciones
+
+Las contribuciones son bienvenidas. Gracias a quienes han aportado:
+
+- **Vincent Larkin** — compilación del toolchain en Fedora / GCC 15+ y parada en el primer paso que falla ([#87](https://github.com/EA7JRS/wavexplus/pull/87)).
 
 ---
 
