@@ -9,6 +9,7 @@
 enum { XP_MMSI1 = 0, XP_MMSI2 = 4, XP_APRSHZ = 12, XP_ROWS2 = 16, XP_SIDE = 24, XP_FSKHZ = 48, XP_PAGERHZ = 52, XP_LANG = 56, XP_CWKEYER = 57, XP_CWWPM = 58, XP_CWPADDLE = 59, XP_CWHANG = 60, XP_LAST_H = 61, XP_LAST_M = 62, XP_LAST_OK = 63, XP_TXRANGE = 64, XP_APPORDER = 65, XP_CWFLT = 66, XP_CWPITCH = 67, XP_DSPAGC = 68, XP_NB = 69, XP_FMP = 70, XP_MARFAV = 82, XP_CWSIDE = 93, XP_CWPRAC = 94, XP_FMPN = 95,
 	// EA7JRS: Settings rows 117 on (the slot map was full): Lone Worker timer, auto 1750 Hz tone burst, AMS, Emergency revert (mode, zone, u16 channel)
 	XP_LONEWORK = 175, XP_TBURST = 176, XP_AMS = 177, XP_EREV = 178, XP_EREVZ = 179, XP_EREVC = 180, XP_EXTKEY = 182, XP_FMMONO = 183, XP_FMBASS = 184, XP_FMSEEK = 185, XP_FMTA = 186, XP_SMUTE = 187, XP_SCRAMBLE = 188, XP_CWWEIGHT = 189,	// EA7JRS 2.1.7: CW keyer weight (was XP_SPARE1; existing records have 0 here = index 0 = 3.0)
+	XP_CWACS = 190,	// EA7JRS 2.1.7: CW auto character spacing on/off (was free; existing records have 0 = off)
 	XP_CWMEM = 191,	// EA7JRS 2.1.7: the CW keyer's 4 message memories, 32 bytes each (zero-filled on existing records)
 	XP_N = 319, XP_NF = 191, XP_NE = 175, XP_ND = 95, XP_NC = 93, XP_NB_ = 82, XP_NA = 70, XP_N9 = 66, XP_N8 = 64, XP_N2 = 16, XP_N3 = 48, XP_N4 = 52, XP_N5 = 56, XP_N6 = 57, XP_N7 = 61 };
 #define XP_CWMEM_N 4
