@@ -25,7 +25,8 @@
 #define XP_MAGICF 0x4653504Cu	// "LPSF": 191 bytes (EA7JRS: Lone Worker, auto 1750 Hz tone burst, AMS, Emergency revert)
 #define XP_MAGICG 0x4753504Cu	// "LPSG": 319 bytes (EA7JRS 2.1.7: the CW keyer memories)
 #define XP_MAGICH 0x4853504Cu	// "LPSH": 320 bytes (EA7JRS 2.1.7: CW offset trim)
-#define XP_MAGICN XP_MAGICH	// the one written
+#define XP_MAGICI 0x4953504Cu	// "LPSI": 321 bytes (EA7JRS 2.1.7: SSB offset / BFO)
+#define XP_MAGICN XP_MAGICI	// the one written
 typedef struct { uint32_t magic, seq; uint8_t b[XP_N]; uint32_t sum; } xp_rec_t;
 static xp_rec_t xp;
 static uint8_t xp_read, xp_due;
@@ -37,7 +38,7 @@ static int xp_get(uint32_t addr, xp_rec_t *r)	// 1: a good record there
 	if (!flash_read(addr, r, sizeof *r)) return 0;
 	if (r->magic == XP_MAGICN) return r->sum == xp_sum(r);
 	// an older, shorter record ("LPS2".."LPSD": its magic's last letter and its size): taken over, the new bytes zero
-	static const struct { uint8_t tag; uint16_t n; } old[] = { { 'G', XP_NG }, { 'F', XP_NF }, { 'E', XP_NE }, { 'D', XP_ND }, { 'C', XP_NC }, { 'B', XP_NB_ }, { 'A', XP_NA }, { '9', XP_N9 }, { '8', XP_N8 }, { '7', XP_N7 }, { '6', XP_N6 }, { '5', XP_N5 }, { '4', XP_N4 }, { '3', XP_N3 }, { '2', XP_N2 } };
+	static const struct { uint8_t tag; uint16_t n; } old[] = { { 'H', XP_NH }, { 'G', XP_NG }, { 'F', XP_NF }, { 'E', XP_NE }, { 'D', XP_ND }, { 'C', XP_NC }, { 'B', XP_NB_ }, { 'A', XP_NA }, { '9', XP_N9 }, { '8', XP_N8 }, { '7', XP_N7 }, { '6', XP_N6 }, { '5', XP_N5 }, { '4', XP_N4 }, { '3', XP_N3 }, { '2', XP_N2 } };
 	for (unsigned i = 0; i < sizeof old / sizeof old[0]; i++) if (r->magic == (0x0053504Cu | (uint32_t)old[i].tag << 24)) {
 		int n = old[i].n;
 		struct { uint32_t magic, seq; uint8_t b[XP_N + 8]; } o;		// (its sum after its n bytes)

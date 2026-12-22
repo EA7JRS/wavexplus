@@ -194,6 +194,8 @@ static const char *const v_cwweight[] = { "3.0", "2.5", "2.8", "3.2", "3.5", "4.
 static const uint8_t cwweight10[] = { 30, 25, 28, 32, 35, 40, 45 };	// EA7JRS: v_cwweight -> tenths
 static const char *const v_cwoffset[] = { "0 Hz", "+50 Hz", "+100 Hz", "+150 Hz", "+200 Hz", "+250 Hz", "+300 Hz", "-50 Hz", "-100 Hz", "-150 Hz", "-200 Hz", "-250 Hz", "-300 Hz" };	// EA7JRS: CW offset trim (index 0 = 0, no trim)
 static const int16_t cwoffset_hz[] = { 0, 50, 100, 150, 200, 250, 300, -50, -100, -150, -200, -250, -300 };
+static const char *const v_ssbbfo[] = { "1500 Hz", "1200 Hz", "1000 Hz", "800 Hz", "500 Hz", "0 Hz" };	// EA7JRS: SSB offset (BFO); index 0 = 1500, the prior fixed value
+static const uint16_t ssbbfo_hz[] = { 1500, 1200, 1000, 800, 500, 0 };
 static const char *const v_dhold[] = { "3 s", "5 s", "10 s", "Short", "1 s" };	// EA7JRS: dual watch, B kept after it goes quiet (point 31)
 static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
@@ -339,7 +341,7 @@ static const uint32_t tg_ids[] = { 91, 93, 3100, 92, 95, 8, 9, 2, 310, 311, 9990
 enum { SET_MODE, SET_SQ, SET_STEP, SET_BW, SET_OFFS, SET_TONE, SET_DCS, SET_CC, SET_TS, SET_TG, SET_POWER, SET_TOT, SET_ROGER, SET_BUSY, SET_MIC,
        SET_LIGHT, SET_GPS, SET_TZ, SET_HOURS, SET_VOX, SET_DECODE, SET_MDC, SET_PERMIT, SET_PORT, SET_TRUNK, SET_ROAM, SET_TEXTBG, SET_BOOTSND, SET_THEME, SET_AUTOLOCK, SET_PIN, SET_DLEVEL, SET_APO, SET_LATCH, SET_CALLCH, SET_SCANRES, SET_SCANBOOT, SET_BTRIM, SET_AUTOOFS, SET_WIDERX, SET_SHAREPOS, SET_SK2, SET_TRIM, SET_BRIGHT, SET_DIM, SET_ENDBEEP,
        SET_SCANALL, SET_PRIOW, SET_SAVER, SET_SLEEP, SET_WXALERT, SET_TRACK, SET_SATALARM, SET_TALIAS, SET_SK1K, SET_SK1L, SET_SK2L, SET_P1L, SET_P2L, SET_WDOG,
-       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_SMUTE, SET_SCRAMBLE, SET_CWWEIGHT, SET_CWKEY, SET_CWACS, SET_CWOFFSET, NSET };	// EA7JRS 2.1.7: CW weight (XP_CWWEIGHT); SET_CWKEY opens the keyer (n=0); SET_CWACS auto char spacing (XP_CWACS); SET_CWOFFSET CW offset trim (XP_CWOFFSET)	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
+       SET_APRSF, SET_CBREG, SET_ZWX, SET_ZOLD, SET_LED, SET_APATH, SET_RTONE, SET_RDCS, SET_CTCSSM, SET_DCSM, SET_REGION, SET_PAGEALERT, SET_PAGERMODE, SET_MICD, SET_DRXG, SET_ROAMLVL, SET_ROAMT, SET_DTMFLEAD, SET_HIPOW, SET_FMRXG, SET_ROGLVL, SET_DREPLY, SET_TXTFMT, SET_SSBSTEP, SET_HFPRE, SET_DGRX, SET_KISSF, SET_NMEATK, SET_NMEAWP, SET_AISALM, SET_ABOUT, SET_SSBFLT, SET_AMFLT, SET_FMNRW, SET_ADSP, SET_DHOLD, SET_DTX, SET_MSGPOP, SET_BEEPLVL, SET_GPSSYS, SET_GPSDYN, SET_APRSPOP, SET_APRSMODEM, SET_LANG, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWHANG, SET_TXRANGE, SET_APPORDER, SET_CWFLT, SET_CWPITCH, SET_DSPAGC, SET_NB, SET_CWSIDE, SET_CWPRAC, SET_YSFVW, SET_LONEWORK, SET_TBURST, SET_AMS, SET_EREV, SET_EXTKEY, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_SMUTE, SET_SCRAMBLE, SET_CWWEIGHT, SET_CWKEY, SET_CWACS, SET_CWOFFSET, SET_SSBBFO, NSET };	// EA7JRS 2.1.7: CW weight (XP_CWWEIGHT); SET_CWKEY opens the keyer (n=0); SET_CWACS auto char spacing (XP_CWACS); SET_CWOFFSET CW offset trim (XP_CWOFFSET)	// EA7JRS: the last four in the xplus record's new bytes (XP_LONEWORK..XP_EREV)	// 1.7: YSF VW/DN (stand-in, saved.x[45] bit 1)	// (EA7JRS 2.0.8: the last two, xplus.c bytes 93-94)	// (EA7JRS: the last four in the fork's own sector, xplus.c bytes 8-11)	// (EA7JRS: SSB step and the rows after it, x[169..175]; About's x[176] is never written)	// 1.2.1: the two receive rows	// 1.1.3: the four before About (saved at x[225..228])	// 1.3: APRS path and later rows at x[151..]
 // EA7JRS: the rows as they start, in flash; the working copy (settings[]) is made at power-on (ui_init). It was
 // initialised data, copied from flash into .data, which is full (past 3072 bytes the vectors' alignment takes 1 KB of stack)
 static setting_t settings[NSET];
@@ -462,6 +464,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_CWKEY] = { "CW keyer", IC_RADIO, C_ORANGE, 0, 0, 0 },	// EA7JRS: a launcher row (n=0, no storage): OK opens the memory keyer app
 	[SET_CWACS] = { "CW auto space", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },	// EA7JRS: auto character spacing (cwkeyer)
 	[SET_CWOFFSET] = { "CW offset", IC_SCOPE, C_YELLOW, 13, v_cwoffset, 0 },	// EA7JRS: trims the CW receive tone to match the pitch (radio.c)
+	[SET_SSBBFO] = { "SSB offset", IC_SCOPE, C_YELLOW, 6, v_ssbbfo, 0 },	// EA7JRS: USB/LSB carrier offset; 0 = carrier on the dial
 	[SET_CWHANG] = { "CW break-in", IC_RADIO, C_ORANGE, 5, v_cwhang, 0 },
 	[SET_CWSIDE] = { "CW sidetone", IC_RADIO, C_ORANGE, 4, v_cwside, 0 },	// EA7JRS 2.0.8
 	[SET_CWPRAC] = { "CW practice", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },	// (the key sounds, nothing is sent)
@@ -543,6 +546,7 @@ static uint8_t *slot(int i)
 	if (i == SET_CWWEIGHT) return &xplus()[XP_CWWEIGHT];	// EA7JRS: CW keyer weight (the old spare byte)
 	if (i == SET_CWACS) return &xplus()[XP_CWACS];		// EA7JRS: CW auto character spacing
 	if (i == SET_CWOFFSET) return &xplus()[XP_CWOFFSET];	// EA7JRS: CW offset trim
+	if (i == SET_SSBBFO) return &xplus()[XP_SSBBFO];	// EA7JRS: SSB offset (BFO)
 	if (i >= SET_CWSIDE) return &xplus()[XP_CWSIDE + i - SET_CWSIDE];
 	if (i >= SET_TXRANGE) return &xplus()[XP_TXRANGE + i - SET_TXRANGE];
 	if (i >= SET_LANG) return &xplus()[XP_LANG + i - SET_LANG];
@@ -677,6 +681,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 	case SET_APPORDER: app_az = !v; nvis = -1; break;
 	case SET_CWFLT: case SET_CWPITCH: adsp_cw(settings[SET_CWFLT].v, settings[SET_CWPITCH].v); if (i == SET_CWPITCH) radio_cw_pitch(v); break;	// EA7JRS
 	case SET_CWOFFSET: radio_cw_trim(cwoffset_hz[v % 13]); break;	// EA7JRS: CW offset trim
+	case SET_SSBBFO: radio_ssb_bfo(ssbbfo_hz[v < 6 ? v : 0]); break;	// EA7JRS: SSB offset (BFO)
 
 	case SET_DSPAGC: case SET_NB: adsp_opts(settings[SET_NB].v, settings[SET_DSPAGC].v); break;	// EA7JRS (the grid is laid out again: vis_init)
 	case SET_TXRANGE: rf_tx_wide(v); if (!restoring && v) toast("137-174 420-470: by licence"); break;	// EA7JRS
@@ -4419,7 +4424,7 @@ static const color_t grp_color[] = {
 	C_ORANGE, C_RED, C_GREEN, C_TEAL, C_TEAL, C_GRAY
 };
 static const int16_t grp_rows[][22] = {	// EA7JRS 2.1.7: int16_t now -- with SET_CWWEIGHT, setting indices can pass 127 (int8_t's limit)
-	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, -1 },	// EA7JRS: CW rows moved to their own CW group
+	{ SET_MODE, SET_SQ, SET_STEP, SET_SSBSTEP, SET_SSBFLT, SET_SSBBFO, SET_AMFLT, SET_BW, SET_OFFS, SET_AUTOOFS, SET_POWER, SET_HIPOW, SET_TOT, SET_BUSY, -1 },	// EA7JRS: CW rows moved to their own CW group; SSB offset after the SSB filter
 #ifdef WAVEX_VOX
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_TBURST, SET_MIC, SET_FMRXG, SET_SMUTE, SET_SCRAMBLE, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_VOX, SET_MDC, SET_DTMFLEAD, -1 },
 #else

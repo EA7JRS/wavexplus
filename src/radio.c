@@ -431,13 +431,15 @@ static uint32_t cw_lo(uint32_t rx) { return (uint32_t)((int32_t)rx - (int32_t)cw
 int radio_cw(void) { return vfo && vfo_cw; }
 // EA7JRS: the analog receive filters (Settings): SSB and AM 0 1.7, 1 2.5, 2 3.0 kHz; FM narrower 6.25 kHz. CW keeps 1.7
 static uint8_t flt_ssb, flt_am, flt_fmn;
-static uint8_t ssb_side_sel;		// 0 DSB/Auto, 1 USB (+1500 Hz), 2 LSB (-1500 Hz)
+static uint8_t ssb_side_sel;		// 0 DSB/Auto, 1 USB (+bfo), 2 LSB (-bfo)
+static int16_t ssb_bfo = 1500;		// EA7JRS: the USB/LSB carrier offset (Settings > SSB offset); 0 puts the carrier on the dial (field report ZP5DXS: LSB zero offset)
 static int8_t dev_trim[4];		// % TX deviation trim: 0 D-STAR, 1 P25, 2 M17, 3 YSF
-static int32_t ssb_pll_off(void) { return ssb_side_sel == 1 ? 1500 : ssb_side_sel == 2 ? -1500 : 0; }
+static int32_t ssb_pll_off(void) { return ssb_side_sel == 1 ? ssb_bfo : ssb_side_sel == 2 ? -ssb_bfo : 0; }
 static int phy_dev(int base, int idx) { int p = idx >= 0 && idx < 4 ? dev_trim[idx] : 0; return base + base * p / 100; }
 static void view(void);
 void radio_set_ssb_side(int side) { ssb_side_sel = (uint8_t)(side >= 0 && side <= 2 ? side : 0); if (vfo && vfo_ssb && !vfo_cw) tune(); view(); }
 int radio_ssb_side(void) { return ssb_side_sel; }
+void radio_ssb_bfo(int hz) { ssb_bfo = (int16_t)(hz < 0 ? 0 : hz > 3000 ? 3000 : hz); if (vfo && vfo_ssb && !vfo_cw) tune(); }	// EA7JRS: adjustable SSB offset (0..3000 Hz)
 void radio_set_ssb_agc(int fast) { rf_ssb_agc(fast); }
 void radio_set_dev_trim(int mode, int pct) { if (mode < 0 || mode >= 4) return; dev_trim[mode] = (int8_t)(pct < -30 ? -30 : pct > 30 ? 30 : pct); }
 int radio_dev_trim(int mode) { return mode >= 0 && mode < 4 ? dev_trim[mode] : 0; }

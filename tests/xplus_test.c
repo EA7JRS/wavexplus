@@ -107,6 +107,16 @@ int main(void)
 	xplus()[XP_CWOFFSET] = 4; xplus_save();
 	RESTART();
 	check("  and the CW offset saved and read back", xplus()[XP_CWOFFSET] == 4 && xplus()[XP_CWMEM] == 'C');
+	// EA7JRS 2.1.7: the 320-byte record ("LPSH") taken over into the 321 (the SSB offset, 0 = 1500 Hz to start)
+	memset(mem, 0xFF, sizeof mem);
+	struct { uint32_t magic, seq; uint8_t b[XP_NH]; uint32_t sum; } oh = { 0x4853504Cu, 16, { 0 }, 0 };
+	oh.b[XP_CWMEM] = 'C'; oh.b[XP_CWOFFSET] = 4; h = 2166136261u ^ 16; for (int i = 0; i < XP_NH; i++) h = (h ^ oh.b[i]) * 16777619u; oh.sum = h;
+	memcpy(mem[1], &oh, sizeof oh);
+	RESTART();
+	check("the 320-byte record taken over: CW offset kept, the SSB offset zero", xplus()[XP_CWMEM] == 'C' && xplus()[XP_CWOFFSET] == 4 && xplus()[XP_SSBBFO] == 0);
+	xplus()[XP_SSBBFO] = 5; xplus_save();
+	RESTART();
+	check("  and the SSB offset saved and read back", xplus()[XP_SSBBFO] == 5 && xplus()[XP_CWOFFSET] == 4);
 	// saved later: nothing written until 3 s after the last change, then once
 	xplus()[XP_SIDE] = 1; xplus_later(); xplus_tick(2000);
 	xplus()[XP_SIDE] = 2; xplus_later(); xplus_tick(2900);

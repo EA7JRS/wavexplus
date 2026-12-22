@@ -12,7 +12,8 @@ enum { XP_MMSI1 = 0, XP_MMSI2 = 4, XP_APRSHZ = 12, XP_ROWS2 = 16, XP_SIDE = 24, 
 	XP_CWACS = 190,	// EA7JRS 2.1.7: CW auto character spacing on/off (was free; existing records have 0 = off)
 	XP_CWMEM = 191,	// EA7JRS 2.1.7: the CW keyer's 4 message memories, 32 bytes each (zero-filled on existing records)
 	XP_CWOFFSET = 319,	// EA7JRS 2.1.7: CW offset trim index (0 = 0 Hz; existing records read 0 = none)
-	XP_N = 320, XP_NG = 319, XP_NF = 191, XP_NE = 175, XP_ND = 95, XP_NC = 93, XP_NB_ = 82, XP_NA = 70, XP_N9 = 66, XP_N8 = 64, XP_N2 = 16, XP_N3 = 48, XP_N4 = 52, XP_N5 = 56, XP_N6 = 57, XP_N7 = 61 };
+	XP_SSBBFO = 320,	// EA7JRS 2.1.7: SSB offset (BFO) index (0 = 1500 Hz, the prior fixed value; existing records read 0 = 1500)
+	XP_N = 321, XP_NH = 320, XP_NG = 319, XP_NF = 191, XP_NE = 175, XP_ND = 95, XP_NC = 93, XP_NB_ = 82, XP_NA = 70, XP_N9 = 66, XP_N8 = 64, XP_N2 = 16, XP_N3 = 48, XP_N4 = 52, XP_N5 = 56, XP_N6 = 57, XP_N7 = 61 };
 #define XP_CWMEM_N 4
 #define XP_CWMEM_LEN 32	// Marine DSC's two MMSIs (LE u32), the custom APRS frequency (Hz, LE u32); 8-11: Settings rows 91-94 (EA7JRS: SSB filter, AM filter, FM narrow, RX DSP; ui.c slot); 16-23: rows 95 on (dual watch hold and TX side); 24-47: the other side's own settings (ui.c side_*). XP_N2: the size before (records of 16 bytes are read and taken over); 48-51: the APRS FSK 4800 frequency (Hz, LE u32); XP_N3: the size before that (LPS3)
 // 70-81: the FM radio's 10 presets (fmpre.h, 12 bytes). They were at saved.x[166..177], the bytes of Settings rows 80-90
