@@ -188,7 +188,8 @@ static const char *const v_dnvw[] = { "DN", "VW" };	// 1.7: YSF voice mode
 static const char *const v_flt[] = { "1.7 kHz", "2.5 kHz", "3.0 kHz", "Auto" };	// EA7JRS: SSB and AM receive filters
 static const char *const v_fmn[] = { "12.5k", "6.25k" };	// EA7JRS: FM narrow receive
 static const char *const v_adsp[] = { "Off", "Clean", "+ Notch", "+ NR", "Notch+NR", "+ NR2", "Notch+NR2" };
-static const char *const v_cwflt[] = { "225 Hz", "100 Hz", "500 Hz" }, *const v_cwpitch[] = { "700 Hz", "600 Hz", "800 Hz" };	// EA7JRS: adsp.c	// EA7JRS: adsp.c
+static const char *const v_cwflt[] = { "250 Hz", "50 Hz", "100 Hz", "150 Hz", "350 Hz", "500 Hz" };	// EA7JRS: adsp.c (index 0 = 250 default)
+static const char *const v_cwpitch[] = { "700 Hz", "300 Hz", "350 Hz", "400 Hz", "450 Hz", "500 Hz", "550 Hz", "600 Hz", "650 Hz", "750 Hz", "800 Hz", "850 Hz", "900 Hz", "950 Hz", "1000 Hz" };	// EA7JRS: adsp.c (index 0 = 700 default)
 static const char *const v_dhold[] = { "3 s", "5 s", "10 s", "Short", "1 s" };	// EA7JRS: dual watch, B kept after it goes quiet (point 31)
 static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
@@ -463,8 +464,8 @@ static const setting_t settings_rom[NSET] = {
 	[SET_SMUTE] = { "Soft mute", IC_RADIO, C_GREEN, 3, v_smute, 0 },	// EA7JRS: FD6818 soft mute (weak-signal hiss)
 	[SET_SCRAMBLE] = { "Scramble", IC_RADIO, C_ORANGE, 2, v_onoff, 0 },	// EA7JRS: voice inversion (both ends must match)
 	[SET_APPORDER] = { "App order", IC_SETTINGS, C_BLUE, 2, v_apporder, 0 },	// EA7JRS: xplus[XP_APPORDER]
-	[SET_CWFLT] = { "CW filter", IC_SCOPE, C_YELLOW, 3, v_cwflt, 0 },	// EA7JRS: xplus[XP_CWFLT] on: with RX DSP on (adsp.c)
-	[SET_CWPITCH] = { "CW pitch", IC_SCOPE, C_YELLOW, 3, v_cwpitch, 0 },
+	[SET_CWFLT] = { "CW filter", IC_SCOPE, C_YELLOW, 6, v_cwflt, 0 },	// EA7JRS: xplus[XP_CWFLT] on: with RX DSP on (adsp.c); index 0 = 250 Hz default
+	[SET_CWPITCH] = { "CW pitch", IC_SCOPE, C_YELLOW, 15, v_cwpitch, 0 },	// EA7JRS: index 0 = 700 Hz default
 	[SET_DSPAGC] = { "DSP AGC", IC_SCOPE, C_TEAL, 2, v_onoff, 0 },
 	[SET_NB] = { "Blanker", IC_SCOPE, C_TEAL, 2, v_onoff, 0 },
 	[SET_TXRANGE] = { "TX range", IC_RADIO, C_RED, 2, v_txrange, 0 },	// EA7JRS: xplus[XP_TXRANGE]; Ham bands as it comes
@@ -4694,7 +4695,7 @@ static void cw_tick(uint32_t ms)
 	int lv = settings[SET_CWSIDE].v;
 	if (settings[SET_CWPRAC].v) { if (!lv) lv = 2; } else if (!rv.tx) lv = 0;
 	if (cw_dn) idle = 0; else if (idle < 500) idle += (uint16_t)ms;
-	if (lv && radio_cw() && idle < 500) { voice_side(cw_dn, 700 + (settings[SET_CWPITCH].v == 1 ? -100 : settings[SET_CWPITCH].v == 2 ? 100 : 0), lv); cw_side = 1; }
+	if (lv && radio_cw() && idle < 500) { voice_side(cw_dn, radio_cw_pitch_hz(settings[SET_CWPITCH].v), lv); cw_side = 1; }	// EA7JRS: CW pitch (index 0 = 700)
 	else if (cw_side) { cw_side = 0; cw_dn = 0; voice_stop(); }
 }
 void ui_ptt(int down)

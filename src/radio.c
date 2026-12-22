@@ -441,7 +441,11 @@ void radio_set_dev_trim(int mode, int pct) { if (mode < 0 || mode >= 4) return; 
 int radio_dev_trim(int mode) { return mode >= 0 && mode < 4 ? dev_trim[mode] : 0; }
 static uint8_t r_up;			// radio_init done (a Settings row applied at power-on comes before)
 void radio_set_step(uint32_t hz) { int was = step_hz == 8333u; step_hz = hz; if (r_up && flt_am == 3 && was != (hz == 8333u)) tune(); }	// (EA7JRS: AM filter Auto follows the step)
-void radio_cw_pitch(int i) { static const uint16_t p[3] = { 700, 600, 800 }; cw_pitch = p[i >= 0 && i < 3 ? i : 0]; if (r_up && vfo && vfo_cw) tune(); }	// (EA7JRS)
+// EA7JRS (Manuel, 2026-12-22): CW pitch 300..1000 Hz / 50; index 0 = 700 Hz default, the rest in order (matches adsp.c
+// cw_k and ui.c v_cwpitch, and the xplus zero-init default rule).
+static const uint16_t cw_pitch_tbl[15] = { 700, 300, 350, 400, 450, 500, 550, 600, 650, 750, 800, 850, 900, 950, 1000 };
+uint16_t radio_cw_pitch_hz(int i) { return cw_pitch_tbl[i >= 0 && i < 15 ? i : 0]; }
+void radio_cw_pitch(int i) { cw_pitch = radio_cw_pitch_hz(i); if (r_up && vfo && vfo_cw) tune(); }	// (EA7JRS)
 void radio_rx_filters(int ssb, int am, int fmn) { flt_ssb = (uint8_t)ssb; flt_am = (uint8_t)am; flt_fmn = (uint8_t)fmn; if (r_up) tune(); }
 static uint32_t base_rx(void) { return vfo ? vfo_hz : zone_chan(zone, idx)->rx; }
 static uint32_t base_tx(void) { return vfo ? (uint32_t)((int32_t)vfo_hz + vfo_offset) : zone_chan(zone, idx)->tx; }

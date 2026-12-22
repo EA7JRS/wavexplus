@@ -29,7 +29,7 @@ int main(void)
 	check("CW: the 700 Hz note passes (within 1 dB)", fabs(g700) < 1);
 	check("CW: 1.5 kHz at least 20 dB down", g1k5 < -20);
 	check("CW: 300 Hz at least 20 dB down", g300 < -20);
-	check("CW: 500 Hz down at least 6 dB (about 225 Hz wide)", g500 < -6);
+	check("CW: 500 Hz down at least 6 dB (about 250 Hz wide, cascaded)", g500 < -6);
 
 	// notch: "speech" (coloured noise in bursts) plus a steady 1 kHz whistle; the whistle measured in the output as
 	// its own frequency's component (in phase and quadrature), the speech kept measured as what is left
@@ -153,15 +153,25 @@ int main(void)
 		check("NR2: the voice-like signal in noise at least 5 dB closer to the clean one", er[1] - er[0] > 5);
 	}
 	{
-		adsp_cw(1, 0); double a = tone_gain(700), b2 = tone_gain(600), c2 = tone_gain(800);
-		printf("     CW 100 Hz: 700 Hz %.1f dB, 600 Hz %.1f dB, 800 Hz %.1f dB\n", a, b2, c2);
+		// EA7JRS (Manuel, 2026-12-22): widths {250,50,100,150,350,500} Hz = index 0..5, pitches {700,300,350,400,450,
+		// 500,550,600,650,750,800,850,900,950,1000} Hz = index 0..14 (index 0 is the default of each). So 100 Hz = width 2,
+		// 500 Hz = width 5, 50 Hz = width 1; 700 Hz = pitch 0, 600 = 7, 800 = 10, 300 = 1, 1000 = 14.
+		adsp_cw(2, 0); double a = tone_gain(700), b2 = tone_gain(600), c2 = tone_gain(800);
+		printf("     CW 100 Hz @700: 700 Hz %.1f dB, 600 Hz %.1f dB, 800 Hz %.1f dB\n", a, b2, c2);
 		check("CW filter 100 Hz: the note passes, 100 Hz either side at least 8 dB down", fabs(a) < 1 && b2 < -8 && c2 < -8);
-		adsp_cw(2, 0); a = tone_gain(700); b2 = tone_gain(500); c2 = tone_gain(1500);
-		printf("     CW 500 Hz: 700 Hz %.1f dB, 500 Hz %.1f dB, 1.5 kHz %.1f dB\n", a, b2, c2);
+		adsp_cw(5, 0); a = tone_gain(700); b2 = tone_gain(500); c2 = tone_gain(1500);
+		printf("     CW 500 Hz @700: 700 Hz %.1f dB, 500 Hz %.1f dB, 1.5 kHz %.1f dB\n", a, b2, c2);
 		check("CW filter 500 Hz: the note and 500 Hz pass (3 dB), 1.5 kHz at least 10 dB down", fabs(a) < 1 && b2 > -3.5 && c2 < -10);
-		adsp_cw(0, 1); a = tone_gain(600); b2 = tone_gain(700);
-		adsp_cw(0, 2); c2 = tone_gain(800);
+		adsp_cw(1, 0); a = tone_gain(700); b2 = tone_gain(600); c2 = tone_gain(800);
+		printf("     CW 50 Hz @700: 700 Hz %.1f dB, 600 Hz %.1f dB, 800 Hz %.1f dB\n", a, b2, c2);
+		check("CW filter 50 Hz: the note passes, 100 Hz either side at least 15 dB down", fabs(a) < 1 && b2 < -15 && c2 < -15);
+		adsp_cw(0, 7); a = tone_gain(600); b2 = tone_gain(700);
+		adsp_cw(0, 10); c2 = tone_gain(800);
 		check("CW pitch: 600 and 800 Hz pass on theirs", fabs(a) < 1 && fabs(c2) < 1 && b2 < -2);
+		adsp_cw(0, 1); a = tone_gain(300); b2 = tone_gain(600);
+		adsp_cw(0, 14); c2 = tone_gain(1000); double d2 = tone_gain(700);
+		printf("     CW pitch ends: 300 Hz %.1f dB (b 600 %.1f), 1000 Hz %.1f dB (b 700 %.1f)\n", a, b2, c2, d2);
+		check("CW pitch 300 and 1000 Hz pass on theirs, well off centre rejected", fabs(a) < 1 && fabs(c2) < 1 && b2 < -6 && d2 < -6);
 		adsp_cw(0, 0);
 	}
 	{	// the blanker: a quiet note with a 3-sample click every 50 ms
