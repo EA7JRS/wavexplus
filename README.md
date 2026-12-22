@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.5)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.6)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.5-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.5-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.6-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.6-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.5-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.6-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.5-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.6-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSF`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.6
+
+- **Modo aeronáutico (cabina):** en la app Air, frecuencia grande + S-meter nativo, **121.5 MHz de guardia en VFO B**, insignia AVIATION y Back para confirmar la salida. Solo RX por debajo de 136 MHz; VOR/ILS solo escucha (ident Morse 1020 Hz, sin CDI).
+- **La FM broadcast ya no se autoapaga mientras suena** (el Auto apagado cuenta la FM como actividad).
+- **Más del chip de FM RDA5807:** FM stereo (Auto/Stereo/Mono, mono automático en señal débil), realce de graves, sensibilidad del seek, y tráfico FM RDS (Off/Alert/Switch; Switch salta a la emisora de tráfico y vuelve).
+- **Más del FD6818:** Soft mute (Off/Soft/Strong), lectura de SNR en el diagnóstico de señal, y scrambler de voz (inversión, FM/AM, apagado de serie).
+- **Guía de nivel de micro en TX digital:** avisa si el micro recorta o va bajo, para dar al AMBE+2 el nivel correcto.
 
 ## Novedades de la 2.1.5
 
