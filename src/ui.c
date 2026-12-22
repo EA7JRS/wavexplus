@@ -808,8 +808,8 @@ static void status_bar(void)
 	if (radio_vox_on()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, rv.vox ? C_RED : C_GREEN, "VOX" }; x += gfx_text_w(&f_tiny, "VOX") + 5; }
 #endif
 	if (key_lock) it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_ORANGE, x > 74 ? "LOCK" : "LOCKED" };
-	if (n < 3 && mar_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "MARITIME" }; x += gfx_text_w(&f_tiny, "MARITIME") + 5; }	// EA7JRS: the sea-walkie badge
-	else if (n < 3 && air_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "AVIATION" }; x += gfx_text_w(&f_tiny, "AVIATION") + 5; }	// EA7JRS: the cockpit badge (121.5 guarded)
+	if (n < 3 && mar_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "MARINE" }; x += gfx_text_w(&f_tiny, "MARINE") + 5; }	// EA7JRS: the sea-walkie badge (short to fit the top bar; ZP5DXS)
+	else if (n < 3 && air_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "AIR" }; x += gfx_text_w(&f_tiny, "AIR") + 5; }	// EA7JRS: the cockpit badge (121.5 guarded), short so it is not cut to "AVIAT" (ZP5DXS)
 	gfx_text_panel(0, 0, SB_X, 22, C_BG, it, n);
 	status_icons();
 }
