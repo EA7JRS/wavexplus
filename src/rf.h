@@ -79,6 +79,9 @@ void bcast_deemph50(int on50);		// EA7JRS: 50 us de-emphasis (Regions 1 and 3) f
 int bcast_rssi(void);			// EA7JRS: the signal now (0-127), -1 off
 void bcast_seek(int up);
 void bcast_volume(int v);		// 0..15
+void bcast_bass(int b);			// EA7JRS: bass boost on / off
+void bcast_mono(int m);			// EA7JRS: force mono (1) or allow stereo (0); writes only on a change
+void bcast_seekth(int lvl);		// EA7JRS: seek sensitivity 0 low / 1 normal / 2 high
 // status: the frequency it's on (after a seek), the signal 0..127, stereo, seek done
 const char *bcast_call(void);		// the station's call letters from its RDS PI code (US), or ""
 uint16_t bcast_pi(void);		// 1.3: the PI code itself, 0 until known
