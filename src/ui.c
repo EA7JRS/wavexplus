@@ -1146,6 +1146,21 @@ static int mic_seg_now(void)
 	int n = 0; while (v) { n++; v >>= 1; }
 	return n > 15 ? 15 : n;
 }
+// EA7JRS (AMBE-2000 front-end spec): the AMBE+2 encoder wants the voice peaks below the A/D clip (RMS ~-22 dBm0). This
+// watches the mic peak during a digital transmission (the segment, 10 reads a second) and warns, once per transmission,
+// if it is clipping (lower Mic TX) or too low (raise it). Conservative thresholds -- meant to be tuned on the air.
+static void mic_guide(int seg)
+{
+	static uint8_t frames, pegged, maxseg, warned;
+	if (seg < 0 || !rv.tx || !rv.mode) { frames = pegged = maxseg = warned = 0; return; }	// digital TX only
+	frames++;
+	if (seg >= 15) pegged++;
+	if (seg > maxseg) maxseg = (uint8_t)seg;
+	if (warned || frames < 20) return;		// about 2 s of transmission
+	if (pegged >= 10) { toast_c("Mic TX too hot (clipping)\nLower Mic TX in Settings", C_ORANGE); warned = 1; }
+	else if (maxseg < 9) { toast_c("Mic TX low\nRaise Mic TX in Settings", C_ORANGE); warned = 1; }
+	frames = pegged = maxseg = 0;
+}
 static int8_t pk_lv; static uint16_t pk_ms;
 static void home_meter(void)
 {
@@ -5360,7 +5375,7 @@ void ui_tick(uint32_t ms)
 	if (live_acc >= 100 && !toast_ms) {
 		live_acc = 0;
 		if (pk_lv > rv.level && (pk_ms += 100) >= 2000) { pk_lv = 0; if (screen == S_HOME && !entry[0] && !chn_entry[0]) home_meter(); }	// (EA7JRS: the peak let go)
-		{ int m = mic_seg_now(); if (m != mic_seg) { mic_seg = m; if (screen == S_HOME && !entry[0] && !chn_entry[0]) home_meter(); } }	// EA7JRS (#76): the mic, 10 times a second
+		{ int m = mic_seg_now(); mic_guide(m); if (m != mic_seg) { mic_seg = m; if (screen == S_HOME && !entry[0] && !chn_entry[0]) home_meter(); } }	// EA7JRS (#76): the mic, 10 times a second
 		if (radio_changed()) {
 			if (screen == S_HOME && !entry[0] && !chn_entry[0]) {
 				if (rv.level != last_level || rv.rx != last_rx) { home_meter(); home_info(); home_name(); }
