@@ -36,13 +36,11 @@ check "keyer: both held (the squeeze): dit, dash in turn" "$(run 1 "vfo:14405000
 check "keyer: SK1 / SK2, both held"                "$(run 1 "vfo:144050000 vfomode:11 setv:104,1 setv:105,2 setv:106,1 $H pads:12 cwrun:500")" "6,6,18,6,6,6,|"
 check "keyer: paddles reversed: P1 the dash"       "$(run 1 "vfo:144050000 vfomode:11 setv:104,1 setv:105,2 setv:106,2 $H pads:1 cwrun:300")" "18,6,|"
 check "keyer in practice: the same, not sent"      "$(run 1 "vfo:144050000 vfomode:11 setv:104,1 setv:105,2 setv:115,1 $H pads:3 cwrun:500 txst")" "6,6,18,6,6,6,|0|"
-# EA7JRS: external straight key on the accessory jack, ADC channel 0 (row 121 External key, 1 = Straight; "kadc:N" the
-# ADC-0 reading, -1 = undriven). Self-calibrating: the first reading is the idle baseline, a press is a big deviation
-# from it (>= 150), release is back near it (<= 60). Jack ADC-0 levels show live in Tools > Radio check.
-check "external key (Straight): the jack ADC keys CW"    "$(run 1 "vfo:144050000 vfomode:11 setv:121,1 $H kadc:500 t:30 kadc:800 t:30 rfhz")" "144049300 11 1|"
-check "external key: carrier back to RX after the hang"  "$(run 1 "vfo:144050000 vfomode:11 setv:121,1 $H kadc:500 t:30 kadc:800 t:30 kadc:500 t:20 t:900 rfhz")" "144049300 11 0|"
-check "external key: a small change does not key"        "$(run 1 "vfo:144050000 vfomode:11 setv:121,1 $H kadc:500 t:30 kadc:600 t:30 rfhz")" "144049300 11 0|"
-check "external key Off: the jack ADC keys nothing"      "$(run 1 "vfo:144050000 vfomode:11 $H kadc:500 t:30 kadc:800 t:30 rfhz")" "144049300 11 0|"
-check "external key: not outside the CW segment"         "$(run 1 "vfo:145500000 vfomode:11 setv:121,1 $H kadc:500 t:30 kadc:800 t:30 rfhz")" "145499300 11 0|"
+# EA7JRS: external straight key / accessory PTT on the PTT line (row 121 External key, 1 = Straight; "ptt:N" the line).
+# Read raw -- a speaker-mic's PTT grounds this line, the same line the radio reads as PTT in FM.
+check "external key (Straight): the PTT line keys CW"    "$(run 1 "vfo:144050000 vfomode:11 setv:121,1 $H ptt:1 t:30 rfhz")" "144049300 11 1|"
+check "external key: carrier back to RX after the hang"  "$(run 1 "vfo:144050000 vfomode:11 setv:121,1 $H ptt:1 t:30 ptt:0 t:20 t:900 rfhz")" "144049300 11 0|"
+check "external key Off: the PTT line keys nothing"      "$(run 1 "vfo:144050000 vfomode:11 $H ptt:1 t:30 rfhz")" "144049300 11 0|"
+check "external key: not outside the CW segment"         "$(run 1 "vfo:145500000 vfomode:11 setv:121,1 $H ptt:1 t:30 rfhz")" "145499300 11 0|"
 [ $fails -eq 0 ] && echo "cw_test: all passed" || echo "cw_test: $fails failed"
 exit $fails

@@ -262,7 +262,9 @@ void nxdn_start(void) {} void nxdn_samples(const int16_t *x, int n) {} void nxdn
 // EA7JRS: the CW sidetone and the carrier's key as the tests see them (sim.c "cwrun"): sim_side 0 off, else 1 + down
 int sim_side, sim_side_hz, sim_side_lvl, sim_cwkey, sim_pads;
 int keys_pads(void) { return sim_pads; }
+int sim_ptt;	// EA7JRS: the accessory PTT / external key on the PTT line, as the sim drives it
 int keys_ptt(void) { return 0; }
+int keys_ptt_raw(void) { return sim_ptt; }
 void voice_side(int down, uint32_t hz, int lvl) { sim_side = 1 + (down != 0); sim_side_hz = (int)hz; sim_side_lvl = lvl; }
 void c7_tap(int on) {} void voice_init(void) {} void voice_stop(void) { sim_side = 0; }
 void rf_dmr(int on, uint32_t hz) {}

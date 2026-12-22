@@ -37,7 +37,7 @@ gh attestation verify wavexplus-dm32-2.1.10-baofeng.bin --repo EA7JRS/wavexplus
 
 Corrección a partir del informe de campo de Mathias Maidana (ZP5DXS); gracias.
 
-- **Llave recta externa: entrada correcta (ADC canal 0).** La 2.1.9 leía la línea PTT digital, que es la tecla PTT propia de la radio, así que la llave del jack de accesorios no hacía nada. Ahora se lee el **ADC canal 0** con un detector auto-calibrado (nivel de reposo al entrar en CW y pulsación = desviación grande, con histéresis). *Umbrales provisionales hasta medir los niveles reales del jack.* **Tools > Radio check** muestra `Jack ADC0 n  ADC1 n` en vivo para leerlos.
+- **Llave recta externa / PTT del accesorio (CW).** En el conector Baofeng K1 la llave es la **línea PTT** del jack de accesorios: el PTT de un microauricular, o una llave cableada **PTT↔masa** en el conector K1 (un jack mono suelto de 3,5 mm une +V con PTT y no hace nada). Con **Ajustes > CW > External key = Straight** esa línea manipula en CW (lectura en bruto). Un microauricular que transmita en FM manipulará aquí en CW. **Tools > Radio check** muestra todos los canales del ADC (`0:n … 7:n`) como diagnóstico para cablear accesorios.
 
 ## Novedades de la 2.1.9
 

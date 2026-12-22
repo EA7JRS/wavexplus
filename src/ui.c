@@ -4740,26 +4740,9 @@ static void cw_tick(uint32_t ms)
 	if (lv && radio_cw() && idle < 500) { voice_side(cw_dn, radio_cw_pitch_hz(settings[SET_CWPITCH].v), lv); cw_side = 1; }	// EA7JRS: CW pitch (index 0 = 700)
 	else if (cw_side) { cw_side = 0; cw_dn = 0; voice_stop(); }
 }
-// EA7JRS: external straight key on the accessory jack, read on ADC channel 0 (NOT the digital PTT line, which is the
-// radio's own PTT button). The jack's resistor wiring is unknown and varies, so this self-calibrates: the idle level is
-// sampled on entry (ext_key_reset, when CW keying starts) and tracked slowly while the key is up; a press is a large
-// deviation from it, either polarity, with hysteresis. EXT_KEY_ON/OFF are 10-bit ADC counts (tune from Tools > Radio
-// check, which shows ADC0 live). ext_adc0 keeps the last reading for the diagnostic.
-#define EXT_KEY_ON  150
-#define EXT_KEY_OFF 60
-static int ext_adc0 = -1, ext_key_base = -1, ext_key_down_st;
-static void ext_key_reset(void) { ext_key_base = -1; ext_key_down_st = 0; }
-static int ext_key_down(void)
-{
-	int v = adc_poll(0);
-	if (v < 0) return ext_key_down_st;		// no fresh reading this tick: hold the state
-	ext_adc0 = v;
-	if (ext_key_base < 0) { ext_key_base = v; return 0; }	// first reading after entry = the idle level
-	int dev = v > ext_key_base ? v - ext_key_base : ext_key_base - v;
-	if (!ext_key_down_st) { if (dev >= EXT_KEY_ON) ext_key_down_st = 1; else ext_key_base += (v - ext_key_base) >> 4; }	// press, or follow slow drift of idle
-	else if (dev <= EXT_KEY_OFF) ext_key_down_st = 0;	// release
-	return ext_key_down_st;
-}
+// EA7JRS: external straight key on the accessory jack. On the Baofeng K1 connector the 3.5 mm jack carries Mic / PTT, and
+// a speaker-mic's PTT shorts that line to ground: the same line the radio reads as PTT (keys_scan, raw PIN_PTT). So the
+// external key is the PTT line read raw -- the mask (port_ptt_masked) is only to ignore PC serial on the shared line.
 void ui_ptt(int down)
 {
 	if (down) radio_wake();
@@ -5258,13 +5241,13 @@ void ui_tick(uint32_t ms)
 		if (pm & 2) { int tmp = dit; dit = dah; dah = tmp; }
 		static uint8_t late;		// (the tick after the transmitter came up: the time that took is not the element's)
 		int kd = settings[SET_CWKEYER].v > 0 ? cwkeyer_tick(ms > late ? ms - late : 0, dit, dah) : (dit | dah); late = 0;
-		if (settings[SET_EXTKEY].v == 1) { if (ext_key_down()) kd = 1; } else ext_key_reset();	// EA7JRS: external straight key on the accessory jack, ADC channel 0
+		if (settings[SET_EXTKEY].v == 1 && keys_ptt_raw()) kd = 1;	// EA7JRS: external straight key on the PTT line of the accessory jack (speaker-mic PTT), read raw
 		if (kd && !cwk_was) {
 			int st = cw_start();
 			if (!st) { cwkeyer_reset(); kd = 0; } else { if (st == 2) late = cw_late; cw_late = 0; cw_set(1); }
 		} else if (!kd && cwk_was) cw_set(0);
 		cwk_was = (uint8_t)kd;
-	  } else if (cwk_was) { cwk_was = 0; cwkeyer_reset(); cw_set(0); ext_key_reset(); }
+	  } else if (cwk_was) { cwk_was = 0; cwkeyer_reset(); cw_set(0); }
 	}
 	cw_tick(ms);
 	if (cw_hang && rv.tx && (cw_hang_ms += ms) >= cwhang_ms[settings[SET_CWHANG].v % 5]) { cw_hang = 0; radio_ptt(0); if (screen == S_HOME) { home_live(); home_side_b(); } }	// EA7JRS: CW: back to receive
