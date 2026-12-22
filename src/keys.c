@@ -52,3 +52,6 @@ int keys_scan(void)
 }
 // EA7JRS: the PTT line held (an external straight key wired to the 3.5 mm sleeve to ground), not PC serial data on it
 int keys_ptt(void) { return !pin_get(PIN_PTT) && !port_ptt_masked(); }
+// EA7JRS: the PTT line read raw, no serial mask. With External key = Straight the accessory PTT (a speaker-mic's PTT, or
+// a key wired PTT-to-ground on the K1 jack) grounds this line; the mask is only to ignore PC serial data on the same line.
+int keys_ptt_raw(void) { return !pin_get(PIN_PTT); }

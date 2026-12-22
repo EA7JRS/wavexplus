@@ -12,13 +12,13 @@ Field report by Mathias Maidana (ZP5DXS); thanks. · Informe de campo de Mathias
 
 **English**
 
-- **External straight key: correct input (ADC channel 0).** 2.1.9 read the digital PTT line, which is the radio's own PTT button, so the key on the accessory jack did nothing. The jack's key is read on **ADC channel 0**. It now reads that channel with a self-calibrating detector: the idle level is sampled when CW keying starts and a press is a large deviation from it (either polarity), with hysteresis. Enter CW with the key open (a key held then is taken as the idle level). *Thresholds are provisional until the real jack levels are measured.*
-- **Jack ADC in Radio check.** Tools > Radio check shows **`Jack ADC0 n  ADC1 n`** live (channel 0 = the key line, channel 1 = the mic), to read the idle and pressed levels.
+- **External straight key / accessory PTT (CW).** On the Baofeng K1 connector the key is the **PTT line** of the accessory jack: a speaker-mic's PTT, or a key wired **PTT-to-ground across the K1 plug** (the 3.5 mm side carries Mic/PTT, ground is on the 2.5 mm side — a lone mono 3.5 mm plug shorts +V to PTT and does nothing). With **Settings > CW > External key = Straight**, that PTT line keys CW (read raw; the serial mask is only for a programming cable on the same line). A speaker-mic that transmits in FM will key CW here.
+- **ADC scan in Radio check.** Tools > Radio check shows **`0:n 1:n … 7:n`** (all ADC channels live), a diagnostic for wiring external accessories.
 
 **Español**
 
-- **Llave recta externa: entrada correcta (ADC canal 0).** La 2.1.9 leía la línea PTT digital, que es la tecla PTT propia de la radio, así que la llave del jack de accesorios no hacía nada. La llave del jack se lee por el **ADC canal 0**. Ahora se lee ese canal con un detector auto-calibrado: toma el nivel de reposo al empezar a manipular en CW y detecta la pulsación como una desviación grande (en cualquier polaridad), con histéresis. Entra en CW con la llave suelta (si la mantienes pulsada al entrar, ese nivel se toma como reposo). *Los umbrales son provisionales hasta medir los niveles reales del jack.*
-- **ADC del jack en Radio check.** Tools > Radio check muestra **`Jack ADC0 n  ADC1 n`** en vivo (canal 0 = la línea de la llave, canal 1 = el micro), para leer los niveles en reposo y pulsado.
+- **Llave recta externa / PTT del accesorio (CW).** En el conector Baofeng K1 la llave es la **línea PTT** del jack de accesorios: el PTT de un microauricular, o una llave cableada **PTT↔masa en el conector K1** (el lado de 3,5 mm lleva Mic/PTT y la masa está en el de 2,5 mm — un jack mono suelto de 3,5 mm une +V con PTT y no hace nada). Con **Ajustes > CW > External key = Straight**, esa línea PTT manipula en CW (lectura en bruto; la máscara de serie es solo para un cable de programación en la misma línea). Un microauricular que transmita en FM manipulará aquí en CW.
+- **Escáner ADC en Radio check.** Tools > Radio check muestra **`0:n 1:n … 7:n`** (todos los canales del ADC en vivo), un diagnóstico para cablear accesorios externos.
 
 ## 2.1.9
 
