@@ -64,6 +64,24 @@ static int32_t bp(bq_t *f, int32_t x)
 	f->x2 = f->x1; f->x1 = x; f->y2 = f->y1; f->y1 = y;
 	return y;
 }
+// EA7JRS (Manuel, 2026-12-22): CW ZIN. A rolling estimate of the received tone from the CW band-pass output, by zero
+// crossings over ~100 ms (8000 Hz / 1600 = 5 Hz steps); only when the window is a steady tone, not noise. Fed in adsp_run
+// while Mode CW DSP is on; adsp_cw_zin() reads the last window. Used to nudge the dial so the tone lands on the CW pitch.
+#define ZIN_WIN 800
+static int zin_cnt, zin_cross, zin_prev, zin_hz_meas; static int32_t zin_peak;
+static void zin_feed(int32_t v)
+{
+	int32_t a = v < 0 ? -v : v; if (a > zin_peak) zin_peak = a;
+	int s = v > 0 ? 1 : v < 0 ? -1 : zin_prev;
+	if (s && zin_prev && s != zin_prev) zin_cross++;	// a sign change (one half-cycle)
+	zin_prev = s;
+	if (++zin_cnt >= ZIN_WIN) {
+		zin_hz_meas = zin_peak > 1500 ? zin_cross * 8000 / (2 * ZIN_WIN) : 0;	// a tone above the noise floor
+		zin_cnt = 0; zin_cross = 0; zin_peak = 0;
+	}
+}
+int adsp_cw_zin(void) { return zin_hz_meas; }		// EA7JRS: the last 100 ms window's tone (Hz), 0 if too weak
+static void zin_reset(void) { zin_cnt = 0; zin_cross = 0; zin_prev = 0; zin_peak = 0; zin_hz_meas = 0; }
 
 // ---- the adaptive line enhancer: NLMS predictor of x[n] from x[n-D-k], k = 0..NT-1. Weights Q14; the inputs taken in
 // at a quarter (>> 2), so a sum of 32 products stays in 32 bits for weights up to about 2 in all. The step is
@@ -222,7 +240,7 @@ static int32_t nr2(int32_t x)	// one sample in, the one of 128 samples before ou
 	return y;
 }
 
-void adsp_reset(void) { memset(&cw1, 0, sizeof cw1); memset(&cw2, 0, sizeof cw2); memset(&ssb_hp, 0, sizeof ssb_hp); memset(&ssb_lp, 0, sizeof ssb_lp); memset(&ln, 0, sizeof ln); memset(&lr, 0, sizeof lr);
+void adsp_reset(void) { zin_reset(); memset(&cw1, 0, sizeof cw1); memset(&cw2, 0, sizeof cw2); memset(&ssb_hp, 0, sizeof ssb_hp); memset(&ssb_lp, 0, sizeof ssb_lp); memset(&ln, 0, sizeof ln); memset(&lr, 0, sizeof lr);
 	nb_avg = 0; nb_last = 0; nb_run = 0; nb_quiet = 0; agc_env = 0; if (dvmem_owner == DV_ADSP) dvmem_owner = DV_NONE; }
 
 void adsp_run(int16_t *x, int n, int cw)
@@ -231,7 +249,7 @@ void adsp_run(int16_t *x, int n, int cw)
 	for (int i = 0; i < n; i++) {
 		int32_t v = x[i];
 		if (nb_on) v = blank(v);
-		if (cw == 1) v = bp(&cw2, bp(&cw1, v));
+		if (cw == 1) { v = bp(&cw2, bp(&cw1, v)); zin_feed(v); }	// EA7JRS: estimate the tone for ZIN
 		else {
 			if (cw == 2) v = lp2700(&ssb_lp, hp300(&ssb_hp, v));	// SSB 300-2700 Hz voice bandpass
 			else if (cw == 3) v = hp300(&ssb_hp, v);		// AM / airband 300 Hz highpass

@@ -22,6 +22,17 @@ static double tone_gain(double hz)
 	}
 	return 10 * log10(so / si);
 }
+static int zin_measure_a(double hz, double amp)	// EA7JRS: feed a hz tone (amplitude amp) through the CW path, read ZIN
+{
+	int16_t b[160]; double ph = 0;
+	adsp_set(ADSP_CLEAN); adsp_cw(3, 0); adsp_reset();	// 250 Hz filter, 700 Hz pitch
+	for (int f = 0; f < 16; f++) {				// 2560 samples: the CW filter settles, 3 ZIN windows
+		for (int i = 0; i < 160; i++) { b[i] = (int16_t)(amp * sin(ph)); ph += 2 * M_PI * hz / 8000; }
+		adsp_run(b, 160, 1);
+	}
+	return adsp_cw_zin();
+}
+static int zin_measure(double hz) { return zin_measure_a(hz, 9000); }
 int main(void)
 {
 	double g700 = tone_gain(700), g500 = tone_gain(500), g1k5 = tone_gain(1500), g300 = tone_gain(300);
@@ -173,6 +184,11 @@ int main(void)
 		printf("     CW pitch ends: 300 Hz %.1f dB (b 600 %.1f), 1000 Hz %.1f dB (b 700 %.1f)\n", a, b2, c2, d2);
 		check("CW pitch 300 and 1000 Hz pass on theirs, well off centre rejected", fabs(a) < 1 && fabs(c2) < 1 && b2 < -6 && d2 < -6);
 		adsp_cw(0, 0);
+		// EA7JRS: CW ZIN -- the zero-crossing tone estimate used to zero in on a station
+		int z650 = zin_measure(650), z700 = zin_measure(700), z760 = zin_measure(760);
+		printf("     CW ZIN: 650 -> %d, 700 -> %d, 760 -> %d Hz\n", z650, z700, z760);
+		check("CW ZIN reads the received tone within 15 Hz", abs(z650 - 650) <= 15 && abs(z700 - 700) <= 15 && abs(z760 - 760) <= 15);
+		check("CW ZIN gives 0 on a weak signal (no false zero-in)", zin_measure_a(700, 120) == 0);
 	}
 	{	// the blanker: a quiet note with a 3-sample click every 50 ms
 		double pk[2];

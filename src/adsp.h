@@ -19,3 +19,4 @@ void adsp_set(int mode);		// Settings > Analog DSP
 int adsp_mode(void);
 void adsp_reset(void);			// a new signal: the filters and predictors from rest
 void adsp_run(int16_t *x, int n, int cw);	// in place; cw: 0 FM, 1 CW BP, 2 SSB 300-2700 Hz BP, 3 AM 300 Hz HP, 4 AM 300-2500 Hz (8.33 kHz channels)
+int adsp_cw_zin(void);			// EA7JRS: CW ZIN -- the received tone (Hz) over the last ~100 ms, 0 if too weak to zero in on
