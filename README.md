@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.8)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.9)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,26 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.8-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.8-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.9-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.9-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.8-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.9-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.8-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.9-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.9
+
+Correcciones a partir del informe de campo de Mathias Maidana (ZP5DXS) sobre la 2.1.8; gracias.
+
+- **La llave recta externa (CW) vuelve a manipular.** Con *External key = Straight*, la llave en la línea PTT no hacía nada: se leía a través de la máscara de tráfico serie y cada cierre/apertura de CW parece un *break* de la UART, así que la máscara se la tragaba. Ahora se lee en bruto (el jack es una llave, no un cable serie) y manipula CW con normalidad.
+- **Sin aviso «Mic TX» en CW.** El ayudante de nivel de micro de voz digital («Mic TX low / Raise Mic TX in Settings») saltaba por error en modo CW, que no tiene micro. Ahora solo corre en los modos de voz digital. La línea «TX Mid  N s» bajo el S-meter al manipular es solo el indicador normal de transmisión.
 
 ## Novedades de la 2.1.8
 
