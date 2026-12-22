@@ -22,6 +22,7 @@ static int16_t coef(uint16_t f)
 {
 	static const struct { uint16_t f; int16_t c; } t[] = {
 		{ 697, 27980 }, { 770, 26956 }, { 852, 25701 }, { 941, 24219 }, { 1209, 19073 }, { 1336, 16325 }, { 1477, 13085 }, { 1633, 9315 }, { 1200, 19261 }, { 1800, 5126 }, { 500, 30274 }, { 600, 29197 }, { 700, 27939 }, { 800, 26510 }, { 900, 24917 }, { 1000, 23170 }, { 1020, 22804 }, { 1050, 22243 },
+		{ 200, 32366 }, { 300, 31864 }, { 400, 31166 }, { 1100, 21281 }, { 1300, 17121 },	// EA7JRS: so the CW decoder bins can follow the CW pitch (300..1000 Hz)
 	};
 	for (unsigned i = 0; i < sizeof t / sizeof t[0]; i++) if (t[i].f == f) return t[i].c;
 	return 0;
@@ -388,14 +389,23 @@ static void elt_block(void)
 		elt_hold = 100;						// keep it latched ~2 s past the last hit
 	} else if (elt_hold > 0 && --elt_hold == 0) { an_heard.elt = 0; an_heard.seq++; }
 }
+static uint16_t cw_center = 700;	// EA7JRS: the CW decoder's centre tone (follows Settings > CW pitch)
+void an_cw_pitch(int hz)		// EA7JRS: centre the 6 CW Goertzel bins on the pitch (100 Hz apart, pitch-200..pitch+300)
+{
+	if (hz < 300) hz = 300; else if (hz > 1000) hz = 1000;
+	cw_center = (uint16_t)hz;
+	if (!dt_ready) return;		// (the bins are set the first time an_samples runs, from cw_center)
+	static const int off[6] = { -200, -100, 0, 100, 200, 300 };
+	for (int i = 0; i < 6; i++) { int f = hz + off[i]; if (f < 200) f = 200; else if (f > 1300) f = 1300; cw_g[i].c = coef((uint16_t)f); }
+}
 void an_samples(const int16_t *x, int n)
 {
 	if (!dt_ready) {
 		for (int i = 0; i < 8; i++) dt[i].c = coef(dt_f[i]);
-		static const uint16_t cf[7] = { 500, 600, 700, 800, 900, 1000, 1020 };	// EA7JRS: 1020 Hz = VOR/ILS ident
-		for (int i = 0; i < 7; i++) cw_g[i].c = coef(cf[i]);
+		cw_g[6].c = coef(1020);		// EA7JRS: spare bin (1020 Hz = VOR/ILS ident); bins 0..5 follow the pitch
 		wa_g.c = coef(1050);
 		dt_ready = 1;
+		an_cw_pitch(cw_center);		// EA7JRS: the 6 CW bins, centred on the current pitch
 	}
 	for (int i = 0; i < n; i++) {
 		int32_t v = x[i] >> 2;
