@@ -178,16 +178,25 @@ static void marvfo_draw(void)
 	put_s(p, radio_marine_low(-1) ? " #:1W 5:fav 9:scan" : " #:5W 5:fav 9:scan");	// (# Low 1 W / 5 W; 5 favourite; 9 scan them; 0 the group)
 	list_draw("Marine CH", hint);
 }
-static void marvfo_open(void)
+static void marvfo_apply(void);		// EA7JRS: enter the maritime mode (defined below)
+// EA7JRS (Manuel, 2026-12-22): the channel list is now a sub-screen of the maritime mode -- reached with OK on the
+// sea-walkie home, or as a fresh pick. Back in the list returns to the home (exit is from the home).
+static void marvfo_list_open(void)
+{
+	if (mar_auto) mar_g = (uint8_t)mar_group_for();
+	list_set(mar_n(), mar_sel, marvfo_row);
+	lst_small = 1;
+	screen = S_APP; app_id = A_MARVFO;
+	marvfo_draw();
+}
+static void marvfo_open(void)		// EA7JRS: open straight into the maritime (sea-walkie) mode, not the list
 {
 	mar_exit_ask = 0;		// EA7JRS: a fresh entry, no pending exit
 	if (mar_auto) mar_g = (uint8_t)mar_group_for();		// EA7JRS: re-pick INT / USA / CAN from the current GPS / region until the user chooses one
 	int cur = mar_idx_of_hz(rv.hz);
 	if (cur >= 0) mar_sel = cur;
 	else if (mar_sel >= mar_n() || !mar_sel) { mar_sel = 0; for (int i = 0; i < mar_n(); i++) if ((mar_code(i) & 0xFFF) == 16) mar_sel = i; }	// (channel 16 to start)
-	list_set(mar_n(), mar_sel, marvfo_row);
-	lst_small = 1;
-	marvfo_draw();
+	marvfo_apply();
 }
 static void marvfo_apply(void)
 {
@@ -198,7 +207,8 @@ static void marvfo_apply(void)
 	screen = S_HOME;
 	home_draw();
 	char t[48], *p = put_s(t, "A:"); p = mar_put_ch(p, mar_code(mar_sel));
-	p = put_s(p, "  B:"); put_s(p, mar_b_opts[mar_b_mode].name);
+	p = put_s(p, "  B:"); p = put_s(p, mar_b_opts[mar_b_mode].name);
+	put_s(p, "   OK: list");		// EA7JRS: OK on the home opens the channel list
 	toast(t);
 }
 // EA7JRS (Manuel, 2026-12-21): the home screen is the maritime "sea walkie" view while a marine channel is locked --
@@ -259,10 +269,9 @@ static void marine_tick(uint32_t ms)
 }
 // EA7JRS (Manuel, 2026-12-21): maritime mode is a focused "sea walkie" -- Back asks to confirm before leaving, so the
 // distress watch (CH 16 / DSC / EPIRB on VFO B) is not dropped by accident. Any other marine key cancels the pending exit.
-static int marvfo_back(void)		// 1: stay (asked to confirm), 0: leave the maritime mode
+static int marvfo_back(void)		// EA7JRS: Back in the channel list returns to the maritime home (exit is from the home)
 {
-	if (!mar_exit_ask) { mar_exit_ask = 1; toast("Leave maritime mode?\nPress BACK again to exit"); return 1; }
-	mar_exit_ask = 0;
+	if (mar_in_mode()) { screen = S_HOME; home_live(); return 1; }
 	return 0;
 }
 static void marvfo_key(int k)

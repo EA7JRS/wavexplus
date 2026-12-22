@@ -2913,6 +2913,7 @@ static void ab_swap(void)
 // VFO > MR > SCAN). OK: the apps, held Settings
 static void home_live(void);
 static int star_wait, star_fired;	// star_wait: the key waited on (0 none)
+static void marvfo_list_open(void); static void air_list_open(void);	// EA7JRS: OK in the maritime / aviation mode opens the list
 static void star_tick(uint32_t ms)
 {
 	static uint32_t t;
@@ -2931,6 +2932,8 @@ static void star_tick(uint32_t ms)
 	if (star_fired) return;
 	if (k == K_STAR) ab_swap();
 	else if (k == K_HASH) { if (!radio_is_vfo()) { mode_button(); toast("VFO"); } else if (chan_zone() >= 0) { to_channels(); toast("MR"); } else toast("No channels loaded"); home_live(); }
+	else if (mar_in_mode()) marvfo_list_open();	// EA7JRS: OK in the sea-walkie mode opens the channel list, not the apps grid
+	else if (air_in_mode()) air_list_open();	// EA7JRS: OK in aviation mode opens the category list
 	else { screen = S_APPS; apps_draw(); }
 }
 
@@ -3588,7 +3591,7 @@ static void dmrchk_key(int k)
 	dmrchk_draw(0);
 }
 
-static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static int marvfo_back(void); int mar_in_mode(void); int mar_home_back(void); void mar_cancel_exit(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); int air_home_back(void); void air_cancel_exit(void); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
+static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static int marvfo_back(void); int mar_in_mode(void); int mar_home_back(void); void mar_cancel_exit(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); int air_home_back(void); void air_cancel_exit(void); static int air_list_back(void); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -3923,7 +3926,8 @@ static void app_key(int k)
 		if (app_id == A_SSDV || app_id == A_SSTV) { open_app(A_IMAGES); return; }	// EA7JRS: back to Images
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine
 		if (app_id == A_DSC) { if (dsc_back()) return; open_app(A_MARINE); return; }
-		if (app_id == A_MARVFO) { if (marvfo_back()) return; open_app(A_MARINE); return; }	// EA7JRS: confirm before leaving maritime mode
+		if (app_id == A_MARVFO) { if (marvfo_back()) return; open_app(A_MARINE); return; }	// EA7JRS: the list returns to the maritime home; otherwise to Marine
+		if (app_id == A_AIR) { if (air_list_back()) return; app_leave(); return; }	// EA7JRS: the category list returns to the aviation home
 		if (app_id == A_NET) { open_app(A_TOOLS); return; }
 		if (app_id == A_CHANNELS && zone_count() > 1) { open_app(A_ZONES); return; }
 		app_leave(); return;

@@ -39,13 +39,10 @@ static void air_draw(void)
 	p = put_s(p, air_ch[air_sel].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK:AIR");
 	list_draw("Air band", hint);
 }
-static void air_open(void) { if (!air_user) air_833 = (uint8_t)air_default833(); list_set(NAIR, air_sel, air_row); lst_small = 1; air_draw(); }
-static void air_key(int k)
+// EA7JRS (Manuel, 2026-12-22): tune the selected air-band frequency and enter aviation mode on the home screen. Opening
+// the app lands here directly (the sea-walkie "cockpit" view); the category list is a sub-screen reached with OK.
+static void air_enter(void)
 {
-	if (list_key(k) || lst_i != air_sel) { air_sel = lst_i; air_draw(); return; }	// (the hint shows the row's step)
-	if (k == K_HASH) { air_833 ^= 1; air_user = 1; air_draw(); return; }
-	if (k == K_STAR || k == K_P1 || k == K_P2) { air_flt = (uint8_t)((air_flt + 1) & 3); air_draw(); return; }	// the AM filter (Width does nothing in AM)
-	if (k != K_OK) return;
 	vfo_clean();
 	settings[SET_MODE].v = 10; *slot(SET_MODE) = 10;		// AM
 	radio_set_dmr(10, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
@@ -58,9 +55,28 @@ static void air_key(int k)
 	air_mode = 1; air_exit_ask = 0;
 	screen = S_HOME; home_draw();
 	char t[48], *p = put_s(t, air_ch[air_sel].name);
-	if (air_ch[air_sel].hz != 121500000u) put_s(p, "  B:121.5 guard");
+	if (air_ch[air_sel].hz != 121500000u) p = put_s(p, "  B:121.5");
+	put_s(p, "   OK: list");		// EA7JRS: OK on the home opens the category list
 	toast(t);
 }
+static void air_list_open(void)		// EA7JRS: the air-band category list (OK in aviation mode, or a fresh pick)
+{
+	if (!air_user) air_833 = (uint8_t)air_default833();
+	list_set(NAIR, air_sel, air_row); lst_small = 1;
+	screen = S_APP; app_id = A_AIR;
+	air_draw();
+}
+static void air_open(void) { if (!air_user) air_833 = (uint8_t)air_default833(); air_enter(); }	// EA7JRS: straight into aviation mode
+static void air_key(int k)
+{
+	if (list_key(k) || lst_i != air_sel) { air_sel = lst_i; air_draw(); return; }	// (the hint shows the row's step)
+	if (k == K_HASH) { air_833 ^= 1; air_user = 1; air_draw(); return; }
+	if (k == K_STAR || k == K_P1 || k == K_P2) { air_flt = (uint8_t)((air_flt + 1) & 3); air_draw(); return; }	// the AM filter (Width does nothing in AM)
+	if (k != K_OK) return;
+	air_enter();
+}
+// EA7JRS: Back in the category list returns to the aviation home (exit is from the home, with confirm)
+static int air_list_back(void) { if (air_in_mode()) { screen = S_HOME; home_live(); return 1; } return 0; }
 // EA7JRS (Manuel, 2026-12-22): aviation mode is the air-band "cockpit" view on the home screen -- the big frequency and
 // the real VFO S-meter, with 121.5 MHz guarded on VFO B. An AVIATION badge shows it, and Back asks to confirm before
 // dropping the emergency guard (so a stray Back does not leave the pilot off guard).
