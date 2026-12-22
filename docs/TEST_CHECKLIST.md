@@ -1,0 +1,153 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Manuel - EA7JRS -->
+
+# WAVE-X+ DM-32 — checklist de verificación en radio
+
+Lista por funciones para confirmar en la **radio real** (no en el simulador).
+Versión del firmware: **2.1.10**.
+
+**Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
+(compila y pasa los tests de PC, pero sin confirmar en radio).
+
+> Casi todo el firmware está **compilado y con tests en verde en PC**, pero la
+> nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
+> casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
+> 2026-12-22/23) va pre-marcado.
+
+---
+
+## 1. Arranque y sistema
+- [x] Arranca, pantalla, teclas (incl. SK1, SK2, PTT)
+- [ ] GPS (fix, satélites), batería, reloj y zonas horarias (con horario de verano)
+- [ ] Temas (incl. Outdoor y Auto día/noche), patrones de LED (con parpadeo en reposo)
+- [ ] Idioma (EN/ES/CA/PT/FR/IT/DE) y pantalla de bienvenida
+- [ ] Ajustes que sobreviven al apagado (sector propio; migración `xplus` hasta `LPSI`)
+- [ ] Bloqueo de teclado (una tecla mantenida bloquea/desbloquea)
+- [ ] Radio check: sección RF, señal/SNR, flash, codeplug, calibración, versión
+
+## 2. FM
+- [ ] Recepción FM en ambas secciones (A clásica, B nueva); medidor de señal
+- [ ] Silenciador (apertura por ruido; P1/P2 ajustan y se guardan)
+- [ ] Transmisión FM con calibración de fábrica: Low ~1 W, Mid ~5 W, High máx.
+- [ ] CTCSS (51 tonos) y DCS (104 códigos, N/I) en TX y RX; cola DCS
+- [ ] Offsets (±600k, 1.6M, 3M, 5M, 7.6M, 12M, personalizado) y ARS automático
+- [ ] Ráfaga 1750 Hz (SK1 transmitiendo), roger beep (Off/On/Long/Low/Melody)
+- [ ] Límite de transmisión (TOT) y bloqueo por canal ocupado (Busy lock)
+- [ ] Escaneo, escucha dual (dual watch), banda scope (cascada)
+- [ ] Banda aérea siempre AM (solo recepción)
+
+## 3. Voz digital (RX y TX)
+- [ ] DMR Tier II: RX y TX, grupos, llamadas privadas, ID del llamante, CC, timeslot
+- [ ] DMR texto: lectura y ACK (ETSI/Motorola/WaveX); DMR replies, formato de texto
+- [ ] P25 Fase 1: recepción (y transmisión); el scan pasa cifrado, voz cifrada muteada
+- [ ] NXDN 4800 / 9600: recepción
+- [ ] YSF/C4FM: recepción (desviación ancha + preámbulo)
+- [ ] M17 y D-STAR: recepción y transmisión
+- [ ] dPMR: recepción (ID llamante/llamado)
+- [ ] Códec de voz (AMBE) del firmware de fábrica Baofeng (lo añade el instalador)
+
+## 4. DMR avanzado
+- [ ] Roaming (Off/On/Keep TG, Roam below, Roam after, Roam now = SK2)
+- [ ] Reflectors: comandos D-STAR / M17 / P25 / NXDN / YSF / DMR gateway
+- [ ] Encryption rechazado en bandas de aficionado de la Región 1 (si se conoce la región)
+
+## 5. SSB y AM (recepción)
+- [ ] Recepción SSB (USB/LSB; **SK2** recorre DSB/USB/LSB)
+- [ ] **SSB offset** (1500/1200/1000/800/500/0 Hz; 0 = portadora en el dial) · *nuevo 2.1.8*
+- [ ] SSB step (10/100/1000 Hz); filtros SSB/AM (1.7/2.5/3.0 kHz)
+- [ ] Recepción AM (banda aérea)
+
+## 6. CW (modo A1A)
+- [x] **Modo CW**: portadora keyada (A1A), recepción 700 Hz bajo el dial
+- [x] **Palas P1/P2** (o SK1/SK2) manipulan en el segmento CW del plan de banda
+- [x] **Llave externa / PTT del accesorio** (External key = Straight) manipula CW · *2.1.10*
+- [x] **Sidetone en CW practice** (altavoz interno)
+- [ ] **Sidetone durante la emisión real** (oír la nota al manipular) · *pendiente 2.1.11*
+- [ ] Keyer de memorias CW (4 memorias, 1-4 envían, {CALL}/{LOC}/{VBAT}) · *2.1.7*
+- [ ] CW weight (2.5–4.5), CW auto space (ACS) · *2.1.7*
+- [ ] SPOT y ZIN (zero-beat) como acciones de tecla · *2.1.7*
+- [ ] CW pitch (300–1000 Hz) y CW filter (50–500 Hz) · *2.1.7*
+- [ ] **CW offset** (ajuste del tono RX al pitch; el decodificador sigue al pitch) · *2.1.7*
+- [ ] Baliza CW, zorro (fox) y ARTS
+- [ ] CW sidetone (Off/Low/Mid/High), CW break-in, CW practice
+
+## 7. APRS
+- [ ] Decodificación (posición, distancia, indicativo), balizas propias (My beacon)
+- [ ] Group watch: dentro/fuera de alcance, radar, ping/poll, man down, emergencia
+- [ ] Mapa APRS; QSY; temas APRS+
+- [ ] APRS por satélite (145.825, ARISS), Japón 1200, Corea del Sur
+- [ ] Packet sound
+
+## 8. Satélites
+- [ ] Lista ordenada por próximo paso; aviso si los datos orbitales son viejos
+- [ ] Paso: orto/ocaso a 2 s, pico a 30 s, azimuts, duración
+- [ ] Páginas: sky (cielo), pointing (puntería estilo APRS LoRa+)
+- [ ] Doppler en ambos enlaces; ajuste fino; tono 74.4 Hz (arma SO-50)
+- [ ] Carga de TLE: en vivo desde CelesTrak **o** desde fichero local · *nuevo 2.1.8 (instalador)*
+
+## 9. Pager / radiomensajería
+- [ ] POCSAG (Pager): DAPNET 439.9875 y frecuencia propia
+- [ ] FLEX 1600 bps (P2000), filtro por capcode, Pager mode y Page alert
+
+## 10. SSTV
+- [ ] Transmisión: Robot 36/72, Martin M1/M2, Scottie S1/S2 (VIS, indicativo en barra y Morse)
+- [ ] Recepción: arranca por el código VIS; mantiene FM mientras está abierta
+
+## 11. Herramientas de señal
+- [ ] Scope (escala, marcador, S, peak hold, cascada, pausa)
+- [ ] Hunt (6 señales más fuertes, atenuador)
+- [ ] VOR (más cercanos, sintonía, ident, radial desde GPS)
+- [ ] Tone finder (CTCSS/DCS del audio)
+- [ ] Freq counter (experimental)
+
+## 12. Meteorología
+- [ ] Weather: alertas SAME (hasta 4 condados), página de alertas
+- [ ] Canales NOAA con S-meter; vigilancia 1050 Hz
+- [ ] Meteorología APRS
+
+## 13. Audio
+- [ ] Mic TX (FM y digital por separado), FM RX gain, RX AGC y RX gain digital
+- [ ] Roger (Off/On/Long/Low/Melody) y nivel
+- [ ] RX DSP (Clean, Notch, NR, NR2), DSP AGC, Blanker
+- [ ] Soft mute (FD6818), scrambler (inversión de voz)
+- [ ] **Aviso "Mic TX" solo en voz digital** (ya no salta en CW) · *2.1.9*
+- [ ] Medidor de micro al transmitir en digital
+
+## 14. Accesorios (conector K1)
+- [x] **TX con el PTT del microauricular** (jack 3,5 mm = Mic/PTT)
+- [x] **RX por el altavoz del microauricular** (FM)
+- [x] **Manipulación CW con el PTT del accesorio** (External key = Straight)
+- [ ] Nota de CW por el altavoz del micro durante la emisión · *pendiente 2.1.11*
+- [ ] Lectura en vivo PIN_PTT y ADC 0-7 en Radio check (diagnóstico de cableado)
+
+## 15. Teclas de la barra superior / navegación
+- [ ] Insignias de modo (**AIR**, **MARINE**, etc.) sin recortes · *2.1.8*
+- [ ] SK1 recorre modos; SK2 roam/lado; Settings > Keys (acciones por tecla)
+- [ ] Marina (Marine CH) y aeronáutica (Air) abren directas al modo · *2.1.7*
+
+## 16. Repetidores y canales
+- [ ] App de repetidores: lista indicativo + distancia; OK sintoniza en el VFO · *2.1.7*
+- [ ] Zonas y canales del codeplug; zona WaveX; memorias (Save VFO)
+- [ ] Carga de repetidores desde la web (más cercanos por GPS)
+
+## 17. Transmisión y seguridad
+- [ ] High power Full / 5 W; nunca 406.0–406.1 MHz; rango de fábrica a 470 MHz
+- [ ] Plan de banda IARU por región (Auto desde GPS o fijado)
+- [ ] Ciclo de trabajo 50 % en 6 min para emisiones automáticas
+- [ ] Freq trim en pasos de 0.1 ppm
+
+## 18. Instalador / web / codeplug
+- [ ] Instalador web (Chrome/Edge): flashear, firmas, OTA
+- [ ] Códec de voz desde un firmware Baofeng propio
+- [ ] Bases de datos (DMR IDs, repetidores, satélites) por país/cercanía
+- [ ] Editor de zonas/canales en la web (import CHIRP/CSV)
+
+---
+
+### Notas
+- El grupo **CW y accesorios** (sección 6 y 14) es lo trabajado y confirmado en la
+  sesión del 2026-12-22/23; el resto del firmware está compilado y con tests en PC.
+- Lo único **pendiente conocido**: el *sidetone durante la emisión real de CW*
+  (monitor por el altavoz al manipular), reservado para la 2.1.11.
+- Para medir niveles del jack de accesorios: *Tools > Radio check* muestra el
+  escáner de ADC (0-7) y el estado de la línea PIN_PTT en vivo.
