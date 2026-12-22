@@ -1225,7 +1225,7 @@ static void home_info(void)
 	else if (rv.mode == 7) put_s(p, "M17 4800");
 	else if (rv.mode == 8) put_s(p, "D-STAR DV");
 	else if (rv.mode == 9) { p = put_s(p, ssb_side(rv.hz)); put_s(p, "  RX only"); }	// EA7JRS: USB / LSB by the usual side of the band
-	else if (rv.mode == 11) { p = put_s(p, "CW  A1A"); if (an_heard.cw_wpm) { p = put_s(p, "  "); p = put_u(p, an_heard.cw_wpm, 1, ' '); put_s(p, " WPM"); } }	// EA7JRS
+	else if (rv.mode == 11) { p = put_s(p, "CW  A1A"); if (an_heard.cw_wpm && !rv.tx) { p = put_s(p, "  "); p = put_u(p, an_heard.cw_wpm, 1, ' '); put_s(p, " WPM"); } }	// EA7JRS: no decoded WPM while keying (it would run into the TX level)
 	else {
 		if (rv.blocked) p = put_s(p, rv.tone & 0x8000 ? "no code" : "no tone");	// 1.3: a signal muted for want of this tone or code
 		else {
@@ -1239,6 +1239,7 @@ static void home_info(void)
 		if (tn & 0x8000) { p = put_s(p, "  D"); *p++ = (char)('0' + ((tn >> 6) & 7)); *p++ = (char)('0' + ((tn >> 3) & 7)); *p++ = (char)('0' + (tn & 7)); *p++ = tn & 0x4000 ? 'I' : 'N'; *p = 0; }
 		else if (tn) { p = put_s(p, "  T"); p = put_fix(p, tn, 1); }
 	}
+	if (14 + gfx_text_w(&f_small, l) + 6 > 206 - gfx_text_w(&f_small, t)) t[0] = 0;	// EA7JRS: the left (level / TX) wins when the two lines would overlap (field report: TX High ran into CW A1A)
 	gfx_item_t it[2] = { { &f_small, 14, INFO_Y, lc, l }, { &f_small, (int16_t)(206 - gfx_text_w(&f_small, t)), INFO_Y, C_DIM, t } };
 	gfx_text_panel(10, INFO_Y, 204, 18, C_CARD, it, 2);	// both in one go (issue #74)
 }
