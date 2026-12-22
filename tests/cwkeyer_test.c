@@ -47,6 +47,26 @@ int main(void)
 	assert(cwkeyer_tick(190, 0, 0) == 1);	// 10 ms left (200 total)
 	assert(cwkeyer_tick(10, 0, 0) == 0);
 
-	printf("cwkeyer_test: PASS (Straight, Iambic A/B, PARIS timing, weight ok)\n");
+	// 6. EA7JRS: ACS (auto character spacing). A new character is held off until a full 3-dit space
+	// (dit 80 ms, character space 240 ms). The paddle is released between characters (k_last clears), then re-pressed.
+	cwkeyer_config(CWK_IAMBIC_A, 15, 30);
+	cwkeyer_acs(1);
+	cwkeyer_reset();
+	assert(cwkeyer_tick(10, 1, 0) == 1);	// character 1: dit
+	assert(cwkeyer_tick(80, 0, 0) == 0);	// dit -> inter-element space
+	assert(cwkeyer_tick(80, 0, 0) == 0);	// space -> idle, gap now 80 ms
+	assert(cwkeyer_tick(10, 1, 0) == 0);	// next dit pressed early (gap 90 < 240): ACS holds it
+	assert(cwkeyer_tick(100, 0, 0) == 0);	// still held (gap 190)
+	assert(cwkeyer_tick(40, 0, 0) == 0);	// still held (gap 230)
+	assert(cwkeyer_tick(10, 0, 0) == 1);	// gap 240 = 3 dits: the second character's dit starts
+	// without ACS the same early press starts at once (right after the 1-dit space)
+	cwkeyer_acs(0);
+	cwkeyer_reset();
+	assert(cwkeyer_tick(10, 1, 0) == 1);
+	assert(cwkeyer_tick(80, 0, 0) == 0);
+	assert(cwkeyer_tick(80, 0, 0) == 0);
+	assert(cwkeyer_tick(10, 1, 0) == 1);	// no hold
+
+	printf("cwkeyer_test: PASS (Straight, Iambic A/B, PARIS timing, weight, ACS ok)\n");
 	return 0;
 }

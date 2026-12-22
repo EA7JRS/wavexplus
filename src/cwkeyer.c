@@ -12,6 +12,9 @@ static uint8_t  k_st = ST_IDLE;
 static uint8_t  k_last = 0;		// 1 = dit, 2 = dah
 static uint8_t  k_mem_dit, k_mem_dah;
 static uint32_t k_rem;
+static uint8_t  k_acs;			// EA7JRS: auto character spacing (hold a new character off until a 3-dit space)
+static uint32_t k_gap = 60000;		// EA7JRS: ms since the last element ended (large at rest: the first element is not held)
+void cwkeyer_acs(int on) { k_acs = on != 0; }
 
 void cwkeyer_config(int mode, int wpm, int weight10)
 {
@@ -31,6 +34,7 @@ void cwkeyer_reset(void)
 	k_mem_dit = 0;
 	k_mem_dah = 0;
 	k_rem = 0;
+	k_gap = 60000;		// EA7JRS: no ACS hold on the first element after a reset
 }
 
 static void start_el(int el)
@@ -47,6 +51,8 @@ int cwkeyer_tick(uint32_t ms, int dit_down, int dah_down)
 		cwkeyer_reset();
 		return (dit_down || dah_down) ? 1 : 0;
 	}
+
+	if (k_st != ST_DIT && k_st != ST_DAH && k_gap < 60000) k_gap += ms;	// EA7JRS: time since the last element ended (ACS)
 
 	// Latch opposite paddle during active element (Iambic A & B)
 	// and during inter-element space (Iambic B completes squeeze with extra opposite element).
@@ -71,6 +77,7 @@ int cwkeyer_tick(uint32_t ms, int dit_down, int dah_down)
 		if (k_st == ST_DIT || k_st == ST_DAH) {
 			k_st = ST_SPACE;
 			k_rem = k_dit_ms;
+			k_gap = 0;		// EA7JRS: the element just ended; the inter-element space and any idle count toward ACS
 			return 0;
 		}
 		// Finished inter-element space
@@ -82,6 +89,14 @@ int cwkeyer_tick(uint32_t ms, int dit_down, int dah_down)
 		if (k_mem_dah || dah_down) { start_el(2); return 1; }
 		if (k_mem_dit || dit_down) { start_el(1); return 1; }
 	} else if (k_last == 2) {
+		if (k_mem_dit || dit_down) { start_el(1); return 1; }
+		if (k_mem_dah || dah_down) { start_el(2); return 1; }
+	} else if (k_acs) {		// EA7JRS: a new character with ACS -- hold it off until a full 3-dit space, honouring a latched press
+		if ((dit_down || dah_down || k_mem_dit || k_mem_dah) && k_gap < 3u * k_dit_ms) {
+			if (dit_down) k_mem_dit = 1;
+			if (dah_down) k_mem_dah = 1;
+			return 0;
+		}
 		if (k_mem_dit || dit_down) { start_el(1); return 1; }
 		if (k_mem_dah || dah_down) { start_el(2); return 1; }
 	} else {
