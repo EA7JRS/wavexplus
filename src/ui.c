@@ -3380,7 +3380,7 @@ static void radiochk_draw(int full)
 	char t[96], *p;		// 1.3: 32 was too short for several of these lines (the last one with "Stack", a weak signal, big cable counts)
 	if (full) { app_title("Radio check"); gfx_round(CARD_X, 48, CARD_W, 262, 14, C_CARD, C_BG); }
 	// issue #74: the lines are gathered and the card's inside is drawn once (gfx_text_panel): no clear, no blink each second
-	gfx_item_t it[14]; char bf[14][64]; int ni = 0;	// (EA7JRS: 64, not 96: a line shows 35 characters at most, and 1.1 KB of stack was the deepest call there is)
+	gfx_item_t it[16]; char bf[16][64]; int ni = 0;	// (EA7JRS: 64, not 96: a line shows 35 characters at most, and 1.1 KB of stack was the deepest call there is)
 #define RC_ADD(f_, x_, y_, s_, c_) do { strncpy(bf[ni], s_, 63); bf[ni][63] = 0; it[ni] = (gfx_item_t){ f_, (int16_t)(x_), (int16_t)(y_), c_, bf[ni] }; ni++; } while (0)
 #define RC_FIT(f_, x_, y_, s_, c_, r_) do { fit_item(&it[ni], bf[ni], f_, x_, y_, s_, c_, r_); ni++; } while (0)
 	int y = 52;
@@ -3448,9 +3448,11 @@ static void radiochk_draw(int full)
 	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
 	{ p = t;		// EA7JRS: scan ADC channels 0-7 live, to find which one an external key on the jack moves (press and watch)
 	  for (int ch = 0; ch < 8; ch++) { int v = -1; for (int i = 0; i < 10 && v < 0; i++) { v = adc_poll(ch); if (v < 0) delay_ms(2); }
-		if (ch) *p++ = ' '; *p++ = (char)('0' + ch); *p++ = ':'; if (v >= 0) p = put_u(p, (uint32_t)v, 1, ' '); else *p++ = '-'; *p = 0; }
-	  p = put_s(p, "  PTT "); p = put_u(p, keys_ptt_raw() ? 1 : 0, 1, ' '); *p++ = '/'; put_u(p, keys_ptt() ? 1 : 0, 1, ' '); }	// EA7JRS: PIN_PTT live, raw / masked (press the accessory PTT and watch)
-	RC_FIT(&f_tiny, 10, y + 2, t, C_TEXT, 214); y += 22;
+		if (ch) *p++ = ' '; *p++ = (char)('0' + ch); *p++ = ':'; if (v >= 0) p = put_u(p, (uint32_t)v, 1, ' '); else *p++ = '-'; *p = 0; } }
+	RC_FIT(&f_tiny, 10, y + 2, t, C_TEXT, 214); y += 20;
+	p = put_s(t, "PTT line (raw/masked) ");	// EA7JRS: PIN_PTT live -- press the accessory PTT and watch the first digit
+	p = put_u(p, keys_ptt_raw() ? 1 : 0, 1, ' '); *p++ = '/'; p = put_u(p, keys_ptt() ? 1 : 0, 1, ' '); *p = 0;
+	RC_ADD(&f_small, 16, y, t, keys_ptt_raw() ? C_GREEN : C_TEXT); y += 24;
 	p = put_s(t, "Freq "); p = put_freq(p, rf.hz, 4); p = put_s(p, "  no-lock "); p = put_u(p, rf.pll_fail, 1, ' ');
 	if (voice_gaps()) { p = put_s(p, "  gaps "); p = put_u(p, voice_gaps(), 1, ' '); p = put_s(p, "/"); p = put_u(p, (uint32_t)voice_margin_ms(), 1, ' '); put_s(p, "ms"); }	// EA7JRS: digital voice gaps, the start margin
 	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
