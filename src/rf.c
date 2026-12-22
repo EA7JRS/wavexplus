@@ -290,7 +290,9 @@ void rf_init(void)
 // demodulator (0x47 bits 11:8 = 5), the IF at zero (0x3D = 0), the narrowest filter, the AM gain steps for the level
 static int cur_ssb, want_ssb, ssb_agc_fast;
 void rf_ssb_agc(int fast) { ssb_agc_fast = fast != 0; }
-static uint16_t saved_3d = 0xFFFF;
+static uint16_t saved_3d = 0xFFFF, saved_73 = 0xFFFF;	// EA7JRS: 0x73 is the AFC word, saved to restore it when leaving SSB/CW
+#define B_AFC_ON	0x6681	// 0x73: the chip's frequency control (AFC). Bit 4 clear = on (power-on / FM / DMR value)
+#define B_AFC_OFF	0x6691	// bit 4 set = off; SSB / CW use this so the AFC does not pull the BFO off the carrier
 void rf_ssb(int on) { want_ssb = on; }
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the receive filter of 0x43 by mode, as the BK4819 (this chip's ID is
 // 0x4819) lays it out and the UV-K5 firmwares use it: bits 14-12 the RF filter (0 1.7, 1 2.0, 2 2.5, 3 3.0, 4 3.75 kHz;
@@ -315,15 +317,20 @@ void rf_am(int on) { want_am = on; }	// 1.1.3: the next tune receives AM whateve
 static void ssb_set(int on)
 {
 	if (on) {
-		if (!cur_ssb) saved_3d = fd_rd(0x3D);
+		if (!cur_ssb) { saved_3d = fd_rd(0x3D); saved_73 = fd_rd(0x73); }
 		fd_wr(0x3D, 0x0000);
 		fd_wr(0x47, 0x6540);		// AF type 5: baseband
 		fd_wr(0x43, flt_reg(ssb_flt));	// (EA7JRS: 1.7 kHz before; the filter chosen)
+		// EA7JRS: turn the AFC off for SSB / CW. With it on (the power-on / FM value) the AFC tracks the carrier and
+		// pulls the tuning toward zero-beat, so a received CW tone slides down from the pitch to nothing over a few dits
+		// and only recovers when a retune rewrites the registers. SSB / CW want a fixed BFO, no AFC.
+		fd_wr(0x73, B_AFC_OFF);
 		am_i = AM_TOP; am_hold = 0; am_prev = 0;
 	} else if (cur_ssb) {
 		if (saved_3d != 0xFFFF) fd_wr(0x3D, saved_3d);
 		fd_wr(0x13, section == 'B' ? 0x03DF : 0x037E);
 		fd_wr(0x47, 0x0140);
+		if (saved_73 != 0xFFFF) fd_wr(0x73, saved_73);	// EA7JRS: restore the AFC word for FM / DMR
 	}
 	cur_ssb = on;
 }
@@ -829,8 +836,6 @@ static const rv_t b_dmr[] = { {0x47,0x6943},{0x48,0xB2FD},{0x7E,0xB03F},{0x2B,0x
 // frequency control (0x73 bit 4 = off; on in the power-on set and in the stock firmware; OpenDMR turns it off, its
 // loop hunts on a sender that comes and goes). dmr.c picks one and tells the modem which way up the audio comes
 // (rf_dmr_b_af). The modes demodulated here (P25, NXDN, YSF, M17, D-STAR ...) keep the bypassing output as before
-#define B_AFC_ON	0x6681
-#define B_AFC_OFF	0x6691
 static uint8_t b_af;		// 1: the stock firmware's audio output is on (section B, DMR)
 static uint32_t dmr_rx_hz, dmr_tx_hz;
 static uint16_t dmr_drive;
