@@ -169,7 +169,8 @@ int sim_ch_hit(uint32_t a, uint32_t n)
 int flash_save(uint32_t a, const void *b, uint32_t n) { if (sim_ch_hit(a, n)) memcpy(sim_ch + (a - 0xF80000u), b, n); return 1; }
 int sim_route; void rf_decode(int on) { sim_route = on; }	// 1.5: tests ("route")
 int sim_mic_adc = 90;	// 1.5: the mic level on ADC channel 1 (tests: "vox:<level>:<ms>"; about 90 when quiet)
-int adc_poll(int ch) { return ch == 1 ? sim_mic_adc : -1; }
+int sim_key_adc = -1;	// EA7JRS: the accessory jack's ADC channel 0 (the external CW key line); -1 = not driven
+int adc_poll(int ch) { return ch == 0 ? sim_key_adc : ch == 1 ? sim_mic_adc : -1; }
 void c7_fm_rx(int w) {}
 void c7_play(int on) {}
 void c7_audio_off(void) {}
@@ -260,10 +261,8 @@ uint8_t nxdn_ran_only;
 void nxdn_start(void) {} void nxdn_samples(const int16_t *x, int n) {} void nxdn_poll(void) {}
 // EA7JRS: the CW sidetone and the carrier's key as the tests see them (sim.c "cwrun"): sim_side 0 off, else 1 + down
 int sim_side, sim_side_hz, sim_side_lvl, sim_cwkey, sim_pads;
-int sim_ptt;	// EA7JRS: the external straight key on the PTT line, as the sim drives it
 int keys_pads(void) { return sim_pads; }
 int keys_ptt(void) { return 0; }
-int keys_ptt_raw(void) { return sim_ptt; }
 void voice_side(int down, uint32_t hz, int lvl) { sim_side = 1 + (down != 0); sim_side_hz = (int)hz; sim_side_lvl = lvl; }
 void c7_tap(int on) {} void voice_init(void) {} void voice_stop(void) { sim_side = 0; }
 void rf_dmr(int on, uint32_t hz) {}

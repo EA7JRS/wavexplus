@@ -3380,7 +3380,7 @@ static void radiochk_draw(int full)
 	char t[96], *p;		// 1.3: 32 was too short for several of these lines (the last one with "Stack", a weak signal, big cable counts)
 	if (full) { app_title("Radio check"); gfx_round(CARD_X, 48, CARD_W, 262, 14, C_CARD, C_BG); }
 	// issue #74: the lines are gathered and the card's inside is drawn once (gfx_text_panel): no clear, no blink each second
-	gfx_item_t it[12]; char bf[12][64]; int ni = 0;	// (EA7JRS: 64, not 96: a line shows 35 characters at most, and 1.1 KB of stack was the deepest call there is)
+	gfx_item_t it[14]; char bf[14][64]; int ni = 0;	// (EA7JRS: 64, not 96: a line shows 35 characters at most, and 1.1 KB of stack was the deepest call there is)
 #define RC_ADD(f_, x_, y_, s_, c_) do { strncpy(bf[ni], s_, 63); bf[ni][63] = 0; it[ni] = (gfx_item_t){ f_, (int16_t)(x_), (int16_t)(y_), c_, bf[ni] }; ni++; } while (0)
 #define RC_FIT(f_, x_, y_, s_, c_, r_) do { fit_item(&it[ni], bf[ni], f_, x_, y_, s_, c_, r_); ni++; } while (0)
 	int y = 52;
@@ -3445,6 +3445,12 @@ static void radiochk_draw(int full)
 		p = put_s(t, "Battery ADC "); p = put_u(p, (uint32_t)(rv.battery_raw < 0 ? 0 : rv.battery_raw), 1, ' ');
 		p = put_s(p, "  DSP "); p = put_u(p, dsp_load, 1, ' '); put_s(p, "%  ");
 	}
+	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
+	{ int k0 = -1, k1 = -1;		// EA7JRS: the accessory jack's ADC, live, to set up an external CW key (ch0 = the key line; ch1 = the mic)
+	  for (int i = 0; i < 20 && k0 < 0; i++) { k0 = adc_poll(0); if (k0 < 0) delay_ms(2); }
+	  for (int i = 0; i < 20 && k1 < 0; i++) { k1 = adc_poll(1); if (k1 < 0) delay_ms(2); }
+	  p = put_s(t, "Jack ADC0 "); if (k0 >= 0) p = put_u(p, (uint32_t)k0, 1, ' '); else p = put_s(p, "-");
+	  p = put_s(p, "  ADC1 "); if (k1 >= 0) put_u(p, (uint32_t)k1, 1, ' '); else put_s(p, "-"); }
 	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
 	p = put_s(t, "Freq "); p = put_freq(p, rf.hz, 4); p = put_s(p, "  no-lock "); p = put_u(p, rf.pll_fail, 1, ' ');
 	if (voice_gaps()) { p = put_s(p, "  gaps "); p = put_u(p, voice_gaps(), 1, ' '); p = put_s(p, "/"); p = put_u(p, (uint32_t)voice_margin_ms(), 1, ' '); put_s(p, "ms"); }	// EA7JRS: digital voice gaps, the start margin
@@ -4736,6 +4742,26 @@ static void cw_tick(uint32_t ms)
 	if (lv && radio_cw() && idle < 500) { voice_side(cw_dn, radio_cw_pitch_hz(settings[SET_CWPITCH].v), lv); cw_side = 1; }	// EA7JRS: CW pitch (index 0 = 700)
 	else if (cw_side) { cw_side = 0; cw_dn = 0; voice_stop(); }
 }
+// EA7JRS: external straight key on the accessory jack, read on ADC channel 0 (NOT the digital PTT line, which is the
+// radio's own PTT button). The jack's resistor wiring is unknown and varies, so this self-calibrates: the idle level is
+// sampled on entry (ext_key_reset, when CW keying starts) and tracked slowly while the key is up; a press is a large
+// deviation from it, either polarity, with hysteresis. EXT_KEY_ON/OFF are 10-bit ADC counts (tune from Tools > Radio
+// check, which shows ADC0 live). ext_adc0 keeps the last reading for the diagnostic.
+#define EXT_KEY_ON  150
+#define EXT_KEY_OFF 60
+static int ext_adc0 = -1, ext_key_base = -1, ext_key_down_st;
+static void ext_key_reset(void) { ext_key_base = -1; ext_key_down_st = 0; }
+static int ext_key_down(void)
+{
+	int v = adc_poll(0);
+	if (v < 0) return ext_key_down_st;		// no fresh reading this tick: hold the state
+	ext_adc0 = v;
+	if (ext_key_base < 0) { ext_key_base = v; return 0; }	// first reading after entry = the idle level
+	int dev = v > ext_key_base ? v - ext_key_base : ext_key_base - v;
+	if (!ext_key_down_st) { if (dev >= EXT_KEY_ON) ext_key_down_st = 1; else ext_key_base += (v - ext_key_base) >> 4; }	// press, or follow slow drift of idle
+	else if (dev <= EXT_KEY_OFF) ext_key_down_st = 0;	// release
+	return ext_key_down_st;
+}
 void ui_ptt(int down)
 {
 	if (down) radio_wake();
@@ -5234,13 +5260,13 @@ void ui_tick(uint32_t ms)
 		if (pm & 2) { int tmp = dit; dit = dah; dah = tmp; }
 		static uint8_t late;		// (the tick after the transmitter came up: the time that took is not the element's)
 		int kd = settings[SET_CWKEYER].v > 0 ? cwkeyer_tick(ms > late ? ms - late : 0, dit, dah) : (dit | dah); late = 0;
-		if (settings[SET_EXTKEY].v == 1 && keys_ptt_raw()) kd = 1;	// EA7JRS: external straight key on the PTT line; raw read, or the UART break from each make/break masks it (port.c)
+		if (settings[SET_EXTKEY].v == 1) { if (ext_key_down()) kd = 1; } else ext_key_reset();	// EA7JRS: external straight key on the accessory jack, ADC channel 0
 		if (kd && !cwk_was) {
 			int st = cw_start();
 			if (!st) { cwkeyer_reset(); kd = 0; } else { if (st == 2) late = cw_late; cw_late = 0; cw_set(1); }
 		} else if (!kd && cwk_was) cw_set(0);
 		cwk_was = (uint8_t)kd;
-	  } else if (cwk_was) { cwk_was = 0; cwkeyer_reset(); cw_set(0); }
+	  } else if (cwk_was) { cwk_was = 0; cwkeyer_reset(); cw_set(0); ext_key_reset(); }
 	}
 	cw_tick(ms);
 	if (cw_hang && rv.tx && (cw_hang_ms += ms) >= cwhang_ms[settings[SET_CWHANG].v % 5]) { cw_hang = 0; radio_ptt(0); if (screen == S_HOME) { home_live(); home_side_b(); } }	// EA7JRS: CW: back to receive
