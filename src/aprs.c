@@ -306,10 +306,12 @@ int aprs_send_raw(const uint8_t *f, int len)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
 	tone_now = 1; bits_out = 0;
+	rf_tx_mic(0);		// EA7JRS: mute the mic -- the AFSK is the HR_C7000's tone; with the mic open it mixed in, corrupting the packet and going out as an open mic
 	c7_tone(1200);
 	t_next = board_ticks();
 	ax25_tx_stream(c, len, aprs_tx_fec(), lead, tone_bit, 0);
 	c7_tone(0);
+	rf_tx_mic(1);		// restore (the caller tears the TX down right after, but keep it clean)
 	return 1;
 }
 
