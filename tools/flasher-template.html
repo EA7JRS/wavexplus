@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WaveX DM-32 Installer</title>
+<title>WAVE-X+ DM-32 Installer</title>
 <style>
   :root { --bg:#000; --card:#1c1c1e; --group:#2c2c2e; --sep:#3a3a3c; --text:#fff; --dim:#8e8e93;
           --blue:#0a84ff; --green:#30d158; --orange:#ff9f0a; --red:#ff453a; --cyan:#2eb7ff; }
@@ -69,8 +69,8 @@
 </head>
 <body>
 <main>
-  <header><div class="logo">W</div><h1>WaveX DM-32 Installer</h1></header>
-  <p class="lede">Installs WaveX on a Baofeng DM-32, or puts Baofeng's own firmware back. It uses the radio's built-in update mode, which is never overwritten, so the radio can always be restored.</p>
+  <header><div class="logo">W</div><h1>WAVE-X+ DM-32 Installer</h1></header>
+  <p class="lede">Installs WAVE-X+ on a Baofeng DM-32, or puts Baofeng's own firmware back. It uses the radio's built-in update mode, which is never overwritten, so the radio can always be restored.</p>
   <div class="card">
     <details class="feats" open>
       <summary>What WAVE-X+ adds &mdash; functions &amp; modes</summary>
@@ -100,9 +100,9 @@
       <span><b>__VERSION__</b> <span class="small">(__SIZE__ KB)</span><br>
       <span class="small">Receive and transmit, tones, scan, scope, apps. For digital voice, also pick your Baofeng firmware file:</span>
       <br><input type="file" id="stock" accept=".bin,.zip" style="margin-top:8px">
-      <br><span class="small" id="stStock">The voice codec is taken from your own Baofeng file, here on your PC. It isn't part of WaveX.</span></span></label>
+      <br><span class="small" id="stStock">The voice codec is taken from your own Baofeng file, here on your PC. It isn't part of WAVE-X+.</span></span></label>
     <label class="choice"><input type="radio" name="what" value="file">
-      <span><b>A firmware file</b><br><span class="small">Baofeng's own firmware to go back to stock (for example DM32_NRF_049_20251017.bin), or another WaveX build.</span>
+      <span><b>A firmware file</b><br><span class="small">Baofeng's own firmware to go back to stock (for example DM32_NRF_049_20251017.bin), or another WAVE-X+ build.</span>
       <br><input type="file" id="file" accept=".bin" style="margin-top:8px"></span></label>
     <p class="status" id="stFile"></p>
   </div>
@@ -125,8 +125,8 @@
   <div class="card">
     <h2>3. Install</h2>
     <div class="betabox" id="betaBox" role="note">
-      <b class="t">WaveX is still being worked on.</b> It's community firmware, not Baofeng's, and it still has bugs: some features are unfinished, and things can change from one release to the next. Back up first. You can always go back to Baofeng's firmware with this page.
-      <label><input type="checkbox" id="betaOk"> I understand WaveX is beta software that still has bugs and is being worked on, and I install it at my own risk.</label>
+      <b class="t">WAVE-X+ is still being worked on.</b> It's community firmware, not Baofeng's, and it still has bugs: some features are unfinished, and things can change from one release to the next. Back up first. You can always go back to Baofeng's firmware with this page.
+      <label><input type="checkbox" id="betaOk"> I understand WAVE-X+ is beta software that still has bugs and is being worked on, and I install it at my own risk.</label>
     </div>
     <div class="row">
       <button id="btnGo" disabled>Connect and install</button>
@@ -137,9 +137,9 @@
   </div>
 
   <div class="card" id="pc">
-    <h2>WaveX PC link: settings, channels, keys, boot screen</h2>
-    <p class="small">For a radio already running WaveX: turn it on normally (not update mode), plug in the programming cable, Settings &gt; Scan &amp; more &gt; Cable = <b>PC link</b> (or KISS TNC). Then Connect. The radio answers while it runs; nothing is installed.</p>
-    <div class="row"><button id="pcConnect">Connect to WaveX</button><button id="pcRead" class="alt" disabled>Read from radio</button><button id="pcWrite" class="alt" disabled>Write to radio</button></div>
+    <h2>WAVE-X+ PC link: settings, channels, keys, boot screen</h2>
+    <p class="small">For a radio already running WAVE-X+: turn it on normally (not update mode), plug in the programming cable, Settings &gt; Scan &amp; more &gt; Cable = <b>PC link</b> (or KISS TNC). Then Connect. The radio answers while it runs; nothing is installed.</p>
+    <div class="row"><button id="pcConnect">Connect to WAVE-X+</button><button id="pcRead" class="alt" disabled>Read from radio</button><button id="pcWrite" class="alt" disabled>Write to radio</button></div>
     <p class="status" id="pcSt"></p>
     <div id="pcBody" style="display:none">
       <h2 style="margin-top:14px">Remote</h2>
@@ -205,7 +205,7 @@
       <div class="bar"><div id="bootFill"></div></div>
 
       <h2 style="margin-top:18px">DMR ID database (callsigns and names)</h2>
-      <p class="small">Shows the caller's callsign and name instead of a number. Download <b>user.csv</b> from radioid.net (Database &gt; Download), choose it here, pick which countries to keep, then write. Your own contact list works too, alone or with user.csv (choose both files together): any CSV with an ID column and a name, alias or callsign column, such as the contacts Baofeng's CPS exports. Your own names are always kept and win over RadioID's. The whole world takes about 12 minutes over the cable; one country is much quicker. Writes only WaveX's own area of the radio's flash.</p>
+      <p class="small">Shows the caller's callsign and name instead of a number. Download <b>user.csv</b> from radioid.net (Database &gt; Download), choose it here, pick which countries to keep, then write. Your own contact list works too, alone or with user.csv (choose both files together): any CSV with an ID column and a name, alias or callsign column, such as the contacts Baofeng's CPS exports. Your own names are always kept and win over RadioID's. The whole world takes about 12 minutes over the cable; one country is much quicker. Writes only WAVE-X+'s own area of the radio's flash.</p>
       <div class="row"><input type="file" id="idFile" accept=".csv,text/csv" multiple><label>Keep <select id="idKeep"><option value="us">United States</option><option value="usca">United States and Canada</option><option value="na">North America</option><option value="all">Every country</option></select></label></div>
       <p class="small" id="idInfo">No file chosen.</p>
       <div class="row" style="margin-top:8px"><button id="idWrite" class="alt" disabled>Write ID database</button><button id="idClear" class="alt">Remove ID database</button></div>
@@ -256,7 +256,7 @@
 </main>
 <script>
 "use strict";
-// WaveX DM-32 Installer. Speaks the Baofeng update loader's protocol (PTT + SK1 at power-on, 115200 8N1):
+// WAVE-X+ DM-32 Installer. Speaks the Baofeng update loader's protocol (PTT + SK1 at power-on, 115200 8N1):
 //   52 -> 06; 4D 00 00 00 01 -> 4D 01 09; 06 -> "BFUV32-V2"; 45 00 00 00 00 -> 06; 31 -> 43;
 //   01 -> 43; 00 FF + 128-byte header (name, 0, size) + CRC16 -> 06 43 (after erasing, up to 15 s);
 //   per 1 KB block: 02 -> 43, then n, FF-n, 1024 bytes, CRC16 -> 06; finally 04 (the radio restarts).
@@ -328,7 +328,7 @@ async function pickPort() { try { return await navigator.serial.requestPort(); }
 // the computer couldn't open the port: say why it usually is
 function openHelp(e) {
   const n = e && e.name;
-  if (n === "NetworkError") return "Windows wouldn't open that port: another program has it open. Quit RGB lighting software (SignalRGB holds serial ports for itself), CHIRP, the Baofeng software and 3D printer software such as Cura, and close other WaveX pages that are connected. Then unplug the cable from the computer, plug it back in and press Connect again. If the list showed more than one port, try the other one. On Linux: add yourself to the dialout group and stop ModemManager.";
+  if (n === "NetworkError") return "Windows wouldn't open that port: another program has it open. Quit RGB lighting software (SignalRGB holds serial ports for itself), CHIRP, the Baofeng software and 3D printer software such as Cura, and close other WAVE-X+ pages that are connected. Then unplug the cable from the computer, plug it back in and press Connect again. If the list showed more than one port, try the other one. On Linux: add yourself to the dialout group and stop ModemManager.";
   if (n === "InvalidStateError") return "That port is already open in this page: reload the page and try again.";
   return String(e && e.message || e);
 }
@@ -350,7 +350,7 @@ class LazyLink {
     if (this.link && !this.link.err) return;
     if (this.link) { const l = this.link; this.link = null; try { await l.close(); } catch (e) {} }
     // Windows refuses the port while anything else has it open, even for a moment (another tab, a program that
-    // looks at serial ports now and then): ask other WaveX tabs to let go and try for about 4 s before giving up
+    // looks at serial ports now and then): ask other WAVE-X+ tabs to let go and try for about 4 s before giving up
     let l, last;
     for (let i = 0; i < 8; i++) {
       l = new Link(this.port);
@@ -473,7 +473,7 @@ $("file").onchange = async () => {
 // ---- the voice codec from the owner's Baofeng file: carved here, written to the codec slot (0x030E8000) ----
 // 1.2: every Baofeng DM-32 build: 01.032 to 01.049, L01 048, NRF and Fanti 01.049, and NRFB 01.050 (the newest radios).
 // They all carry the same codec, linked at other addresses: it's found by its first bytes, its five groups of address
-// words are put where the 01.049 NRF build has them, and it's used only if its SHA-256 is then exactly the codec WaveX
+// words are put where the 01.049 NRF build has them, and it's used only if its SHA-256 is then exactly the codec WAVE-X+
 // knows (the tables likewise by their SHA-256). Anything else is left alone.
 const CODEC = { codeSha: "cd0820a18df0b53bf011907a02d5b649bfbccf030c3d0432f4e363077d67a2c0", tableRam: 0x18000EB0,
   tablesSha: "10684c33e3cc8238376e455fd96b1c15a863a864420dbbaa4589803c4eb0b0e1",
@@ -535,7 +535,7 @@ $("stock").onchange = async () => {
   let raw = await f.arrayBuffer(); if (/\.zip$/i.test(f.name)) { const x = await unzipBin(raw); if (!x) { $("stStock").textContent = "No firmware (.bin) found in that zip."; $("stStock").style.color = "var(--orange)"; return; } raw = x.buffer; }
   const r = await carve(new Uint8Array(raw));
   if (r) { codecSlot = r.slot; $("stStock").textContent = "Voice codec found (" + r.name + "): digital voice will work."; $("stStock").style.color = "var(--green)"; }
-  else { $("stStock").textContent = "No voice codec WaveX knows in that file. Use Baofeng's own DM-32 firmware file (or the .zip it comes in)."; $("stStock").style.color = "var(--orange)"; }
+  else { $("stStock").textContent = "No voice codec WAVE-X+ knows in that file. Use Baofeng's own DM-32 firmware file (or the .zip it comes in)."; $("stStock").style.color = "var(--orange)"; }
 };
 
 // ---- 1.2 (beta): installing without the keys, through the chip's serial boot ROM, as RadioFoundry's installer does.
@@ -899,8 +899,8 @@ async function run(sim) {
       log((sim ? "practice loader" : "port open") + ", installing " + name + " (" + img.length + " bytes)");
       await install(link, img, name);
     }
-    status(sim ? "Practice run finished: with your radio it now restarts into " + (what === "wavex" ? "WaveX." : "the new firmware.")
-               : "Installed. The radio restarts by itself" + (what === "wavex" ? " into WaveX. If the screen stays dark, take the battery off and on." : "."), "ok");
+    status(sim ? "Practice run finished: with your radio it now restarts into " + (what === "wavex" ? "WAVE-X+." : "the new firmware.")
+               : "Installed. The radio restarts by itself" + (what === "wavex" ? " into WAVE-X+. If the screen stays dark, take the battery off and on." : "."), "ok");
   } catch (e) {
     const m = String(e && e.message || e);
     // 1.2: the no-keys way's own failures. Past the loader, a stop leaves the application area part written: the
@@ -916,7 +916,7 @@ async function run(sim) {
     $("btnSim").disabled = false; goGate();
   }
 }
-// ---- WaveX PC link (a radio running WaveX; src/port.c): AB CD cmd len(LE) payload sum8 -> AB CD cmd|80 ... ----
+// ---- WAVE-X+ PC link (a radio running WAVE-X+; src/port.c): AB CD cmd len(LE) payload sum8 -> AB CD cmd|80 ... ----
 const L = __LAYOUT__;
 let pc = null, pcBuf = null, pcBusy = false;
 const pcSt = (t, c) => { $("pcSt").textContent = t; $("pcSt").className = "status " + (c || ""); };
@@ -924,7 +924,7 @@ const pcSt = (t, c) => { $("pcSt").textContent = t; $("pcSt").className = "statu
 // is looked for anywhere in what came back (after our own frame heard back, noise, or a late answer to something
 // else) and taken only with its checksum right. A command with no answer goes again, twice more: never a key, a text,
 // a commit or a restart
-// Only one tab can have the cable: a WaveX tab that connects asks the others to let go of it
+// Only one tab can have the cable: a WAVE-X+ tab that connects asks the others to let go of it
 const pcBC = "BroadcastChannel" in window ? new BroadcastChannel("wavex-dm32-cable") : null;
 if (pcBC) pcBC.onmessage = e => { if (e.data === "release" && pc && pc.shut) pcLock = pcLock.then(() => pc && pc.shut()); };
 // ... and a page that isn't the one in use lets go by itself. The Live view kept the cable open for as long as its
@@ -1090,9 +1090,9 @@ $("pcConnect").onclick = () => guard(async () => {
   const port = await pickPort(); pc = new LazyLink(port);
   try { await pc.ensure(); } catch (e) { pc = null; throw e; }
   await sleep(100);
-  let r; try { r = await pcCmd("I"); } catch (e) { if (pc && pc.err) throw e; throw new Error("The radio didn't answer. Check: the radio is on and running WaveX (not in update mode), Settings > Scan & more > Cable is PC link, and the plug is pushed all the way in. If it still doesn't answer, unplug the cable from the computer and plug it back in (twice if needed), then Connect again."); }
+  let r; try { r = await pcCmd("I"); } catch (e) { if (pc && pc.err) throw e; throw new Error("The radio didn't answer. Check: the radio is on and running WAVE-X+ (not in update mode), Settings > Scan & more > Cable is PC link, and the plug is pushed all the way in. If it still doesn't answer, unplug the cable from the computer and plug it back in (twice if needed), then Connect again."); }
   let name = ""; for (let i = 0; i < 24 && r[i]; i++) name += String.fromCharCode(r[i]);
-  if (u16(r, 24) !== L.size) throw new Error(`connected to ${name}, but its settings are a different size (${u16(r, 24)} vs ${L.size}): use the page from the same WaveX version`);
+  if (u16(r, 24) !== L.size) throw new Error(`connected to ${name}, but its settings are a different size (${u16(r, 24)} vs ${L.size}): use the page from the same WAVE-X+ version`);
   pcSt("Connected: " + name, "ok"); $("pcRead").disabled = false; $("bootWrite").disabled = !bootImg; await pcRead(); await ensureTgdb(); rmStart();
 });
 $("pcRead").onclick = () => guard(pcRead);
@@ -1101,7 +1101,7 @@ $("pcSave").onclick = () => { try { const b = gather(); for (let i = 0; i < 32; 
 $("pcLoad").onclick = () => $("pcFile").click();
 // a forgotten power-on PIN: the radio still talks to this page on its PIN screen; this clears it and writes
 $("pcPin").onclick = () => guard(async () => { if (!pcBuf) throw new Error("Read from the radio first"); pcBuf[L.x + 200] = 0; pcBuf[L.x + 160 + 30] = 0; await pcWriteAll(); pcSt("PIN cleared. Turn the radio off and on: it starts without it.", "ok"); });
-$("pcFile").onchange = async () => { try { const j = JSON.parse(await $("pcFile").files[0].text()); if (j.layout !== L.size) throw new Error("that file is from another WaveX version"); const keep = pcBuf ? pcBuf.slice(L.x + 68, L.x + 100) : null; pcBuf = Uint8Array.from(j.data); if (keep) pcBuf.set(keep, L.x + 68); fill(); $("pcBody").style.display = ""; pcSt("Loaded: check it, then Write to radio.", "ok"); } catch (e) { pcSt(e.message, "bad"); } };
+$("pcFile").onchange = async () => { try { const j = JSON.parse(await $("pcFile").files[0].text()); if (j.layout !== L.size) throw new Error("that file is from another WAVE-X+ version"); const keep = pcBuf ? pcBuf.slice(L.x + 68, L.x + 100) : null; pcBuf = Uint8Array.from(j.data); if (keep) pcBuf.set(keep, L.x + 68); fill(); $("pcBody").style.display = ""; pcSt("Loaded: check it, then Write to radio.", "ok"); } catch (e) { pcSt(e.message, "bad"); } };
 // boot screen: fitted and cropped to 240 x 320, RGB565 low byte first, after a 16-byte header ("WXBI", w, h)
 let bootImg = null;
 $("bootFile").onchange = async () => {
@@ -1369,7 +1369,7 @@ $("igStart").onclick = () => guard(async () => {
     let line = new Date().toLocaleTimeString() + "  " + p.text;
     if ($("ig_up").value === "1" && p.gate && me && pass) {
       const i = p.text.indexOf(":"), pkt = p.text.slice(0, i) + ",qAR," + me + p.text.slice(i);
-      fetch("http://rotate.aprs2.net:8080/", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: `user ${me} pass ${pass} vers WaveX-DM32 ${WAVEX.version}\n${pkt}\n` }).catch(() => {});
+      fetch("http://rotate.aprs2.net:8080/", { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: `user ${me} pass ${pass} vers WAVE-X+-DM32 ${WAVEX.version}\n${pkt}\n` }).catch(() => {});
       line += "  -> APRS-IS";
     }
     lg.textContent += line + "\n"; lg.scrollTop = 1e9;
