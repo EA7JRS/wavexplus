@@ -621,6 +621,10 @@ void rf_vox_listen(int on)		// 1.1.3: see vox_route
 	if (!txing && !decode_route && !open_now) pin_out(PIN_AUDIO_SEL, !on);
 }
 int rf_mic_level(void) { return txing && section != '-' ? (int)(fd_rd(0x64) & 0x7FFF) : -1; }	// 1.1.3: the FD6818's mic amplitude in FM TX
+// EA7JRS: mute (on=0) or restore (on=1) the FD6818's TX mic audio while transmitting FM. For a tone/data mode (APRS
+// AFSK) the modulation comes from the HR_C7000's tone generator, not the mic, so the mic must be off or it mixes in and
+// corrupts the packet (and goes out as an open mic). rf_tx_off restores 0x50 on the next key-up.
+void rf_tx_mic(int on) { if (txing && section != '-') fd_wr(0x50, on ? 0x3B18 : 0xBB18); }
 // Battery saver (1.1): the receiver chip naps (register 0x30 off, 0x37 into its sleep setting, as the stock firmware
 // does it) and wakes with its own 0x37 value back; the caller retunes after waking
 static uint16_t r37_awake; static int napping;

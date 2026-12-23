@@ -132,6 +132,8 @@ const char *rf_tx_why(uint32_t hz)	// (EA7JRS: as rf.c, for the sim)
 	return "TX synthesizer did not lock\nTry again (Radio check counts it)";
 }
 void rf_tx_off(void) { sim_tx = 0; }
+int sim_tx_mic = 1;	// EA7JRS: the FD6818 TX mic audio, as the APRS AFSK path mutes/restores it
+void rf_tx_mic(int on) { sim_tx_mic = on; }
 void rf_cw_next(int on) { (void)on; } void rf_cw_key(int down) { extern int sim_cwkey; sim_cwkey = down != 0; } int rf_cw_keyed(void) { extern int sim_cwkey; return sim_cwkey; }
 int rf_transmitting(void) { return sim_tx; }
 uint16_t rf_tx_drive(void) { return 0; }

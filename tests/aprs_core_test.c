@@ -30,6 +30,7 @@ const char *radio_beacon(void) { beacons++; aprs_beacon_now(); return "Beacon se
 void port_kiss_ax25(const uint8_t *f, int n) { (void)f; (void)n; }
 void c7_tone(uint32_t hz) { (void)hz; }
 void c7_tone_freq(uint32_t hz) { (void)hz; }
+void rf_tx_mic(int on) { (void)on; }	// EA7JRS: the APRS AFSK path mutes the mic (rf.c); stubbed here
 uint32_t board_ticks(void) { return 0; }
 void wd_feed(void) {}
 #include "../src/flash.h"
