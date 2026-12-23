@@ -57,12 +57,41 @@
   .msgs div { margin:4px 0; padding:6px 10px; border-radius:14px; max-width:85%; } .msgs .in { background:var(--group); } .msgs .out { background:var(--blue); margin-left:auto; }
   td { padding:2px; } td input { width:100%; min-width:64px; padding:4px 6px; } td:first-child { color:var(--dim); padding-right:6px; }
   #unsupported { display:none; color:var(--red); font-weight:600; }
+  .feat { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin-top:12px; }
+  .feat > div { background:var(--group); border-radius:12px; padding:12px 13px; }
+  .feat b { display:block; color:var(--cyan); margin-bottom:4px; font-size:14px; }
+  .feat .small { font-size:13px; line-height:1.45; }
+  details.feats > summary { cursor:pointer; font-weight:700; font-size:17px; list-style:none; }
+  details.feats > summary::-webkit-details-marker { display:none; }
+  details.feats > summary::before { content:"▸ "; color:var(--cyan); }
+  details.feats[open] > summary::before { content:"▾ "; }
 </style>
 </head>
 <body>
 <main>
   <header><div class="logo">W</div><h1>WaveX DM-32 Installer</h1></header>
   <p class="lede">Installs WaveX on a Baofeng DM-32, or puts Baofeng's own firmware back. It uses the radio's built-in update mode, which is never overwritten, so the radio can always be restored.</p>
+  <div class="card">
+    <details class="feats" open>
+      <summary>What WAVE-X+ adds &mdash; functions &amp; modes</summary>
+      <p class="small">A free, open firmware (GPL-3.0) for the Baofeng DM-32UV. Far more modes and tools than the stock radio &mdash; most work on receive today; transmit is enabled where the IARU band plan allows.</p>
+      <div class="feat">
+        <div><b>Digital voice</b><span class="small">DMR Tier&nbsp;II (RX/TX) &middot; P25 Phase&nbsp;1 &middot; NXDN 4800/9600 &middot; YSF / C4FM &middot; M17 &middot; D-STAR &middot; dPMR (RX)</span></div>
+        <div><b>Analog modes</b><span class="small">FM (RX/TX) &middot; AM air band (RX) &middot; SSB USB/LSB (RX, adjustable offset) &middot; CW / A1A keyed carrier</span></div>
+        <div><b>CW (telegraphy)</b><span class="small">Iambic A/B keyer &middot; 4 memories &middot; external straight key (accessory PTT) &middot; SPOT &amp; ZIN zero-beat &middot; ACS &middot; weight &middot; pitch &amp; filter &middot; RX offset &middot; beacon / fox / ARTS &middot; sidetone</span></div>
+        <div><b>APRS &amp; packet</b><span class="small">Decode, distances &amp; beacons &middot; group watch (radar, ping/poll, man-down, emergency) &middot; map &middot; QSY &middot; APRS via satellite (ISS, Japan, Korea)</span></div>
+        <div><b>Satellites</b><span class="small">Own SGP4 &middot; passes sorted by AOS &middot; sky &amp; pointing pages &middot; Doppler on both links &middot; SO-50 74.4&nbsp;Hz tone</span></div>
+        <div><b>Images</b><span class="small">SSTV transmit (Robot, Martin, Scottie) &amp; receive &middot; SSDV in FSK, kept in flash</span></div>
+        <div><b>Pager</b><span class="small">POCSAG / DAPNET (439.9875 &amp; your own) &middot; FLEX 1600&nbsp;bps (P2000) with capcode filter</span></div>
+        <div><b>Weather</b><span class="small">SAME alerts (up to 4 counties) &middot; NOAA channels with S-meter &middot; APRS weather</span></div>
+        <div><b>Tools</b><span class="small">Band scope &amp; waterfall &middot; Hunt (strongest signals) &middot; VOR (nearest, radial) &middot; tone finder &middot; freq counter &middot; radio check</span></div>
+        <div><b>Audio &amp; DSP</b><span class="small">RX DSP (notch, noise reduction) &middot; DSP AGC &middot; noise blanker &middot; soft mute &middot; voice scrambler &middot; roger beep &middot; per-mode mic gain</span></div>
+        <div><b>Transmit &amp; safety</b><span class="small">CTCSS (51) / DCS (104) &middot; any offset &middot; 1750&nbsp;Hz burst &middot; IARU band plan by region &middot; High / 5&nbsp;W power &middot; 0.1&nbsp;ppm freq trim</span></div>
+        <div><b>PC link &amp; data</b><span class="small">Settings, channels (CHIRP/CSV), keys &amp; boot screen over the cable &middot; iGate (KISS) &middot; network &amp; hotspot &middot; DMR ID database</span></div>
+      </div>
+      <p class="small" style="margin-top:12px">Full list and per-version detail in <a href="https://github.com/EA7JRS/wavexplus/blob/main/docs/FEATURES.md" style="color:var(--cyan)">FEATURES.md</a> and the <a href="https://github.com/EA7JRS/wavexplus/blob/main/docs/GUIDE.md" style="color:var(--cyan)">user guide</a>.</p>
+    </details>
+  </div>
   <div class="card" id="unsupported">This browser can't use serial ports. Open this file in Google Chrome or Microsoft Edge on a desktop PC.</div>
 
   <div class="card">
