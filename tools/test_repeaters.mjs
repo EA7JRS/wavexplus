@@ -33,6 +33,11 @@ check(r.list[1].mode === 0 && r.list[1].txTone === (0x8000 | 0o754) && r.list[1]
 // tones, position, distance
 check(R.tone('D023N') === (0x8000 | 0o23) && R.tone('023I') === (0x8000 | 0x4000 | 0o23) && R.tone('88.5') === 885 && R.tone('Off') === 0, 'tone forms');
 const p = R.position('IM76HM'); check(Math.abs(p[0] - 36.52) < 0.03 && Math.abs(p[1] + 5.375) < 0.05, 'locator IM76HM');
+// EA7JRS: an export without coordinates (RepeaterBook ROW) placed by its grid square
+const gl = R.rows([{ frequency: '145.600', inputfreq: '145.000', callsign: 'ED7ABC', gridsquare: 'IM76HM' }], {}).list[0];
+check(Math.abs(gl.lat - 36.52) < 0.03 && Math.abs(gl.lon + 5.375) < 0.05, 'no coords -> placed by grid square IM76HM');
+const nc = R.rows([{ frequency: '145.600', inputfreq: '145.000', callsign: 'ED7XYZ' }], {}).list[0];
+check(isNaN(nc.lat), 'no coords and no grid -> stays unplaced');
 // the image: all three files, nearest first from Cadiz
 const all = [].concat(R.rows(rd('rb_sample.csv'), { split: true }).list, R.rows(rd('chirp_sample.csv'), {}).list, R.rows(rd('anytone_sample.csv'), {}).list);
 const near = R.nearest(all, [36.53, -6.29], 4010);
