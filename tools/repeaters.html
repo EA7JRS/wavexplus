@@ -313,8 +313,14 @@ function refresh() {
   picked = RPT.nearest(all, pos, Math.min(+$('limit').value || max, max));
   var by = {}; picked.forEach(function (x) { by[x.mode] = (by[x.mode] || 0) + 1; });
   var noPos = picked.filter(function (x) { return isNaN(x.lat); }).length;
+  // EA7JRS: diagnostic — which columns the file has, where the coordinates come from, how many repeaters end up positioned
+  var cols = objs.length ? Object.keys(objs[0]) : [];
+  var findc = function (c) { for (var i = 0; i < c.length; i++) if (cols.indexOf(c[i]) >= 0) return c[i]; return ''; };
+  var latc = findc(['lat', 'latitude']), lonc = findc(['long', 'lon', 'lng', 'longitude']), gridc = findc(['gridsquare', 'grid', 'gridsq', 'locator', 'maidenhead', 'loc', 'qth']);
+  var positioned = all.length - all.filter(function (x) { return isNaN(x.lat); }).length;
   $('fileinfo').textContent = objs.length ? objs.length + ' rows read; ' + all.length + ' repeaters the DM-32 can use' +
-    (skipped.band ? '; ' + skipped.band + ' outside 2 m / 70 cm' : '') + (skipped.offair ? '; ' + skipped.offair + ' off the air' : '') + (skipped.freq ? '; ' + skipped.freq + ' with no frequency' : '') : '';
+    (skipped.band ? '; ' + skipped.band + ' outside 2 m / 70 cm' : '') + (skipped.offair ? '; ' + skipped.offair + ' off the air' : '') + (skipped.freq ? '; ' + skipped.freq + ' with no frequency' : '') +
+    ' — coordinates: ' + (latc && lonc ? 'from ' + latc + '/' + lonc : gridc ? 'from grid ' + gridc : 'NO COLUMN FOUND') + ' (' + positioned + '/' + all.length + ' positioned) — columns: ' + cols.join(', ') : '';
   $('chips').innerHTML = Object.keys(by).map(function (m) { return '<span>' + RPT.MODES[m] + ' ' + by[m] + '</span>'; }).join('') +
     (picked.length ? '<span>to the radio: ' + picked.length + '</span>' : '') + (noPos ? '<span style="background:var(--orange);color:#000">' + noPos + ' with no position</span>' : '');
   var h = '<tr><th>Name</th><th>Mode</th><th>Out MHz</th><th>In MHz</th><th>Tone in / out</th><th>DMR</th><th>km</th><th>Where</th></tr>';
