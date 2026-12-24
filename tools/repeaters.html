@@ -204,6 +204,7 @@ var RPT = (function () {
       }
       var lat = parseFloat(String(pick(o, ['lat', 'latitude'])).replace(',', '.')), lon = parseFloat(String(pick(o, ['long', 'lon', 'lng', 'longitude'])).replace(',', '.'));
       if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180) || (lat === 0 && lon === 0)) { lat = NaN; lon = NaN; }
+      if (isNaN(lat)) { var gll = locator(pick(o, ['gridsquare', 'grid', 'gridsq', 'locator', 'maidenhead', 'loc', 'qth'])); if (gll) { lat = gll[0]; lon = gll[1]; } }	// EA7JRS: export without coordinates (e.g. RepeaterBook ROW) -> place the repeater by its grid square
       var call = String(pick(o, ['callsign', 'call', 'name', 'channelname', 'location'])).trim().toUpperCase();
       var bw = String(pick(o, ['bandwidth', 'fmbandwidth', 'width'])), wide = /12\.?5|narrow|^n/i.test(bw) ? 0 : 1;
       if (String(pick(o, ['mode'])).toUpperCase() === 'NFM') wide = 0;
