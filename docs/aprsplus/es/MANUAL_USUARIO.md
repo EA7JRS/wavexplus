@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.12 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.13 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.0.12 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -211,8 +211,8 @@ Lo que recibe el plotter además de tu posición:
 | Muestra | Desde |
 |---|---|
 | Estaciones y objetos APRS como waypoints, con su indicativo | la lista de la app APRS (incluidos barcos LSD y estaciones DMR / D-STAR / C4FM) |
-| Radiobalizas de 406 MHz como waypoints `406xxxxxx` | *MARINE > Distress beacons* (no las autopruebas) |
-| Llamadas LSD (`$CDDSC`), como desde una VHF marina | *MARINE > Marine DSC* |
+| Radiobalizas de 406 MHz como waypoints `406xxxxxx` | decodificador de fondo; la alerta abre la tarjeta de la baliza (no las autopruebas) |
+| Llamadas LSD (`$CDDSC`), como desde una VHF marina | decodificador de fondo del canal 70; la llamada abre su tarjeta |
 | El destino de GO TO (`$GPRMB`): distancia, demora, velocidad de aproximación | GO TO desde una ficha, un waypoint, una radiobaliza o una llamada LSD |
 
 Los waypoints salen cuando se oye una estación con una posición nueva, y todos otra vez cada 5 minutos. Una línea estropeada por el módulo GPS no se reenvía.
@@ -330,7 +330,7 @@ Notas: la BLU solo se recibe en USB (LSB se rechaza). Los límites de emisión d
 
 <img src="../img/b406_list.png" width="200" alt="Radiobalizas de 406 MHz"> <img src="../img/b406_card.png" width="200" alt="Ficha de una baliza">
 
-*MARINE > **Distress beacons***. La radio escucha en 406,031 MHz (P1/P2: 406,025 / 406,037). Las alertas salen en rojo y las autopruebas en gris. OK: la ficha de la baliza (Hex ID, protocolo, MMSI, posición, distancia y demora); OK otra vez: GO TO. `*`: **radiogoniometría en 121,5 MHz** con una barra de señal grande y su pico (`0` reinicia el pico). Una alerta real abre además la ventana de alerta. Solo recepción.
+**Radiobalizas de socorro (406 MHz).** El decodificador corre de fondo en 406,031 MHz (P1/P2: 406,025 / 406,037). Una alerta abre su tarjeta (en rojo; las autopruebas en gris): OK la ficha de la baliza (Hex ID, protocolo, MMSI, posición, distancia y demora); OK otra vez GO TO; `*` la **radiogoniometría en 121,5 MHz** con una barra de señal grande y su pico (`0` reinicia el pico). Una alerta real abre además la ventana de alerta. Solo recepción.
 
 > Si oyes una radiobaliza de socorro real, avisa a salvamento (MRCC / JRCC, 112). No confíes la seguridad a este receptor.
 
@@ -338,7 +338,7 @@ Notas: la BLU solo se recibe en USB (LSB se rechaza). Los límites de emisión d
 
 <img src="../img/dsc_list.png" width="200" alt="Lista LSD"> <img src="../img/dsc_card.png" width="200" alt="Una llamada LSD"> <img src="../img/dsc_alert.png" width="200" alt="Alerta de socorro LSD">
 
-*MARINE > **Marine DSC***: la radio escucha el canal 70 (156,525 MHz) y lista las llamadas (socorro en rojo, urgencia en naranja, seguridad en amarillo).
+**LSD (DSC) marina.** El decodificador del canal 70 (156,525 MHz) corre de fondo; una llamada abre su tarjeta (socorro en rojo, urgencia en naranja, seguridad en amarillo) con el registro de llamadas.
 
 | Tecla | Hace |
 |---|---|
@@ -354,7 +354,7 @@ Una llamada a tu MMSI, o una llamada de zona que te incluye, abre *DSC CALL FOR 
 
 ### Marine CH: los canales marinos
 
-*MARINE > **Marine channels***: la app abre directamente en el modo marítimo (sea-walkie) en el canal 16, con la vigilancia DSC/EPIRB en el lado B; en la pantalla principal, Arriba / Abajo pasan de canal en canal y **OK** abre la lista de canales con su uso (Port, Bridge, On board, SAR, Ship-Ship, Guard 1W) y su frecuencia de escucha. Igual la app Air (modo aeronáutico): abre en la pantalla de cabina y OK abre la lista de categorías. OK mantenido sigue abriendo *Settings*; *Back* sale del modo con confirmación.
+La app **MARINE** abre **directamente** en el modo marítimo (sea-walkie) en el canal 16, con la vigilancia DSC/EPIRB en el lado B; ya no hay submenú. En la pantalla principal (como la vista previa aprobada): el canal grande con su rol y frecuencia, el grupo · VFO · potencia arriba, el panel **B WATCH** de la guardia y el S-meter nativo. **Arriba / Abajo** pasan de canal en canal, **✱** cicla la vigilancia del lado B (CH 16 / DSC 70 / EPIRB 406 / AIS / tri), **P1 / P2** ajustan el squelch (con aviso en pantalla; P1 hasta 0 = abierto) y **OK** abre la lista de canales con su uso (Port, Bridge, On board, SAR, Ship-Ship, Guard 1W), su frecuencia y la selección de grupo (INT / USA / CAN) y guardia. Los decodificadores **DSC** (canal 70) y de **radiobalizas 406 MHz** corren de fondo y el socorro abre su tarjeta solo; el **AIS** va en la lista APRS. Igual la app **AIR** (modo aeronáutico): abre en la pantalla de cabina, **✱** selecciona el paso 8,33 / 25 kHz, P1/P2 el squelch y OK abre la lista de categorías. OK mantenido sigue abriendo *Settings*; **Back** (dos veces) sale del modo soltando la guardia, y al salir la **VFO B vuelve a como estaba** antes de abrir la app.
 
 | Tecla | Qué hace |
 |---|---|

@@ -316,7 +316,7 @@ Everything in this table has been checked on the PC only (tests and simulator).
 | FM radio presets | FM app | Fixed: they no longer share bytes with Settings rows nor with DSC's Auto channel; kept in the firmware's own record. Saved ones are lost once on updating |
 | DV modes | DV app | The mode button's list of digital voice modes (DMR, D-STAR, C4FM, P25, NXDN 4800 / 9600, M17); on a channel it goes to the VFO |
 | Its own numbering | About, error screen, hotspot | WAVE-X+ and its version; "Base: WaveX" with no number |
-| Marine CH | MARINE > Marine channels | The table put right (11, 12, 14, 87, 88 simplex; PTT on the ship's frequency; 75 and 76 at 1 W; no voice on 70). Groups INT / USA / CAN, tri-watch 16+09, favourites and their scan |
+| Marine CH | MARINE app (straight to the walkie) | The table put right (11, 12, 14, 87, 88 simplex; PTT on the ship's frequency; 75 and 76 at 1 W; no voice on 70). Groups INT / USA / CAN, tri-watch 16+09, favourites and their scan |
 | FM squelch | automatic | No noise tail when a strong carrier goes (from WaveX 1.7) |
 | D-STAR | automatic | Ends at the call's end and hears a signal the other way up (from WaveX 1.6) |
 | Digital voice | automatic | Mic +12 dB with a limiter on DMR, NXDN and C4FM (from WaveX 1.7); on top of Mic TX |

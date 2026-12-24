@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.12)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.13)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,32 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.12-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.12-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.13-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.13-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.12-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.13-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.12-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.13-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.13
+
+Modos marítimo y aeronáutico, repetidores y satélites (comprobado en el PC con render del simulador; el decodificado real de un VOR débil se prueba en la radio).
+
+- **Modo marítimo (sea-walkie) y aeronáutico (cockpit): pantalla dedicada.** La pantalla principal de cada modo se dibuja ya como la vista previa aprobada: en marino, grupo · VFO · potencia arriba, el canal **CH NN** grande y centrado con su rol y frecuencia, panel **B WATCH** (guardia en VFO B) y el **S-meter nativo** de la radio; en aeronáutico, **AM + rol**, la frecuencia grande, el paso + filtro AM, el S-meter y el panel **VFO B GUARD 121.500**.
+- **La app Marine entra directa al walkie.** Ya no muestra un submenú: abre la vista de operación. Los decodificadores **DSC** (canal 70) y **406 MHz** corren de fondo y el socorro salta su tarjeta solo; el **AIS** va en la lista APRS; la **lista de canales** (grupos INT / USA / CAN) y la **selección de guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri) se alcanzan desde el walkie con **OK** y con la tecla **✱**.
+- **Teclas del cockpit.** En aeronáutico, **✱** selecciona el paso **8,33 / 25 kHz**. En marino, **✱** cicla la guardia de VFO B. **P1 / P2** ajustan el squelch con aviso en pantalla (P1 hasta 0 = abierto).
+- **Salida limpia de los modos.** Al salir de marino, aeronáutico o satélite, la **VFO B** vuelve a como estaba antes de abrir la app (ya no se queda la guardia / escucha / enlace del modo), y la pantalla se redibuja entera sin restos.
+- **Baliza VOR / ILS en aeronáutico.** El identificador Morse de un VOR/ILS va a **1020 Hz**; el decodificador se centra ahí en las frecuencias NAV (108–118 MHz) para sacarlo del ruido, el ident se refresca también en AM de aire y el cockpit muestra su panel.
+- **Desplazamiento automático de 145.800.** El rango de salidas de repetidor de 2 m de la Región 1 excluía justo 145.800 MHz; ahora la coge (−600 kHz).
+- **Repetidores: el instalador lee el KML de RepeaterBook.** El export **KML** (el del mapa) es el que trae coordenadas fuera de Norteamérica, así que la lista del DM-32 sale **ordenada por distancia** con los repetidores de tu zona primero. La entrada se calcula con el salto estándar de la Región 1 (2 m −600 kHz, 70 cm −1,6 MHz). También se admiten CSV, CHIRP, Anytone y JSON.
+- **Satélites: el instalador filtra los operativos.** La opción «amateur» usa la base real de satélites (banda de 2 m / 70 cm), con nombres cortos tipo OSCAR (RS-44, SO-50, ISS…).
 
 ## Novedades de la 2.1.12
 
