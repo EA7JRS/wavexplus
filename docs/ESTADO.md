@@ -52,29 +52,28 @@ Pantalla dedicada:
 - **Lógica del modo marítimo #101** (marvfo.inc): canales por grupo INT/USA/CAN
   en VFO A, guardia en VFO B (CH 16 / DSC 70 / EPIRB 406 / AIS / tri-watch),
   favoritos y scan, ▲▼ cambia canal, Back×2 sale soltando la guardia,
-  insignia MARITIME. **La lógica está aprobada.**
+  insignia MARINE. **La lógica está aprobada.**
 - **Lógica del modo aeronáutico #104** (air.inc): airband AM con su paso,
-  guardia 121.5 en VFO B, insignia AVIATION, Back×2, VOR/ILS solo escucha.
+  guardia 121.5 en VFO B, insignia AIR, Back×2, VOR/ILS solo escucha.
 - **Arreglo AFC en CW de RX #102** (registro 0x73).
 - **Repetidores por descarga real** (sin muestras/demos): lista del export CSV
   de RepeaterBook o del blob del usuario; se quitó `tools/repeaters.csv`.
 - **Satélites "amateur" operativos** en el instalador web: filtra la base real
   `sats_all.txt` (grupo 'a' + V/U), nombres cortos OSCAR, tope 23.
+- **Pantalla del modo marítimo = maqueta aprobada** (PR #155): `mar_cockpit()`
+  en marvfo.inc dibuja el home centrado igual que marine_home_approved.jpg
+  (grupo+VFO+potencia, CH NN grande centrado, rol, frecuencia, panel B WATCH
+  con punto verde + guarding + objetivo, S-meter nativo debajo, pie). Verificado
+  con render.
+- **Pantalla del modo AIR = maqueta aprobada** (PR #155): `air_cockpit()` en
+  air.inc igual que air_home_approved.jpg (AM+rol, freq grande, paso+filtro,
+  S-meter, panel VFO B GUARD 121.500, pie). Verificado con render.
 - **docs/ESTADO.md** (este archivo).
 
-## EN CURSO — alinear la pantalla real al diseño aprobado
-
-- **Marítimo**: la PANTALLA real aún **no** es la maqueta aprobada. Hecho solo
-  el paso parcial de ocultar los pills genéricos (PR #153). **Falta** montar el
-  layout centrado completo: fila "INT · VFO A / 1 W", "CH 16" grande centrado,
-  rol, frecuencia, panel **B · WATCH** (punto verde + "guarding 156.525" +
-  "DSC 70"), S-meter nativo debajo, y el pie. Ver la imagen fijada arriba.
-  Reutilizar el S-meter nativo (refactor sugerido: `home_meter_at(y)` a partir
-  de `home_meter`). home_* del home genérico están ANTES de `marvfo.inc`:
-  declarar accesores adelantados.
-- **AIR**: la pantalla real tampoco es aún la maqueta aprobada; aplicar el
-  mismo criterio con la imagen fijada arriba (AM COM tower, 118.000 grande,
-  25k ✱:Auto filter, S-meter, panel VFO B GUARD 121.500, pie).
+> Nota de las insignias: la barra de estado sigue mostrando **"MARINE"/"AIR"**
+> (cortas). Los nombres largos **MARITIME/AVIATION** de la maqueta no caben
+> junto a los iconos GPS/señal/batería del bar (se cortaban a "MARITI"). Si
+> Manuel los quiere completos, habría que quitar un icono del bar en cockpit.
 
 ## PENDIENTE
 
