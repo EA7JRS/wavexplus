@@ -89,6 +89,10 @@ Pantalla dedicada:
   del ident en AM de aire, panel del ident en el cockpit. Shift automático de
   145.800 (antes excluido). El decodificado real de un VOR débil se prueba en el
   equipo.
+- **Núcleo APRS revisado** (rama `fix/aprs-nucleo`, en PR, sin fusionar): `aprs_fmt`,
+  `il2p` y `cwkeyer` son los mismos ficheros que en `EA7JRS/aprs-core`; un cambio
+  aquí se lleva allí y al revés. Los vectores comunes son `tests/aprs.tsv`. Sin
+  probar en la radio.
 - **docs/ESTADO.md** (este archivo).
 
 > Nota de las insignias: la barra de estado sigue mostrando **"MARINE"/"AIR"**
