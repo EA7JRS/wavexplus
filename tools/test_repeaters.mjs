@@ -21,6 +21,14 @@ check(by('ED7DMB').mode === 1 && by('ED7DMB').cc === 1 && by('ED7DMB').ts === 2 
 check(by('ED7DMC').mode === 8, 'D-STAR');
 check(r.list.filter(x => x.name.startsWith('ED7DMD')).map(x => x.mode).join() === '0,6' && by('ED7DMD').name === 'ED7DMD', 'FM + Fusion: two entries, one name');
 check(by('ED7DMG') && by('ED7DMG').mode === 7, 'M17, status Unknown kept');
+// RepeaterBook's KML (the export that carries coordinates; lon,lat order, output freq + standard R1 shift)
+let k = R.rows(rd('rb_sample.kml'), {});
+const kby = n => k.list.find(x => x.name === n);
+check(k.skipped.offair === 1, `KML: off-air left out (off ${k.skipped.offair})`);
+check(kby('ED7KMA') && kby('ED7KMA').rx === 438950000 && kby('ED7KMA').tx === 437350000 && kby('ED7KMA').txTone === 770, 'KML 70 cm: output 438.950, input -1.6, PL 77.0 to send');
+check(Math.abs(kby('ED7KMA').lat - 36.5343) < 0.001 && Math.abs(kby('ED7KMA').lon + 6.1672) < 0.001, 'KML coordinates read lon,lat');
+check(kby('ED7KMB') && kby('ED7KMB').rx === 145600000 && kby('ED7KMB').tx === 145000000, 'KML 2 m: output 145.600, input -0.6');
+check(kby('ED7KMD') && kby('ED7KMD').tx === 437725000, 'KML "-" suffix and status Unknown kept, 70 cm shift');
 // CHIRP
 r = R.rows(rd('chirp_sample.csv'), {});
 check(r.list[0].txTone === 1230 && r.list[0].rxTone === 0 && r.list[0].tx === 145012500 && r.list[0].wide === 0, 'CHIRP Tone: 123.0 to send, NFM, duplex -0.6');

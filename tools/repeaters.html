@@ -60,11 +60,11 @@
   <div class="card">
     <h2>1. Your file</h2>
     <ol>
-      <li>On <b>RepeaterBook.com</b>, signed in, search your area and export it (CSV, or the CHIRP or Anytone CPS export). RepeaterBook allows exports for your own personal, non-commercial use; this page only reads your copy and writes it to your radio.</li>
+      <li>On <b>RepeaterBook.com</b>, signed in, search your area and export it. For sorting by distance the radio needs coordinates: outside North America (ROW) the <b>KML</b> export (the map one) carries them, while the plain CSV often does not. The CHIRP or Anytone CPS CSV, or RepeaterBook JSON, work too. RepeaterBook allows exports for your own personal, non-commercial use; this page only reads your copy and writes it to your radio.</li>
       <li>A CHIRP or Anytone CSV from anywhere else works too. Files without latitude and longitude can't be sorted by distance on the radio.</li>
     </ol>
-    <div class="row"><button class="alt" id="rbopen">Open my area on RepeaterBook</button><span class="meta">opens RepeaterBook at your position; export to CSV there, then load it below</span></div>
-    <div class="row"><input type="file" id="file" accept=".csv,.txt,.json" multiple></div>
+    <div class="row"><button class="alt" id="rbopen">Open my area on RepeaterBook</button><span class="meta">opens RepeaterBook at your position; export KML (map) or CSV there, then load it below</span></div>
+    <div class="row"><input type="file" id="file" accept=".csv,.txt,.json,.kml" multiple></div>
     <div class="meta" id="fileinfo"></div>
   </div>
 
@@ -131,8 +131,37 @@ var RPT = (function () {
     if (f !== '' || row.length) { row.push(f); rows.push(row); }
     return rows;
   }
+  function kml(text) {				// RepeaterBook's KML export -- the one that carries coordinates (<Point><coordinates>lon,lat)
+    var out = [], re = /<Placemark>([\s\S]*?)<\/Placemark>/gi, m;
+    while ((m = re.exec(text))) {
+      var p = m[1], o = {};
+      var nm = p.match(/<name>([\s\S]*?)<\/name>/i);
+      o.callsign = nm ? nm[1].replace(/<[^>]*>/g, '').trim() : '';
+      var co = p.match(/<coordinates>\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)/i);
+      if (co) { o.long = co[1]; o.lat = co[2]; }		// KML order is lon,lat (not lat,lon)
+      var de = p.match(/<description>([\s\S]*?)<\/description>/i);
+      var d = de ? de[1].replace(/<!\[CDATA\[/i, '').replace(/\]\]>/, '') : '';
+      var lines = d.split(/<br\s*\/?>/i).map(function (s) { return s.replace(/<[^>]*>/g, '').trim(); }).filter(function (s) { return s; });
+      o.nearestcity = lines[0] || '';			// the first line of the balloon is the place
+      var fl = '', air = '';
+      lines.forEach(function (s) { if (/on-?air/i.test(s)) air = s; else if (!fl && /\d+\.\d+/.test(s)) fl = s; });
+      var fm = fl.match(/(\d+\.\d+)\s*([+\-xX]?)\s*([\d.]+)?/);	// "438.950000 77.0", "439.325000-", "145.200000x 85.4"
+      if (fm) {
+        o.frequency = fm[1];				// the output (what the DM-32 receives); the KML has no input/offset
+        var f = parseFloat(fm[1]), sign = fm[2];
+        var off = f >= 144 && f < 146 ? 0.6 : f >= 430 && f < 440 ? 1.6 : 0;	// IARU Region 1 standard shift (2 m -600 kHz, 70 cm -1.6 MHz)
+        o.offset = off ? String(off) : '';
+        o.duplex = sign === '+' ? '+' : off ? '-' : '';	// minus by default in both bands; '+' only when the export marks it
+        if (fm[3]) o.ctcss = fm[3];			// the access (uplink) tone the DM-32 must send
+      }
+      o.operationalstatus = /on-?air:\s*no\b/i.test(air) ? 'off-air' : /on-?air:\s*unknown/i.test(air) ? 'unknown' : 'on-air';
+      out.push(o);
+    }
+    return out;
+  }
   function objects(name, text) {		// the file as a list of { normalized header: value }
     var t = text.replace(/^﻿/, '').trim();
+    if (/<kml[\s>]/i.test(t) || /<Placemark>/i.test(t)) return kml(t);	// RepeaterBook KML (carries coordinates; the CSV ROW export does not)
     if (t[0] === '{' || t[0] === '[') {	// RepeaterBook's JSON ({ results: [...] })
       var j = JSON.parse(t), a = Array.isArray(j) ? j : (j.results || j.data || []);
       return a.map(function (o) { var r = {}; for (var k in o) r[key(k)] = o[k] == null ? '' : String(o[k]); return r; });
@@ -275,7 +304,7 @@ var RPT = (function () {
     f[5 + n] = s; return f;
   }
   function toneText(t) { if (!t) return ''; if (t & 0x8000) return 'D' + ('00' + (t & 0x1FF).toString(8)).slice(-3) + (t & 0x4000 ? 'I' : 'N'); return (t / 10).toFixed(1); }
-  return { MODES: MODES, REC_MAX: REC_MAX, objects: objects, rows: rows, position: position, nearest: nearest, image: image, frame: frame, toneText: toneText, tone: tone, km: km };
+  return { MODES: MODES, REC_MAX: REC_MAX, objects: objects, kml: kml, rows: rows, position: position, nearest: nearest, image: image, frame: frame, toneText: toneText, tone: tone, km: km };
 })();
 if (typeof module !== 'undefined') module.exports = RPT;
 </script>
