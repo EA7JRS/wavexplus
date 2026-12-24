@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.10)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.12)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,28 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.10-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.10-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.12-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.12-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.10-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.12-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.10-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.12-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.12
+
+Correcciones de seguridad y estabilidad (comprobadas en el PC; sin probar aún en una radio).
+
+- **Tono/CW autogenerado en FM sobre canal digital.** Una baliza de CW, el *fox*, el ARTS o el identificador/aviso del EAI (SOS) se generan en FM. En un canal DMR salían por el vocoder digital sin voz (nadie los oía). Ahora un tono o CW que el equipo se manda a sí mismo **transmite en FM aunque el canal sea digital**; la voz digital normal no cambia.
+- **Micro silenciado en la baliza APRS de 1200 baudios.** Durante la baliza el micro iba abierto y colaba audio de la sala en la transmisión; ahora se silencia mientras dura la baliza.
+- **Tema claro/oscuro automático al orto/ocaso.** El cambio a oscuro se reevaluaba por número de vueltas del bucle, no por tiempo, así que en pantallas cargadas se retrasaba minutos respecto al ocaso real. Ahora se comprueba por tiempo y cae a ≤20 s del orto/ocaso real.
+- **GPS más estable bajo carga.** La UART del GPS solo tiene un FIFO de 16 bytes; un redibujado completo a 9600 baudios lo desbordaba y se perdían sentencias NMEA (fix a tirones). Ahora el FIFO se vacía a un anillo **durante** el redibujado, sin perder bytes. El módulo (ATGM336H-5N31) ya usa GPS+BeiDou de fábrica; la sensibilidad de verdad depende de la antena.
 
 ## Novedades de la 2.1.10
 

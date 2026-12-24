@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.10**.
+Versión del firmware: **2.1.12**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -19,7 +19,9 @@ Versión del firmware: **2.1.10**.
 ## 1. Arranque y sistema
 - [x] Arranca, pantalla, teclas (incl. SK1, SK2, PTT)
 - [ ] GPS (fix, satélites), batería, reloj y zonas horarias (con horario de verano)
+- [ ] **GPS estable con la pantalla activa** (sin pérdida de fix al redibujar; el anillo vacía el FIFO) · *2.1.12*
 - [ ] Temas (incl. Outdoor y Auto día/noche), patrones de LED (con parpadeo en reposo)
+- [ ] **Tema Auto día/noche cambia al orto/ocaso real** (≤20 s), no desfasado en pantallas cargadas · *2.1.12*
 - [ ] Idioma (EN/ES/CA/PT/FR/IT/DE) y pantalla de bienvenida
 - [ ] Ajustes que sobreviven al apagado (sector propio; migración `xplus` hasta `LPSI`)
 - [ ] Bloqueo de teclado (una tecla mantenida bloquea/desbloquea)
@@ -76,6 +78,7 @@ Versión del firmware: **2.1.10**.
 - [ ] Group watch: dentro/fuera de alcance, radar, ping/poll, man down, emergencia
 - [ ] Mapa APRS; QSY; temas APRS+
 - [ ] APRS por satélite (145.825, ARISS), Japón 1200, Corea del Sur
+- [ ] **Baliza APRS 1200: el micro va silenciado** (no cuela audio de la sala en la emisión) · *2.1.12*
 - [ ] Packet sound
 
 ## 8. Satélites
@@ -134,6 +137,7 @@ Versión del firmware: **2.1.10**.
 - [ ] High power Full / 5 W; nunca 406.0–406.1 MHz; rango de fábrica a 470 MHz
 - [ ] Plan de banda IARU por región (Auto desde GPS o fijado)
 - [ ] Ciclo de trabajo 50 % en 6 min para emisiones automáticas
+- [ ] **Tono/CW autogenerado (baliza CW, fox, ARTS, EAI/SOS) sale en FM en un canal digital** (se oye, no va por el vocoder) · *2.1.12*
 - [ ] Freq trim en pasos de 0.1 ppm
 
 ## 18. Instalador / web / codeplug

@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.10 · release notes · notas de la versión
+# WAVE-X+ 2.1.12 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.10.bin`, `wavexplus-dm32-2.1.10-baofeng.bin` and the installer `wavexplus-dm32-2.1.10-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.12.bin`, `wavexplus-dm32-2.1.12-baofeng.bin` and the installer `wavexplus-dm32-2.1.12-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.12
+
+Safety and stability fixes. Built and checked on the PC; nothing here tried on a radio yet. · Correcciones de seguridad y estabilidad. Comprobadas en el PC; nada probado aún en una radio.
+
+**English**
+
+- **Self-keyed FM tone / CW on a digital channel.** A CW beacon, the fox, ARTS and the EAI (SOS) ident/alert are generated in FM. On a DMR channel they went out through the digital vocoder with no voice, so no one heard them. A tone or CW the radio keys for itself now **transmits in FM even when the channel is digital**; normal digital voice is unchanged.
+- **Mic muted during the 1200-baud APRS beacon.** The mic was left open during the beacon and leaked room audio into the transmission; it is now muted for the length of the beacon.
+- **Auto light/dark theme follows real sunrise/sunset.** The dark switch was re-checked every N main-loop passes, not on a clock, so on a busy screen it lagged the real sunset by minutes. It is now time-based and lands within ~20 s of the real sunrise/sunset.
+- **Steadier GPS under load.** The GPS UART has only a 16-byte FIFO; a full-screen redraw at 9600 baud overran it and dropped NMEA sentences (a jittery fix). The FIFO is now drained into a ring **during** the redraw, so no bytes are lost. The module (ATGM336H-5N31) is already GPS+BeiDou from the factory; real sensitivity is in the antenna.
+
+**Español**
+
+- **Tono/CW autogenerado en FM sobre canal digital.** Una baliza de CW, el *fox*, el ARTS y el identificador/aviso del EAI (SOS) se generan en FM. En un canal DMR salían por el vocoder digital sin voz y nadie los oía. Ahora un tono o CW que el equipo se manda a sí mismo **transmite en FM aunque el canal sea digital**; la voz digital normal no cambia.
+- **Micro silenciado en la baliza APRS de 1200 baudios.** El micro iba abierto durante la baliza y colaba audio de la sala en la transmisión; ahora se silencia mientras dura la baliza.
+- **Tema claro/oscuro automático al orto/ocaso.** El cambio a oscuro se reevaluaba por número de vueltas del bucle, no por reloj, así que en pantallas cargadas se retrasaba minutos respecto al ocaso real. Ahora va por tiempo y cae a ≤20 s del orto/ocaso real.
+- **GPS más estable bajo carga.** La UART del GPS solo tiene un FIFO de 16 bytes; un redibujado a pantalla completa a 9600 baudios lo desbordaba y perdía sentencias NMEA (fix a tirones). Ahora el FIFO se vacía a un anillo **durante** el redibujado, sin perder bytes. El módulo (ATGM336H-5N31) ya usa GPS+BeiDou de fábrica; la sensibilidad de verdad está en la antena.
 
 ## 2.1.10
 
