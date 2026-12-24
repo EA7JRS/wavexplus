@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+<Document>
+<Style id="IDLE"><IconStyle><scale>.6</scale></IconStyle></Style>
+<Placemark>
+<name>ED7KMA</name>
+<styleUrl>#IDLE</styleUrl>
+<description><![CDATA[
+Puerto Real<br>
+438.950000 77.0<br>
+On-air: Yes<br>
+<a href='https://www.repeaterbook.com/x'>Click for Details</a>
+]]></description>
+<Point><coordinates>-6.16717005,36.53430176,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>ED7KMB</name>
+<styleUrl>#IDLE</styleUrl>
+<description><![CDATA[
+San Fernando<br>
+145.600000 88.5<br>
+On-air: Yes<br>
+<a href='https://www.repeaterbook.com/x'>Click for Details</a>
+]]></description>
+<Point><coordinates>-6.19899988,36.47050095,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>ED7KMC</name>
+<styleUrl>#IDLE</styleUrl>
+<description><![CDATA[
+Tarifa<br>
+145.600000 114.8<br>
+On-air: No<br>
+<a href='https://www.repeaterbook.com/x'>Click for Details</a>
+]]></description>
+<Point><coordinates>-5.54,36.10,0</coordinates></Point>
+</Placemark>
+<Placemark>
+<name>ED7KMD</name>
+<styleUrl>#IDLE</styleUrl>
+<description><![CDATA[
+Cordoba<br>
+439.325000- <br>
+On-air: Unknown<br>
+<a href='https://www.repeaterbook.com/x'>Click for Details</a>
+]]></description>
+<Point><coordinates>-4.79,37.94,0</coordinates></Point>
+</Placemark>
+</Document>
+</kml>
