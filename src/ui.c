@@ -5228,7 +5228,7 @@ void ui_tick(uint32_t ms)
 {
 	pc_tick();
 	marine_tick(ms);
-	if (settings[SET_THEME].v == 8 || settings[SET_THEME].v == 10) { static uint16_t t; static uint8_t had_gps; uint8_t hg = (uint8_t)(gps.fix && gps.year); if (hg && !had_gps) auto_theme_was = 0; had_gps = hg; if (++t >= 3000 || !auto_theme_was) { t = 0; int d = sun_up(); if (d + 1 != auto_theme_was) { auto_theme_was = (uint8_t)(d + 1); gfx_theme(settings[SET_THEME].v == 8 ? (d ? 3 : 0) : (d ? 9 : 10)); ui_redraw(); } } }
+	if (settings[SET_THEME].v == 8 || settings[SET_THEME].v == 10) { static uint32_t t; static uint8_t had_gps; uint8_t hg = (uint8_t)(gps.fix && gps.year); if (hg && !had_gps) auto_theme_was = 0; had_gps = hg; if ((t += ms) >= 20000u || !auto_theme_was) { t = 0; int d = sun_up(); if (d + 1 != auto_theme_was) { auto_theme_was = (uint8_t)(d + 1); gfx_theme(settings[SET_THEME].v == 8 ? (d ? 3 : 0) : (d ? 9 : 10)); ui_redraw(); } } }
 	{ static uint32_t up_ms; if (up_ms < 2000 && (up_ms += ms) >= 2000 && settings[SET_SCANBOOT].v && !radio_scanning() && screen == S_HOME) { radio_scan(1); home_live(); } }	// Scan at start
 	static uint32_t sec_acc, redraw_acc;
 	static uint8_t last_minute = 255, last_fix = 255, last_batt = 255;
