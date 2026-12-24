@@ -143,10 +143,14 @@ int main(void)
 		int k = keys_scan();
 		ui_key_raw(k);
 		// PTT: its own pin, read every scan, two scans to change (it shares the cable's RX line)
-		static int ptt_now, ptt_n;
+		static int ptt_now, ptt_n, ptt_tx;	// EA7JRS: ptt_tx = TX raised by the physical PTT (not VOX / beacon / digital / data)
 		int p = !pin_get(PIN_PTT) && !port_ptt_masked();	// the PC talking on the line is not PTT
-		if (p != ptt_now) { if (++ptt_n >= 2) { ptt_now = p; ptt_n = 0; if (!lit && p) { lit = 1; backlight(1); } ui_ptt(p); } }
+		if (p != ptt_now) { if (++ptt_n >= 2) { ptt_now = p; ptt_n = 0; if (!lit && p) { lit = 1; backlight(1); } ui_ptt(p); ptt_tx = p ? rf_transmitting() : 0; } }
 		else ptt_n = 0;
+		// ERROR (EA7JRS): safety net against a stuck carrier / open mic after releasing PTT. A transmission raised by the
+		// physical PTT must end when it is released; if it hasn't (a missed release edge, a teardown that didn't finish),
+		// force receive within a scan. VOX, beacons, digital and data don't go through this press, so they are untouched.
+		if (!ptt_now && ptt_tx && rf_transmitting()) { radio_ptt(0); ptt_tx = 0; }
 		if (k == K_PTT) k = K_NONE;
 		// backlight: off after the Settings time with no key; the first key only wakes it
 		uint32_t limit = ui_backlight_ms();
