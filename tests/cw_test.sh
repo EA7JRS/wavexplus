@@ -42,5 +42,15 @@ check "external key (Straight): the PTT line keys CW"    "$(run 1 "vfo:144050000
 check "external key: carrier back to RX after the hang"  "$(run 1 "vfo:144050000 vfomode:11 setv:121,1 $H ptt:1 t:30 ptt:0 t:20 t:900 rfhz")" "144049300 11 0|"
 check "external key Off: the PTT line keys nothing"      "$(run 1 "vfo:144050000 vfomode:11 $H ptt:1 t:30 rfhz")" "144049300 11 0|"
 check "external key: not outside the CW segment"         "$(run 1 "vfo:145500000 vfomode:11 setv:121,1 $H ptt:1 t:30 rfhz")" "145499300 11 0|"
+
+# EA7JRS: a self-keyed FM tone / CW (the CW beacon, fox, ARTS, the EAI beep) stays FM even on a digital (DMR) channel,
+# so it never keys up a talk group (WaveX 1.8). "txkind:KIND[,AUTO]" sets the next PTT's kind as those features do;
+# "txrf" prints whether the RF (FM) side keyed -- the DMR path keys the modem, not rf_tx_on, so txrf stays 0 there.
+rund() { SIM_FLASH=/nonexistent SIM_POKE="v0=0,d=3136001" $sim "$1" /tmp/cw_test.rgb565 | tr -d '\n'; }
+check "DMR channel: a voice PTT still transmits DMR"      "$(rund "vfo:433500000 vfomode:1 PTT t:50 txrf PTTUP")" "tx=0|"
+check "DMR channel: a CW beacon / ARTS tone goes out FM"  "$(rund "vfo:433500000 vfomode:1 txkind:8,0 PTT t:50 txrf PTTUP")" "tx=1|"
+check "DMR channel: CW A1A goes out FM"                   "$(rund "vfo:433500000 vfomode:1 txkind:16,0 PTT t:50 txrf PTTUP")" "tx=1|"
+check "DMR channel: the EAI beep (exempt) goes out FM"    "$(rund "vfo:433000000 vfomode:1 txkind:0 PTT t:50 txrf PTTUP")" "tx=1|"
+check "FM channel: a tone still transmits FM"             "$(rund "vfo:145500000 vfomode:0 txkind:8,0 PTT t:50 txrf PTTUP")" "tx=1|"
 [ $fails -eq 0 ] && echo "cw_test: all passed" || echo "cw_test: $fails failed"
 exit $fails
