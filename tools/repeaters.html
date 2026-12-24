@@ -63,6 +63,7 @@
       <li>On <b>RepeaterBook.com</b>, signed in, search your area and export it (CSV, or the CHIRP or Anytone CPS export). RepeaterBook allows exports for your own personal, non-commercial use; this page only reads your copy and writes it to your radio.</li>
       <li>A CHIRP or Anytone CSV from anywhere else works too. Files without latitude and longitude can't be sorted by distance on the radio.</li>
     </ol>
+    <div class="row"><button class="alt" id="rbopen">Open my area on RepeaterBook</button><span class="meta">opens RepeaterBook at your position; export to CSV there, then load it below</span></div>
     <div class="row"><input type="file" id="file" accept=".csv,.txt,.json" multiple></div>
     <div class="meta" id="fileinfo"></div>
   </div>
@@ -299,6 +300,17 @@ $('file').onchange = function () {
 };
 ['pos', 'limit', 'split', 'tg', 'ts', 'fmt', 'offair'].forEach(function (id) { $(id).onchange = refresh; });
 $('pos').oninput = refresh;
+$('rbopen').onclick = function () {		// EA7JRS: open RepeaterBook's radius search at the user's position, to export their own area (personal use)
+  var go = function (lat, lon) {
+    window.open('https://www.repeaterbook.com/search/radius_result.php?service=amateur&inputMode=coords&lat=' + lat.toFixed(4) + '&long=' + lon.toFixed(4) +
+      '&distance=100&Dunit=k&band%5B%5D=1&band%5B%5D=2&band%5B%5D=4&band%5B%5D=8&band%5B%5D=16&band%5B%5D=32&band%5B%5D=64&mode%5B%5D=1&mode%5B%5D=512&mode%5B%5D=128&mode%5B%5D=2&mode%5B%5D=4&mode%5B%5D=8&mode%5B%5D=16&mode%5B%5D=32&mode%5B%5D=64&status_id=%25', '_blank');
+  };
+  var p = RPT.position($('pos').value);
+  if (p) return go(p[0], p[1]);
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (c) { go(c.coords.latitude, c.coords.longitude); },
+    function () { status('Type your position (lat, lon or locator) in step 2 first', 'bad'); });
+  else status('Type your position (lat, lon or locator) in step 2 first', 'bad');
+};
 $('here').onclick = function () {
   if (!navigator.geolocation) return status('This browser has no location', 'bad');
   navigator.geolocation.getCurrentPosition(function (p) { $('pos').value = p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4); refresh(); },
