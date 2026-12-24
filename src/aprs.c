@@ -521,7 +521,7 @@ static void st_update(const aprs_pkt_t *p, int kind)
 	if (p->type == AP_WX) { s->flags |= ST_WX; s->wx_temp = p->wx_temp; s->wx_hum = (int8_t)p->wx_hum; s->wx_dir = p->wx_dir; s->wx_wind = (uint8_t)(p->wx_wind < 0 ? 255 : p->wx_wind > 254 ? 254 : p->wx_wind); s->wx_press = p->wx_press > 0 ? p->wx_press : s->wx_press;
 		s->wx_gust = (uint8_t)(p->wx_gust < 0 ? 0 : p->wx_gust > 254 ? 254 : p->wx_gust); s->wx_rain = (uint8_t)(p->wx_rain < 0 ? 0 : p->wx_rain > 254 ? 254 : p->wx_rain); }
 	const char *t = p->type == AP_MICE && !p->text[0] ? aprs_mice_names[p->mice < 9 ? p->mice : 0] : p->text;
-	if (p->type == AP_MICE && p->mice == MICE_EMERG) t = "EMERGENCY";
+	if (p->type == AP_MICE && p->mice == MICE_EMERG) t = "Emergency";	// Mic-E status label, APRS 1.0.1 spelling (the on-air "EMERGENCY" comment keyword is separate)
 	if (t[0] && p->type != AP_MSG && p->type != AP_ACK && p->type != AP_REJ && p->type != AP_QUERY && p->type != AP_TELEM && p->type != AP_BULLETIN) {
 		strncpy(s->text, t, sizeof s->text - 1); s->text[sizeof s->text - 1] = 0;
 	}
