@@ -132,6 +132,7 @@ int main(void)
 		if (up_ms < 10000 && (up_ms += dt) >= 10000) wd_up_10s();
 		gps_tick(dt);
 		radio_tick(dt);
+		gps_rx_capture();	// EA7JRS: keep the GPS FIFO drained across the heavy per-pass work (ui_tick redraw)
 		dlog_tick();			// EA7JRS: the debug log (dlog.h)
 		ui_tick(dt);
 		batt_ms += dt;

@@ -393,15 +393,28 @@ void power_off(void)
 // ---- GPS: UART1 at 9600 baud, receive only; power on pin 0x2C (low = on) ----
 #include "gps.h"
 #define UART1 0x14040000u
+// EA7JRS: the GPS UART has only a 16-byte hardware FIFO and no RX interrupt we can safely number on the HR_C7000
+// (enabling the wrong PIC source could chain this ISR to another peripheral and lock the radio up). gps_poll() runs
+// once per main-loop pass, so a long screen redraw at 9600 baud (~1 byte / ms) could overrun the FIFO between two
+// passes and drop NMEA bytes -> a corrupt sentence the parser throws away -> a jittery fix under load. gps_rx_capture()
+// just empties the FIFO into a ring and is cheap and safe to call from inside the redraw (lcd.c) and the main loop, so
+// the FIFO never sits full for long; gps_poll() captures what is left, then parses the ring.
+#define GPS_RXN 512
+static uint8_t gps_rx[GPS_RXN];
+static volatile uint32_t gps_rx_h, gps_rx_t;
+static volatile uint8_t gps_on_flag;
+uint32_t gps_rx_overruns;		// line errors seen while capturing (Radio check diagnostic)
 void gps_power(int on)
 {
 	pin_out(PIN_GPS_PWR, on ? 0 : 1);
+	gps_on_flag = (uint8_t)(on ? 1 : 0);
 	if (on) {
 		U_LCR(UART1) = 0x83;
 		U_DLL(UART1) = 546 & 0xFF;	// 84 MHz / 16 / 9600
 		U_DLH(UART1) = 546 >> 8;
 		U_LCR(UART1) = 0x03;
 		U_FCR(UART1) = 0x07;
+		gps_rx_h = gps_rx_t = 0;
 	}
 }
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): a line to the module (its setup, gps.c gps_setup). The radio's
@@ -413,9 +426,23 @@ void gps_send(const char *s)
 		U_THR(UART1) = (uint8_t)*s;
 	}
 }
+// Empty the FIFO into the ring. Cheap, no parsing: safe to call often, including from the LCD flush loop. All callers
+// run in the main-loop thread (no interrupt touches the ring), so no masking is needed.
+void gps_rx_capture(void)
+{
+	if (!gps_on_flag) return;
+	for (int n = 0; n < 64; n++) {
+		uint32_t l = U_LSR(UART1);
+		if (l & 0x1Eu) gps_rx_overruns++;	// overrun / parity / framing / break
+		if (!(l & 1u)) break;			// no byte ready
+		uint8_t c = (uint8_t)U_THR(UART1);
+		if (gps_rx_h - gps_rx_t < GPS_RXN) gps_rx[gps_rx_h++ & (GPS_RXN - 1)] = c;
+	}
+}
 void gps_poll(void)
 {
-	for (int n = 0; n < 64 && (U_LSR(UART1) & 1u); n++) { char c = (char)U_THR(UART1); gps_byte(c); port_nmea(c); }
+	gps_rx_capture();
+	while (gps_rx_t != gps_rx_h) { char c = (char)gps_rx[gps_rx_t++ & (GPS_RXN - 1)]; gps_byte(c); port_nmea(c); }
 }
 
 // ---- Battery: ADC channel C, single scan; volts x 10 = raw / 8.32 ----

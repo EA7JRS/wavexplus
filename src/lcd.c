@@ -2,6 +2,7 @@
 // WaveX DM-32 display: the 240 x 320 ST7789-class panel on the HR_C7000's i8080 controller, RGB565.
 #include "hw.h"
 #include "gfx.h"
+#include "gps.h"		// EA7JRS: drain the GPS UART FIFO during long pushes so it never overruns at 9600 baud
 
 static inline void lcd_wait(void) { for (volatile int i = 0; i < 2; i++) {} }
 static void cmd(uint8_t c) { LCD_CMD = c; lcd_wait(); }
@@ -60,10 +61,10 @@ void disp_color(color_t c, uint32_t n)
 {
 	c = gfx_out(c);
 	uint8_t hi = (uint8_t)(c >> 8), lo = (uint8_t)c;
-	while (n--) { dat(hi); dat(lo); }
+	for (uint32_t k = 0; n--; ) { dat(hi); dat(lo); if (!(++k & 0xFF)) gps_rx_capture(); }
 }
 
 void disp_push(const color_t *px, uint32_t n)
 {
-	while (n--) { color_t c = gfx_out(*px++); dat((uint8_t)(c >> 8)); dat((uint8_t)c); }
+	for (uint32_t k = 0; n--; ) { color_t c = gfx_out(*px++); dat((uint8_t)(c >> 8)); dat((uint8_t)c); if (!(++k & 0xFF)) gps_rx_capture(); }
 }
