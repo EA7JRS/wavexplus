@@ -1109,6 +1109,7 @@ static int pill_at(int x, const char *s, color_t c, const font_t *f, int pad)
 }
 static void home_pills(void)
 {
+	if (mar_in_mode()) return;	// EA7JRS (#101): the dedicated maritime home has no generic A/VFO/SQ/FM pills (its mockup)
 	char ch[80], sq[80], sq2[80], *p;
 	// 1.1.3: the side in use always shows, in a red pill of its own ("A" from the start, not "CH" until * was used)
 	if (rv.scan) put_s(ch, "SCAN");
