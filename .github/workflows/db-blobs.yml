@@ -35,14 +35,17 @@ jobs:
       #      browser, so no daily copy is kept here (EA7JRS, 2026-12-21). tools/make_db_blobs.py still has the "tle"
       #      packer if a hosted blob is ever wanted again. ----
 
-      # ---- Repeaters: a committed CSV (name,rx,tx,tone,lat,lon,wide) or your own export; the installer filters by
-      #      proximity using the lat/lon in each record. No free bulk source without a token, so keep repeaters.csv in
-      #      the repo (or add a fetch step with your RepeaterBook token). ----
+      # ---- Repeaters: NO sample/demo is hosted (EA7JRS, 2026-12-24). RepeaterBook data cannot be redistributed or
+      #      re-hosted, and their Connect API is phone-only (the Android app reads it from the installed RepeaterBook
+      #      app). Each owner loads their own area with tools/repeaters.html (export from RepeaterBook, personal use,
+      #      written to the radio over USB). Only build a blob from a real CSV a maintainer drops in (never committed). ----
       - name: Repeaters
         continue-on-error: true
         run: |
           if [ -f tools/repeaters.csv ]; then
             python3 tools/make_db_blobs.py rpt tools/repeaters.csv out/repeaters.bin 6000
+          else
+            echo "No tools/repeaters.csv (no hosted sample): users load their own via tools/repeaters.html"
           fi
 
       # ---- Talkgroup names: the same source and packer as the firmware's embedded table, as a flash blob ----
