@@ -308,3 +308,43 @@ static void marvfo_key(int k)
 	}
 	if (k == K_OK) marvfo_apply();
 }
+
+// EA7JRS (Manuel, approved mockup docs/aprsplus/img/marine_home_approved.jpg): the dedicated maritime "sea-walkie" home
+// -- group + VFO and power on top, the big centred CH with its role and frequency, the DSC/EPIRB watch on VFO B, the
+// native S-meter below and the key hints. full=1 also draws the footer; the S-meter refreshes on its own each tick.
+void mar_cockpit(int full)
+{
+	int cur = mar_idx_of_hz(rv.hz);
+	if (cur < 0) cur = mar_sel;
+	if (mar_g > 2) mar_g = (uint8_t)mar_group_for();
+	const int cx = CARD_X + CARD_W / 2;
+	// top row: group + the VFO in use, and the power
+	char top[32], *tp = put_s(top, mar_grp[mar_g].name); tp = put_s(tp, "   VFO "); *tp++ = (char)(side_b_now() ? 'B' : 'A'); *tp = 0;
+	const char *pw = radio_marine_low(-1) ? "1 W" : "5 W";
+	// the big channel and its role
+	char big[16], num[8]; const char *role = 0;
+	if (mar_home_label(num, &role)) { char *bp = put_s(big, "CH "); put_s(bp, num); }
+	else { mar_put_ch(big, mar_code(cur)); role = 0; }
+	char fr[24]; char *fp = put_freq(fr, rv.hz, 4); put_s(fp, "   MHz");
+	gfx_item_t a[5] = {
+		{ &f_small, 16, HOME_Y + 10, C_DIM, top },
+		{ &f_small, (int16_t)(CARD_X + CARD_W - 8 - gfx_text_w(&f_small, pw)), HOME_Y + 10, C_ORANGE, pw },
+		{ &f_big,   (int16_t)(cx - gfx_text_w(&f_big, big) / 2),  HOME_Y + 40, C_CYAN, big },
+		{ &f_med,   (int16_t)(cx - gfx_text_w(&f_med, role ? role : "") / 2), HOME_Y + 82, C_TEXT, role ? role : "" },
+		{ &f_small, (int16_t)(cx - gfx_text_w(&f_small, fr) / 2), HOME_Y + 110, C_DIM, fr },
+	};
+	gfx_text_round(CARD_X, HOME_Y, CARD_W, 134, 16, C_CARD, C_BG, a, 5);
+	// the distress watch on VFO B
+	const char *wname = mar_b_opts[mar_b_mode].name;
+	char gw[32]; char *gp = put_s(gw, "guarding "); put_freq(gp, mar_b_opts[mar_b_mode].hz, 3);
+	gfx_item_t b[3] = {
+		{ &f_small, 20, 179, C_CYAN, "B WATCH" },
+		{ &f_small, 38, 200, C_DIM, gw },
+		{ &f_med,   (int16_t)(CARD_X + CARD_W - 12 - gfx_text_w(&f_med, wname)), 188, C_ORANGE, wname },
+	};
+	gfx_text_round(CARD_X, 170, CARD_W, 48, 14, C_CARD, C_BG, b, 3);
+	gfx_round(20, 202, 9, 9, 4, C_GREEN, C_CARD);			// the watch-active dot, by "guarding ..."
+	// the native S-meter, lower, on the background (with its scale; per-tick refreshes route here too)
+	{ int sv = home_full; home_full = 1; gfx_text(&f_small, 2, MAR_MY - 6, "S", C_DIM, C_BG); home_meter_at(MAR_MY, C_BG); home_full = sv; }
+	if (full) gfx_text_c(&f_tiny, cx, 300, "UP/DN channel   * watch   BACK x2 exit", C_DIM, C_BG);
+}
