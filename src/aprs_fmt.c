@@ -7,8 +7,10 @@
 #include "ax25.h"
 #include "mini.h"
 
-const char *const aprs_mice_names[9] = { "Off duty", "En route", "In service", "Returning", "Committed", "Special",
-					 "Priority", "EMERGENCY", "Custom" };
+// Mic-E status names in the APRS 1.0.1 spelling (shared across the ecosystem). The on-air "EMERGENCY" comment keyword
+// (aprs.c, matched by has()) is a separate interop convention and keeps its capitals.
+const char *const aprs_mice_names[9] = { "Off Duty", "En Route", "In Service", "Returning", "Committed", "Special",
+					 "Priority", "Emergency", "Custom" };
 
 static int isdig(char c) { return c >= '0' && c <= '9'; }
 // the UTC time of a 7-character stamp: DDHHMMz or HHMMSSh (DDHHMM/ is local time: not taken)
