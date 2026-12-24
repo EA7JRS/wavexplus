@@ -92,3 +92,34 @@ int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in
 	home_live();
 	return 1;
 }
+
+// EA7JRS (Manuel, approved mockup docs/aprsplus/img/air_home_approved.jpg): the dedicated aviation "cockpit" home --
+// the band/role on top, the big AM frequency, the step + AM filter, the native S-meter, and the 121.5 MHz guard on
+// VFO B. full=1 also draws the footer; the S-meter refreshes on its own each tick (home_meter routes to AIR_MY).
+void air_cockpit(int full)
+{
+	const int cx = CARD_X + CARD_W / 2;
+	char top[32], *tp = put_s(top, "AM "); put_s(tp, air_ch[air_sel].name);
+	char fr[16]; put_freq(fr, rv.hz, 3);					// e.g. "118.000"
+	static const char *const flt[] = { "1.7k", "2.5k", "3.0k", "Auto" };
+	char sf[40], *sp = put_s(sf, air_step833(air_sel) ? "8.33k" : "25k"); sp = put_s(sp, "   *:"); sp = put_s(sp, flt[air_flt & 3]); put_s(sp, " filter");
+	int fw = gfx_text_w(&f_freq, fr);
+	gfx_item_t a[4] = {
+		{ &f_small, 16, HOME_Y + 10, C_DIM, top },
+		{ &f_freq,  (int16_t)(cx - fw / 2), HOME_Y + 28, C_CYAN, fr },
+		{ &f_small, (int16_t)(cx + fw / 2 + 4), HOME_Y + 48, C_DIM, "MHz" },
+		{ &f_small, 18, HOME_Y + 78, C_DIM, sf },
+	};
+	gfx_text_round(CARD_X, HOME_Y, CARD_W, 142, 16, C_CARD, C_BG, a, 4);
+	{ int sv = home_full; home_full = 1; home_meter_at(AIR_MY, C_CARD); home_full = sv; }	// the native S-meter, inside the card, with its scale
+	// the 121.5 MHz emergency guard on VFO B
+	if (air_ch[air_sel].hz != 121500000u) {
+		gfx_item_t b[3] = {
+			{ &f_small, 18, 188, C_GREEN, "VFO B GUARD" },
+			{ &f_med,   18, 207, C_CYAN, "121.500" },
+			{ &f_tiny,  18, 230, C_DIM, "Emergency AM watched in turn" },
+		};
+		gfx_text_round(CARD_X, 180, CARD_W, 62, 14, C_CARD, C_BG, b, 3);
+	} else if (full) gfx_fill(CARD_X, 180, CARD_W, 62, C_BG);
+	if (full) gfx_text_c(&f_tiny, cx, 300, "UP/DN step 8.33/25k   BACK: exit", C_DIM, C_BG);
+}

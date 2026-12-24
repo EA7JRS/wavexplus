@@ -807,6 +807,8 @@ static void envelope_row(color_t *row, int y, color_t c)	// row y (0..12) of an 
 static void status_icons(void);
 int mar_in_mode(void);		// EA7JRS: maritime (sea-walkie) mode on the home screen (marvfo.inc)
 int air_in_mode(void);		// EA7JRS: aviation (cockpit) mode on the home screen (air.inc)
+void mar_cockpit(int full);	// EA7JRS: the dedicated maritime home layout (marvfo.inc) -- approved mockup
+void air_cockpit(int full);	// EA7JRS: the dedicated aviation home layout (air.inc) -- approved mockup
 static void status_bar(void)
 {
 	char t[80];
@@ -819,8 +821,8 @@ static void status_bar(void)
 	if (radio_vox_on()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, rv.vox ? C_RED : C_GREEN, "VOX" }; x += gfx_text_w(&f_tiny, "VOX") + 5; }
 #endif
 	if (key_lock) it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_ORANGE, x > 74 ? "LOCK" : "LOCKED" };
-	if (n < 3 && mar_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "MARINE" }; x += gfx_text_w(&f_tiny, "MARINE") + 5; }	// EA7JRS: the sea-walkie badge (short to fit the top bar; ZP5DXS)
-	else if (n < 3 && air_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "AIR" }; x += gfx_text_w(&f_tiny, "AIR") + 5; }	// EA7JRS: the cockpit badge (121.5 guarded), short so it is not cut to "AVIAT" (ZP5DXS)
+	if (n < 3 && mar_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "MARINE" }; x += gfx_text_w(&f_tiny, "MARINE") + 5; }	// EA7JRS: the sea-walkie badge (short so the GPS/signal/battery icons are not overrun; mockup word is "MARITIME")
+	else if (n < 3 && air_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "AIR" }; x += gfx_text_w(&f_tiny, "AIR") + 5; }	// EA7JRS: the cockpit badge (121.5 guarded), short so it is not cut (mockup word is "AVIATION")
 	gfx_text_panel(0, 0, SB_X, 22, C_BG, it, n);
 	status_icons();
 }
@@ -1024,6 +1026,8 @@ static void pc_tick(void)			// from ui_tick: back to the screen it was on
 #define INFO_Y	(HOME_Y + 142)
 #define CARD_H	166
 #define B_Y	(HOME_Y + CARD_H + 8)
+#define MAR_MY	250		// EA7JRS: the native S-meter's Y in the maritime cockpit (below the B-watch card)
+#define AIR_MY	(HOME_Y + 104)	// EA7JRS: the native S-meter's Y inside the aviation cockpit's top card
 #define G_Y	(B_Y + 72)
 
 // issue #74: the home screen's parts are drawn in place, never cleared first (a clear and then the text shows on the
@@ -1033,6 +1037,7 @@ static uint32_t call_last, call_hold;	// EA7JRS (point 32): the last DMR caller,
 static int marine_hz_label(uint32_t hz, char *out);
 static void home_name(void)
 {
+	if (mar_in_mode() || air_in_mode()) return;	// EA7JRS: the cockpit homes draw their own header
 	char t[80];
 	if (rv.dual == 2 && !rv.tx) { char *p = put_s(t, side_b_now() ? "A: " : "B: "); if (rv.ch || !marine_hz_label(rv.hz, p)) put_s(p, rv.name); }
 	else if (fm_on) put_s(t, "FM RADIO ON");
@@ -1109,7 +1114,7 @@ static int pill_at(int x, const char *s, color_t c, const font_t *f, int pad)
 }
 static void home_pills(void)
 {
-	if (mar_in_mode()) return;	// EA7JRS (#101): the dedicated maritime home has no generic A/VFO/SQ/FM pills (its mockup)
+	if (mar_in_mode() || air_in_mode()) return;	// EA7JRS: the cockpit homes have no generic A/VFO/SQ/FM pills (their mockups)
 	char ch[80], sq[80], sq2[80], *p;
 	// 1.1.3: the side in use always shows, in a red pill of its own ("A" from the start, not "CH" until * was used)
 	if (rv.scan) put_s(ch, "SCAN");
@@ -1183,29 +1188,40 @@ static void mic_guide(int seg)
 	frames = pegged = maxseg = 0;
 }
 static int8_t pk_lv; static uint16_t pk_ms;
-static void home_meter(void)
+// EA7JRS: the native S-meter, drawable at any Y so the maritime / aviation cockpit homes can place it where their
+// approved layouts put it (same 15 segments, colours and 1 3 5 7 9 +20 +40 +60 scale). home_meter() keeps METER_Y.
+static void home_meter_at(int my, color_t bg)
 {
 	int mw = rv.tx ? radio_tx_mw() : 0;	// (EA7JRS: the power going out, the channel's own level included)
 	int lv = rv.tx ? (mic_seg >= 0 ? mic_seg : mw >= 7000 ? 15 : mw >= 4000 ? 10 : mw >= 1500 ? 7 : 5) : rv.level;	// transmitting: the power level in red (FM: the mic)
-	if (home_full) gfx_fill(10, METER_Y - 2, 204, 21, C_CARD);	// the segments are drawn over what they were
+	if (home_full) gfx_fill(10, my - 2, 204, 21, bg);	// the segments are drawn over what they were
 	// EA7JRS 2.0.11: the peak held: the highest segment of the last 2 s stays lit after the signal drops (it was the
 	// S-meter tool's; home_peak_tick lets it go)
 	if (rv.tx) pk_lv = 0; else if (lv >= pk_lv) { pk_lv = (int8_t)lv; pk_ms = 0; }
 	for (int i = 0; i < 15; i++) {
 		color_t c = rv.tx ? (mic_seg >= 0 ? s_col[i] : C_RED) : rv.blocked ? C_DIM : s_col[i];	// 1.3: grey: a signal the tone or code keeps muted
-		if (i >= lv && i != pk_lv - 1) c = gfx_blend(c, C_CARD, 2);
+		if (i >= lv && i != pk_lv - 1) c = gfx_blend(c, bg, 2);
 		int h = i < 9 ? 9 : 12;
-		gfx_round(s_seg_x(i), METER_Y + 10 - h, 10, h, 2, c, C_CARD);
+		gfx_round(s_seg_x(i), my + 10 - h, 10, h, 2, c, bg);
 	}
 	if (!home_full) return;			// the scale does not change
-	gfx_fill(s_seg_x(9) - 6, METER_Y - 2, 2, 12, C_TEXT);		// the step from S9 to the dB above it
+	gfx_fill(s_seg_x(9) - 6, my - 2, 2, 12, C_TEXT);		// the step from S9 to the dB above it
 	static const char *const lab[8] = { "1", "3", "5", "7", "9", "+20", "+40", "+60" };
 	static const uint8_t at[8] = { 0, 2, 4, 6, 8, 10, 12, 14 };
-	for (int i = 0; i < 8; i++) tiny_num(s_seg_x(at[i]) + (i < 5 ? 3 : -1), METER_Y + 13, lab[i], i == 4 ? s_col[8] : C_DIM);
+	for (int i = 0; i < 8; i++) tiny_num(s_seg_x(at[i]) + (i < 5 ? 3 : -1), my + 13, lab[i], i == 4 ? s_col[8] : C_DIM);
+}
+// EA7JRS: route the per-tick meter (called directly on every RX-level change) to the cockpit meter when the maritime /
+// aviation home is up, so it lands at the right Y and background instead of the generic METER_Y.
+static void home_meter(void)
+{
+	if (mar_in_mode()) { gfx_text(&f_small, 2, MAR_MY - 6, "S", C_DIM, C_BG); home_meter_at(MAR_MY, C_BG); return; }
+	if (air_in_mode()) { home_meter_at(AIR_MY, C_CARD); return; }
+	home_meter_at(METER_Y, C_CARD);
 }
 
 static void home_info(void)
 {
+	if (mar_in_mode() || air_in_mode()) return;	// EA7JRS: the cockpit homes draw no generic info line
 	char t[80], l[24], *p;		// 1.3: room for the longest line (24 was 2 short for "FM W  RX only  tx  T103.5": the radio crashed)
 	int s = rv.level > 9 ? 9 : rv.level;
 	if (rv.tx) { p = put_s(t, "TX "); p = put_s(p, radio_tx_level() < 0 ? "~0.5 W" : v_pow[radio_tx_level()]); p = put_s(p, "  "); p = put_u(p, radio_tx_seconds(), 1, ' '); put_s(p, " s"); }	// (EA7JRS: the channel's own power too)
@@ -1348,6 +1364,7 @@ static int text_fit(const font_t *f, int x, int y, const char *s, color_t fg, co
 static int sat_tuned; static uint8_t sat_inv;
 static void home_side_b(void)
 {
+	if (mar_in_mode() || air_in_mode()) return;	// EA7JRS: the cockpit homes draw their own VFO B watch / guard card
 	char t[80], *p;
 	if (home_full) gfx_round(CARD_X, B_Y, CARD_W, 66, 14, C_CARD, C_BG);
 	gfx_item_t it[3]; char bf[3][64]; int ni = 0;	// issue #74: the three lines are drawn in one go at the end
@@ -1460,6 +1477,7 @@ static void home_side_b(void)
 
 static void home_gps(void)		// the small card at the bottom: GPS and battery
 {
+	if (mar_in_mode() || air_in_mode()) return;	// EA7JRS: the cockpit homes use that space for the key hints, not the GPS card
 	char t[80], b[24], *p = b;
 	if (home_full) gfx_round(CARD_X, G_Y, CARD_W, 32, 12, C_CARD, C_BG);
 	gfx_icon(14, G_Y + 6, icons_small[IC_GPS], ICON_SMALL, gps.fix ? C_GREEN : C_DIM, C_CARD);
@@ -1480,6 +1498,8 @@ static void home_draw(void)
 {
 	gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG);
 	status_bar();
+	if (mar_in_mode()) { home_full = 1; mar_cockpit(1); home_full = 0; return; }	// EA7JRS: the approved maritime cockpit
+	if (air_in_mode()) { home_full = 1; air_cockpit(1); home_full = 0; return; }	// EA7JRS: the approved aviation cockpit
 	gfx_round2(CARD_X, HOME_Y, CARD_W, CARD_H, 16, C_CARD, C_BG, C_BG);
 	home_full = 1;
 	home_name(); home_freq(); home_pills(); home_meter(); home_info();
@@ -4799,7 +4819,7 @@ static void plan_note(void)
 	strcpy(told, n);
 	toast(n);
 }
-static void home_live(void) { home_name(); home_freq(); home_pills(); home_meter(); home_info(); blocked_note(); plan_note(); }
+static void home_live(void) { if (mar_in_mode()) { mar_cockpit(0); return; } if (air_in_mode()) { air_cockpit(0); return; } home_name(); home_freq(); home_pills(); home_meter(); home_info(); blocked_note(); plan_note(); }
 
 // ---- which mode a signal is (after Hunt finds it): each digital mode tried for 0.8 s while the signal is on, the
 // first whose frames are found is kept; none: FM ----
