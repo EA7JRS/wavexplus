@@ -67,6 +67,9 @@ test: sim
 	./build/fsk48_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_core_test tests/aprs_core_test.c src/aprs.c src/ais.c src/dprs.c src/gps.c src/geo.c src/fmath.c $(APRS_TEST) -lm
 	./build/aprs_core_test
+	# EA7JRS: the APRS vectors shared by the whole ecosystem (EA7JRS/aprs-core, vectors/aprs.tsv)
+	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_vectors_test tests/aprs_vectors_test.c src/aprs_fmt.c src/ax25.c src/fx25.c src/il2p.c -lm
+	./build/aprs_vectors_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/gps_test tests/gps_test.c src/gps.c
 	./build/gps_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/geo_test tests/geo_test.c src/geo.c -lm
