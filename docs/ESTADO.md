@@ -74,6 +74,21 @@ Pantalla dedicada:
 - **Pantalla del modo AIR = maqueta aprobada** (PR #155): `air_cockpit()` en
   air.inc igual que air_home_approved.jpg (AM+rol, freq grande, paso+filtro,
   S-meter, panel VFO B GUARD 121.500, pie). Verificado con render.
+- **La app Marine entra DIRECTA al walkie** (PR #160): `case A_MARINE` llama a
+  `marvfo_open()`, NO al submenú. Diseño cerrado hace días: los decodificadores
+  DSC / 406 corren de fondo con alarma propia, el AIS va en la lista APRS, y la
+  **lista de canales (grupos INT/USA/CAN) + selección de guardia con ✱** se
+  alcanza desde el walkie con **OK**. No volver a meter un submenú de grupos.
+- **Salida limpia de marino/aero/sat** (PR #160): `radio_dual_clear()` restaura
+  la VFO B que había antes de abrir la app (no deja la guardia/escucha/enlace);
+  la salida redibuja completa (`home_draw`) y `view()` limpia los campos B de
+  `rv` cuando no hay B.
+- **Teclas del cockpit** (PR #160): AIR `*` = paso 8.33/25 kHz; marino `*` =
+  cicla la guardia; P1/P2 = squelch con aviso (no hay pill de SQ en el cockpit).
+- **VOR en AIR** (PR #159): decodificador centrado en 1020 Hz en NAV, refresco
+  del ident en AM de aire, panel del ident en el cockpit. Shift automático de
+  145.800 (antes excluido). El decodificado real de un VOR débil se prueba en el
+  equipo.
 - **docs/ESTADO.md** (este archivo).
 
 > Nota de las insignias: la barra de estado sigue mostrando **"MARINE"/"AIR"**
