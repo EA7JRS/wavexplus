@@ -14,7 +14,7 @@
 #define APRS_NOTEMP	(-32768)
 enum { AP_NONE, AP_POS, AP_MICE, AP_OBJECT, AP_ITEM, AP_STATUS, AP_MSG, AP_ACK, AP_REJ, AP_BULLETIN, AP_WX, AP_TELEM,
        AP_QUERY, AP_OTHER };
-enum { MICE_M0, MICE_M1, MICE_M2, MICE_M3, MICE_M4, MICE_M5, MICE_M6, MICE_EMERG, MICE_CUSTOM };	// Off duty .. Priority
+enum { MICE_M0, MICE_M1, MICE_M2, MICE_M3, MICE_M4, MICE_M5, MICE_M6, MICE_EMERG, MICE_CUSTOM };	// Off Duty .. Priority
 extern const char *const aprs_mice_names[9];
 
 typedef struct {
