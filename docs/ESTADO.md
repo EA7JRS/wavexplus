@@ -56,8 +56,14 @@ Pantalla dedicada:
 - **Lógica del modo aeronáutico #104** (air.inc): airband AM con su paso,
   guardia 121.5 en VFO B, insignia AIR, Back×2, VOR/ILS solo escucha.
 - **Arreglo AFC en CW de RX #102** (registro 0x73).
-- **Repetidores por descarga real** (sin muestras/demos): lista del export CSV
-  de RepeaterBook o del blob del usuario; se quitó `tools/repeaters.csv`.
+- **Repetidores por descarga real** (sin muestras/demos): lista del export del
+  usuario en RepeaterBook o de su blob; se quitó `tools/repeaters.csv`. El
+  instalador web (`tools/repeaters.html`) lee CSV, CHIRP, Anytone, JSON y el
+  **KML** (el del mapa, que fuera de Norteamérica es el que trae coordenadas;
+  `kml()` → indicativo, lon/lat, freq de salida, tono de acceso, estado; la
+  entrada por salto estándar R1 2 m −600 kHz / 70 cm −1.6 MHz). Probado con el
+  KML real de Cádiz; test_repeaters 26/26. **Si se cambia el parser, mantener
+  los tests.**
 - **Satélites "amateur" operativos** en el instalador web: filtra la base real
   `sats_all.txt` (grupo 'a' + V/U), nombres cortos OSCAR, tope 23.
 - **Pantalla del modo marítimo = maqueta aprobada** (PR #155): `mar_cockpit()`
