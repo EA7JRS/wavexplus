@@ -215,7 +215,7 @@
       <p class="small">EA7JRS: downloads ready-to-flash databases (built by CI, hosted on GitHub Pages) and writes them to the radio's external flash &mdash; never the CPS codeplug. Pick a filter and a cap so writes stay quick. Needs the radio connected above (Settings &gt; Scan &amp; more &gt; Cable = PC link). Talkgroup names load by themselves on connect.</p>
       <div class="row"><label>Source <input id="dbBase" style="width:24em" value="https://ea7jrs.github.io/wavexplus/db/"></label></div>
       <div class="row"><label>DMR IDs &mdash; country MCC <input id="dbCountry" placeholder="214 = Spain, blank = all" style="width:13em"></label><label>cap <input id="dbIdCap" type="number" value="50000" style="width:7em"></label><button id="dbIds" class="alt">Download &amp; write DMR IDs</button></div>
-      <div class="row"><label>Repeaters <input type="checkbox" id="dbNear" checked> nearest to me</label><label>cap <input id="dbRptCap" type="number" value="500" style="width:6em"></label><button id="dbRpt" class="alt">Download &amp; write repeaters</button></div>
+      <div class="row"><label>Repeaters</label><span class="small">loaded from your own RepeaterBook export (no hosted list &mdash; RepeaterBook data can't be re-hosted):</span><button id="dbRpt" class="alt">Open the repeater installer</button></div>
       <div class="row"><label>Satellites (live from CelesTrak) <select id="dbSatGroup"><option>amateur</option><option>weather</option><option>noaa</option><option>goes</option><option>cubesat</option><option>stations</option><option>science</option></select></label><button id="dbSat" class="alt">Download &amp; write satellites</button></div>
       <div class="row"><label>&hellip;or from a TLE file you downloaded (if CelesTrak is blocked) <input type="file" id="satFile" accept=".txt,.tle"></label></div>
       <p class="small" id="dbInfo"></p>
@@ -1270,24 +1270,9 @@ $("dbIds").onclick = () => guard(async () => {
   await dbWriteSectored("D", h, recs, 24, "DMR IDs");
   pcSt(recs.length + " DMR IDs written.", "ok");
 });
-$("dbRpt").onclick = () => guard(async () => {
-  if (!pc) throw new Error("connect first");
-  pcSt("Downloading repeaters…");
-  const blob = await dbGet("repeaters.bin");
-  if (!magic(blob, "WXRP") || blob[8] !== 32) throw new Error("repeaters.bin: not a repeater blob");
-  const n = le16(blob, 4), cap = Math.max(1, parseInt($("dbRptCap").value) || 500);
-  let recs = []; for (let i = 0; i < n; i++) recs.push(blob.slice(4096 + 32 * i, 4096 + 32 * (i + 1)));
-  if ($("dbNear").checked) {
-    const c = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(p => res(p.coords), rej, { timeout: 8000, enableHighAccuracy: false }));
-    const kx = Math.cos(c.latitude * Math.PI / 180);
-    const d2 = r => { const v = new DataView(r.buffer, r.byteOffset); const la = v.getInt32(10, true) / 1e5, lo = v.getInt32(14, true) / 1e5; const dla = la - c.latitude, dlo = (lo - c.longitude) * kx; return dla * dla + dlo * dlo; };
-    recs.sort((a, b) => d2(a) - d2(b));
-  }
-  recs = recs.slice(0, cap);
-  const h = new Uint8Array(4096); h.set([0x57, 0x58, 0x52, 0x50, recs.length & 255, recs.length >> 8 & 255, 0, 0, 32]);
-  await dbWriteSectored("Q", h, recs, 32, "repeaters");
-  pcSt(recs.length + " repeaters written.", "ok");
-});
+// EA7JRS: no hosted repeater list (RepeaterBook data can't be re-hosted, and their Connect API is phone-only). Each
+// owner loads their own area with the repeater installer: export from RepeaterBook (personal use), written over USB.
+$("dbRpt").onclick = () => window.open("repeaters.html", "_blank");
 // EA7JRS: satellites are fetched live from CelesTrak when you press the button (no daily copy kept in the repo), then
 // packed in the browser into the radio's TLE sector ("WXTL", one 4 KB sector, up to 23 records of 176 bytes: name 0-15,
 // line 1 at 16, line 2 at 86; the down/up/tone fields stay 0). A raw TLE carries no frequencies, so the radio fills
