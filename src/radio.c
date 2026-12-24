@@ -647,6 +647,7 @@ static void tune_to(uint32_t hz, int wide, uint16_t tone)
 // 1.4 (GitHub uv32 #115): the air band (108-136 MHz) is AM only, the radio hears it as AM in any mode: no digital
 // decoder runs there (a VFO left on NXDN and typed to 111.1111 showed NXDN calls and popped on the noise)
 static int force_fm, fm_was_dual;	// EA7JRS: an app that decodes from the FM audio is open (SSTV, SSDV, Distress beacons)
+static int tx_fm_only;			// EA7JRS: this one transmission is a self-keyed FM tone / CW A1A (CW beacon, fox, ARTS, EAI beep): FM even on a digital channel, so it can't key up a DMR talk group (WaveX 1.8). Cleared on return to RX
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): an NXDN channel's own talk group and RAN (its talk group and colour
 // code fields, as a DMR channel's): a channel a talk group, as NXDN radios are programmed. The talk group, 1-65535,
 // else the radio's (Contacts); the RAN, 1-63, sent and the only one played, else the radio's sent and any played.
@@ -658,7 +659,7 @@ uint16_t radio_nxdn_tg(void) { const chan_t *c = nx_ch(); return (uint16_t)(c &&
 int radio_nxdn_ran(void) { const chan_t *c = nx_ch(); int r = c ? nx_ran_of(c) : 0; return r ? r : saved.nxdn_ran ? saved.nxdn_ran : 1; }
 static int digital_now(void)	// 1 DMR, 2 NXDN, 3 P25, 4 NXDN 9600
 {
-	if (force_fm) return 0;		// (EA7JRS: the channel's digital mode waits; it took the receiver and the audio)
+	if (force_fm || tx_fm_only) return 0;	// (EA7JRS: the channel's digital mode waits; it took the receiver and the audio, or this transmission is a self-keyed FM tone / CW)
 	if (rf_is_air(vfo ? vfo_hz : zone_chan(zone, idx)->rx)) return 0;
 	int d = vfo ? vfo_dmr : zone_chan(zone, idx)->digital;
 	return d == 5 ? 0 : d;		// (EA7JRS: dPMR taken out of this fork: such a channel is heard as FM)
@@ -960,6 +961,7 @@ static void tune(void)
 {
 	if (dg_over && dg_over_at != dg_here()) dg_over = 0;	// (another channel: the typed DG-ID goes)
 	if (txing || no_tune) return;
+	tx_fm_only = 0;		// EA7JRS: back on the receiver, the channel's real mode counts again
 	if (hot_on) {
 		tap_stop();
 		if (dmr_active()) dmr_stop();
@@ -1390,7 +1392,7 @@ static uint8_t mic_fm_db = 10, mic_dig_db = 0xFF;
 void radio_mic(uint8_t fm_db, uint8_t dig_db) { mic_fm_db = fm_db; mic_dig_db = dig_db; if (!txing) c7_mic_gain(fm_db); }
 int radio_ptt(int down)
 {
-	if (down && !txing) { b_peek = 0; if (on_b && !dual_tx_b) b_back(1); }	// EA7JRS: dual watch: PTT on A, or on B while B is on the receiver (Dual TX)
+	if (down && !txing) { tx_fm_only = 0; b_peek = 0; if (on_b && !dual_tx_b) b_back(1); }	// EA7JRS: dual watch: PTT on A, or on B while B is on the receiver (Dual TX); a fresh key-up, so the channel's real mode counts until the band plan decides
 	if (down && !txing) { why = ""; c7_mic_gain(digital_now() && mic_dig_db != 0xFF ? mic_dig_db : mic_fm_db); }	// a new transmission: no leftover message (e.g. "Call update sent") when it ends
 	if (!down) {
 		ptt_again = 0;
@@ -1448,14 +1450,18 @@ int radio_ptt(int down)
 	if (vfo && mar_rxo && vfo_hz == mar_rxo) { why = "Receive only channel"; return 0; }
 	if (!vfo && zone_chan(zone, idx)->am) { why = zone_chan(zone, idx)->am == 2 ? "SSB is receive only" : "AM is receive only"; return 0; }	// 1.1.3
 	if (!vfo && !zone_chan(zone, idx)->tx) { why = "Receive-only channel\n(no TX frequency set)"; return 0; }
-	{ int k = next_kind ? next_kind : digital_now() ? BP_DV : vfo && vfo_cw ? BP_CW : BP_FM, au = next_auto, fr = next_free;
+	{ int nk = next_kind, k = next_kind ? next_kind : digital_now() ? BP_DV : vfo && vfo_cw ? BP_CW : BP_FM, au = next_auto, fr = next_free;
 	  next_kind = 0; next_auto = 0; next_free = 0;
 	  if (!fr && !plan_ok(radio_tx_hz(), k, au)) return 0;
+	  // EA7JRS: a self-keyed FM tone or CW A1A -- the CW beacon, fox and ARTS (BP_TONE/BP_CW) and the EAI SOS ident and
+	  // beep (exempt, fr) -- stays FM even on a DMR (or other digital) channel, so it can't key up a talk group (WaveX 1.8)
+	  tx_fm_only = fr || nk == BP_TONE || nk == BP_CW || nk == BP_FM;
 	}	// EA7JRS: the band plan (EAI exempt)
 	// EA7JRS: outside the amateur bands of the region the radio is in, nothing goes out (rf.c); say so, not just "Out of
 	// TX band" (the frequency may be one the radio sends on elsewhere: 440-450 MHz in the Americas, GMRS)
 	if (tx_region && !tx_policy_ok(radio_tx_hz(), 0)) {	// (EA7JRS: by rf.c's rule, so that Settings > TX range counts)
 		why = rf_tx_why(radio_tx_hz());	// (EA7JRS: which region and its bands, bug 38)
+		tx_fm_only = 0;			// EA7JRS: this transmission never started
 		return 0;
 	}
 	uint32_t hz = radio_tx_hz();
@@ -1561,6 +1567,7 @@ int radio_ptt(int down)
 	if (vfo && vfo_cw) { type = 0; rf_cw_next(1); }	// EA7JRS: CW (A1A): the carrier alone, keyed by radio_cw_key
 	if (!rf_tx_on(hz, radio_wide(), power_now(), type, (uint16_t)(type >= 2 ? (t & 0x1FF) : t))) {
 		why = rf_tx_why(radio_tx_hz());
+		tx_fm_only = 0;			// EA7JRS: this transmission never started
 		return 0;
 	}
 	txing = 1; tx_ms = 0; rv.tx = 1; rv.rx = 0;

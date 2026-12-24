@@ -241,6 +241,7 @@ int main(int argc, char **argv)
 				continue;
 			}
 			if (!strncmp(t, "vfomode:", 8)) { radio_set_dmr(atoi(t + 8), 1, 1, 0); ui_redraw(); continue; }	// 1.5: tests: the VFO's mode (3 P25)
+			if (!strncmp(t, "txkind:", 7)) { void radio_tx_kind(int, int); const char *c = strchr(t + 7, ','); radio_tx_kind(atoi(t + 7), c ? atoi(c + 1) : 1); continue; }	// EA7JRS: tests: txkind:KIND[,AUTO] -- the next PTT's kind, as the CW beacon / fox / ARTS (BP_TONE 8, BP_CW 16) and the EAI beep (0, exempt) set it; AUTO 1 unattended (default), 0 attended
 			if (!strncmp(t, "p25enc:", 7)) { extern p25_state_t p25; p25.alg = (uint8_t)atoi(t + 7); p25.es_ok++; continue; }	// 1.5: tests: the call's encryption sync heard (128 clear)
 			if (!strcmp(t, "txcap")) { printf("%d|", radio_svc_cap(radio_tx_hz())); continue; }	// EA7JRS: tests: the power cap where PTT would send (0: 1 W)
 			if (!strncmp(t, "nxid:", 5)) { saved.nxdn_id = (uint16_t)atoi(t + 5); continue; }	// EA7JRS: tests: this radio's NXDN ID
