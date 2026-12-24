@@ -4883,7 +4883,7 @@ void ui_clean_start(void)	// a personal build kept clean (radio.c): the VFO's of
 }
 #endif
 // ARS, the automatic repeater shift: the usual repeater split of a VFO frequency, as an index of the Offset row's
-// values (0: none), by the band plan of the region. Region 1 (the IARU plan): 2 m outputs 145.600-145.7875 MHz,
+// values (0: none), by the band plan of the region. Region 1 (the IARU plan): 2 m outputs 145.600-145.800 MHz,
 // -600 kHz; 70 cm outputs 438.650-439.425 MHz, -7.6 MHz, 434.600-434.9875 MHz, -1.6 MHz, and 430.025-430.375 MHz, +1.6 MHz (where a country uses
 // them). Region 2, the US plan: 145.1-145.5 and 146.61-147.0 MHz -600 kHz, 147.0-147.4 MHz +600 kHz, 442-445 MHz
 // +5 MHz, 447-450 MHz -5 MHz. Region 3: only the 2 m splits it shares with the US plan (146.61-147.4 MHz, as in
@@ -4891,7 +4891,7 @@ void ui_clean_start(void)	// a personal build kept clean (radio.c): the VFO's of
 static int auto_offs(int region, uint32_t hz)
 {
 	if (region == 1) {
-		if (hz >= 145600000 && hz < 145800000) return 2;	// -600k
+		if (hz >= 145600000 && hz <= 145800000) return 2;	// -600k (EA7JRS: 145.800 included -- the top of the 2 m RU output sub-band)
 		if (hz >= 438650000 && hz < 439437500) return 6;	// -7.6M
 		if (hz >= 430025000 && hz < 430387500) return 7;	// +1.6M
 		if (hz >= 434600000 && hz < 434993750) return 8;	// -1.6M (EA7JRS 2.0.7: the Region 1 standard pair, inputs 433.000-433.375)
@@ -5276,7 +5276,8 @@ void ui_tick(uint32_t ms)
 	cw_tick(ms);
 	if (cw_hang && rv.tx && (cw_hang_ms += ms) >= cwhang_ms[settings[SET_CWHANG].v % 5]) { cw_hang = 0; radio_ptt(0); if (screen == S_HOME) { home_live(); home_side_b(); } }	// EA7JRS: CW: back to receive
 	if (cw_hang && !rv.tx) cw_hang = 0;
-	{ static uint32_t cw_seq; if (screen == S_HOME && rv.mode == 11 && an_heard.seq != cw_seq) { cw_seq = an_heard.seq; home_side_b(); home_info(); } }	// EA7JRS: CW text as it comes
+	{ static uint32_t cw_seq; int navair = rv.mode == 10 && rv.hz >= 108000000u && rv.hz <= 117975000u;	// EA7JRS: VOR/ILS Morse ident in Air NAV AM refreshes too (not only Mode CW), cockpit included
+	  if (screen == S_HOME && (rv.mode == 11 || navair) && an_heard.seq != cw_seq) { cw_seq = an_heard.seq; if (air_in_mode()) air_cockpit(0); else { home_side_b(); home_info(); } } }	// EA7JRS: CW / VOR ident text as it comes
 	dmr_clock_min = (uint16_t)(rv.hour * 60 + rv.minute);	// EA7JRS: the time stamped on each DMR text (Chats)
 	if (screen == S_APP && app_id == A_CHATS && dmr_msg_seq != chat_drawn_seq) app_draw();	// EA7JRS: a text came in or ours was sent
 	{ static uint32_t up_ms, ib_seq; up_ms += ms; inbox_clock(rv.hour, rv.minute, up_ms / 60000u);	// EA7JRS: the inbox's clock; a new message shows
