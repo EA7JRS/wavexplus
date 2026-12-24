@@ -637,6 +637,7 @@ static void view(void)		// the home card
 	rv.am = (uint8_t)(rf_is_am(rv.hz) || (vfo ? vfo_am : zone_chan(zone, idx)->am == 1));	// 1.1.3: or a channel set to AM; 1.3: or the VFO
 	rv.scan = (uint8_t)scanning; rv.dual = (uint8_t)(dual ? on_b ? 2 : 1 : 0);	// (EA7JRS: 2 while B is on the receiver)
 	if (on_b) side_view(&sa); else if (sb.set) side_view(&sb);	// the side not on the receiver (EA7JRS)
+	else { rv.b_hz = 0; rv.b_ch = 0; rv.b_name[0] = 0; rv.b_mode = 0; rv.b_tone = 0; rv.b_cc = 0; rv.b_ts = 0; rv.b_tg = 0; }	// EA7JRS: no VFO B set up -> clear its view so no stale app data lingers
 	changed = 1;
 }
 static void tune_to(uint32_t hz, int wide, uint16_t tone)
@@ -1294,8 +1295,13 @@ void radio_marine_ch(uint32_t rx, uint32_t tx, int low)
 	tune(); view(); changed = 1;
 }
 // Marine CH on VFO A, watch target (CH 16 / DSC / EPIRB / AIS) on VFO B; tri: a second frequency watched in turn (0: none)
+// EA7JRS: VFO B as it was before marine / air / sat took it over, so leaving the app puts it back (radio_dual_clear)
+// instead of leaving the app's watch / guard / uplink on side B. Saved once, on the first overwrite.
+static side_t sb_app; static uint8_t sb_app_set;
+static void app_b_save(void) { if (!sb_app_set) { sb_app = sb; sb_app_set = 1; } }
 void radio_marine_vfo(uint32_t rx_a, uint32_t tx_a, int low, uint32_t rx_b, uint32_t tri, int dual_on)
 {
+	app_b_save();
 	if (on_b || b_peek) b_back(0);
 	sat_b_name[0] = 0;
 	memset(&sb, 0, sizeof sb);
@@ -1311,6 +1317,7 @@ void radio_air_guard(uint32_t rx_b, int on)
 {
 	if (on_b || b_peek) b_back(0);
 	if (!on) { if (dual) radio_dual(0); return; }
+	app_b_save();
 	sat_b_name[0] = 0;
 	memset(&sb, 0, sizeof sb);
 	sb.vfo = 1; sb.hz = rx_b; sb.step = 8333; sb.ssb_step = ssb_step; sb.wide = 0; sb.am = 1;
@@ -1321,6 +1328,7 @@ void radio_air_guard(uint32_t rx_b, int on)
 void radio_sat_vfo(uint32_t rx, uint32_t tx, uint16_t tone, const char *name)	// VFO A = RX downlink, VFO B = TX uplink
 {
 	if (dual) radio_dual(0);		// never jump RX to uplink VFO B while tracking a satellite
+	app_b_save();
 	// Populate VFO B (sb) with the Doppler-corrected uplink frequency & tone
 	memset(&sb, 0, sizeof sb);
 	sb.vfo = 1; sb.hz = tx; sb.step = step_hz; sb.ssb_step = ssb_step; sb.wide = vfo_wide;
@@ -1752,6 +1760,15 @@ void radio_scan(int on) { scanning = on; scan_ms = 0; scan_heard = 0; if (on) sc
 
 // ---- dual watch: a look at side B every 300 ms while A is quiet ----
 void radio_dual(int on) { if (!on) { b_back(0); tri_hz = 0; } dual = on; b_peek = 0; dual_ms = 0; b_dry = 0; tune(); view(); }
+// EA7JRS: leaving the marine / aviation / satellite app -- drop the dual watch AND clear VFO B's stored state, so the
+// app's guard / watch / uplink does not linger on side B after the app is closed (it was only turned off, not cleared)
+void radio_dual_clear(void)
+{
+	radio_dual(0);			// B off the receiver, dual watch off
+	if (sb_app_set) { sb = sb_app; sb_app_set = 0; }	// put VFO B back as it was before the app took it over (if it did)
+	sat_b_name[0] = 0; tri_hz = 0;
+	view();
+}
 // EA7JRS (issue #88: SSTV heard on other radios, not here): while an app decodes the FM audio, the receiver stays in FM
 // on its frequency: a VFO left in DMR or another digital mode took the audio (the modem has the receiver), and dual
 // watch or a scan hopping away turned the decoders off. All back as they were when the app closes

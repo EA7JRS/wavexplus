@@ -215,6 +215,17 @@ static void marvfo_apply(void)
 // the big channel and the real VFO S-meter, the CH 16 / DSC / EPIRB watch on VFO B, Up/Down stepping the marine
 // channels. A MARITIME badge shows it, and Back asks to confirm before dropping the distress watch.
 int mar_in_mode(void) { return mar_lock[0] || mar_lock[1]; }
+// EA7JRS (Manuel): * on the sea-walkie home cycles the VFO B watch (CH 16 / DSC 70 / EPIRB 406 / AIS / tri-watch), as
+// the footer says ("* watch") -- not A/B. It re-tunes with the new watch on side B and redraws the cockpit.
+void mar_cockpit_star(void)
+{
+	mar_b_mode = (uint8_t)((mar_b_mode + 1) % 5);
+	mar_lock[1] = (uint8_t)(mar_b_mode == 0 || mar_b_mode == 1);
+	mar_tune(mar_sel, 1);
+	home_draw();
+	char t[32], *p = put_s(t, "Watch: "); put_s(p, mar_b_opts[mar_b_mode].name);
+	toast(t);
+}
 // EA7JRS: on a numbered marine channel, the big "CH nn" the maritime home layout shows in place of the frequency (the
 // channel number in the frequency font, cyan), with its role (Distress, Call, Safety...) as the small line. M1/M2/WX
 // keep the normal layout (0).
@@ -236,8 +247,8 @@ int mar_home_back(void)		// 1: handled (asked, or left maritime mode); 0: not in
 	if (!mar_exit_ask) { mar_exit_ask = 1; toast("Leave maritime mode?\nPress BACK again to exit"); return 1; }
 	mar_exit_ask = 0;
 	mar_lock[0] = mar_lock[1] = 0;
-	if (radio_dual_on()) radio_dual(0);		// stop the CH 16 / DSC / EPIRB watch on VFO B
-	home_live();
+	radio_dual_clear();		// EA7JRS: stop the CH 16 / DSC / EPIRB watch AND clear VFO B (its watch data must not linger)
+	home_draw();			// EA7JRS: a full redraw -- clear the cockpit's cards / meter / footer, not just the live parts
 	return 1;
 }
 static int marine_step(int dir)
