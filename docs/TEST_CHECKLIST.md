@@ -64,7 +64,7 @@ Versión del firmware: **2.1.12**.
 - [x] **Palas P1/P2** (o SK1/SK2) manipulan en el segmento CW del plan de banda
 - [x] **Llave externa / PTT del accesorio** (External key = Straight) manipula CW · *2.1.10*
 - [x] **Sidetone en CW practice** (altavoz interno)
-- [ ] **Sidetone durante la emisión real** (oír la nota al manipular) · *pendiente 2.1.11*
+- [ ] **Sidetone durante la emisión real** (oír la nota al manipular) · *pendiente 2.1.12*
 - [ ] Keyer de memorias CW (4 memorias, 1-4 envían, {CALL}/{LOC}/{VBAT}) · *2.1.7*
 - [ ] CW weight (2.5–4.5), CW auto space (ACS) · *2.1.7*
 - [ ] SPOT y ZIN (zero-beat) como acciones de tecla · *2.1.7*
@@ -120,7 +120,7 @@ Versión del firmware: **2.1.12**.
 - [x] **TX con el PTT del microauricular** (jack 3,5 mm = Mic/PTT)
 - [x] **RX por el altavoz del microauricular** (FM)
 - [x] **Manipulación CW con el PTT del accesorio** (External key = Straight)
-- [ ] Nota de CW por el altavoz del micro durante la emisión · *pendiente 2.1.11*
+- [ ] Nota de CW por el altavoz del micro durante la emisión · *pendiente 2.1.12*
 - [ ] Lectura en vivo PIN_PTT y ADC 0-7 en Radio check (diagnóstico de cableado)
 
 ## 15. Teclas de la barra superior / navegación
