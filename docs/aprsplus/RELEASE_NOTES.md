@@ -1,10 +1,36 @@
-# WAVE-X+ 2.1.12 · release notes · notas de la versión
+# WAVE-X+ 2.1.13 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.12.bin`, `wavexplus-dm32-2.1.12-baofeng.bin` and the installer `wavexplus-dm32-2.1.12-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.13.bin`, `wavexplus-dm32-2.1.13-baofeng.bin` and the installer `wavexplus-dm32-2.1.13-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.13
+
+Marine and aviation modes, repeaters and satellites. Checked on the PC with the simulator; a real weak VOR ident is a radio test. · Modos marítimo y aeronáutico, repetidores y satélites. Comprobado en el PC con el simulador; el ident real de un VOR débil es prueba de radio.
+
+**English**
+
+- **Dedicated marine (sea-walkie) and aviation (cockpit) home.** Each mode's main screen now matches the approved preview: marine shows group · VFO · power on top, the big centred **CH NN** with its role and frequency, a **B WATCH** card (the VFO B guard) and the radio's **native S-meter**; aviation shows **AM + role**, the big frequency, the step + AM filter, the S-meter and a **VFO B GUARD 121.500** card.
+- **The Marine app opens straight into the sea-walkie.** No sub-menu: it opens the operating view. The **DSC** (ch 70) and **406 MHz** decoders run in the background and distress pops its own card; **AIS** is in the APRS list; the **channel list** (INT / USA / CAN groups) and the **watch choice** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri) are reached from the walkie with **OK** and the **✱** key.
+- **Cockpit keys.** Aviation: **✱** selects the **8.33 / 25 kHz** step. Marine: **✱** cycles the VFO B watch. **P1 / P2** set the squelch with an on-screen note (P1 down to 0 = open).
+- **Clean exit.** Leaving marine / aviation / satellite puts **VFO B** back as it was before the app (the mode's guard / watch / uplink no longer lingers), and the screen is fully redrawn.
+- **VOR / ILS ident in aviation.** A VOR/ILS Morse ident is at **1020 Hz**; on NAV frequencies (108–118 MHz) the decoder centres there to pull it out of the noise, the ident refreshes in Air AM too, and the cockpit shows its panel.
+- **Automatic repeater shift at 145.800.** The Region 1 2 m output range excluded exactly 145.800 MHz; it now takes it (−600 kHz).
+- **Repeaters: the installer reads RepeaterBook's KML.** The **KML** (map) export is the one that carries coordinates outside North America, so the DM-32 list comes out **sorted by distance** with your local repeaters first. The input is derived from the Region 1 standard shift (2 m −600 kHz, 70 cm −1.6 MHz). CSV, CHIRP, Anytone and JSON still work.
+- **Satellites: the installer filters the working ones.** The "amateur" option uses the real satellite base (2 m / 70 cm), with short OSCAR-style names (RS-44, SO-50, ISS…).
+
+**Español**
+
+- **Pantalla dedicada de los modos marítimo (sea-walkie) y aeronáutico (cockpit).** La pantalla principal de cada modo se dibuja ya como la vista previa aprobada: en marino, grupo · VFO · potencia arriba, el canal **CH NN** grande y centrado con su rol y frecuencia, panel **B WATCH** (la guardia en VFO B) y el **S-meter nativo** de la radio; en aeronáutico, **AM + rol**, la frecuencia grande, el paso + filtro AM, el S-meter y el panel **VFO B GUARD 121.500**.
+- **La app Marine entra directa al walkie.** Sin submenú: abre la vista de operación. Los decodificadores **DSC** (canal 70) y **406 MHz** corren de fondo y el socorro salta su tarjeta solo; el **AIS** va en la lista APRS; la **lista de canales** (grupos INT / USA / CAN) y la **selección de guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri) se alcanzan desde el walkie con **OK** y la tecla **✱**.
+- **Teclas del cockpit.** Aeronáutico: **✱** selecciona el paso **8,33 / 25 kHz**. Marino: **✱** cicla la guardia de VFO B. **P1 / P2** ajustan el squelch con aviso en pantalla (P1 hasta 0 = abierto).
+- **Salida limpia.** Al salir de marino / aeronáutico / satélite, la **VFO B** vuelve a como estaba antes de abrir la app (ya no se queda la guardia / escucha / enlace del modo), y la pantalla se redibuja entera.
+- **Baliza VOR / ILS en aeronáutico.** El identificador Morse de un VOR/ILS va a **1020 Hz**; en las frecuencias NAV (108–118 MHz) el decodificador se centra ahí para sacarlo del ruido, el ident se refresca también en AM de aire y el cockpit muestra su panel.
+- **Desplazamiento automático de 145.800.** El rango de salidas de repetidor de 2 m de la Región 1 excluía justo 145.800 MHz; ahora la coge (−600 kHz).
+- **Repetidores: el instalador lee el KML de RepeaterBook.** El export **KML** (el del mapa) es el que trae coordenadas fuera de Norteamérica, así que la lista del DM-32 sale **ordenada por distancia** con los repetidores de tu zona primero. La entrada se calcula con el salto estándar de la Región 1 (2 m −600 kHz, 70 cm −1,6 MHz). Siguen valiendo CSV, CHIRP, Anytone y JSON.
+- **Satélites: el instalador filtra los operativos.** La opción «amateur» usa la base real de satélites (2 m / 70 cm), con nombres cortos tipo OSCAR (RS-44, SO-50, ISS…).
 
 ## 2.1.12
 

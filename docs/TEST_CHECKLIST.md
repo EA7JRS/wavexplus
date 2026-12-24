@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.12**.
+Versión del firmware: **2.1.13**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -15,6 +15,17 @@ Versión del firmware: **2.1.12**.
 > 2026-12-22/23) va pre-marcado.
 
 ---
+
+## 0. Novedades de la 2.1.13 (por verificar en radio)
+- [ ] **App MARINE entra directa al walkie** (sin submenú); pantalla como la maqueta (CH grande, B WATCH, S-meter nativo) · *2.1.13*
+- [ ] **App AIR entra directa a la cabina**; pantalla como la maqueta (AM+rol, freq grande, VFO B GUARD 121.500) · *2.1.13*
+- [ ] **Marino ✱ cicla la guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri); **AIR ✱ cambia el paso 8,33 / 25 kHz** (ya no alterna VFO B) · *2.1.13*
+- [ ] **P1/P2 abren/cierran el squelch** en marino y AIR, con aviso en pantalla (P1 hasta 0 = abierto) · *2.1.13*
+- [ ] **Salir de marino/aero/sat deja VFO B limpio** (vuelve a como estaba; no queda la guardia/escucha/enlace) y sin restos de pantalla · *2.1.13*
+- [ ] **Ident VOR/ILS**: en NAV (108–118 MHz) la identificación Morse (1020 Hz) sale del ruido y se muestra en la cabina · *2.1.13*
+- [ ] **145.800 coge el desplazamiento automático** (−600 kHz) con *Auto offset* en Región 1 · *2.1.13*
+- [ ] **Instalador: repetidores desde el KML de RepeaterBook** (con coordenadas); salen tus repetidores cercanos ordenados por distancia · *2.1.13*
+- [ ] **Instalador: satélites «amateur» operativos** con nombres cortos (RS-44, SO-50, ISS…) · *2.1.13*
 
 ## 1. Arranque y sistema
 - [x] Arranca, pantalla, teclas (incl. SK1, SK2, PTT)

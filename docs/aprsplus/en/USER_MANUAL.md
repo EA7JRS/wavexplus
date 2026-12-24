@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.12 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.13 for the Baofeng DM-32: user manual
 
 *Firmware WAVE-X+ 2.0.12 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -209,8 +209,8 @@ What the plotter gets besides your position:
 | It shows | From |
 |---|---|
 | APRS stations and objects as waypoints, named by their callsign | the APRS app's list (DSC ships, DMR / D-STAR / C4FM stations included) |
-| 406 MHz distress beacons as waypoints `406xxxxxx` | MARINE > Distress beacons (not self-tests) |
-| DSC calls (`$CDDSC`), as from a marine VHF radio | MARINE > Marine DSC |
+| 406 MHz distress beacons as waypoints `406xxxxxx` | background decoder; the alert opens the beacon card (not self-tests) |
+| DSC calls (`$CDDSC`), as from a marine VHF radio | background channel-70 decoder; the call opens its card |
 | The destination of GO TO (`$GPRMB`): range, bearing, closing speed | GO TO on a card, a waypoint, a beacon or a DSC call |
 
 Waypoints go out when a station is heard with a new position, and all of them again every 5 minutes. A line garbled by the GPS module is not passed on.
@@ -328,7 +328,7 @@ Notes: SSB is received as USB only (LSB is refused). The radio's transmit limits
 
 <img src="../img/b406_list.png" width="200" alt="406 MHz beacons"> <img src="../img/b406_card.png" width="200" alt="A beacon's card">
 
-MARINE > **Distress beacons**. The radio listens on 406.031 MHz (P1/P2: 406.025 / 406.037). Alerts are red, self-tests grey. OK: the beacon's card (Hex ID, protocol, MMSI, position, distance and bearing); OK again: GO TO. `*`: **121.5 MHz homing** with a big signal bar and its peak (`0` resets the peak). A real alert also opens the alert window. Receive only.
+**406 MHz distress beacons.** The decoder runs in the background on 406.031 MHz (P1/P2: 406.025 / 406.037). An alert opens its card (red; self-tests grey): OK the beacon's card (Hex ID, protocol, MMSI, position, distance and bearing); OK again GO TO; `*` the **121.5 MHz homing** with a big signal bar and its peak (`0` resets the peak). A real alert also opens the alert window. Receive only.
 
 > If you hear a real distress beacon, tell the rescue authorities (MRCC / JRCC, 112). Do not rely on this receiver for safety.
 
@@ -336,7 +336,7 @@ MARINE > **Distress beacons**. The radio listens on 406.031 MHz (P1/P2: 406.025 
 
 <img src="../img/dsc_list.png" width="200" alt="DSC list"> <img src="../img/dsc_card.png" width="200" alt="A DSC call"> <img src="../img/dsc_alert.png" width="200" alt="DSC distress alert">
 
-MARINE > **Marine DSC**: the radio listens on channel 70 (156.525 MHz) and lists the calls (distress red, urgency orange, safety yellow).
+**Marine DSC.** The channel-70 decoder (156.525 MHz) runs in the background; a call opens its card (distress red, urgency orange, safety yellow) with the call log.
 
 | Key | Does |
 |---|---|
@@ -352,7 +352,7 @@ A call to your MMSI, or an area call covering you, opens *DSC CALL FOR YOU*. Wit
 
 ### Marine CH: the marine channels
 
-MARINE > **Marine channels**: the app opens straight into the maritime (sea-walkie) mode on channel 16, with the DSC/EPIRB watch on side B; on the home screen, Up / Down go from channel to channel and **OK** opens the channel list with what each is for (Port, Bridge, On board, SAR, Ship-Ship, Guard 1W) and the frequency it is heard on. The Air app (aviation mode) is the same: it opens on the cockpit screen and OK opens the category list. OK-hold still opens Settings; Back leaves the mode with confirm.
+The **MARINE** app opens **straight** into the maritime (sea-walkie) mode on channel 16, with the DSC/EPIRB watch on side B; there is no sub-menu. On the home screen (as the approved preview): the big channel with its role and frequency, group · VFO · power on top, the **B WATCH** card and the native S-meter. **Up / Down** go from channel to channel, **✱** cycles the side-B watch (CH 16 / DSC 70 / EPIRB 406 / AIS / tri), **P1 / P2** set the squelch (with an on-screen note; P1 down to 0 = open) and **OK** opens the channel list with what each is for (Port, Bridge, On board, SAR, Ship-Ship, Guard 1W), its frequency and the group (INT / USA / CAN) and watch choice. The **DSC** (ch 70) and **406 MHz** beacon decoders run in the background and distress opens its own card; **AIS** is in the APRS list. The **AIR** app (aviation mode) is the same: it opens on the cockpit screen, **✱** selects the 8.33 / 25 kHz step, P1/P2 the squelch and OK opens the category list. OK-hold still opens Settings; **Back** (twice) leaves the mode releasing the guard, and on leaving the **VFO B goes back** to how it was before the app.
 
 | Key | What it does |
 |---|---|
