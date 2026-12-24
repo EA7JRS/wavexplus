@@ -161,6 +161,7 @@ int radio_scanning(void);
 // Dual watch: also listens to side B
 void radio_force_fm(int on);		// EA7JRS: FM on the frequency while an app decodes its audio (no digital mode, dual watch, scan)
 void radio_dual(int on);
+void radio_dual_clear(void);	// EA7JRS: leaving marine/air/sat: drop dual watch and clear VFO B's app state
 int radio_dual_on(void);
 // EA7JRS: sides A and B, each a whole radio state (radio.c side_t)
 void radio_side_build(int begin);	// 1: the other side on the radio's variables (nothing tuned); 0: kept, back to this side

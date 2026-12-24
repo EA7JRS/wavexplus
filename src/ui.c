@@ -809,6 +809,8 @@ int mar_in_mode(void);		// EA7JRS: maritime (sea-walkie) mode on the home screen
 int air_in_mode(void);		// EA7JRS: aviation (cockpit) mode on the home screen (air.inc)
 void mar_cockpit(int full);	// EA7JRS: the dedicated maritime home layout (marvfo.inc) -- approved mockup
 void air_cockpit(int full);	// EA7JRS: the dedicated aviation home layout (air.inc) -- approved mockup
+void mar_cockpit_star(void);	// EA7JRS: * on the maritime home cycles the VFO B watch
+void air_cockpit_star(void);	// EA7JRS: * on the aviation home selects the 8.33 / 25 kHz step
 static void status_bar(void)
 {
 	char t[80];
@@ -1461,11 +1463,14 @@ static void home_side_b(void)
 		} else { char lb[80], *q = put_s(lb, b ? "SIDE A" : "SIDE B");
 		  put_s(q, heard ? "  (back after the other)" : rv.dual ? "  (dual watch on)" : "  (* swaps)");
 		  SB_FIT(&f_small, 14, B_Y + 6, lb, heard ? C_ORANGE : rv.dual ? C_TEAL : C_DIM); }
-		p = put_freq(t, rv.b_hz, 3); p = put_s(p, "  ");
-		if (rv.b_ch) { p = put_u(p, rv.b_ch, 1, ' '); p = put_s(p, " "); put_s(p, rv.b_name); }
-		else if (!sat_tuned && marine_hz_label(rv.b_hz, p)) {}
-		else put_s(p, rv.b_name);
-		SB_FIT(&f_med, 14, B_Y + 24, t, C_TEXT);
+		if (!rv.b_hz) put_s(t, "not set");			// EA7JRS: no VFO B set up (e.g. just after leaving an app)
+		else {
+			p = put_freq(t, rv.b_hz, 3); p = put_s(p, "  ");
+			if (rv.b_ch) { p = put_u(p, rv.b_ch, 1, ' '); p = put_s(p, " "); put_s(p, rv.b_name); }
+			else if (!sat_tuned && marine_hz_label(rv.b_hz, p)) {}
+			else put_s(p, rv.b_name);
+		}
+		SB_FIT(&f_med, 14, B_Y + 24, t, rv.b_hz ? C_TEXT : C_DIM);
 		p = put_s(t, mode_name(rv.b_mode));
 		if (rv.b_mode == 1) { p = put_s(p, "  CC"); p = put_u(p, rv.b_cc, 1, ' '); p = put_s(p, " TS"); p = put_u(p, rv.b_ts, 1, ' '); p = put_s(p, " TG "); put_u(p, rv.b_tg, 1, ' '); }
 		else if (rv.b_tone && (rv.b_mode == 0 || rv.b_mode == 10)) { p = put_s(p, rv.b_tone & 0x8000 ? "  code " : "  tone "); put_tone(p, rv.b_tone); }
@@ -3779,7 +3784,8 @@ static void app_draw(void)
 	case A_WIRESX: wiresx_draw(1); return;
 	case A_GW: gw_open(); return;
 	case A_SSDV: ssdv_open(); return;
-	case A_IMAGES: case A_MARINE: case A_DV: case A_MSGS: group_draw(); return;	// EA7JRS
+	case A_IMAGES: case A_DV: case A_MSGS: group_draw(); return;	// EA7JRS
+	case A_MARINE: marvfo_open(); return;	// EA7JRS (Manuel): the Marine app opens straight into the sea-walkie (DSC/406 run in the background and pop their own card; the channel list and the watch * are reached from the walkie with OK)
 	case A_INBOX: inbox_draw(1); return;
 	case A_CHATS: chats_draw(); return;	// EA7JRS
 	case A_PRCVR: prcvr_draw(); return;	// EA7JRS: the preset-receivers chooser
@@ -4982,8 +4988,9 @@ static void home_key(int k)
 	case K_P1: case K_P2:
 		rv.sq = (uint8_t)(k == K_P2 ? (rv.sq < 9 ? rv.sq + 1 : 9) : (rv.sq ? rv.sq - 1 : 0));
 		settings[SET_SQ].v = rv.sq; settings_apply(SET_SQ);	// 1.1.3: kept across power-off (it wasn't)
-		home_pills();
-		if (radio_sq_now() != rv.sq) toast("This channel has its own squelch");	// 1.1.3: per-channel squelch wins
+		if (mar_in_mode() || air_in_mode()) {			// EA7JRS: the cockpit homes have no SQ pill -- say the level (0 = open)
+			char t[20], *p = put_s(t, "Squelch "); if (rv.sq) put_u(p, (uint32_t)rv.sq, 1, ' '); else put_s(p, "open"); toast(t);
+		} else { home_pills(); if (radio_sq_now() != rv.sq) toast("This channel has its own squelch"); }	// 1.1.3: per-channel squelch wins
 		return;
 	case K_HASH:			// EA7JRS: # VFO / MR on release, the scan when held (star_tick); a scan running: # stops it. Back or
 		// PTT stop it too; the VFO's own scan is on the keys as well (Settings > Keys > Scan)
@@ -4995,6 +5002,8 @@ static void home_key(int k)
 		if (air_home_back()) return;			// EA7JRS: confirm before leaving the aviation (cockpit) mode
 		return;
 	case K_STAR:
+		if (air_in_mode()) { air_cockpit_star(); return; }	// EA7JRS: * selects the 8.33 / 25 kHz step in the aviation cockpit (not A/B)
+		if (mar_in_mode()) { mar_cockpit_star(); return; }	// EA7JRS: * cycles the VFO B watch in the sea-walkie cockpit (not A/B)
 		if (rv.scan) {		// *: this one out until power-off; * again within 3 s: for good (1.3)
 			if (skip_ms < 3000) { skip_ms = 999999; toast(radio_scan_skip_last() ? "Left out of scans for good" : "Skipped until off only"); return; }
 			skip_ms = 0;

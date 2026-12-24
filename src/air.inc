@@ -81,6 +81,15 @@ static int air_list_back(void) { if (air_in_mode()) { screen = S_HOME; home_live
 // the real VFO S-meter, with 121.5 MHz guarded on VFO B. An AVIATION badge shows it, and Back asks to confirm before
 // dropping the emergency guard (so a stray Back does not leave the pilot off guard).
 int air_in_mode(void) { return air_mode && rf_is_air(rv.hz); }
+// EA7JRS (Manuel): * on the aviation cockpit home selects the 8.33 / 25 kHz step (not A/B). The step only changes where
+// the band allows 8.33 (the COM band; NAV VOR/ILS stays 25 kHz), as air_step833 decides from the category in use.
+void air_cockpit_star(void)
+{
+	air_833 ^= 1; air_user = 1;
+	settings[SET_STEP].v = (uint8_t)(air_step833(air_sel) ? 5 : 4); *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
+	toast(air_step833(air_sel) ? "Step 8.33 kHz" : "Step 25 kHz");
+	home_live();
+}
 void air_cancel_exit(void) { air_exit_ask = 0; }	// any other home key cancels a pending aviation exit
 int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in aviation mode
 {
@@ -88,8 +97,8 @@ int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in
 	if (!air_exit_ask) { air_exit_ask = 1; toast("Leave aviation mode?\nPress BACK again to exit"); return 1; }
 	air_exit_ask = 0;
 	air_mode = 0;
-	if (radio_dual_on()) radio_dual(0);	// stop the 121.5 MHz guard on VFO B
-	home_live();
+	radio_dual_clear();	// EA7JRS: stop the 121.5 MHz guard AND clear VFO B (its guard data must not linger)
+	home_draw();		// EA7JRS: a full redraw -- clear the cockpit's cards / meter / footer, not just the live parts
 	return 1;
 }
 

@@ -167,6 +167,7 @@ static void sat_leave(void)
 {
 	sat_stop_track();
 	if (sat_moved) { sat_moved = 0; if (sat_pv) radio_vfo(sat_ph); else radio_select(sat_pz, sat_pi); }
+	radio_dual_clear();	// EA7JRS: clear VFO B (the satellite uplink) so it does not linger on side B after leaving the app
 }
 static void sat_bg_tick(void)	// background Doppler when outside the SAT app (VFO A=RX, VFO B=TX)
 {
