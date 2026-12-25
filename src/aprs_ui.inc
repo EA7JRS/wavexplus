@@ -55,22 +55,23 @@ static char *put_ago(char *p, uint16_t at_min)	// 1.5: "now", "12 min ago", "3 h
 static char *aprs_put_when(char *p, int h, int m, uint16_t at_min) { return h > 23 ? put_ago(p, at_min) : aprs_put_hm(p, h, m); }
 
 // ---- the APRS symbols (EA7JRS: the standard pictures, the aprs.fi set by OH7LZB, github.com/hessu/aprs-symbols;
-// aprs_syms.h, tools/gen_aprs_syms.py): the primary or the alternate table, and an overlay character drawn on top ----
-#include "aprs_syms.h"
+// tools/gen_aprs_syms.py): the primary or the alternate table, and an overlay character drawn on top. The pictures
+// are in the data flash (symdb.c: the web installer writes them when the radio connects); without them, no symbol ----
+#include "symdb.h"
 static void circle(int cx, int cy, int d, color_t c, color_t bg);
-static int aprs_sym(int x, int y, char t, char c, color_t bg)	// top left corner; 0 if the station sent no symbol
+static int aprs_sym(int x, int y, char t, char c, color_t bg)	// top left corner; 0 if the station sent no symbol (or the radio has no pictures)
 {
-	if (c < '!' || c > '~' || x < 0 || y < 0 || x + APRS_SYM_N > SAFE_W || y + APRS_SYM_N > 310) return 0;
+	if (c < '!' || c > '~' || x < 0 || y < 0 || x + APRS_SYM_N > SAFE_W || y + APRS_SYM_N > 310 || !symdb_have()) return 0;
 	int alt = t != '/';				// the alternate table, or an overlay character in its place
 	int ov = (t >= '0' && t <= '9') || (t >= 'A' && t <= 'Z');
-	uint8_t si = aprs_sym_index[alt][c - '!'], oi = ov ? aprs_sym_index[2][t - '!'] : 255;
-	const aprs_symbol_t *s = si < APRS_SYMS ? &aprs_symbols[si] : 0, *o = oi < APRS_SYMS ? &aprs_symbols[oi] : 0;
+	symdb_sym_t sb, ob;
+	const symdb_sym_t *s = symdb_get(symdb_index(alt, c), &sb) ? &sb : 0, *o = ov && symdb_get(symdb_index(2, t), &ob) ? &ob : 0;
 	color_t px[APRS_SYM_N];
 	for (int r = 0, i = 0; r < APRS_SYM_N; r++) {
 		for (int k = 0; k < APRS_SYM_N; k++, i++) {
 			color_t v = bg;
-			if (s) { unsigned q = s->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend(s->c[q], v, s->a[q]); }
-			if (o) { unsigned q = o->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend(o->c[q], v, o->a[q]); }
+			if (s) { unsigned q = s->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend((color_t)(s->c[2 * q] | s->c[2 * q + 1] << 8), v, s->a[q]); }
+			if (o) { unsigned q = o->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend((color_t)(o->c[2 * q] | o->c[2 * q + 1] << 8), v, o->a[q]); }
 			px[k] = v;
 		}
 		disp_window(SAFE_X + x, SAFE_Y + y + r, APRS_SYM_N, 1);

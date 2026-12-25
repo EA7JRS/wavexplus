@@ -57,6 +57,23 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Símbolos APRS en la flash de datos, fase 3 (rama `opt/fase3-simbolos`, sin
+  fusionar y sin probar en la radio).** Decidido por Manuel el 2026-12-25: los
+  símbolos van a la flash de datos, **sin símbolo de respaldo**; la pantalla de
+  arranque se queda como está, dentro del programa; el logo de About se quita.
+  Los 192 dibujos (`tools/aprs-symbols/aprs_syms.h`, ya no se compila en el
+  firmware) van como paquete «WXSY» en `FLASH_SYMS` (0x750000–0x770000, 32
+  sectores, usa 17): cabecera de 16 bytes con CRC-32, índice [3][94] y, desde el
+  sector 1, 336 bytes por símbolo. `tools/symdb_pack.h` lo empaqueta (el mismo
+  para `tools/syms_dump.c`, el simulador y las pruebas); `src/symdb.c` lo lee al
+  dibujar (2 lecturas por símbolo, 2 bytes de RAM). El instalador web lo escribe
+  al pulsar *Connect to WAVE-X+* si falta o es otro (`ensureSyms`, orden `y` de
+  `port.c`, bit 4 de `N`, zona `PCR_SYMS`; cabecera en blanco primero y escrita
+  al final). Sin paquete: listas y mapa sin símbolo y aviso «Symbols missing: web
+  installer» al abrir APRS. Simulador: paquete puesto; `SIM_NOSYMS=1` lo quita.
+  Programa 818 024 → 750 460 bytes; flash libre 79,3 → 145,3 KB. Pruebas:
+  `tests/symdb_test.c` (17), `tools/test_syms.mjs` (15), `tests/symbols_test.sh`
+  (7); 16 pantallas de APRS idénticas byte a byte a las de la 2.1.20.
 - **Gráficos sin zonas vacías, fase 2 (2.1.20, PR #180; probada en la radio por
   Manuel el 2026-12-25: «ha pasado»).** Cada carácter de las seis
   fuentes guarda solo sus filas con tinta (`glyph_t` con `y0` y `rows`, 8 bytes;
@@ -65,8 +82,8 @@ Pantalla dedicada:
   `tools/gen_icons.py` generan ya ese formato. Programa 853 704 → 818 024 bytes;
   flash libre 44,5 → 79,3 KB. `tests/gfx_pack_test.c` comprueba que cada glifo
   e icono es el de la 2.1.19; 60 pantallas del simulador idénticas byte a byte
-  antes y después. Queda del estudio: símbolos APRS y logos a la flash de datos
-  (fase 3) y el códec AMBE desde la flash (fase 4, hipótesis).
+  antes y después. Queda del estudio: el códec AMBE desde la flash (fase 4,
+  hipótesis) y la reagrupación de código (fase 5).
 - **Satélites operables y APRS por satélite (PR #179, fusionado por Manuel el
   2026-12-25 tras publicar la 2.1.19: va en la 2.1.20; sin probar en la radio).** Pedido
   por Manuel el 2026-12-25: que no se descarguen satélites que la radio no puede

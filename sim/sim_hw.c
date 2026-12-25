@@ -6,6 +6,7 @@
 #include <string.h>
 #include "../src/rf.h"
 #include "../src/flash.h"
+#include "../tools/symdb_pack.h"	// EA7JRS: the APRS symbols' package the radio keeps in its data flash
 #include "../src/settings.h"
 #include "../src/ui.h"
 
@@ -63,6 +64,18 @@ int flash_read(uint32_t addr, void *buf, uint32_t len)
 #endif
 	{ int sim_ch_hit(uint32_t, uint32_t); extern unsigned char *sim_ch_mem(void); if (sim_ch_hit(addr, len)) { memcpy(buf, sim_ch_mem() + (addr - 0xF80000u), len); return 1; } }
 	{ int sim_ssdv_read(uint32_t, void *, uint32_t); if (sim_ssdv_read(addr, buf, len)) return 1; }	// APRS+ (EA7JRS)
+	{	// EA7JRS: the APRS symbols' pictures, as the web installer leaves them (tools/symdb_pack.h); SIM_NOSYMS=1: a radio without them
+		static unsigned char sy[SYMDB_PACK_LEN]; static int have = -1;
+		if (have < 0) { have = 1; symdb_pack(sy);
+#ifndef WASM
+			if (getenv("SIM_NOSYMS")) have = 0;
+#endif
+		}
+		if (addr >= FLASH_SYMS && addr + len <= FLASH_SYMS_END) {
+			for (uint32_t i = 0, o = addr - FLASH_SYMS; i < len; i++) ((unsigned char *)buf)[i] = have && o + i < SYMDB_PACK_LEN ? sy[o + i] : 0xFF;
+			return 1;
+		}
+	}
 #ifndef WASM
 	{	// EA7JRS: pictures and tests: a VOR list (SIM_VOR, a file as tools/vor.html writes it)
 		static unsigned char *vp; static long vn = -1;
