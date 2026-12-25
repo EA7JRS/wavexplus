@@ -49,6 +49,14 @@ Pantalla dedicada:
 
 ## HECHO y APROBADO — no rehacer
 
+- **Lista de VOR (2.1.16), aprobada por Manuel; pendiente de probar en la radio.**
+  `tools/vor.html` (junto al instalador web): OurAirports (dominio público) por
+  países y distancia, con 15 estaciones españolas corregidas o añadidas del AIP de
+  ENAIRE (ENR 4.1, tabla `FIX`; las otras 67 coinciden). Orden del cable `v`,
+  zona `FLASH_VOR` (0xFF5000, 40 KB, 1152 registros de 32 bytes, `src/vordb.c`).
+  En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
+  ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
+  orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
 - **Ident Morse de VOR/ILS** (`analog.c` `an_cw_nav`, `radio.c` `pump`), rehecho
   tras el PR #170 (que no cabía en la pila). **Probado en la radio por Manuel
   (2026-12-25): identifica con señal débil bajo ruido.** Mismo decodificador en

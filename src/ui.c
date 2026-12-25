@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: AIR's nearest VORs (air.inc) */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -1317,6 +1317,7 @@ static const char *dmr_country(uint32_t id)
 	return 0;
 }
 #include "tgdb.h"	// EA7JRS: the talkgroup names now live in the data flash (FLASH_TGDB), not the program flash
+#include "vordb.h"	// EA7JRS: the VOR list (air.inc)
 #include "ysf_wiresx_db.inc"
 static const char *tg_name(uint32_t id)		// 1.3: your own name first, then full Flash TG DB, then quick-pick tgs[]
 {
@@ -2960,7 +2961,8 @@ static void ab_swap(void)
 // VFO > MR > SCAN). OK: the apps, held Settings
 static void home_live(void);
 static int star_wait, star_fired;	// star_wait: the key waited on (0 none)
-static void marvfo_list_open(void); static void air_list_open(void);	// EA7JRS: OK in the maritime / aviation mode opens the list
+static void marvfo_list_open(void); static void air_list_open(int row);	// EA7JRS: OK in the maritime / aviation mode opens the list
+static void near_open(void);	// EA7JRS: AIR > Near VOR (air.inc)
 static void star_tick(uint32_t ms)
 {
 	static uint32_t t;
@@ -2980,7 +2982,7 @@ static void star_tick(uint32_t ms)
 	if (k == K_STAR) ab_swap();
 	else if (k == K_HASH) { if (!radio_is_vfo()) { mode_button(); toast("VFO"); } else if (chan_zone() >= 0) { to_channels(); toast("MR"); } else toast("No channels loaded"); home_live(); }
 	else if (mar_in_mode()) marvfo_list_open();	// EA7JRS: OK in the sea-walkie mode opens the channel list, not the apps grid
-	else if (air_in_mode()) air_list_open();	// EA7JRS: OK in aviation mode opens the category list
+	else if (air_in_mode()) air_list_open(-1);	// EA7JRS: OK in aviation mode opens the category list
 	else { screen = S_APPS; apps_draw(); }
 }
 
@@ -3793,6 +3795,7 @@ static void app_draw(void)
 	case A_MARVFO: marvfo_open(); return;
 	case A_SVC: svc_open(); return;
 	case A_AIR: air_open(); return;
+	case A_VOR: near_open(); return;	// EA7JRS
 	case A_DSPNOW: dsp_open(); return;
 	case A_DVMODE: dvmode_draw(); return;
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
@@ -3987,6 +3990,7 @@ static void app_key(int k)
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine
 		if (app_id == A_DSC) { if (dsc_back()) return; open_app(A_MARINE); return; }
 		if (app_id == A_MARVFO) { if (marvfo_back()) return; open_app(A_MARINE); return; }	// EA7JRS: the list returns to the maritime home; otherwise to Marine
+		if (app_id == A_VOR) { air_list_open(AIR_NEAR); return; }	// EA7JRS
 		if (app_id == A_AIR) { if (air_list_back()) return; app_leave(); return; }	// EA7JRS: the category list returns to the aviation home
 		if (app_id == A_NET) { open_app(A_TOOLS); return; }
 		if (app_id == A_CHANNELS && zone_count() > 1) { open_app(A_ZONES); return; }
@@ -4257,6 +4261,7 @@ static void app_key(int k)
 	case A_MARVFO: marvfo_key(k); return;
 	case A_SVC: svc_key(k); return;
 	case A_AIR: air_key(k); return;
+	case A_VOR: near_key(k); return;	// EA7JRS
 	case A_CHATS: chats_key(k); return;	// EA7JRS
 	case A_PRCVR: prcvr_key(k); return;	// EA7JRS
 	case A_DSPNOW: if (list_key(k)) list_draw("DSP now", "( ): not acting in this mode"); return;

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later
+     Copyright (C) 2026 Manuel - EA7JRS
+     WAVE-X+ DM-32: the VOR list (OurAirports, public domain) by country and distance, into the radio over the programming
+     cable (Web Serial), for AIR > Near VOR. To listen and identify, not to navigate. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAVE-X+ DM-32 VOR list</title>
+<style>
+  :root { --bg:#000; --card:#1c1c1e; --group:#2c2c2e; --sep:#3a3a3c; --text:#fff; --dim:#8e8e93;
+          --blue:#0a84ff; --green:#30d158; --orange:#ff9f0a; --red:#ff453a; --cyan:#2eb7ff; --purple:#bf5af2; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:28px 18px 60px; }
+  header { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .logo { width:40px; height:40px; border-radius:11px; background:linear-gradient(135deg,var(--cyan),var(--blue));
+          display:grid; place-items:center; font-weight:800; }
+  h1 { font-size:26px; margin:0; letter-spacing:-.01em; }
+  .lede { color:var(--dim); margin:0 0 20px; }
+  .card { background:var(--card); border-radius:16px; padding:18px; margin:0 0 14px; }
+  h2 { font-size:17px; margin:0 0 8px; }
+  ol { margin:0 0 12px; padding-left:22px; } li { margin:3px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+  label { color:var(--dim); font-size:14px; }
+  button { font:inherit; font-weight:600; border:0; border-radius:12px; padding:11px 18px; cursor:pointer; background:var(--blue); color:#fff; }
+  button.alt { background:var(--group); color:var(--text); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  input, select { font:inherit; background:var(--group); color:var(--text); border:0; border-radius:10px; padding:9px 11px; }
+  input[type=number] { width:110px; } input.pos { width:150px; }
+  .status { margin:12px 0 0; min-height:1.5em; font-weight:600; }
+  .status.ok { color:var(--green); } .status.bad { color:var(--red); }
+  .bar { height:10px; background:var(--group); border-radius:999px; overflow:hidden; margin-top:12px; }
+  .bar > div { height:100%; width:0; background:linear-gradient(90deg,var(--green),var(--cyan)); transition:width .2s; }
+  .meta { color:var(--dim); font-size:14px; margin-top:6px; }
+  .chips span { display:inline-block; border-radius:999px; padding:2px 10px; margin:2px 4px 2px 0; font-size:13px; font-weight:600; background:var(--group); }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
+  th { text-align:left; color:var(--dim); font-weight:600; border-bottom:1px solid var(--sep); padding:5px 6px; }
+  td { border-bottom:1px solid #26262a; padding:5px 6px; font-variant-numeric:tabular-nums; }
+  .m { display:inline-block; min-width:52px; text-align:center; border-radius:6px; padding:0 6px; font-size:12px; font-weight:700; color:#000; }
+  .m0 { background:var(--green); } .m1 { background:var(--cyan); } .m8 { background:var(--orange); } .m6 { background:var(--purple); color:#fff; }
+  .m2, .m3, .m4, .m7 { background:#ffd60a; }
+  .scroll { max-height:420px; overflow:auto; }
+  .warn { background:#2b1d10; border-radius:12px; padding:12px 14px; margin:10px 0 0; font-size:14px; }
+  .warn b { color:var(--orange); }
+  .note { font-size:13px; color:var(--dim); }
+  #unsupported { display:none; color:var(--red); font-weight:600; }
+  .cc { display:inline-flex; gap:6px; align-items:center; border-radius:999px; padding:4px 6px 4px 12px; font-size:14px; background:#0c447c; color:#e6f1fb; }
+  .cc button { background:transparent; color:inherit; padding:0 6px; border-radius:999px; }
+</style>
+</head>
+<body>
+<main>
+  <header><div class="logo">W</div><h1>WAVE-X+ DM-32 VOR list</h1></header>
+  <p class="lede">Puts the VOR stations you choose into the radio: <b>AIR &gt; OK &gt; Near VOR</b> lists them nearest first, and the AIR
+  screen names the station when its Morse ident is confirmed. Needs WAVE-X+ 2.1.16 or later.</p>
+  <div class="card" id="unsupported">This browser can't use serial ports: you can still check the list and save it, but to send it open this page in Google Chrome or Microsoft Edge on a desktop PC.</div>
+
+  <div class="card">
+    <h2>1. The VOR list</h2>
+    <div class="row"><button id="get">Download from OurAirports</button><label>or a <b>navaids.csv</b> you have <input type="file" id="file" accept=".csv"></label></div>
+    <div class="meta" id="fileinfo"></div>
+  </div>
+
+  <div class="card">
+    <h2>2. What goes in</h2>
+    <div class="row"><label for="add">Countries</label><span id="ccs" class="row" style="margin:0"></span>
+      <select id="add"><option value="">Add a country…</option></select><button class="alt" id="allcc">All countries</button></div>
+    <div class="row">
+      <label for="pos">Your position (lat, lon or locator)</label>
+      <input class="pos" id="pos" placeholder="36.53, -6.29 or IM76HM">
+      <button class="alt" id="here">Here</button>
+      <label for="km">Within</label><input type="number" id="km" min="1" max="20000" placeholder="any"><span class="meta">km (blank: any distance)</span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="scroll"><table id="tbl"></table></div>
+    <p class="note">Data: <a style="color:var(--cyan)" href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> (public domain). Spain: 15 stations corrected or added from ENAIRE's <a style="color:var(--cyan)" href="https://aip.enaire.es/AIP/" target="_blank" rel="noopener">AIP</a>, ENR 4.1. The list can have errors: it is to listen and identify, not to navigate.</p>
+  </div>
+
+  <div class="card">
+    <h2>3. To the radio</h2>
+    <ol>
+      <li>Plug the programming cable into the radio and the PC. On the radio: <b>Settings &gt; Cable port &gt; PC link</b>.</li>
+      <li>Click <b>Send to radio</b> and choose the cable's port.</li>
+    </ol>
+    <div class="row">
+      <button id="send" disabled>Send to radio</button>
+      <button class="alt" id="save" disabled>Save the image (.bin)</button>
+      <button class="alt" id="clear">Remove from radio</button>
+    </div>
+    <div class="bar"><div id="prog"></div></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <p class="note">WAVE-X+ DM-32 · GPL-3.0-or-later · © 2026 Manuel - EA7JRS</p>
+</main>
+
+<script id="core">
+// ---- reading, choosing and packing (no browser objects here: tools/test_vor.mjs runs this part in Node) ----
+var VOR = (function () {
+  var MAX = 1152;	// FLASH_VOR: nine 4 KB sectors of 32-byte records after the header's
+  // Spain against ENAIRE's AIP ENR 4.1 (AIRAC 10-11/26): wrong frequency or place in OurAirports, or not there. The
+  // other 67 agree. An ident here takes the place of OurAirports' own; the two in GONE are now BUR and VTZ
+  var FIX = [
+    { ident: 'VAB', name: 'Albacete', khz: 115800, lat: 38.94711, lon: -1.85931, cc: 'ES' },
+    { ident: 'VES', name: 'Asturias', khz: 112400, lat: 43.55706, lon: -6.00708, cc: 'ES' },
+    { ident: 'BLV', name: 'Bilbao', khz: 117650, lat: 43.30419, lon: -2.92533, cc: 'ES' },
+    { ident: 'VGE', name: 'Getafe', khz: 112050, lat: 40.28981, lon: -3.72622, cc: 'ES' },
+    { ident: 'LTE', name: 'Lanzarote Apt', khz: 114400, lat: 28.94819, lon: -13.60133, cc: 'ES' },
+    { ident: 'RES', name: 'Reus', khz: 116850, lat: 41.14381, lon: 1.16197, cc: 'ES' },
+    { ident: 'VJF', name: 'Vejer', khz: 117800, lat: 36.23933, lon: -5.9755, cc: 'ES' },
+    { ident: 'BUR', name: 'Burgos', khz: 111400, lat: 42.35497, lon: -3.61358, cc: 'ES' },
+    { ident: 'CTN', name: 'Castellon', khz: 117050, lat: 40.21881, lon: 0.08919, cc: 'ES' },
+    { ident: 'HUE', name: 'Huesca', khz: 114550, lat: 42.07336, lon: -0.31881, cc: 'ES' },
+    { ident: 'LLE', name: 'Ilerda', khz: 113600, lat: 41.72978, lon: 0.52739, cc: 'ES' },
+    { ident: 'AGP', name: 'Malaga Apt N', khz: 117150, lat: 36.68433, lon: -4.48733, cc: 'ES' },
+    { ident: 'MUR', name: 'Murcia', khz: 114850, lat: 37.80181, lon: -1.12094, cc: 'ES' },
+    { ident: 'LRO', name: 'Tenerife Rodeos', khz: 116200, lat: 28.48492, lon: -16.35156, cc: 'ES' },
+    { ident: 'VTZ', name: 'Torrejon', khz: 115100, lat: 40.47561, lon: -3.47203, cc: 'ES' },
+  ];
+  var GONE = { VIA: 1, VJZ: 1 };
+  function csv(text) {
+    text = text.replace(/^﻿/, '');
+    var first = text.split(/\r?\n/, 1)[0];
+    var sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ';' : (first.indexOf('\t') >= 0 && first.indexOf(',') < 0 ? '\t' : ',');
+    var rows = [], row = [], f = '', q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; continue; }
+      if (c === '"') q = true;
+      else if (c === sep) { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.length > 1 || row[0] !== '') rows.push(row); row = []; }
+      else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function locator(s) {					// Maidenhead -> [lat, lon] (centre)
+    s = String(s).trim().toUpperCase(); if (!/^[A-R]{2}[0-9]{2}([A-X]{2}([0-9]{2})?)?$/.test(s)) return null;
+    var lon = (s.charCodeAt(0) - 65) * 20 - 180 + (+s[2]) * 2, lat = (s.charCodeAt(1) - 65) * 10 - 90 + (+s[3]), w = 2, h = 1;
+    if (s.length >= 6) { w = 2 / 24; h = 1 / 24; lon += (s.charCodeAt(4) - 65) * w; lat += (s.charCodeAt(5) - 65) * h; }
+    if (s.length >= 8) { w /= 10; h /= 10; lon += (+s[6]) * w; lat += (+s[7]) * h; }
+    return [lat + h / 2, lon + w / 2];
+  }
+  function position(s) {
+    var l = locator(s); if (l) return l;
+    var m = String(s).match(/(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)/);
+    return m ? [parseFloat(m[1].replace(',', '.')), parseFloat(m[2].replace(',', '.'))] : null;
+  }
+  function km(a, b, c, d) { var r = Math.PI / 180, x = Math.sin((c - a) * r / 2), y = Math.sin((d - b) * r / 2), h = x * x + Math.cos(a * r) * Math.cos(c * r) * y * y; return 12742 * Math.asin(Math.min(1, Math.sqrt(h))); }
+  function frame(cmd, payload) {			// PC link: AB CD cmd len(2, LE) payload sum8(cmd .. payload)
+    var n = payload ? payload.length : 0, f = new Uint8Array(n + 6);
+    f[0] = 0xAB; f[1] = 0xCD; f[2] = cmd.charCodeAt(0); f[3] = n & 255; f[4] = n >> 8;
+    if (n) f.set(payload, 5);
+    var s = 0; for (var i = 2; i < 5 + n; i++) s = (s + f[i]) & 255;
+    f[5 + n] = s; return f;
+  }
+  function read(text) {				// OurAirports' navaids.csv -> the VORs a receiver on 108-118 MHz can hear
+    var rows = csv(text), h = rows[0] || [], c = {}; h.forEach(function (n, i) { c[n.trim()] = i; });
+    if (!('ident' in c && 'type' in c && 'frequency_khz' in c && 'latitude_deg' in c && 'longitude_deg' in c && 'iso_country' in c)) throw new Error("This is not OurAirports' navaids.csv");
+    var fixed = {}; FIX.forEach(function (f) { fixed[f.ident] = 1; });
+    var out = [];
+    for (var i = 1; i < rows.length; i++) {
+      var r = rows[i], khz = +r[c.frequency_khz], lat = parseFloat(r[c.latitude_deg]), lon = parseFloat(r[c.longitude_deg]), id = String(r[c.ident] || '').trim().toUpperCase(), cc = r[c.iso_country];
+      if (!/^VOR/.test(r[c.type]) || !(khz >= 108000 && khz < 118000) || !/^[A-Z0-9]{1,3}$/.test(id) || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) continue;
+      if (cc === 'ES' && (fixed[id] || GONE[id])) continue;
+      out.push({ ident: id, name: ascii(r[c.name]), khz: khz, lat: lat, lon: lon, cc: cc });
+    }
+    if (!out.length) throw new Error('No VOR in this file');
+    return out.concat(FIX.map(function (f) { return { ident: f.ident, name: f.name, khz: f.khz, lat: f.lat, lon: f.lon, cc: f.cc }; }));
+  }
+  function ascii(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '?').trim(); }
+  function choose(list, ccs, pos, within) {	// by country ([]: every one) and distance; nearest first; over the radio's room the farthest stay out
+    var l = list.filter(function (v) { return !ccs.length || ccs.indexOf(v.cc) >= 0; });
+    l.forEach(function (v) { v.km = pos ? km(pos[0], pos[1], v.lat, v.lon) : null; });
+    if (pos && within > 0) l = l.filter(function (v) { return v.km <= within; });
+    l.sort(pos ? function (a, b) { return a.km - b.km; } : function (a, b) { return a.ident < b.ident ? -1 : a.ident > b.ident ? 1 : 0; });
+    return { list: l.slice(0, MAX), found: l.length };
+  }
+  function image(list) {			// "WXVO", count, record size 32; the records from the second sector (src/vordb.h)
+    var n = Math.min(list.length, MAX), sectors = 1 + Math.ceil(n * 32 / 4096), b = new Uint8Array(sectors * 4096), v = new DataView(b.buffer);
+    b.fill(0xFF); b.set([0x57, 0x58, 0x56, 0x4F, n & 255, n >> 8, 0, 0, 32], 0);
+    for (var i = 0; i < n; i++) {
+      var r = list[i], o = 4096 + i * 32, k; b.fill(0, o, o + 32);
+      for (k = 0; k < 3 && k < r.ident.length; k++) b[o + k] = r.ident.charCodeAt(k);
+      v.setUint32(o + 4, r.khz * 1000, true); v.setInt32(o + 8, Math.round(r.lat * 1e5), true); v.setInt32(o + 12, Math.round(r.lon * 1e5), true);
+      for (k = 0; k < 15 && k < r.name.length; k++) b[o + 16 + k] = r.name.charCodeAt(k);
+    }
+    return { bytes: b, n: n, sectors: sectors };
+  }
+  return { MAX: MAX, FIX: FIX, read: read, choose: choose, image: image, frame: frame, position: position, km: km };
+})();
+if (typeof module !== 'undefined') module.exports = VOR;
+</script>
+
+<script>
+var $ = function (id) { return document.getElementById(id); };
+if (!('serial' in navigator)) $('unsupported').style.display = 'block';
+var all = [], picked = [], ccs = [];
+var URL_CSV = 'https://davidmegginson.github.io/ourairports-data/navaids.csv';
+function status(t, cls) { var s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var dn = null; try { dn = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+function country(c) { try { return (dn && dn.of(c)) || c; } catch (e) { return c; } }
+function load(text, from) {
+  try { all = VOR.read(text); } catch (e) { all = []; $('fileinfo').textContent = e.message; refresh(); return; }
+  var by = {}; all.forEach(function (v) { by[v.cc] = (by[v.cc] || 0) + 1; });
+  $('fileinfo').textContent = all.length + ' VOR in ' + Object.keys(by).length + ' countries (' + from + ')';
+  $('add').innerHTML = '<option value="">Add a country…</option>' + Object.keys(by).sort(function (a, b) { return country(a).localeCompare(country(b)); })
+    .map(function (c) { return '<option value="' + esc(c) + '">' + esc(country(c)) + ' (' + by[c] + ')</option>'; }).join('');
+  refresh();
+}
+$('get').onclick = async function () {
+  this.disabled = true; $('fileinfo').textContent = 'Downloading…';
+  try { var r = await fetch(URL_CSV); if (!r.ok) throw new Error('HTTP ' + r.status); load(await r.text(), 'OurAirports, just downloaded'); }
+  catch (e) { $('fileinfo').textContent = 'The download failed (' + e.message + '). Get navaids.csv from ourairports.com/data and load it here.'; }
+  this.disabled = false;
+};
+$('file').onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { load(rd.result, f.name); }; rd.readAsText(f); };
+$('add').onchange = function () { if (this.value && ccs.indexOf(this.value) < 0) ccs.push(this.value); this.value = ''; refresh(); };
+$('allcc').onclick = function () { ccs = []; refresh(); };
+$('ccs').onclick = function (e) { var b = e.target.closest('button'); if (b) { ccs = ccs.filter(function (c) { return c !== b.dataset.c; }); refresh(); } };
+$('pos').oninput = refresh; $('km').oninput = refresh;
+$('here').onclick = function () {
+  if (!navigator.geolocation) return status('This browser has no location', 'bad');
+  navigator.geolocation.getCurrentPosition(function (p) { $('pos').value = p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4); refresh(); },
+    function () { status('No location given: type it', 'bad'); });
+};
+function refresh() {
+  $('ccs').innerHTML = ccs.length ? ccs.map(function (c) { return '<span class="cc">' + esc(country(c)) + '<button data-c="' + esc(c) + '" aria-label="Remove ' + esc(country(c)) + '">×</button></span>'; }).join('') : '<span class="meta">all</span>';
+  var pos = VOR.position($('pos').value), within = +$('km').value, r = VOR.choose(all, ccs, pos, within); picked = r.list;
+  var warn = within > 0 && !pos ? 'the distance needs your position' : r.found > picked.length ? r.found + ' chosen: only ' + VOR.MAX + ' fit, ' + (pos ? 'the nearest go in' : 'give your position so the nearest go in') : '';
+  $('chips').innerHTML = all.length ? '<span>to the radio: ' + picked.length + ' of ' + VOR.MAX + '</span>' + (warn ? '<span style="background:var(--orange);color:#000">' + warn + '</span>' : '') : '';
+  var h = '<tr><th>Ident</th><th>Name</th><th>MHz</th><th>km</th><th>Country</th></tr>';
+  picked.slice(0, 300).forEach(function (v) { h += '<tr><td>' + esc(v.ident) + '</td><td>' + esc(v.name) + '</td><td>' + (v.khz / 1000).toFixed(3) + '</td><td>' + (v.km == null ? '' : v.km.toFixed(0)) + '</td><td>' + esc(country(v.cc)) + '</td></tr>'; });
+  if (picked.length > 300) h += '<tr><td colspan=5 class="note">… and ' + (picked.length - 300) + ' more</td></tr>';
+  $('tbl').innerHTML = picked.length ? h : '';
+  $('send').disabled = !picked.length || !('serial' in navigator); $('save').disabled = !picked.length;
+}
+refresh();
+$('save').onclick = function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([VOR.image(picked).bytes])); a.download = 'dm32-vor.bin'; a.click(); };
+// ---- the cable ----
+var port = null, reader = null, inbuf = [];
+async function open() {
+  if (!port) port = await navigator.serial.requestPort();
+  try { await port.open({ baudRate: 115200 }); } catch (e) { if (!(e && e.name === 'InvalidStateError')) throw e; }
+  reader = port.readable.getReader(); inbuf = [];
+  (async function pump() { try { for (;;) { var r = await reader.read(); if (r.done) break; for (var i = 0; i < r.value.length; i++) inbuf.push(r.value[i]); } } catch (e) {} })();
+}
+async function close() { try { await reader.cancel(); reader.releaseLock(); } catch (e) {} try { await port.close(); } catch (e) {} }
+function answer(cmd) {					// AB CD cmd|0x80 len payload sum (our own frame heard back is skipped)
+  for (var i = 0; i + 5 < inbuf.length; i++) {
+    if (inbuf[i] !== 0xAB || inbuf[i + 1] !== 0xCD || inbuf[i + 2] !== (cmd.charCodeAt(0) | 0x80)) continue;
+    var n = inbuf[i + 3] | inbuf[i + 4] << 8; if (i + 6 + n > inbuf.length) return null;
+    var s = 0; for (var k = i + 2; k < i + 5 + n; k++) s = (s + inbuf[k]) & 255;
+    var ok = s === inbuf[i + 5 + n], p = inbuf.slice(i + 5, i + 5 + n); inbuf = inbuf.slice(i + 6 + n);
+    if (ok) return p;
+    i = -1;						// a bad one: look again in what is left
+  }
+  return null;
+}
+async function ask(cmd, payload, ms) {
+  for (var t = 0; t < 3; t++) {
+    inbuf = []; var w = port.writable.getWriter(); await w.write(VOR.frame(cmd, payload)); w.releaseLock();
+    for (var e = 0; e < (ms || 2000); e += 20) { var a = answer(cmd); if (a) return a; await new Promise(function (r) { setTimeout(r, 20); }); }
+  }
+  throw new Error('The radio did not answer (is Cable port set to PC link?)');
+}
+async function hello() {
+  var a = await ask('I', null, 1500), id = String.fromCharCode.apply(null, a.slice(0, 24)).replace(/\0.*$/, '');
+  if (!/^WAVEX DM-32/.test(id)) throw new Error('Not a WAVE-X+ DM-32: ' + id);
+  return id;
+}
+async function sector(bytes, sc) {
+  for (var part = 0; part < 4; part++) {
+    var p = new Uint8Array(3 + 1024); p[0] = sc & 255; p[1] = sc >> 8; p[2] = part; p.set(bytes.subarray(part * 1024, part * 1024 + 1024), 3);
+    var a = await ask('v', p); if (a[0] !== 1) throw new Error(part === 0 ? 'The radio has no room for a VOR list: update it to WAVE-X+ 2.1.16 or later first' : 'The radio could not write sector ' + sc);
+  }
+}
+$('send').onclick = async function () {
+  var im = VOR.image(picked), bar = $('prog'); this.disabled = true; bar.style.width = '0';
+  try {
+    await open(); var id = await hello(); status('Sending ' + im.n + ' VOR to ' + id + '…');
+    await sector(new Uint8Array(4096).fill(0xFF), 0);			// no list while it is half written
+    for (var s = 1; s < im.sectors; s++) { await sector(im.bytes.subarray(s * 4096, s * 4096 + 4096), s); bar.style.width = Math.round(100 * s / im.sectors) + '%'; }
+    await sector(im.bytes.subarray(0, 4096), 0); bar.style.width = '100%';	// the header last
+    status(im.n + ' VOR written: AIR > OK > Near VOR on the radio', 'ok');
+  } catch (e) { status(e.message, 'bad'); }
+  await close(); this.disabled = false;
+};
+$('clear').onclick = async function () {
+  try { await open(); await hello(); await sector(new Uint8Array(4096).fill(0xFF), 0); status('VOR list removed from the radio', 'ok'); }
+  catch (e) { status(e.message, 'bad'); }
+  await close();
+};
+</script>
+</body>
+</html>

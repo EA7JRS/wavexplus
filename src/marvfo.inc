@@ -282,7 +282,7 @@ static void marine_tick(uint32_t ms)
 // distress watch (CH 16 / DSC / EPIRB on VFO B) is not dropped by accident. Any other marine key cancels the pending exit.
 static int marvfo_back(void)		// EA7JRS: Back in the channel list returns to the maritime home (exit is from the home)
 {
-	if (mar_in_mode()) { screen = S_HOME; home_live(); return 1; }
+	if (mar_in_mode()) { screen = S_HOME; home_draw(); return 1; }
 	return 0;
 }
 static void marvfo_key(int k)
