@@ -1987,7 +1987,7 @@ uint32_t radio_aprs_hz(void) { return aprs_rf(); }
 // APRS setup's Packet sound Off keeps it off the speaker (Discord: "is there no APRS mute?"), as a text's warble is.
 // Muted, the squelch reads shut (rf.open): our own sends take this as the channel busy instead
 static uint8_t aprs_rx_busy;
-// EA7JRS (2.1.16): is the APRS channel in use? A packet the modem hears, yes. The squelch open counts only for its
+// EA7JRS (2.1.17): is the APRS channel in use? A packet the modem hears, yes. The squelch open counts only for its
 // first 3 s: with the squelch at 0 or opened by noise it never shuts, and no beacon, message or ack ever went out
 // ("Channel busy" for ever). A packet lasts a second or two, and the modem says so itself
 static uint16_t aprs_sq_ms;		// how long the squelch has been open on the APRS frequency

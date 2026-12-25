@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.16**. Idioma: español, respuestas breves.
+Versión en `main`: **2.1.17** (la 2.1.16 la publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,7 +57,7 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **APRS con el squelch abierto (rama `fix/aprs-baliza-squelch`, sin fusionar).** Con
+- **APRS con el squelch abierto (2.1.17, PR #175).** Con
   el squelch abierto en la frecuencia APRS (a 0 o abierto por el ruido) todo
   quedaba en «Channel busy» y no salía ninguna baliza, mensaje ni acuse (Manuel,
   2.1.15). Ahora el squelch abierto solo cuenta sus 3 primeros segundos
@@ -65,7 +65,7 @@ Pantalla dedicada:
   `tests/aprsbusy_test.sh`. **Sin resolver:** por qué se abre el squelch al
   entrar en la app APRS (no se reproduce en el PC; el nivel es el mismo `rv.sq`;
   cambia a *Wide*, filtro 0x43 = 0x4028, y a la ruta de audio del HR_C7000).
-- **Tarjeta centrada de estación APRS oída (misma rama; **vista previa aprobada por Manuel
+- **Tarjeta centrada de estación APRS oída (2.1.17, mismo PR; **vista previa aprobada por Manuel
   el 2026-12-25: «es así como debe de salir»**, no rediseñar).** `aprs_heard_card` sustituye a la tira de arriba: bajo
   la frecuencia, OK abre la ficha, Back cierra, otra tecla cierra y actúa.
   No llamar a `ui_redraw` desde `toast`: desborda la pila.
