@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.13**. Idioma: español, respuestas breves.
+Versión en `main`: **2.1.14**. Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -48,6 +48,13 @@ Pantalla dedicada:
 ---
 
 ## HECHO y APROBADO — no rehacer
+
+- **Conformidad APRS con `aprs-core` (2.1.14).** El DM-32 está al día con el
+  núcleo común: localizador en 180° E, APRS/IL2P/manipulador, PHGR, mensajes
+  (`{` no es número; repetido por número + texto) y SmartBeaconing (giro sin
+  redondear a mph). Mismos ficheros y vectores que `aprs-core`
+  (`tests/aprs.tsv`). **Regla: la lógica APRS no diverge entre equipos; si se
+  toca aquí, se toca en `aprs-core` y en el resto.**
 
 - **Lógica del modo marítimo #101** (marvfo.inc): canales por grupo INT/USA/CAN
   en VFO A, guardia en VFO B (CH 16 / DSC 70 / EPIRB 406 / AIS / tri-watch),

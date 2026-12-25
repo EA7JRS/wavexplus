@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.13)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.14)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,30 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.13-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.13-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.14-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.14-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.13-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.14-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.13-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.14-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.14
+
+Conformidad APRS: el DM-32 se pone al día con el núcleo común `aprs-core`, para que el formato y la lógica APRS sean **idénticos** en todos los equipos del ecosistema (tracker, iGate, app Android, sat-aprs). Comprobado en el PC con los mismos vectores de conformidad; sin cambios de pantalla ni de uso.
+
+- **Localizador en 180° E.** El cálculo del localizador Maidenhead daba la vuelta mal justo en el antimeridiano (180° E); ahora toma ese caso (obligatorio en las pruebas de la IARU).
+- **APRS, IL2P y manipulador al día con `aprs-core`.** Correcciones de la revisión del núcleo común (mismos ficheros y vectores que `aprs-core`, `tests/aprs.tsv`), para no divergir del resto de equipos.
+- **PHGR correcto.** El dígito de tasa de PHGR se interpreta solo con su barra; añadidos vectores de PHG.
+- **Mensajes: las llaves no son número.** Un `{` en el texto de un mensaje ya no se confunde con el número de secuencia.
+- **Mensajes: repetido por número y texto.** Un mensaje repetido se reconoce por su número **y** su texto, no solo por el número.
+- **SmartBeaconing más fino.** El giro a baja velocidad se calcula sin redondear a mph enteras.
 
 ## Novedades de la 2.1.13
 
