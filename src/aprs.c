@@ -1039,8 +1039,8 @@ static uint32_t beacon_every(int mode)	// the time between beacons now, ms (mode
 		due = rate * 1000u;
 		if (v > b.slow && since_beacon >= b.min_s * 1000u) {	// corner pegging
 			int turn = (int)gps.course10 - (int)last_course; if (turn < 0) turn = -turn; if (turn > 1800) turn = 3600 - turn;
-			int mph = v * 621 / 1000; if (mph < 1) mph = 1;
-			if (turn >= (b.turn_min + b.slope / mph) * 10) due = 0;
+			// EA7JRS: slope / mph in tenths of a degree, from km/h x10 (161: 1.609 x 100): whole mph asked for 90 degrees at 3 km/h, not 62
+			if (turn >= b.turn_min * 10 + (int)(b.slope * 161u / gps.speed_kmh10)) due = 0;
 		}
 	}
 	return due;
