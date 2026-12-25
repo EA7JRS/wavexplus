@@ -6,6 +6,9 @@ ENTRY(_start)
 MEMORY {
 	FLASH (rx)  : ORIGIN = 0x0300C000, LENGTH = 0xDC000
 	RAM   (rwx) : ORIGIN = 0x00010000, LENGTH = 0x33A00
+	/* EA7JRS: the free part of the SRAM shared with the modem (coldram.h): above the codec's tables (they end
+	 * below 0x18004000, codec.c) and up to 0x18007EF0 */
+	MODEM (rw)  : ORIGIN = 0x18004F90, LENGTH = 0x2F60
 }
 __stack_top = 0x00043A00;
 __codec_window = 0x00043A00;
@@ -36,5 +39,12 @@ SECTIONS {
 		. = ALIGN(4);
 		__noinit_end = .;	/* from here to the stack: spare (painted at start-up, main.c) */
 	} > RAM
+	.modem_bss (NOLOAD) : {		/* cold buffers (coldram.h): cleared at start-up, the rest painted */
+		__modem_bss_start = .;
+		*(.modem_bss .modem_bss.*)
+		. = ALIGN(4);
+		__modem_bss_end = .;
+	} > MODEM
+	__modem_top = ORIGIN(MODEM) + LENGTH(MODEM);
 	/DISCARD/ : { *(.comment) *(.note*) }
 }

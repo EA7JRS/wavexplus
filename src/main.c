@@ -19,8 +19,10 @@
 #include "ui.h"
 #include "track.h"
 #include "boot.h"
+#include "coldram.h"
 
 extern uint32_t __data_start, __data_end, __data_load, __bss_start, __bss_end, __noinit_end;
+extern uint32_t __modem_bss_start, __modem_bss_end, __modem_top;
 int main(void);
 
 void reset_c(void)
@@ -28,12 +30,18 @@ void reset_c(void)
 	uint32_t *s = &__data_load, *d = &__data_start;
 	while (d < &__data_end) *d++ = *s++;
 	for (d = &__bss_start; d < &__bss_end; ) *d++ = 0;
+	// EA7JRS: the cold RAM (coldram.h, in the SRAM shared with the modem): cleared as .bss is, and what is left of the
+	// region painted, so Radio check can say that nothing else writes there
+	for (d = &__modem_bss_start; d < &__modem_bss_end; ) *d++ = 0;
+	for (d = &__modem_bss_end; d < &__modem_top; ) *d++ = 0xC01DC01Du;
 	// 1.3: the spare RAM between the data (and the crash log after it) and the stack is painted, so Radio check can say how much of it the stack
 	// has never touched (board_stack_free)
 	{ volatile uint32_t here = 0; uint32_t stop = (uint32_t)&here - 128; for (d = &__noinit_end; (uint32_t)d < stop; ) *d++ = 0xA5A5A5A5u; (void)here; }
 	main();
 	for (;;) {}
 }
+uint32_t coldram_spare(void) { return (uint32_t)((char *)&__modem_top - (char *)&__modem_bss_end); }
+int coldram_whole(void) { for (const uint32_t *q = &__modem_bss_end; q < &__modem_top; q++) if (*q != 0xC01DC01Du) return 0; return 1; }
 uint32_t board_stack_free(void)		// bytes of RAM the stack has not reached since power-on
 {
 	extern uint32_t __stack_top;

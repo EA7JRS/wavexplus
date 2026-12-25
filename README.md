@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.18)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.19)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.18-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.18-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.19-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.19-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.18-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.19-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.18-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.19-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.19
+
+Probada en la radio por EA7JRS (2026-12-25).
+
+- **Otros 11 KB de RAM libres.** Tres búferes que solo usa el bucle principal (el del enlace con el PC, las copias de trabajo de los ajustes y la lista de satélites) pasan a una parte de la memoria compartida con el módem que estaba sin usar. El margen de pila sube de 7,9 a 19 KB. No cambia nada a la vista; *Tools > Radio check* añade «Cold ok» a su última línea.
 
 ## Novedades de la 2.1.18
 

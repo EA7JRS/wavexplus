@@ -2,6 +2,7 @@
 // WaveX DM-32: FM satellites. Orbit data: AMSAT's current elements, 5 December 2026 (nasabare.txt). Elements age:
 // passes stay good to a minute or so for a few weeks; new ones come with each WaveX build (later: from the website).
 #include "sats.h"
+#include "coldram.h"
 #include "fmath.h"
 #include "flash.h"
 #include "mini.h"
@@ -26,7 +27,7 @@ static const satdef_t builtin[NBUILT] = {
 		 "2 40908  97.4429  23.0897 0005729   1.5262 358.6009 15.57259087622321", 437200000, 144350000, 0, "FM repeater" },
 };
 satdef_t satdefs[MAXSATS];
-sat_t sats[MAXSATS];
+COLD_RAM sat_t sats[MAXSATS];	// (EA7JRS: in the cold RAM, coldram.h: the main loop works the passes out)
 pass_t passes[MAXSATS];
 int nsats;
 static int web;
