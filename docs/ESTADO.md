@@ -57,6 +57,18 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **APRS con el squelch abierto (rama `fix/aprs-baliza-squelch`, sin fusionar).** Con
+  el squelch abierto en la frecuencia APRS (a 0 o abierto por el ruido) todo
+  quedaba en «Channel busy» y no salía ninguna baliza, mensaje ni acuse (Manuel,
+  2.1.15). Ahora el squelch abierto solo cuenta sus 3 primeros segundos
+  (`aprs_ch_busy`, radio.c); un paquete que oye el módem sigue reteniendo.
+  `tests/aprsbusy_test.sh`. **Sin resolver:** por qué se abre el squelch al
+  entrar en la app APRS (no se reproduce en el PC; el nivel es el mismo `rv.sq`;
+  cambia a *Wide*, filtro 0x43 = 0x4028, y a la ruta de audio del HR_C7000).
+- **Tarjeta centrada de estación APRS oída (misma rama; vista previa enviada,
+  pendiente de aprobar).** `aprs_heard_card` sustituye a la tira de arriba: bajo
+  la frecuencia, OK abre la ficha, Back cierra, otra tecla cierra y actúa.
+  No llamar a `ui_redraw` desde `toast`: desborda la pila.
 - **Baliza APRS con una tecla (2.1.16), pedida por Manuel; pendiente de probar en la
   radio.** *Settings > Keys*: «APRS beacon» en SK1, SK2 y las pulsaciones largas de
   SK1, SK2, P1 y P2 (`beacon_manual`; `tests/beaconkey_test.sh`). Sin GPS envía la

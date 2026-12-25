@@ -173,6 +173,7 @@ test: sim
 	./build/vordb_test
 	sh tests/vor_test.sh
 	sh tests/beaconkey_test.sh
+	sh tests/aprsbusy_test.sh
 	sh tests/nxdn_basics_test.sh
 	sh tests/nmeaout_test.sh
 	sh tests/aprsfreq_test.sh

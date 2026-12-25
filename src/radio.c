@@ -1987,6 +1987,12 @@ uint32_t radio_aprs_hz(void) { return aprs_rf(); }
 // APRS setup's Packet sound Off keeps it off the speaker (Discord: "is there no APRS mute?"), as a text's warble is.
 // Muted, the squelch reads shut (rf.open): our own sends take this as the channel busy instead
 static uint8_t aprs_rx_busy;
+// EA7JRS (2.1.16): is the APRS channel in use? A packet the modem hears, yes. The squelch open counts only for its
+// first 3 s: with the squelch at 0 or opened by noise it never shuts, and no beacon, message or ack ever went out
+// ("Channel busy" for ever). A packet lasts a second or two, and the modem says so itself
+static uint16_t aprs_sq_ms;		// how long the squelch has been open on the APRS frequency
+static int aprs_ch_busy(uint32_t hz) { return rf.hz == hz && (aprs_rx_busy || (rf.open && aprs_sq_ms < 3000)); }
+int radio_aprs_ch_busy(void) { return aprs_ch_busy(aprs_fsk ? fsk_hz : aprs_freq); }
 int radio_aprs_rx_busy(void) { return aprs_rx_busy; }
 // 1.5 (PR #86, EA7JRS): the duty cycle. The FCC grant allows the radio at most 50 % on the air (RF exposure, averaged
 // over 6 minutes for a controlled environment): the time on the air of every transmission is counted in 36 slots of
@@ -2178,7 +2184,7 @@ static const char *beacon_go(void)
 		return "Position sent over DMR";
 	}
 	if (aprs_off) return "APRS modem off";		// EA7JRS: APRS setup > Modem
-	if ((rf.open || aprs_rx_busy) && rf.hz == aprs_rf()) return "Channel busy";	// (1.5: a packet coming in, heard or not)
+	if (aprs_ch_busy(aprs_rf())) return "Channel busy";	// (1.5: a packet coming in, heard or not)
 	if (aprs_fsk) {			// EA7JRS: FSK 4800: the beacon as a frame, through the physical layer
 		static uint8_t bf[160]; int n = aprs_beacon_send_frame(bf, sizeof bf);
 		if (!n) return "Can't make the beacon";
@@ -2324,7 +2330,7 @@ int radio_aprs_raw(const uint8_t *f, int n)	// a frame on the APRS frequency: KI
 {
 	if (aprs_off) return 0;		// EA7JRS: APRS setup > Modem Off
 	if (aprs_fsk) {			// EA7JRS: FSK 4800 on its frequency: the symbols to the physical layer, sent from radio_tick
-		if (txing || digital_now() || ((rf.open || aprs_rx_busy) && rf.hz == fsk_hz)) return 0;
+		if (txing || digital_now() || aprs_ch_busy(fsk_hz)) return 0;
 		if (!radio_duty_ok() || !plan_ok(fsk_hz, BP_DATA, 1)) return 0;
 		uint8_t *c = (uint8_t *)f; ax25_normalize(c, n);	// (the C bits as IL2P rebuilds them, as aprs_send_raw)
 		if (!fsk48_tx_build(c, n, aprs_tx_fec(), aprs_tx_lead_ms())) return 0;
@@ -2334,7 +2340,7 @@ int radio_aprs_raw(const uint8_t *f, int n)	// a frame on the APRS frequency: KI
 		text_tx = 1; txing = 1; rv.tx = 1; changed = 1;	// (ends in radio_tick, as a WaveX text burst)
 		return 1;
 	}
-	if (txing || digital_now() || ((rf.open || aprs_rx_busy) && rf.hz == aprs_freq)) return 0;
+	if (txing || digital_now() || aprs_ch_busy(aprs_freq)) return 0;
 	if (!radio_duty_ok() || !plan_ok(aprs_freq, BP_DATA, 1)) return 0;	// 1.5 (PR #86); EA7JRS: the band plan
 	if (!rf_tx_on(aprs_freq, 1, power, 0, 0)) return 0;
 	delay_ms(150);
@@ -2475,6 +2481,7 @@ void radio_tick(uint32_t ms)
 	// off it turns the modem's interrupts off too (DMR's, VOX's): called every tick, DMR stopped working (test8, test9)
 	if (txing && !rf_transmitting()) radio_duty_add(ms);
 	if (beacon_try_ms < 0xF0000000u) beacon_try_ms += ms;
+	if (rf.open && rf.hz == aprs_rf()) { if (aprs_sq_ms < 60000) aprs_sq_ms = (uint16_t)(aprs_sq_ms + ms); } else aprs_sq_ms = 0;	// EA7JRS (aprs_ch_busy)
 	if (beacon_ok_ms < 0xF0000000u) beacon_ok_ms += ms;
 	if (dtmf_ms) { if (dtmf_ms <= ms) { dtmf_ms = 0; c7_dtmf(0, 0); } else dtmf_ms -= ms; }
 #ifdef WAVEX_VOX	// 1.5: VOX is out of the build for now (radio_set_analog gets level 0); the rework below is kept for a later one

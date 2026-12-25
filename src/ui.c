@@ -888,6 +888,7 @@ static void status_icons(void)
 	}
 }
 
+static uint8_t toast_card;		// EA7JRS: the notice up is the APRS station card in the middle of the screen (aprs_ui.inc)
 static uint8_t toast_low;		// EA7JRS: the message up is a toast (low), not a banner over the status bar
 
 // 1.5 (Discord: white on the teal "CH" note and on the yellow-orange SQ pill was hard to read): the word on a coloured
@@ -2961,6 +2962,7 @@ static void ab_swap(void)
 // is let go, the other held 0.8 s. *: A/B, held the monitor. #: VFO / MR, held the scan of the one showing (it stepped
 // VFO > MR > SCAN). OK: the apps, held Settings
 static void beacon_manual(void);	// EA7JRS: an APRS beacon now (aprs_ui.inc)
+static void aprs_heard_open(void);	// EA7JRS: OK on the APRS station card (aprs_ui.inc)
 static void home_live(void);
 static int star_wait, star_fired;	// star_wait: the key waited on (0 none)
 static void marvfo_list_open(void); static void air_list_open(int row);	// EA7JRS: OK in the maritime / aviation mode opens the list
@@ -5111,6 +5113,12 @@ void ui_crash_screen(uint32_t vec, uint32_t pc)
 
 void ui_key(int k)
 {
+	if (toast_card && toast_ms && !key_lock && k != K_PTT) {	// EA7JRS: the APRS station card: OK opens the station, Back closes it, any other key closes it and does its job
+		toast_card = 0; toast_ms = 0;
+		if (k == K_OK) { aprs_heard_open(); return; }
+		ui_redraw();
+		if (k == K_BACK) return;
+	}
 	if (toast_ms > 60500) { toast_ms = 1; return; }	// (EA7JRS 2.0.11: an APRS notice kept "until a key": this key closes it)
 	if (lw_warn) { lw_warn = 0; lw_ms = 0; toast("Lone worker: still here"); return; }	// EA7JRS: any key answers the Lone Worker warning
 	if (radio_cw() && screen == S_HOME && !key_lock) {
@@ -5404,7 +5412,7 @@ void ui_tick(uint32_t ms)
 	if (toast_ms) {
 		toast_ms = toast_ms > ms ? toast_ms - ms : 0;
 		if (!toast_ms || toast_ms > 2500) toast_low = 0;	// (a banner stays up longer than any toast)
-		if (!toast_ms) ui_redraw();
+		if (!toast_ms) { toast_card = 0; ui_redraw(); }
 	}
 	sec_acc += ms;
 	if (gps.tod_ok) { local_time(); if (!time_known) { time_known = 1; last_minute = 255; save_last_time(); } }	// (any time, not only the GPS's)
@@ -5430,7 +5438,7 @@ void ui_tick(uint32_t ms)
 	// 1.3: the meter and its line follow the signal while a message is up too (a message is on the bottom card): a newly
 	// typed frequency showed the last one's signal until its message had gone
 	{ static uint8_t t_lv, t_rx, t_bl;
-	  if (toast_ms && screen == S_HOME && !entry[0] && !chn_entry[0] && (rv.level != t_lv || rv.rx != t_rx || rv.blocked != t_bl)) { home_meter(); home_info(); home_name(); }
+	  if (toast_ms && !toast_card && screen == S_HOME && !entry[0] && !chn_entry[0] && (rv.level != t_lv || rv.rx != t_rx || rv.blocked != t_bl)) { home_meter(); home_info(); home_name(); }
 	  t_lv = rv.level; t_rx = rv.rx; t_bl = rv.blocked; }
 	{ static uint32_t sb_acc; static uint8_t sb_unread, sb_b = 255;	// EA7JRS: the envelope, and the signal bars as they
 	  if ((sb_acc += ms) >= 100) {		// change, 10 times a second (a message up at the bottom doesn't hide the top)

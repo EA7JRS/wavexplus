@@ -1088,7 +1088,7 @@ void aprs_tick(uint32_t ms)
 	if (msgs_dirty && !rv.tx && (msgs_wait += ms) > 15000) { msgs_dirty = 0; msgs_save(); }	// (15 s: several changes, one write)
 	if (gap_ms < 0xFFFF) gap_ms += ms;
 	int here = rf.hz == radio_aprs_hz();
-	if (here && (rf.open || radio_aprs_rx_busy())) clear_ms = 0; else if (clear_ms < 0xFFFFFF) clear_ms += ms;	// (1.5: a packet, heard or not)
+	if (here && radio_aprs_ch_busy()) clear_ms = 0; else if (clear_ms < 0xFFFFFF) clear_ms += ms;	// (1.5: a packet, heard or not)
 	if (beacon_due && (beacon_due -= (int)ms) <= 0) beacon_due = -1;	// a query's answer: due now
 	if (kq_n && (k_age += ms) > 30000) { kiss_pop(); aprs_kiss_drops++; }	// (EA7JRS: KISS, too old)
 	static uint32_t kclear_ms;		// EA7JRS: KISS on this channel (Winlink and the like): how long it has been clear
