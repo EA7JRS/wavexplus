@@ -55,7 +55,7 @@ static void air_enter(void)
 	air_mode = 1; air_exit_ask = 0;
 	screen = S_HOME; home_draw();
 	char t[48], *p = put_s(t, air_ch[air_sel].name);
-	if (air_ch[air_sel].hz != 121500000u) p = put_s(p, "  B:121.5");
+	if (air_ch[air_sel].hz != 121500000u && air_ch[air_sel].hz >= 118000000u) p = put_s(p, "  B:121.5");	// (on a VOR / ILS the guard waits, radio.c)
 	put_s(p, "   OK: list");		// EA7JRS: OK on the home opens the category list
 	toast(t);
 }
@@ -105,6 +105,7 @@ int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in
 // EA7JRS (Manuel, approved mockup docs/aprsplus/img/air_home_approved.jpg): the dedicated aviation "cockpit" home --
 // the band/role on top, the big AM frequency, the step + AM filter, the native S-meter, and the 121.5 MHz guard on
 // VFO B. full=1 also draws the footer; the S-meter refreshes on its own each tick (home_meter routes to AIR_MY).
+#define NAV_CARD_H 108
 void air_cockpit(int full)
 {
 	const int cx = CARD_X + CARD_W / 2;
@@ -122,17 +123,23 @@ void air_cockpit(int full)
 	gfx_text_round(CARD_X, HOME_Y, CARD_W, 142, 16, C_CARD, C_BG, a, 4);
 	{ int sv = home_full; home_full = 1; home_meter_at(AIR_MY, C_CARD); home_full = sv; }	// the native S-meter, inside the card, with its scale
 	if (rv.hz >= 108000000u && rv.hz <= 117975000u) {	// EA7JRS: VOR / ILS -- the 1020 Hz Morse ident panel (the decoder is centred on 1020 Hz, radio.c)
-		int idok = an_heard.cw_ident_ok && an_heard.cw_ident[0];	// EA7JRS: ident confirmed by repetition
-		const char *cw = idok ? an_heard.cw_ident : an_heard.cw; int cn = (int)strlen(cw);
+		int idok = an_heard.cw_ident[0] != 0;	// heard more than once
+		const char *cw = an_heard.cw; int cn = (int)strlen(cw);
+		while (cn && gfx_text_w(&f_med, cw) > CARD_W - 32) { cw++; cn--; }	// the newest that fits
+		const char *id = idok ? an_heard.cw_ident : cn ? "" : "Listening";
+		const font_t *f = idok ? &f_big : &f_med;
 		gfx_item_t b[3] = {
-			{ &f_small, 18, 188, rv.rx ? C_GREEN : C_DIM, idok ? "VOR/ILS  ident confirmed" : (rv.rx ? "VOR/ILS  1020 Hz ident" : "VOR/ILS  AM NAV") },
-			{ &f_med,   18, 208, idok ? C_GREEN : (cn ? C_CYAN : C_TEXT), cn ? (cn > 16 ? cw + cn - 16 : cw) : "Listening" },
-			{ &f_small, 18, 232, C_DIM, "108-117.975 MHz  Morse 1020 Hz" },
+			{ &f_small, 18, 190, rv.rx ? C_GREEN : C_DIM, idok ? "VOR/ILS  ident confirmed" : (rv.rx ? "VOR/ILS  1020 Hz ident" : "VOR/ILS  AM NAV") },
+			{ f, (int16_t)(cx - gfx_text_w(f, id) / 2), 217, idok ? C_GREEN : C_TEXT, id },
+			{ &f_med, 18, 258, C_CYAN, cw },
 		};
-		gfx_text_round(CARD_X, 180, CARD_W, 62, 14, C_CARD, C_BG, b, 3);
+		gfx_text_round(CARD_X, 180, CARD_W, NAV_CARD_H, 14, C_CARD, C_BG, b, 3);
+		if (full) gfx_text_c(&f_tiny, cx, 300, "UP/DN step 8.33/25k   BACK: exit", C_DIM, C_BG);
+		return;
 	}
+	gfx_fill(CARD_X, 180 + 62, CARD_W, NAV_CARD_H - 62, C_BG);	// (the taller NAV card's foot, when the knob leaves the NAV band)
 	// the 121.5 MHz emergency guard on VFO B
-	else if (air_ch[air_sel].hz != 121500000u) {
+	if (air_ch[air_sel].hz != 121500000u) {
 		gfx_item_t b[3] = {
 			{ &f_small, 18, 188, C_GREEN, "VFO B GUARD" },
 			{ &f_med,   18, 207, C_CYAN, "121.500" },

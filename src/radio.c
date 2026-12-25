@@ -585,6 +585,7 @@ void radio_side_build(int begin)
 	side_get(&sb); side_put(&sbuild); no_tune = 0; view();
 }
 static uint8_t b_peek, b_heard, dual_tx_b;
+static int nav_hz(uint32_t hz) { return hz >= 108000000u && hz < 118000000u; }	// EA7JRS: VOR / ILS
 static uint32_t b_hold, b_dry;	// (b_hold: Settings > Dual hold, applied at power-on)
 void radio_dual_hold(uint32_t ms) { b_hold = ms; }	// how long B stays after it goes quiet
 void radio_dual_tx(int heard) { dual_tx_b = (uint8_t)(heard != 0); }	// PTT: 0 side A, 1 the side on the receiver
@@ -2022,13 +2023,11 @@ static void pump(uint32_t ms)
 		 | (vfo && vfo_cw ? DEC_SIG : 0)	// EA7JRS: the Morse decoder in Mode CW
 		 | (rf_is_air(rf.hz) && !digital_now() ? DEC_SIG : 0)	// EA7JRS: Air AM signal decoder (VOR/ILS 1020 Hz ident 108-118, 121.5 distress swept tone)
 		 | (adsp_mode() && !digital_now() ? DEC_DSP : 0));	// EA7JRS: Analog DSP
-	// EA7JRS: a VOR/ILS ident is Morse at 1020 Hz, not the operator's CW pitch -- centre the decoder's dense bins there
-	// (an_cw_pitch clamps 1020 to 1000: bins 800..1300 Hz, plus the fixed 1020 Hz bin) so the ident is pulled out of the
-	// noise; put the pitch back on leaving the NAV band
-	{ static int nav_dec; int nav = (want & DEC_SIG) && !digital_now() && rf_is_air(rf.hz) && rf.hz >= 108000000u && rf.hz < 118000000u;
-	  if (nav != nav_dec) { if (nav) an_cw_nav(1); else { an_cw_nav(0); an_cw_pitch(cw_pitch); } nav_dec = nav; } }
+	// EA7JRS: on 108-118 MHz the Morse decoder is the VOR / ILS ident's (analog.c), started again for each frequency
+	uint32_t nav = (want & DEC_SIG) && !digital_now() && nav_hz(rf.hz) ? rf.hz : 0;
+	{ static uint32_t nav_was; if (nav != nav_was) { an_cw_nav(nav != 0); nav_was = nav; } }
 	int dual_aprs = dual && !b_peek && (want & DEC_APRS);		// Dual Watch: decode APRS on active side A or B (pause only during b_peek)
-	int dec_on = want != 0 && !scanning && (!dual || dual_aprs);
+	int dec_on = want != 0 && !scanning && (!dual || dual_aprs || nav);	// (EA7JRS: nav: the air app always has its guard on, and the ident was never decoded there)
 	static uint32_t no_carrier_ms;		// (a packet the decoder couldn't read is over when the carrier is)
 	if (rf.carrier) no_carrier_ms = 0; else if (no_carrier_ms < 60000) no_carrier_ms += ms;
 	aprs_rx_busy = (uint8_t)(dec_on && (want & DEC_APRS) && afsk_busy() && no_carrier_ms < 300);
@@ -2458,6 +2457,8 @@ static void dual_tick(uint32_t dt, int busy)	// busy: the side on the receiver h
 	}
 	// EA7JRS (test): an APRS side on B still gets a periodic peek even while A is busy, so A's open audio does not mask
 	// packets on B. Every other B side keeps the old rule (A in use wins, no peek while it hears something).
+	// EA7JRS: on a VOR / ILS the 121.5 guard waits: a look every 300 ms cuts the ident's letters
+	if (nav_hz(rf.hz) && sb.vfo && sb.am && sb.hz == 121500000u) { dual_ms = 0; return; }
 	int b_aprs_side = side_aprs(&sb) || side_fsk48(&sb);
 	if (busy && !b_aprs_side) { dual_ms = 0; return; }
 	dual_ms += dt;
