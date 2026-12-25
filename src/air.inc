@@ -31,17 +31,24 @@ static int air_default833(void)
 	return 1;
 }
 static int air_step833(int i) { return air_833 && !air_ch[i].k25; }
-static void air_row(int i, char *a, char *b) { put_s(a, air_ch[i].name); put_freq(b, air_ch[i].hz, 3); }
+#define AIR_NAV 3		// "NAV VOR/ILS" in air_ch
+#define AIR_NEAR 4		// the list's row after it: the VORs from the web installer, by distance (vordb.c)
+static int air_of(int row) { return row < AIR_NEAR ? row : row == AIR_NEAR ? AIR_NAV : row - 1; }
+static void air_row(int i, char *a, char *b)
+{
+	if (i == AIR_NEAR) { put_s(a, "Near VOR"); int n = vordb_count(); if (n) put_u(b, (uint32_t)n, 1, ' '); else put_s(b, "no list"); return; }
+	put_s(a, air_ch[air_of(i)].name); put_freq(b, air_ch[air_of(i)].hz, 3);
+}
 static void air_draw(void)
 {
 	static const char *const f[] = { "1.7k", "2.5k", "3.0k", "Auto" };
 	char hint[48], *p = put_s(hint, "#:");
-	p = put_s(p, air_ch[air_sel].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK:AIR");
+	p = put_s(p, air_ch[air_of(lst_i)].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK:AIR");
 	list_draw("Air band", hint);
 }
 // EA7JRS (Manuel, 2026-12-22): tune the selected air-band frequency and enter aviation mode on the home screen. Opening
 // the app lands here directly (the sea-walkie "cockpit" view); the category list is a sub-screen reached with OK.
-static void air_enter(void)
+static void air_enter(uint32_t hz, const char *name)
 {
 	vfo_clean();
 	settings[SET_MODE].v = 10; *slot(SET_MODE) = 10;		// AM
@@ -49,34 +56,94 @@ static void air_enter(void)
 	settings[SET_AMFLT].v = air_flt; *slot(SET_AMFLT) = air_flt; settings_apply(SET_AMFLT);
 	settings[SET_STEP].v = air_step833(air_sel) ? 5 : 4; *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
 	settings_dirty();
-	radio_vfo(air_ch[air_sel].hz);
+	radio_vfo(hz);
 	// EA7JRS: aviation mode -- keep 121.5 MHz guarded on VFO B, unless this very frequency already is 121.5
-	radio_air_guard(121500000u, air_ch[air_sel].hz != 121500000u);
+	radio_air_guard(121500000u, hz != 121500000u);
 	air_mode = 1; air_exit_ask = 0;
 	screen = S_HOME; home_draw();
-	char t[48], *p = put_s(t, air_ch[air_sel].name);
-	if (air_ch[air_sel].hz != 121500000u && air_ch[air_sel].hz >= 118000000u) p = put_s(p, "  B:121.5");	// (on a VOR / ILS the guard waits, radio.c)
+	char t[48], *p = put_s(t, name);
+	if (hz != 121500000u && hz >= 118000000u) p = put_s(p, "  B:121.5");	// (on a VOR / ILS the guard waits, radio.c)
 	put_s(p, "   OK: list");		// EA7JRS: OK on the home opens the category list
 	toast(t);
 }
-static void air_list_open(void)		// EA7JRS: the air-band category list (OK in aviation mode, or a fresh pick)
+static void air_list_open(int row)		// EA7JRS: the air-band category list (OK in aviation mode, or a fresh pick)
 {
 	if (!air_user) air_833 = (uint8_t)air_default833();
-	list_set(NAIR, air_sel, air_row); lst_small = 1;
+	list_set(NAIR + 1, row >= 0 ? row : air_sel < AIR_NEAR ? air_sel : air_sel + 1, air_row);	// (-1: the one in use) lst_small = 1;
 	screen = S_APP; app_id = A_AIR;
 	air_draw();
 }
-static void air_open(void) { if (!air_user) air_833 = (uint8_t)air_default833(); air_enter(); }	// EA7JRS: straight into aviation mode
+static void air_open(void) { if (!air_user) air_833 = (uint8_t)air_default833(); air_enter(air_ch[air_sel].hz, air_ch[air_sel].name); }	// EA7JRS: straight into aviation mode
 static void air_key(int k)
 {
-	if (list_key(k) || lst_i != air_sel) { air_sel = lst_i; air_draw(); return; }	// (the hint shows the row's step)
+	if (list_key(k) || k == K_UP || k == K_DOWN) { air_draw(); return; }	// (the hint shows the row's step)
 	if (k == K_HASH) { air_833 ^= 1; air_user = 1; air_draw(); return; }
 	if (k == K_STAR || k == K_P1 || k == K_P2) { air_flt = (uint8_t)((air_flt + 1) & 3); air_draw(); return; }	// the AM filter (Width does nothing in AM)
 	if (k != K_OK) return;
-	air_enter();
+	if (lst_i == AIR_NEAR) { open_app(A_VOR); return; }
+	air_sel = air_of(lst_i);			// (only now: Back leaves what is on the air as it was)
+	air_enter(air_ch[air_sel].hz, air_ch[air_sel].name);
+}
+// ---- the VORs near (EA7JRS): the list from the web installer, nearest first; OK tunes. The order is kept in the
+// sector buffer the cable and the channel writes use: filled again on each opening, and a number out of the list is no row
+extern uint8_t port_sect[4096];
+static int near_pos(int32_t *la, int32_t *lo)	// where we are: the GPS, the last place known, or the one typed in APRS setup
+{
+	if (gps.fix) { *la = gps.lat_e5; *lo = gps.lon_e5; return 1; }
+	if (saved.last_lat != 0x7FFFFFFF) { *la = saved.last_lat; *lo = saved.last_lon; return 1; }
+	aprs_my_pos(la, lo); return *la || *lo;
+}
+static char *near_where(char *p, const vor_t *v)	// "106.3 km   020 N": from here to the station, true
+{
+	static const char c8[8][3] = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+	int32_t la, lo;
+	if (!near_pos(&la, &lo)) { *p = 0; return p; }
+	p = put_dist10(p, geo_metres_e5(la, lo, v->lat_e5, v->lon_e5) / 100u); p = put_s(p, "   ");
+	int d = geo_bearing_e5(la, lo, v->lat_e5, v->lon_e5);
+	p = put_u(p, (uint32_t)d, 3, '0'); *p++ = ' '; return put_s(p, c8[((d + 22) % 360) / 45]);
+}
+static void near_row(int i, char *a, char *b)
+{
+	vor_t v; if (!vordb_get(vordb_near_i(port_sect, i), &v)) return;
+	a = put_s(a, v.ident); a = put_s(a, "   "); put_s(a, v.name); put_freq(b, v.hz, 3);
+}
+static void near_line2(int i, int x, int y, color_t bg)	// under it, small: the distance and the bearing
+{
+	vor_t v; char t[32]; if (!vordb_get(vordb_near_i(port_sect, i), &v)) return;
+	(void)x; near_where(t, &v);
+	gfx_text(&f_tiny, 20, y + 4, t, i == lst_i ? C_SELTX : C_DIM, bg);
+}
+static void near_draw(void)
+{
+	list_draw("Near VOR", lst_n ? "OK: tune   Back: list" : "");
+	if (!lst_n) empty_card(IC_PLANE, C_CYAN, "No VOR list", "Load it with the web installer");
+}
+static __attribute__((noinline)) void near_open(void)	// (apart: its stack is not app_draw's, which carries the deepest one)
+{
+	int32_t la = 0, lo = 0; int pos = near_pos(&la, &lo);
+	list_set(vordb_near(pos, la, lo, port_sect, VORDB_NEAR), 0, near_row);
+	lst_small = 1; lst_icon = near_line2; lst_icon_w = 0;
+	near_draw();
+}
+static void near_key(int k)
+{
+	if (list_key(k)) { near_draw(); return; }
+	vor_t v;
+	if (k != K_OK || !lst_n || !vordb_get(vordb_near_i(port_sect, lst_i), &v)) return;
+	air_sel = AIR_NAV; air_enter(v.hz, v.name);
+}
+// The VOR whose ident was confirmed, looked for once for each ident and frequency: 1 found (in o), 0 not in the list, -1 no list
+static int near_heard(vor_t *o)
+{
+	static uint16_t key, at;	// (at: its number + 1; 0 not in the list)
+	const uint8_t *d = (const uint8_t *)an_heard.cw_ident;
+	uint16_t k = (uint16_t)(rv.hz / 50000u); for (int i = 0; d[i]; i++) k = (uint16_t)(k * 31u + d[i]);
+	if (!vordb_count()) { key = 0; return -1; }
+	if (k != key) { int32_t la = 0, lo = 0; int pos = near_pos(&la, &lo); at = (uint16_t)(vordb_find(rv.hz, an_heard.cw_ident, pos, la, lo) + 1); key = k; }
+	return at && vordb_get(at - 1, o);
 }
 // EA7JRS: Back in the category list returns to the aviation home (exit is from the home, with confirm)
-static int air_list_back(void) { if (air_in_mode()) { screen = S_HOME; home_live(); return 1; } return 0; }
+static int air_list_back(void) { if (air_in_mode()) { screen = S_HOME; home_draw(); return 1; } return 0; }
 // EA7JRS (Manuel, 2026-12-22): aviation mode is the air-band "cockpit" view on the home screen -- the big frequency and
 // the real VFO S-meter, with 121.5 MHz guarded on VFO B. An AVIATION badge shows it, and Back asks to confirm before
 // dropping the emergency guard (so a stray Back does not leave the pilot off guard).
@@ -128,12 +195,16 @@ void air_cockpit(int full)
 		while (cn && gfx_text_w(&f_med, cw) > CARD_W - 32) { cw++; cn--; }	// the newest that fits
 		const char *id = idok ? an_heard.cw_ident : cn ? "" : "Listening";
 		const font_t *f = idok ? &f_big : &f_med;
-		gfx_item_t b[3] = {
+		vor_t v; int hit = idok ? near_heard(&v) : -1;		// what the VOR list says of it
+		char wh[32]; if (hit > 0) { near_where(wh, &v); cw = wh; }
+		const char *nm = hit > 0 ? v.name : hit == 0 ? "not in the list" : "";
+		gfx_item_t b[4] = {
 			{ &f_small, 18, 190, rv.rx ? C_GREEN : C_DIM, idok ? "VOR/ILS  ident confirmed" : (rv.rx ? "VOR/ILS  1020 Hz ident" : "VOR/ILS  AM NAV") },
-			{ f, (int16_t)(cx - gfx_text_w(f, id) / 2), 217, idok ? C_GREEN : C_TEXT, id },
-			{ &f_med, 18, 258, C_CYAN, cw },
+			{ f, (int16_t)(cx - gfx_text_w(f, id) / 2), (int16_t)(hit >= 0 ? 208 : 217), idok ? C_GREEN : C_TEXT, id },
+			{ &f_med, (int16_t)(hit > 0 ? cx - gfx_text_w(&f_med, cw) / 2 : 18), (int16_t)(hit >= 0 ? 260 : 258), C_CYAN, cw },
+			{ &f_small, (int16_t)(cx - gfx_text_w(&f_small, nm) / 2), 238, hit > 0 ? C_TEXT : C_DIM, nm },
 		};
-		gfx_text_round(CARD_X, 180, CARD_W, NAV_CARD_H, 14, C_CARD, C_BG, b, 3);
+		gfx_text_round(CARD_X, 180, CARD_W, NAV_CARD_H, 14, C_CARD, C_BG, b, 4);
 		if (full) gfx_text_c(&f_tiny, cx, 300, "UP/DN step 8.33/25k   BACK: exit", C_DIM, C_BG);
 		return;
 	}

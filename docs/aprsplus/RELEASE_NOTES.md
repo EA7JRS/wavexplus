@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.15 · release notes · notas de la versión
+# WAVE-X+ 2.1.16 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.15.bin`, `wavexplus-dm32-2.1.15-baofeng.bin` and the installer `wavexplus-dm32-2.1.15-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.16.bin`, `wavexplus-dm32-2.1.16-baofeng.bin` and the installer `wavexplus-dm32-2.1.16-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> What is new in 2.1.15 was tried on the radio; much of what came in earlier versions was built and checked on the PC only (tests and simulator). The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Lo nuevo de la 2.1.15 está probado en la radio; buena parte de lo de versiones anteriores, solo compilado y comprobado en el PC (pruebas y simulador). El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); what is new in 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.16
+
+**English**
+
+- **Nearest VORs in the AIR app.** *AIR > OK > Near VOR* shows the 100 nearest, with the distance and bearing from your GPS; OK tunes. When the Morse ident is confirmed, the card gives the name, the distance and the bearing, or "not in the list" if your list does not have it.
+- **VOR installer** (`vor.html`, with a button in the web configurator). It downloads OurAirports' data, filters it by country and by distance from you, and sends it to the radio: 1152 fit. For Spain, 7 stations are corrected and 8 added from ENAIRE's AIP. The list stays when the firmware is updated. **It is to listen and identify, not to navigate.**
+- **An APRS beacon with one key.** *Settings > Keys*: the job **APRS beacon** can go on SK1, SK2 and on SK1, SK2, P1 and P2 held. It sends a beacon from the home screen and comes back to your frequency.
+- **New APRS guide**: use, how it works and the 48 rows of *APRS setup*.
+- **Fixed:** *Back* from the AIR and Marine lists left remains on the screen, and in AIR it changed the label without changing the frequency.
+
+**Español**
+
+- **VOR cercanos en la app AIR.** *AIR > OK > Near VOR* muestra los 100 más cercanos, con distancia y rumbo desde tu GPS; OK sintoniza. Al confirmarse el ident Morse, la tarjeta pone el nombre, la distancia y el rumbo, o «not in the list» si no está en tu lista.
+- **Instalador de VOR** (`vor.html`, con un botón en el configurador web). Descarga la base de OurAirports, la filtra por países y por distancia a tu posición, y la envía a la radio: caben 1152. En España lleva 7 estaciones corregidas y 8 añadidas con el AIP de ENAIRE. La lista se conserva al actualizar el firmware. **Es para escuchar e identificar, no para navegar.**
+- **Baliza APRS con una tecla.** *Settings > Keys*: la acción **APRS beacon** se puede poner en SK1, SK2 y en las pulsaciones largas de SK1, SK2, P1 y P2. Envía una baliza desde la pantalla principal y vuelve a tu frecuencia.
+- **Guía de APRS nueva**: uso, funcionamiento y las 48 filas de *APRS setup*.
+- **Arreglado:** al volver con *Back* desde las listas de AIR y Marine quedaban restos en pantalla, y en AIR cambiaba el rótulo sin cambiar la frecuencia.
 
 ## 2.1.15
 

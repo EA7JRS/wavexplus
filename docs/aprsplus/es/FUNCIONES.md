@@ -76,9 +76,9 @@ De los manuales APRS, GM y avanzado del FT5DE. `src/aprs.c` / `aprs.h`: el regis
 
 App GPS, página 2 (Up/Down): rosa con el rumbo arriba (`#`: norte arriba; `0`: verdadero o magnético), COG, velocidad, altitud, el error probable (ERR, del HDOP), locator, declinación magnética y cuánto fiarse del rumbo (2.5). Con un destino (GO TO en una ficha APRS, un waypoint, una radiobaliza o una llamada LSD) una flecha lo señala, con distancia, demora, cuánto girar y el tiempo que falta. La radio no tiene magnetómetro: el rumbo es el del GPS, o por debajo de 10 km/h la dirección recorrida (2.5). Fórmulas de círculo máximo del proyecto APRS LoRa+. `src/nav.inc`, `src/geo.c`.
 
-### 2.2 VOR — quitado de este fork
+### 2.2 VOR
 
-*Tools > VOR ident* (WaveX 1.5) no está en este fork: su lista mundial de VOR ocupaba 43 KB de flash para una herramienta ajena a la radioafición. La banda aérea se sigue recibiendo en AM, y la app AIR lee el ident Morse de un VOR o ILS en 108–118 MHz y lo confirma por repetición (2.1.15).
+La lista mundial de VOR de WaveX 1.5 (*Tools > VOR ident*, 43 KB de programa) no está en este fork. En su lugar, la app AIR lee el ident Morse de un VOR o ILS en 108–118 MHz y lo confirma por repetición (2.1.15), y *AIR > OK > Near VOR* muestra los más cercanos de la lista que cargues con el instalador web, en la memoria de datos (2.1.16). El rumbo es del GPS a la estación; no da el radial.
 
 ### 2.3 Waypoints
 

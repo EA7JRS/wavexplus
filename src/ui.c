@@ -66,7 +66,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: VOR ident is gone; its number kept */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: AIR's nearest VORs (air.inc) */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -217,7 +217,7 @@ static const char *const v_pin[] = { "Off", "On" };
 static const char *const v_dlevel[] = { "Off", "Auto" };
 static const char *const v_scanres[] = { "Carrier", "5 s", "Stop" };
 static const char *const v_btrim[] = { "0", "+0.1 V", "+0.2 V", "+0.3 V", "-0.3 V", "-0.2 V", "-0.1 V" };
-static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now", "Preset RX" };	// EA7JRS: Preset RX = the preset receivers (P.RCVR) from the band	// (EA7JRS 2.0.11: 5 was the S-meter tool)
+static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now", "Preset RX", "APRS beacon" };	// EA7JRS: Preset RX = the preset receivers (P.RCVR) from the band	// (EA7JRS 2.0.11: 5 was the S-meter tool)
 static const char *const v_trim[] = { "0", "+1 ppm", "+2 ppm", "+3 ppm", "+4 ppm", "+5 ppm", "-5 ppm", "-4 ppm", "-3 ppm", "-2 ppm", "-1 ppm" };
 static const char *const v_bright[] = { "100%", "75%", "50%", "25%" };
 static const char *const v_dimmode[] = { "Dim", "Dim + signal", "Dark" };
@@ -231,7 +231,7 @@ static const char *const v_lonework[] = { "Off", "5 min", "15 min", "30 min", "6
 static const uint16_t lonework_min[] = { 0, 5, 15, 30, 60 };
 static const char *const v_keyact[] = { "Default", "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
 	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up", "Preset RX",	// EA7JRS: Preset RX = cycle the preset receivers (P.RCVR)
-	"CW SPOT", "CW ZIN" };	// EA7JRS 2.1.7: a CW zero-beat tone, and auto zero-in (Mode CW)
+	"CW SPOT", "CW ZIN", "APRS beacon" };	// EA7JRS 2.1.7: a CW zero-beat tone, and auto zero-in (Mode CW)
 static const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
 static const char *const v_apo[] = { "Off", "30 min", "1 h", "2 h", "4 h" };
 // Time zones by name, with daylight saving worked out from the date (US and European rules)
@@ -395,7 +395,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_ENDBEEP] = { "End beep", IC_FM, C_GREEN, 2, v_onoff, 0 },
 	[SET_BRIGHT] = { "Brightness", IC_WEATHER, C_ORANGE, 4, v_bright, 0 },
 	[SET_DIM] = { "When idle", IC_WEATHER, C_GRAY, 3, v_dimmode, 0 },
-	[SET_SK2] = { "SK2 key", IC_RADIO, C_BLUE, 8, v_sk2, 0 },
+	[SET_SK2] = { "SK2 key", IC_RADIO, C_BLUE, 9, v_sk2, 0 },
 	[SET_SCANALL] = { "Scan", IC_SCAN, C_RED, 3, v_scanall, 0 },
 	[SET_PRIOW] = { "Priority ch.", IC_SCAN, C_ORANGE, 2, v_onoff, 0 },
 	[SET_SAVER] = { "Battery saver", IC_TOOLS, C_GREEN, 2, v_onoff, 0 },
@@ -407,11 +407,11 @@ static const setting_t settings_rom[NSET] = {
 	[SET_LONEWORK] = { "Lone worker", IC_GPS, C_ORANGE, 5, v_lonework, 0 },	// EA7JRS: no activity for this long -> a warning, then your emergency
 	[SET_EREV] = { "Emerg. revert", IC_GPS, C_ORANGE, 2, v_onoff, 0 },	// EA7JRS: on an emergency, go to the region's calling channel to call for help by voice
 	[SET_TALIAS] = { "Send alias", IC_CONTACTS, C_GREEN, 2, v_onoff, 0 },
-	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 22, v_keyact, 0 },
-	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 22, v_keyact, 0 },
-	[SET_SK2L] = { "SK2 hold", IC_RADIO, C_TEAL, 22, v_keyact, 0 },
-	[SET_P1L] = { "P1 hold", IC_RADIO, C_PURPLE, 22, v_keyact, 0 },
-	[SET_P2L] = { "P2 hold", IC_RADIO, C_PURPLE, 22, v_keyact, 0 },
+	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 23, v_keyact, 0 },
+	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 23, v_keyact, 0 },
+	[SET_SK2L] = { "SK2 hold", IC_RADIO, C_TEAL, 23, v_keyact, 0 },
+	[SET_P1L] = { "P1 hold", IC_RADIO, C_PURPLE, 23, v_keyact, 0 },
+	[SET_P2L] = { "P2 hold", IC_RADIO, C_PURPLE, 23, v_keyact, 0 },
 	[SET_TRIM] = { "Freq trim", IC_SCOPE, C_TEAL, 11, v_trim, 0 },
 	[SET_SHAREPOS] = { "Share GPS", IC_GPS, C_GREEN, 2, v_onoff, 0 },
 	[SET_WIDERX] = { "Wide receive", IC_SCOPE, C_PURPLE, 2, v_onoff, 0 },
@@ -1317,6 +1317,7 @@ static const char *dmr_country(uint32_t id)
 	return 0;
 }
 #include "tgdb.h"	// EA7JRS: the talkgroup names now live in the data flash (FLASH_TGDB), not the program flash
+#include "vordb.h"	// EA7JRS: the VOR list (air.inc)
 #include "ysf_wiresx_db.inc"
 static const char *tg_name(uint32_t id)		// 1.3: your own name first, then full Flash TG DB, then quick-pick tgs[]
 {
@@ -2392,15 +2393,16 @@ static void list_row(int i)
 	if (sel) gfx_round(8, y + 2, 204, LROW_H - 4, 12, C_SELBG, C_CARD);
 	color_t nc = SEL_TX(i < 32 && (lst_dim >> i & 1) ? C_DIM : C_TEXT, sel);
 	int more = b[0] == '>' && !b[1], wb = more ? 6 : gfx_text_w(&f_small, b), tx = 16;	// 1.5: ">" is the chevron
+	int ty = y + (lst_icon && !lst_icon_w ? 5 : 12);	// EA7JRS: a "picture" of no width is a second line (AIR > Near VOR): the first one higher
 	if (lst_icon) { lst_icon(i, 14, y + (LROW_H - lst_icon_w) / 2, bg); tx = 14 + lst_icon_w + 6; }
 	if (!lst_small && gfx_text_w(&f_med, a) + wb + 14 <= 204 - tx) gfx_text(&f_med, tx, y + 10, a, nc, bg);
 	else {	// long: the smaller font so the two never meet (EA7JRS: and cut with ".." if it still runs into the right one)
 		int room = 204 - wb - 8 - tx, n = (int)strlen(a); if (n > 60) n = 60;
 		if (gfx_text_w(&f_small, a) > room) { while (n > 1 && (a[n] = 0, gfx_text_w(&f_small, a) + gfx_text_w(&f_small, "..") > room)) n--; a[n] = '.'; a[n + 1] = '.'; a[n + 2] = 0; }
-		gfx_text(&f_small, tx, y + 12, a, nc, bg);
+		gfx_text(&f_small, tx, ty, a, nc, bg);
 	}
 	if (more) chevron(198, y + (LROW_H - 11) / 2, sel ? C_SELTX : C_DIM, bg);
-	else gfx_text_r(&f_small, 204, y + 12, b, sel ? C_SELTX : C_DIM, bg);
+	else gfx_text_r(&f_small, 204, ty, b, sel ? C_SELTX : C_DIM, bg);
 	if (!sel && !last && i + 1 != lst_i) gfx_fill(16, y + LROW_H - 1, 190, 1, C_SEP);
 }
 static void list_draw(const char *title, const char *hint)
@@ -2958,9 +2960,11 @@ static void ab_swap(void)
 // EA7JRS 2.0.11 (Copyright (C) 2026 Manuel - EA7JRS): the home screen's keys with two jobs: the short one when the key
 // is let go, the other held 0.8 s. *: A/B, held the monitor. #: VFO / MR, held the scan of the one showing (it stepped
 // VFO > MR > SCAN). OK: the apps, held Settings
+static void beacon_manual(void);	// EA7JRS: an APRS beacon now (aprs_ui.inc)
 static void home_live(void);
 static int star_wait, star_fired;	// star_wait: the key waited on (0 none)
-static void marvfo_list_open(void); static void air_list_open(void);	// EA7JRS: OK in the maritime / aviation mode opens the list
+static void marvfo_list_open(void); static void air_list_open(int row);	// EA7JRS: OK in the maritime / aviation mode opens the list
+static void near_open(void);	// EA7JRS: AIR > Near VOR (air.inc)
 static void star_tick(uint32_t ms)
 {
 	static uint32_t t;
@@ -2980,7 +2984,7 @@ static void star_tick(uint32_t ms)
 	if (k == K_STAR) ab_swap();
 	else if (k == K_HASH) { if (!radio_is_vfo()) { mode_button(); toast("VFO"); } else if (chan_zone() >= 0) { to_channels(); toast("MR"); } else toast("No channels loaded"); home_live(); }
 	else if (mar_in_mode()) marvfo_list_open();	// EA7JRS: OK in the sea-walkie mode opens the channel list, not the apps grid
-	else if (air_in_mode()) air_list_open();	// EA7JRS: OK in aviation mode opens the category list
+	else if (air_in_mode()) air_list_open(-1);	// EA7JRS: OK in aviation mode opens the category list
 	else { screen = S_APPS; apps_draw(); }
 }
 
@@ -3793,6 +3797,7 @@ static void app_draw(void)
 	case A_MARVFO: marvfo_open(); return;
 	case A_SVC: svc_open(); return;
 	case A_AIR: air_open(); return;
+	case A_VOR: near_open(); return;	// EA7JRS
 	case A_DSPNOW: dsp_open(); return;
 	case A_DVMODE: dvmode_draw(); return;
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
@@ -3897,6 +3902,7 @@ static void sk2_action(void)		// Settings > SK2 key
 	case 5: open_app(A_RSSI); return;
 	case 6: toast(radio_roam_now() ? "Looking for a repeater" : "Roaming: on a DMR repeater channel"); return;	// EA7JRS (#66)
 	case 7: open_app(A_PRCVR); return;	// EA7JRS: Preset receivers from the band
+	case 8: beacon_manual(); return;	// EA7JRS
 	default: fm_button(); return;
 	}
 }
@@ -3987,6 +3993,7 @@ static void app_key(int k)
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine
 		if (app_id == A_DSC) { if (dsc_back()) return; open_app(A_MARINE); return; }
 		if (app_id == A_MARVFO) { if (marvfo_back()) return; open_app(A_MARINE); return; }	// EA7JRS: the list returns to the maritime home; otherwise to Marine
+		if (app_id == A_VOR) { air_list_open(AIR_NEAR); return; }	// EA7JRS
 		if (app_id == A_AIR) { if (air_list_back()) return; app_leave(); return; }	// EA7JRS: the category list returns to the aviation home
 		if (app_id == A_NET) { open_app(A_TOOLS); return; }
 		if (app_id == A_CHANNELS && zone_count() > 1) { open_app(A_ZONES); return; }
@@ -4257,6 +4264,7 @@ static void app_key(int k)
 	case A_MARVFO: marvfo_key(k); return;
 	case A_SVC: svc_key(k); return;
 	case A_AIR: air_key(k); return;
+	case A_VOR: near_key(k); return;	// EA7JRS
 	case A_CHATS: chats_key(k); return;	// EA7JRS
 	case A_PRCVR: prcvr_key(k); return;	// EA7JRS
 	case A_DSPNOW: if (list_key(k)) list_draw("DSP now", "( ): not acting in this mode"); return;

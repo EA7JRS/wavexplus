@@ -299,6 +299,16 @@ static void pc_frame(uint8_t cmd, const uint8_t *p, int n)
 		reply(cmd, a, 1);
 		return;
 	}
+	case 'v': {					// EA7JRS: the VOR list (vordb.c): sector (2), part 0-3, 1024 bytes; sector 0 (the header) last, or blank: no list
+		if (n != 3 + 1024) break;
+		uint32_t sc = (uint32_t)(p[0] | p[1] << 8); int part = p[2];
+		if (sc >= (FLASH_VOR_END - FLASH_VOR) / 4096u || part > 3) break;
+		memcpy(sect + 1024 * part, p + 3, 1024);
+		a[0] = 1;
+		if (part == 3) { a[0] = (uint8_t)flash_save(FLASH_VOR + 4096u * sc, sect, 4096); if (sc) ui_pc_note("writing VOR list", sc, 0, 0); else ui_pc_note(sect[0] == 'W' ? "VOR list written" : "VOR list removed", 0, 0, 1); }
+		reply(cmd, a, 1);
+		return;
+	}
 	case 'H': {					// your channels (1.1): sector (2), part 0-3, 1024 bytes; sector 0 (the header) last
 		if (n != 3 + 1024) break;
 		uint32_t sc = (uint32_t)(p[0] | p[1] << 8); int part = p[2];

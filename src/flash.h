@@ -37,6 +37,8 @@ uint32_t flash_id(void);
 #define FLASH_INBOX    0xFF2000u	// WAVE-X+ MESSAGES > Inbox kept over power-off (inbox.c), two sectors used in turn
 #define FLASH_INBOX2   0xFF3000u
 #define FLASH_CARD     0xFF4000u	// WAVE-X+ Contact QR / ICE card (card.c), dedicated 4 KB sector
+#define FLASH_VOR      0xFF5000u	// WAVE-X+ the VOR list from tools/vor.html (vordb.c): a header sector, then nine of records
+#define FLASH_VOR_END  0xFFF000u
 int flash_save(uint32_t addr, const void *buf, uint32_t len);
 int flash_erase(uint32_t addr);			// a sector to FF
 int flash_program(uint32_t addr, const void *buf, uint32_t len);	// into erased bytes (within one sector)

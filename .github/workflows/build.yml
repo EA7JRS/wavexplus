@@ -72,6 +72,7 @@ jobs:
           cp build/wavex-dm32-installer.html "dist/wavexplus-dm32-${VER}-installer.html"
           cp build/wavex-dm32-installer.html dist/index.html
           cp tools/repeaters.html dist/repeaters.html   # EA7JRS: the repeater installer, so the firmware installer can link to it on Pages
+          cp tools/vor.html dist/vor.html   # EA7JRS: the VOR installer
           cp SIGNING_KEY.pub dist/SIGNING_KEY.pub
 
       - name: Sign release artifacts (Ed25519)

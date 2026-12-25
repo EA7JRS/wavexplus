@@ -38,6 +38,7 @@ static void key_action(int a)
 		toast("Zero-beat to this tone");
 		beep_tone(radio_cw_pitch_hz(settings[SET_CWPITCH].v), 1200); beep_done();
 		return;
+	case 22: beacon_manual(); return;	// EA7JRS: an APRS beacon now, from any screen the key works on
 	case 21: {			// EA7JRS: CW ZIN -- move the dial so the received tone lands on the CW pitch
 		if (!radio_is_vfo() || !radio_cw()) { toast("ZIN: use Mode CW on the VFO"); return; }
 		int hz = adsp_cw_zin();

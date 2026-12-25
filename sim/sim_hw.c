@@ -64,6 +64,14 @@ int flash_read(uint32_t addr, void *buf, uint32_t len)
 	{ int sim_ch_hit(uint32_t, uint32_t); extern unsigned char *sim_ch_mem(void); if (sim_ch_hit(addr, len)) { memcpy(buf, sim_ch_mem() + (addr - 0xF80000u), len); return 1; } }
 	{ int sim_ssdv_read(uint32_t, void *, uint32_t); if (sim_ssdv_read(addr, buf, len)) return 1; }	// APRS+ (EA7JRS)
 #ifndef WASM
+	{	// EA7JRS: pictures and tests: a VOR list (SIM_VOR, a file as tools/vor.html writes it)
+		static unsigned char *vp; static long vn = -1;
+		if (vn < 0) { vn = 0; extern void *sim_load(const char *, long *); if (getenv("SIM_VOR")) vp = sim_load(getenv("SIM_VOR"), &vn); }
+		if (vp && addr >= FLASH_VOR && addr + len <= FLASH_VOR_END) {
+			for (uint32_t i = 0, o = addr - FLASH_VOR; i < len; i++) ((unsigned char *)buf)[i] = o + i < (uint32_t)vn ? vp[o + i] : 0xFF;
+			return 1;
+		}
+	}
 	{	// EA7JRS: pictures and tests: a repeater list (SIM_RPT, a file as the website or tools/repeaters.html writes it)
 		static unsigned char *rp; static long rn = -1;
 		if (rn < 0) { rn = 0; extern void *sim_load(const char *, long *); if (getenv("SIM_RPT")) rp = sim_load(getenv("SIM_RPT"), &rn); }

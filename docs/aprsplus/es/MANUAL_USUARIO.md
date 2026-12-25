@@ -1,8 +1,8 @@
-# WAVE-X+ 2.1.15 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.16 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.0.12 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.16 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-[English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Índice](../README.md)
+[English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Guía de APRS](GUIA_APRS.md) · [Índice](../README.md)
 
 > **Antes de empezar.** Haz una copia de seguridad de la radio mientras aún tiene el firmware de Baofeng ([página de copia](https://wavexradio.com/dm32/backup)). La DM-32 siempre puede volver al firmware original. Para emitir necesitas la licencia correspondiente. Usas este firmware bajo tu responsabilidad. La mayoría de las funciones de APRS+ están probadas en el PC pero **aún no en una radio**.
 
@@ -101,6 +101,15 @@ Orden alfabético de serie; *Settings > Display & sound > App order > Classic* v
 
 **VOR e ILS (en AIR, 108–118 MHz).** Pulsa OK, elige *NAV VOR/ILS* y sintoniza la frecuencia. La tarjeta muestra el Morse recibido y, al oír el ident dos veces (tres si son dos letras), lo pone en grande como *ident confirmed*. Una estación lo repite cada pocos segundos, así que cuenta con hasta un minuto. Se borra al cambiar de frecuencia o tras 60 s sin oírlo. **La guardia de 121.500 se detiene mientras estás en 108–118 MHz** y vuelve al salir. Es solo escucha: no da rumbo y no sirve para navegar.
 
+**VOR cercanos.** <img src="../img/vor_near.png" width="200" alt="Near VOR"> <img src="../img/vor_ident.png" width="200" alt="VOR identificado">
+
+1. En el PC, abre el instalador de VOR desde el configurador web (*Databases from the internet > Open the VOR installer*), en Chrome o Edge.
+2. *Download from OurAirports*, elige los países y, si quieres, tu posición y una distancia en km. Caben 1152; si hay más, entran los más cercanos.
+3. En la radio, *Settings > Cable port > PC link*; en la página, *Send to radio*. *Remove from radio* la quita.
+4. *AIR > OK > Near VOR*: los 100 más cercanos, con distancia y rumbo verdadero desde tu GPS hasta la estación. OK sintoniza.
+
+Al confirmarse el ident, la tarjeta pone el nombre, la distancia y el rumbo. «not in the list» quiere decir que ese ident en esa frecuencia no está en tu lista. El rumbo es hacia la estación, calculado con el GPS: no es el radial del VOR. Los datos pueden tener errores.
+
 **PMR GMRS (canales de PMR446, FRS y GMRS).** Tres listas: PMR446 (16 canales), FRS (22) y GMRS (22 y sus 8 pares de repetidor, +5 MHz). `#` cambia de servicio; *OK* sintoniza el VFO con su ancho, paso de 12,5 kHz y límite de potencia. Cada fila muestra la frecuencia, la potencia máxima y el ancho (N estrecho, W ancho). En *BANDS* también están GMRS y FRS.
 
 **Límites de potencia por servicio.** La radio los aplica según la frecuencia, también en los canales memorizados y aunque se pida más potencia:
@@ -129,7 +138,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 | Display & sound | Theme (**APRS+ auto, light, dark, amber, red, green, blue**), Brightness, Backlight, When idle, **LED** (All), Clock, Time zone, Start-up sound, End beep, **Beep level** (*Mid* de entrada, *Low*, *High*: los pitidos del altavoz; el mando de volumen sigue mandando sobre el altavoz), Pager mode, Page alert, **Msg window** **App order** (A-Z de serie, o Classic: el orden anterior; SCAN y CLOCK ya no salen en la pantalla de apps: Scan sigue en las teclas). |
 | Lock & power | Auto lock, Power-on PIN, Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim |
 | Scan & more | Resume, Scan, Priority ch., **Dual hold**, **Dual TX**, Scan at start, Weather alert, GPS track, Pass alarm, Wide receive, Freq trim, GPS, Text alerts, **Cable**, **KISS on** (APRS / Channel), **NMEA talker** (As sent / GP), **NMEA waypoints** (Off / GPWPL / Kenwood), **AIS alarm** (Off / CPA 0,5, 1, 2 mn) |
-| Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold |
+| Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold (entre sus acciones, **APRS beacon**: envía una baliza ya) |
 | Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3), **TX range** (Ham: solo las bandas de aficionado de tu región; Wide: PTT en 137-174 y 420-470 MHz, solo donde tu licencia lo permita; nunca en el canal DSC marino ni en los de AIS; lo que la radio emite por sí sola sigue en bandas de aficionado). Los ajustes de APRS están todos en la app APRS (`9`: setup) |
 | About | versión, CPU, DSP/FPU |
 
@@ -137,25 +146,28 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 
 <img src="../img/aprs_list.png" width="200" alt="Lista APRS"> <img src="../img/aprs_card.png" width="200" alt="Ficha de una estación"> <img src="../img/aprs_map.png" width="200" alt="Mapa APRS"> <img src="../img/aprs_packet.png" width="200" alt="Último paquete">
 
-**Primeros pasos**
+**Todo lo de las balizas y cada fila de *APRS setup* está en la [guía de APRS](GUIA_APRS.md).** Lo mínimo:
 
-1. *App APRS > `9` setup > **AFSK 1200***: la frecuencia de tu país (144,800 en Europa, 144,390 en Norteamérica...). 145,825 es la ISS: sale con la ruta `ARISS,WIDE2-1`.
-2. *App APRS > `9` setup > **Path***: WIDE1,2 de serie; WIDE2-1 en zonas con mucho tráfico.
-3. App APRS, `9` *Setup*: tu indicativo y SSID (*Back* sobre una letra la borra, P1/P2 cambian el SSID), **Beacon On**, el perfil de baliza inteligente, el formato, el FEC y el **símbolo** (una rejilla de iconos).
+1. App APRS > `*`: tu indicativo; P1 / P2 cambian el SSID.
+2. `9` (*APRS setup*): **Modem** en *AFSK 1200* y **AFSK 1200** en la frecuencia de tu país (144.800 en Europa, 144.390 en Norteamérica).
+3. **Beacon**: viene en *Off*; pon *Smart* o un ritmo fijo.
+4. Para enviar una a mano: **P2** en la lista, o una tecla con **APRS beacon** en *Settings > Keys* desde la pantalla principal.
 
 **En la lista**
 
 | Tecla | Hace |
 |---|---|
 | OK | la ficha de la estación |
+| `*` | tu indicativo |
+| `#` | modo de baliza |
+| P2 | enviar una baliza ya |
 | 1 | mensajes |
-| 3 | filtro: todas, en movimiento, meteorológicas, digipetidores e iGates, objetos |
+| 2 | *My beacon*: si sale tu baliza, por qué no, y quién la repitió |
+| 3 | filtro: todas, en movimiento, meteorológicas, digipetidores, objetos, barcos AIS |
+| 4 | orden: reciente, cercana, emergencias y AIS primero |
 | 5 | la página del grupo |
 | 9 | *Setup* |
 | 0 | el mapa |
-| P2 | enviar una baliza ya |
-| `#` | intervalo de baliza |
-| `*` | tu indicativo |
 
 **En la ficha de una estación**: `2` su **último paquete**: la trama tal como llegó, lo que dice (tipo, símbolo, significado del SSID, radio) y cómo llegó (quién la envió, cada digipetidor que la repitió y el alias que usó, a quién se la oíste; se guardan las 6 últimas estaciones); OK mensaje; `0` **QSY** (lleva el VFO a la frecuencia que anuncia la estación, con desplazamiento y tonos); `#` GO TO; `*` añadir al grupo / quitar; Up/Down la estación siguiente.
 
@@ -165,7 +177,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 
 **Emergencia**: *Setup > Emergency*, OK dos veces: balizas Mic-E Emergency cada minuto; OK las detiene.
 
-**La lista va por la última oída**: una estación oída otra vez sube arriba, así que la primera fila es siempre la más reciente. La fila en la que estás (y la ficha que tengas abierta) siguen en su estación aunque la lista se mueva. Con la app APRS cerrada, una estación oída muestra un aviso breve arriba: su símbolo, indicativo, distancia y dirección, cómo llegó (directa o por qué digipetidor) y su texto. App APRS > `9` setup > **Heard**: *New stations* (de serie, solo las nuevas), *All* (cada una, la misma como mucho una vez por minuto) u *Off*. No sale encima de otro aviso, de una alerta ni mientras transmites.
+**La lista va por la última oída**: una estación oída otra vez sube arriba, así que la primera fila es siempre la más reciente. La fila en la que estás (y la ficha que tengas abierta) siguen en su estación aunque la lista se mueva. Con la app APRS cerrada, una estación oída muestra un aviso breve arriba: su símbolo, indicativo, distancia y dirección, cómo llegó (directa o por qué digipetidor) y su texto. App APRS > `9` setup > **Heard**: *All* (de serie: cada una, la misma como mucho una vez por minuto), *New stations* (solo las nuevas) u *Off*. No sale encima de otro aviso, de una alerta ni mientras transmites.
 
 **FSK 4800 con los trackers APRS LoRa+** (UHF, 420–450 MHz). App APRS > `9` setup > **Modem**: *AFSK 1200* (el APRS de siempre, con cualquier emisora), *FSK 4800* u *Off* (módem APRS apagado: no se oye ni se envía nada de APRS). FSK 4800 es FSK de dos tonos a 4800 bit/s, desviación de 1,2 kHz, con el mismo aleatorizador y NRZI que G3RUH 9600, así que es lo que envía y oye un tracker APRS LoRa+ con su perfil FSK en **4,8 kbps, desviación 1,2 kHz, filtrado BT 0,5** en la misma frecuencia. Su frecuencia es la fila **FSK 4800** de debajo (la pide la primera vez que lo eliges), según el plan de bandas de 70 cm de la IARU de tu región: **432,500 MHz** en las regiones 1 y 3 (la frecuencia APRS de la región 1 en su segmento de todos los modos, como los iGates APRS LoRa+), 433,025 MHz en la región 2 (su segmento de datos); se guarda. Deja el FSK fuera de 433,775, el canal de APRS LoRa. La app APRS baliza y envía sus mensajes ahí; para oír, pon el VFO o un canal FM en esa frecuencia (la lista dice «Listening on 432.500 FSK»). El FEC de APRS setup vale (AX.25, FX.25, IL2P). Las emisoras comerciales (Yaesu, Kenwood) no oyen este modo: para ellas, AFSK 1200. La radio no puede enviar 9600 bit/s.
 
