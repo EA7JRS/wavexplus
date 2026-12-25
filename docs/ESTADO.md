@@ -49,6 +49,14 @@ Pantalla dedicada:
 
 ## HECHO y APROBADO — no rehacer
 
+- **Decodificado CW del VOR/ILS mejorado** (`analog.c`, `an_cw_nav`): en NAV
+  (108–118 MHz) el ident Morse a 1020 Hz se decodifica aprovechando que es
+  lento (~7 WPM, se siembra `cw_dot_x8` y se acota a 5–10 WPM), de tono puro
+  (barra tonal más alta = anti-voz) y **repetido** (votación: el grupo de 2–4
+  letras oído 2 veces = `an_heard.cw_ident`, confirmado). Clamp de
+  `an_cw_pitch` subido a 1100 Hz. El cockpit muestra «ident confirmed» en
+  verde. Test `tests/vorcw_test.c` (5 checks, saca el ident hasta SNR de banda
+  ancha negativo). Sin probar con un VOR real.
 - **Conformidad APRS con `aprs-core` (2.1.14).** El DM-32 está al día con el
   núcleo común: localizador en 180° E, APRS/IL2P/manipulador, PHGR, mensajes
   (`{` no es número; repetido por número + texto) y SmartBeaconing (giro sin

@@ -221,10 +221,38 @@ static int cw_dot_x8 = 48;	// dot length in 1/8 of a 10 ms block (48 = 60 ms = 2
 static int64_t cw_floor = CW_MIN_FLR, cw_peak = CW_MIN_POW;
 static char cw_sym[8]; static int cw_ns;
 static const char *const morse = "ETIANMSURWDKGOHVF?L?PJBXCYZQ??54?3???2??+????16=/?????7???8?90";	// tree order
+// EA7JRS: NAV (VOR/ILS) ident. The 1020 Hz Morse ident is a fixed 2-3 letter group sent slowly (~7 WPM, ICAO Annex 10),
+// repeated every ~10 s. In NAV we seed the speed slow and keep the dot tracker in the slow range (so noise can't drag it
+// fast), raise the tonal bar (rejects voice idents) and VOTE across repeats: the group decoded twice is the confirmed
+// ident. This is VOR-specific (ham CW does not repeat), so it is gated by cw_nav and leaves the general decoder untouched.
+static int cw_nav;			// NAV ident mode on
+static char cw_grp[6]; static int cw_gn;	// the current group being built (clean letters since the last word space)
+#define CW_ID_SLOTS 4
+static struct { char g[6]; uint8_t v; } cw_id[CW_ID_SLOTS];	// candidate idents and their vote counts
+static void cw_id_reset(void) { cw_gn = 0; cw_grp[0] = 0; for (int i = 0; i < CW_ID_SLOTS; i++) { cw_id[i].g[0] = 0; cw_id[i].v = 0; } }
+static void cw_id_vote(void)		// a word space closed the group: count it, publish once it has been seen twice
+{
+	if (cw_gn >= 2 && cw_gn <= 4) {		// VOR/ILS idents are 2-3 letters (allow 4); a dirty group has cw_gn > 4
+		cw_grp[cw_gn] = 0;
+		int freei = -1, weak = 0;
+		for (int i = 0; i < CW_ID_SLOTS; i++) {
+			if (cw_id[i].v && !strcmp(cw_id[i].g, cw_grp)) {
+				if (cw_id[i].v < 250) cw_id[i].v++;
+				if (cw_id[i].v >= 2) { memcpy(an_heard.cw_ident, cw_grp, (size_t)cw_gn + 1); an_heard.cw_ident_ok = 1; an_heard.seq++; }
+				cw_gn = 0; return;
+			}
+			if (!cw_id[i].v) { if (freei < 0) freei = i; } else if (cw_id[i].v < cw_id[weak].v) weak = i;
+		}
+		int s = freei >= 0 ? freei : weak;	// a new group: a free slot, else evict the weakest candidate
+		memcpy(cw_id[s].g, cw_grp, (size_t)cw_gn + 1); cw_id[s].v = 1;
+	}
+	cw_gn = 0;
+}
 static void cw_reset(void)
 {
 	cw_on = cw_len = cw_off = cw_pend = cw_spaced = cw_ns = 0;
-	cw_dot_x8 = 48;
+	cw_dot_x8 = cw_nav ? 137 : 48;	// EA7JRS: NAV seeds ~7 WPM (VOR idents are slow); otherwise 20 WPM
+	cw_id_reset();
 	cw_floor = CW_MIN_FLR;
 	cw_peak = CW_MIN_POW;
 	for (int i = 0; i < 7; i++) cw_g[i].s1 = cw_g[i].s2 = 0;
@@ -241,9 +269,14 @@ static void cw_letter(void)
 	if (n >= (int)sizeof an_heard.cw - 1) { memmove(an_heard.cw, an_heard.cw + 1, (size_t)n); n--; }
 	an_heard.cw[n] = ch; an_heard.cw[n + 1] = 0;
 	an_heard.seq++;
+	if (cw_nav) {		// EA7JRS: build the ident group; a misread '?' makes it dirty so it will not be voted
+		if (ch == '?') cw_gn = 5;
+		else if (cw_gn <= 4) { if (cw_gn < 5) cw_grp[cw_gn] = ch; cw_gn++; }
+	}
 }
 static void cw_space(void)
 {
+	if (cw_nav) cw_id_vote();	// EA7JRS: a word space closes the ident group -> vote
 	int n = (int)strlen(an_heard.cw);
 	if (!n || an_heard.cw[n - 1] == ' ') return;
 	if (n >= (int)sizeof an_heard.cw - 1) { memmove(an_heard.cw, an_heard.cw + 1, (size_t)n); n--; }
@@ -270,6 +303,10 @@ static void cw_block(void)	// every 80 samples (10 ms)
 	// Pure in-band tone gives sig ~ 32..40 * e; broadband noise gives ~ 2..4 * e; out-of-band tone gives < 1 * e
 	int tonal_hi = sig > e * 10 && best > bg * 6;
 	int tonal_lo = sig <= e * 5 || best <= bg * 2;
+	if (cw_nav) {	// EA7JRS: NAV needs a purer 1020 Hz tone to key -- a voice ident spreads energy and must not key the decoder
+		tonal_hi = sig > e * 14 && best > bg * 10;
+		tonal_lo = tonal_lo || sig <= e * 7 || best <= bg * 3;
+	}
 	if (tonal_hi && sig > cw_peak) cw_peak = sig;
 	else if (cw_peak > CW_MIN_POW) cw_peak -= cw_peak / 48;
 	if (sig < cw_floor) {
@@ -304,6 +341,7 @@ static void cw_block(void)	// every 80 samples (10 ms)
 					}
 					if (cw_dot_x8 < 24) cw_dot_x8 = 24;	// max ~40 WPM (30 ms dot)
 					if (cw_dot_x8 > 192) cw_dot_x8 = 192;	// min ~5 WPM (240 ms dot)
+					if (cw_nav && cw_dot_x8 < 96) cw_dot_x8 = 96;	// EA7JRS: VOR idents are 5..10 WPM; keep the tracker slow
 					an_heard.cw_wpm = (uint16_t)(960 / cw_dot_x8);
 				}
 				cw_on = 0; cw_len = 0; cw_off = 2;
@@ -392,11 +430,23 @@ static void elt_block(void)
 static uint16_t cw_center = 700;	// EA7JRS: the CW decoder's centre tone (follows Settings > CW pitch)
 void an_cw_pitch(int hz)		// EA7JRS: centre the 6 CW Goertzel bins on the pitch (100 Hz apart, pitch-200..pitch+300)
 {
-	if (hz < 300) hz = 300; else if (hz > 1000) hz = 1000;
+	if (hz < 300) hz = 300; else if (hz > 1100) hz = 1100;	// EA7JRS: ceiling raised to 1100 so NAV can centre on the 1020 Hz VOR/ILS ident
 	cw_center = (uint16_t)hz;
 	if (!dt_ready) return;		// (the bins are set the first time an_samples runs, from cw_center)
 	static const int off[6] = { -200, -100, 0, 100, 200, 300 };
 	for (int i = 0; i < 6; i++) { int f = hz + off[i]; if (f < 200) f = 200; else if (f > 1300) f = 1300; cw_g[i].c = coef((uint16_t)f); }
+}
+void an_cw_nav(int on)		// EA7JRS: NAV (VOR/ILS) 1020 Hz ident mode
+{
+	on = on ? 1 : 0;
+	if (on == cw_nav) return;
+	cw_nav = on;
+	if (on) {
+		an_cw_pitch(1020);	// centre the main CW bins on the ident tone (the clamp now allows it)
+		cw_dot_x8 = 137;	// seed ~7 WPM so the 2-3 letter ident decodes on the first pass
+		cw_id_reset();
+		an_heard.cw_ident[0] = 0; an_heard.cw_ident_ok = 0;
+	}
 }
 void an_samples(const int16_t *x, int n)
 {

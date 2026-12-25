@@ -2026,7 +2026,7 @@ static void pump(uint32_t ms)
 	// (an_cw_pitch clamps 1020 to 1000: bins 800..1300 Hz, plus the fixed 1020 Hz bin) so the ident is pulled out of the
 	// noise; put the pitch back on leaving the NAV band
 	{ static int nav_dec; int nav = (want & DEC_SIG) && !digital_now() && rf_is_air(rf.hz) && rf.hz >= 108000000u && rf.hz < 118000000u;
-	  if (nav != nav_dec) { an_cw_pitch(nav ? 1020 : cw_pitch); nav_dec = nav; } }
+	  if (nav != nav_dec) { if (nav) an_cw_nav(1); else { an_cw_nav(0); an_cw_pitch(cw_pitch); } nav_dec = nav; } }
 	int dual_aprs = dual && !b_peek && (want & DEC_APRS);		// Dual Watch: decode APRS on active side A or B (pause only during b_peek)
 	int dec_on = want != 0 && !scanning && (!dual || dual_aprs);
 	static uint32_t no_carrier_ms;		// (a packet the decoder couldn't read is over when the carrier is)
