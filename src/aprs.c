@@ -206,6 +206,7 @@ static void msgs_load(void)
 	for (int i = 0; i < aprs_store.n; i++) {
 		aprs_msg_t *m = &aprs_store.m[i];
 		m->call[9] = 0; m->text[sizeof m->text - 1] = 0; m->id[5] = 0;
+		if (m->state == MS_GOT) m->next_ms = 0;		// EA7JRS: (now_ms at power on) a repeat is known just after power on too
 		if (m->state == MS_SENDING) m->state = MS_FAILED;	// it was still waiting for its ack: not delivered
 	}
 }
@@ -619,10 +620,12 @@ static void got_message(const aprs_pkt_t *p, const char *path)
 	if (p->type == AP_QUERY) { query(p, path); return; }
 	for (int i = 0; i < aprs_nmsgs; i++) {			// already have it
 		aprs_msg_t *m = &aprs_msgs[i];
-		if (m->state == MS_GOT && !strcmp(m->call, p->src) && (p->id[0] ? !strcmp(m->id, p->id) : !strcmp(m->text, p->text))) return;
+		// EA7JRS: a repeat has the same number and text, within the hour its tries take (no number: 30 s, digipeaters); by
+		// the number alone, a new message from a radio that started its numbers again was acknowledged and never shown
+		if (m->state == MS_GOT && !strcmp(m->call, p->src) && !strcmp(m->id, p->id) && !strcmp(m->text, p->text) && now_ms - m->next_ms < (p->id[0] ? 3600000u : 30000u)) return;
 	}
 	aprs_msg_t *m = msg_add();
-	strcpy(m->call, p->src); strcpy(m->id, p->id); strcpy(m->text, p->text); m->state = MS_GOT;
+	strcpy(m->call, p->src); strcpy(m->id, p->id); strcpy(m->text, p->text); m->state = MS_GOT; m->next_ms = now_ms;
 	msg_new++; changed = 1; msgs_changed();
 	if (inbox_add) inbox_add(IN_APRS, p->src, p->text);	// (EA7JRS)
 	team_message(p->src, p->text);			// "ping", and "EAI <code>" from the group
