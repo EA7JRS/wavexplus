@@ -34,7 +34,7 @@ static void circle(int cx, int cy, int d, color_t c, color_t bg)	// a filled dis
 // The bottom bar: one button over each key under the screen (OK, P1, P2, Back, left to right), the key's name under it
 static const int bar_x[4] = { 30, 82, 138, 190 };
 enum { B_OK, B_P1, B_P2, B_BACK };
-static void bar_round(int i, color_t c, const uint8_t *icon)	// a round button (call, end, accept, decline)
+static void bar_round(int i, color_t c, icon_t icon)	// a round button (call, end, accept, decline)
 {
 	circle(bar_x[i], 271, 40, c, C_BG);
 	gfx_icon(bar_x[i] - 15, 256, icon, ICON_SIZE, C_WHITE, c);

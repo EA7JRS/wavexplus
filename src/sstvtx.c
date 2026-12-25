@@ -92,8 +92,8 @@ static void text_row(const font_t *f, const char *s, int scale, int x, int r, ui
 	for (; *s; s++) {
 		const glyph_t *g = glyph(f, *s);
 		if (!g) continue;
-		const uint8_t *b = f->bits + g->off + r * ((g->w + 1) / 2);
-		for (int k = 0; k < g->w; k++) {
+		const uint8_t *b = gfx_glyph_row(f, g, r);	// (EA7JRS: 0: a blank row of the glyph)
+		for (int k = 0; b && k < g->w; k++) {
 			int a = k & 1 ? b[k / 2] & 15 : b[k / 2] >> 4;
 			for (int d = 0; a && d < scale; d++) {
 				int xx = x + (g->x0 + k) * scale + d;

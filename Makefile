@@ -177,6 +177,8 @@ test: sim
 	sh tests/vor_test.sh
 	sh tests/beaconkey_test.sh
 	sh tests/aprsbusy_test.sh
+	gcc -O1 -Wall -Wextra -Isrc -o build/gfx_pack_test tests/gfx_pack_test.c
+	./build/gfx_pack_test
 	node tools/test_sats.mjs
 	sh tests/sataprs_test.sh
 	gcc -O1 -w -DIMBE_SUM=0xe8b3a585u -DIMBE_AGAIN=0x775524d6u -Isrc -Isrc/imbe -o build/imbe_dec_test tests/imbe_dec_test.c src/imbe/*.c -lm
