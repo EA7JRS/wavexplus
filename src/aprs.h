@@ -59,7 +59,7 @@ typedef struct {
 	char text[68];
 	char id[6];
 	uint8_t state, tries, hour, minute;
-	uint32_t next_ms;	// ours: the next try
+	uint32_t next_ms;	// ours: the next try; got: when it came
 } aprs_msg_t;
 extern uint32_t aprs_out_seq; extern uint8_t aprs_out_kind; extern char aprs_out_call[10];	// EA7JRS: your last message delivered (1) or not (2), and to whom
 // the messages and their flash record in one block (RAM is short): saved a while after they change (flash.h FLASH_APMSG)

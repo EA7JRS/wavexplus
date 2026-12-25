@@ -160,6 +160,7 @@ test: sim
 	sh tests/dgid_test.sh
 	sh tests/dstar_refl_test.sh
 	sh tests/msgalert_test.sh
+	sh tests/aprsdup_test.sh
 	sh tests/dmrplus_test.sh
 	sh tests/dscapp_test.sh
 	sh tests/marine_test.sh

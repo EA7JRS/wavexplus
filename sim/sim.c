@@ -343,6 +343,7 @@ int main(int argc, char **argv)
 				continue;
 			}
 			if (!strcmp(t, "scr")) { const char *ui_demo_screen(void); void inbox_read(int); printf("%s|", ui_demo_screen()); continue; }	// EA7JRS: tests: what is on the screen
+			if (!strcmp(t, "apmsg")) { printf("%d %s %s|", aprs_nmsgs, aprs_nmsgs ? aprs_msgs[aprs_nmsgs - 1].call : "-", aprs_nmsgs ? aprs_msgs[aprs_nmsgs - 1].text : "-"); continue; }	// EA7JRS: tests: the APRS messages' newest
 			if (!strcmp(t, "inb")) { printf("%d %s %s %s|", ninbox, ninbox ? inbox_type_name(inbox[0].type) : "-", ninbox ? inbox[0].from : "-", ninbox ? inbox[0].text : "-"); continue; }	// EA7JRS: tests: the inbox's newest
 			if (!strcmp(t, "rvab")) { printf("%d %s %u %d t%u sq%d / %s %u %d t%u|", rv.dual, rv.name, (unsigned)rv.hz, rv.mode, (unsigned)radio_tx_tone(), rv.sq, rv.b_name, (unsigned)rv.b_hz, rv.b_mode, (unsigned)rv.b_tone); continue; }	// EA7JRS: tests: dual watch and the two sides
 			if (!strncmp(t, "ysfch:", 6)) {	// EA7JRS (bug 46): a YSF channel "name,Hz,talk group (DG-ID)" in a zone of your own, selected
