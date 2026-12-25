@@ -1,10 +1,32 @@
-# WAVE-X+ 2.1.13 · release notes · notas de la versión
+# WAVE-X+ 2.1.14 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.13.bin`, `wavexplus-dm32-2.1.13-baofeng.bin` and the installer `wavexplus-dm32-2.1.13-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.14.bin`, `wavexplus-dm32-2.1.14-baofeng.bin` and the installer `wavexplus-dm32-2.1.14-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.14
+
+APRS conformance: the DM-32 catches up with the shared `aprs-core`, so the APRS format and logic are **identical** across the whole ecosystem (tracker, iGate, Android app, sat-aprs). Checked on the PC with the same conformance vectors; no screen or usage changes. · Conformidad APRS: el DM-32 se pone al día con el núcleo común `aprs-core`, para que el formato y la lógica APRS sean **idénticos** en todos los equipos (tracker, iGate, app Android, sat-aprs). Comprobado en el PC con los mismos vectores; sin cambios de pantalla ni de uso.
+
+**English**
+
+- **Locator at 180° E.** The Maidenhead locator wrapped wrongly right at the antimeridian (180° E); it now takes that case (mandatory in the IARU tests).
+- **APRS, IL2P and keyer in step with `aprs-core`.** Corrections from the shared-core review (same files and vectors as `aprs-core`, `tests/aprs.tsv`), so the DM-32 does not diverge from the other devices.
+- **Correct PHGR.** The PHGR rate digit is read only with its bar; PHG vectors added.
+- **Messages: braces are not a number.** A `{` in a message's text is no longer mistaken for the sequence number.
+- **Messages: a repeat by number and text.** A repeated message is recognised by its number **and** its text, not the number alone.
+- **Finer SmartBeaconing.** The low-speed turn is computed without rounding to whole mph.
+
+**Español**
+
+- **Localizador en 180° E.** El localizador Maidenhead daba la vuelta mal justo en el antimeridiano (180° E); ahora toma ese caso (obligatorio en las pruebas de la IARU).
+- **APRS, IL2P y manipulador al día con `aprs-core`.** Correcciones de la revisión del núcleo común (mismos ficheros y vectores que `aprs-core`, `tests/aprs.tsv`), para no divergir del resto de equipos.
+- **PHGR correcto.** El dígito de tasa de PHGR se interpreta solo con su barra; añadidos vectores de PHG.
+- **Mensajes: las llaves no son número.** Un `{` en el texto de un mensaje ya no se confunde con el número de secuencia.
+- **Mensajes: repetido por número y texto.** Un mensaje repetido se reconoce por su número **y** su texto, no solo por el número.
+- **SmartBeaconing más fino.** El giro a baja velocidad se calcula sin redondear a mph enteras.
 
 ## 2.1.13
 

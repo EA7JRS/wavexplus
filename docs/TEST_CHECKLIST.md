@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.13**.
+Versión del firmware: **2.1.14**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -16,7 +16,17 @@ Versión del firmware: **2.1.13**.
 
 ---
 
-## 0. Novedades de la 2.1.13 (por verificar en radio)
+## 0. Novedades de la 2.1.14 (por verificar en radio)
+
+Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con tramas reales, no a ojo):
+- [ ] **Localizador correcto en 180° E** (una estación en el antimeridiano da el locator bien) · *2.1.14*
+- [ ] **APRS / IL2P / manipulador al día con `aprs-core`** (recepción y decodificado como el tracker/iGate; mismos vectores) · *2.1.14*
+- [ ] **PHGR**: la tasa se lee solo con su barra (comentario PHGR bien interpretado) · *2.1.14*
+- [ ] **Mensaje con `{` en el texto** no se confunde con el número de secuencia · *2.1.14*
+- [ ] **Mensaje repetido** se reconoce por número **y** texto (no se cuela un duplicado con otro texto) · *2.1.14*
+- [ ] **SmartBeaconing**: el giro a baja velocidad baliza sin saltos (sin redondeo a mph enteras) · *2.1.14*
+
+## 0b. Novedades de la 2.1.13 (por verificar en radio)
 - [ ] **App MARINE entra directa al walkie** (sin submenú); pantalla como la maqueta (CH grande, B WATCH, S-meter nativo) · *2.1.13*
 - [ ] **App AIR entra directa a la cabina**; pantalla como la maqueta (AM+rol, freq grande, VFO B GUARD 121.500) · *2.1.13*
 - [ ] **Marino ✱ cicla la guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri); **AIR ✱ cambia el paso 8,33 / 25 kHz** (ya no alterna VFO B) · *2.1.13*
