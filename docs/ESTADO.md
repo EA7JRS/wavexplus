@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.19** (la 2.1.16, la 2.1.17 y la 2.1.18 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.20** (de la 2.1.16 a la 2.1.19 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,8 +57,18 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **Satélites operables y APRS por satélite (rama `sat/fm-aprs`, tras la 2.1.19;
-  vista previa enviada, pendiente de aprobar; sin probar en la radio).** Pedido
+- **Gráficos sin zonas vacías, fase 2 (2.1.20, PR #180; probada en la radio por
+  Manuel el 2026-12-25: «ha pasado»).** Cada carácter de las seis
+  fuentes guarda solo sus filas con tinta (`glyph_t` con `y0` y `rows`, 8 bytes;
+  `gfx_glyph_row` da la fila o 0) y cada icono solo su rectángulo ocupado
+  (`icon_t`, `gfx_icon_px`). Sin descompresor. `tools/gen_fonts.py` y
+  `tools/gen_icons.py` generan ya ese formato. Programa 853 704 → 818 024 bytes;
+  flash libre 44,5 → 79,3 KB. `tests/gfx_pack_test.c` comprueba que cada glifo
+  e icono es el de la 2.1.19; 60 pantallas del simulador idénticas byte a byte
+  antes y después. Queda del estudio: símbolos APRS y logos a la flash de datos
+  (fase 3) y el códec AMBE desde la flash (fase 4, hipótesis).
+- **Satélites operables y APRS por satélite (PR #179, fusionado por Manuel el
+  2026-12-25 tras publicar la 2.1.19: va en la 2.1.20; sin probar en la radio).** Pedido
   por Manuel el 2026-12-25: que no se descarguen satélites que la radio no puede
   trabajar. El instalador (`<script id="satcore">` de
   `tools/flasher-template.html`, `tools/test_sats.mjs`) ofrece una lista para

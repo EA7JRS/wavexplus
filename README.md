@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.19)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.20)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.19-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.19-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.20-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.20-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.19-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.20-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.19-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.20-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.20
+
+Los gráficos, probados en la radio por EA7JRS (2026-12-25); los satélites, comprobados en el PC y aún sin probar en una radio.
+
+- **Satélites: solo los que la radio puede trabajar.** El instalador web ya no descarga grupos enteros de CelesTrak: ofrece una lista para marcar (hasta 10) con voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131…) y los digipetidores APRS de 145.825, tomada de la lista de satélites FM en servicio de AMSAT. Cada uno se escribe con sus frecuencias, su tono y una nota.
+- **APRS por satélite.** En *ISS APRS* (o *SONATE-2*, *NO-44*), OK sigue al satélite con su Doppler y el APRS pasa a ir por él: **P2** envía tu baliza con la ruta `ARISS,WIDE2-1` y lo que repite el satélite sale como estación oída. Al acabar el pase vuelve tu frecuencia de APRS. Ver la [guía de APRS](docs/aprsplus/es/GUIA_APRS.md).
+- **35 KB más de flash libres.** Las fuentes y los iconos se guardan sin sus zonas vacías; la pantalla es idéntica. La flash libre pasa de 44 a 79 KB.
 
 ## Novedades de la 2.1.19
 

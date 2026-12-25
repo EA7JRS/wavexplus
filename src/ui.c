@@ -851,8 +851,7 @@ static void status_icons(void)
 		for (int k = 0; k < SAFE_W - SB_X; k++) row[k] = C_BG;
 		if (led_unread && y >= 5 && y < 18) envelope_row(row, y - 5, C_ORANGE);
 		if (gps_on && y >= 3 && y < 3 + ICON_SMALL) {
-			const uint8_t *m = icons_small[IC_GPS] + (y - 3) * ((ICON_SMALL + 1) / 2);
-			for (int k = 0; k < ICON_SMALL; k++) { uint8_t v = m[k / 2]; row[SB_O + k] = gfx_blend(pin, row[SB_O + k], (k & 1) ? (v & 15) : (v >> 4)); }
+			for (int k = 0; k < ICON_SMALL; k++) row[SB_O + k] = gfx_blend(pin, row[SB_O + k], gfx_icon_px(icons_small[IC_GPS], k, y - 3));
 		}
 		for (int i = 0; i < 4; i++) {		// the signal: four bars, round by a pixel
 			int top = 15 - i * 3, hh = 4 + i * 3;
