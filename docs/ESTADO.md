@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.20** (de la 2.1.16 a la 2.1.19 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.20**, publicada; la **2.1.21** está en el PR #181 (de la 2.1.16 a la 2.1.20 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,8 +57,8 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **Símbolos APRS en la flash de datos, fase 3 (rama `opt/fase3-simbolos`, sin
-  fusionar y sin probar en la radio).** Decidido por Manuel el 2026-12-25: los
+- **Símbolos APRS en la flash de datos, fase 3 (2.1.21, PR #181; probada en la
+  radio por Manuel el 2026-12-25: «esta fase también ha pasado»).** Decidido por Manuel el 2026-12-25: los
   símbolos van a la flash de datos, **sin símbolo de respaldo**; la pantalla de
   arranque se queda como está, dentro del programa; el logo de About se quita.
   Los 192 dibujos (`tools/aprs-symbols/aprs_syms.h`, ya no se compila en el
