@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.20**, publicada; la **2.1.21** está en el PR #181 (de la 2.1.16 a la 2.1.20 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.22** (PR #176 y #182, fusionados el 2026-12-26 por indicación de Manuel: «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -63,8 +63,11 @@ Pantalla dedicada:
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
-- **P25 fase 2 (TDMA), en curso (rama `p25/fase2-rx`, sin fusionar; nada en la
-  radio todavía).** Decidido por Manuel el 2026-12-25 tras comparar otra vez con
+- **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
+  probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
+  sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,
+  firmware `2.1.21-TX1`: el procesador escribe los dos niveles de continua del
+  modulador, `SIG_CENTER`; a la espera de la grabación I/Q de Manuel).** Decidido por Manuel el 2026-12-25 tras comparar otra vez con
   M17Forge: solo P25 fase 2, recepción y transmisión; TETRA no. Plan: (1)
   recepción en el PC, (2) recepción en la radio, (3) transmisión solo como
   experimento (el HR_C7000 emite 144 símbolos por slot, 4800 símbolos/s fijos;
@@ -102,6 +105,14 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
+  #176; instalado y probado en la radio por Manuel el 2026-12-26).** Viene de pasar el CD de WA8LMF por el código de
+  la RT-880G. `afsk.c`: `leveled()` lleva el audio a un nivel fijo antes de los
+  correladores (sigue el pico, hasta 64 veces). `aprs_fmt.c` y `tests/aprs.tsv`,
+  copiados de `aprs-core`: hemisferio en minúsculas y velocidad, rumbo y altitud
+  de `$GPRMC` / `$GPGGA` (71 casos). `fsk48.c`: dos desplazamientos de un valor
+  negativo pasan a multiplicaciones. El PR se hizo sobre la 2.1.17 como «2.1.18»;
+  rehecho sobre la 2.1.21 el 2026-12-25 (el APRS de 300 bd ya no existe).
 - **Símbolos APRS en la flash de datos, fase 3 (2.1.21, PR #181; probada en la
   radio por Manuel el 2026-12-25: «esta fase también ha pasado»).** Decidido por Manuel el 2026-12-25: los
   símbolos van a la flash de datos, **sin símbolo de respaldo**; la pantalla de

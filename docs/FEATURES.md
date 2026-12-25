@@ -105,7 +105,7 @@
 - [ ] NXDN 4800 receive (demodulator and frame decoder written, not yet in the menus), then transmit
 - [ ] P25 Phase 1 receive and transmit, then trunking (needs the IMBE voice codec, written from scratch)
 - [ ] DTMF, MDC-1200, VOX, DMR texts, hotspot, web channel editor
-- P25 Phase 2: not planned (the HR_C7000 can't, and local Phase 2 systems are on 700/800 MHz, outside the DM-32)
+- P25 Phase 2 (WAVE-X+ 2.1.22): receive of two-slot (TDMA) voice channels when following a trunked system, the voice through the Baofeng codec; checked on the PC with a modeled signal, not with a real network. Transmit: not done (the HR_C7000 sends 4800 symbols a second, Phase 2 needs 6000)
 
 ## Channels
 - [b] Your codeplug's zones and channels; WaveX zone (calling, NOAA, GMRS, MURS, marine, air guard); Memories (Tools > Save VFO); repeaters for your area loaded from wavexradio.com, nearest first from GPS (or your last GPS position)
