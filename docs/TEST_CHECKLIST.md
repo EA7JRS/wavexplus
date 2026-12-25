@@ -17,6 +17,7 @@ Versión del firmware: **2.1.18**.
 ---
 
 ## 0. Novedades de la 2.1.18
+- [ ] **Satélites (rama `sat/fm-aprs`)**: el instalador escribe los marcados con sus frecuencias; en un pase de la ISS, *ISS APRS* > OK > P2 y ver el indicativo propio «via RS0ISS»
 - [x] **Fase 0 de flash y RAM** (codificador IMBE fuera, SCOPE y APRS de 300 bd quitados): probada en la radio (EA7JRS, 2026-12-25: «fase 0 pasa») · *2.1.18*
 
 ## 0b. Novedades de la 2.1.17

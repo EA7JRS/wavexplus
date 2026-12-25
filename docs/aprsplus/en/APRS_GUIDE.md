@@ -173,7 +173,18 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 | Emerg. lasts | 10 min | how long it lasts |
 | Group: OUT after, max dist., poll | 10 min, Any, Off | when a member counts as lost and whether it is asked |
 
-## 7. Problems
+## 7. APRS through a satellite
+
+The ISS and a few other satellites carry an APRS digipeater on 145.825 MHz (AFSK 1200). A handheld with a small directional antenna reaches it.
+
+1. In the web installer, *Satellites*: tick **ISS APRS** (and *SONATE-2* or *NO-44* if you like) and write the list to the radio.
+2. *APRS setup > Modem* on **AFSK 1200**.
+3. The **SAT** app: pick *ISS APRS* and see when it passes. During the pass press **OK**: the radio follows the satellite with its Doppler, and APRS goes through it.
+4. **P2** sends your beacon up to the satellite, with the path `ARISS,WIDE2-1`. What the satellite repeats is decoded and shows as any station heard: your own callsign "via RS0ISS" means you got in.
+
+While the radio follows the satellite, messages and the automatic beacons go through it too. When the pass ends, or on OK again, APRS is back on your usual frequency. *Back* goes to the home screen and keeps following.
+
+## 8. Problems
 
 | Notice | What to do |
 |---|---|

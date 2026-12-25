@@ -15,6 +15,7 @@ radio_view_t rv; rf_status_t rf; saved_t saved;	// (gps and gps_good: the real g
 static char sent[16][200]; static int nsent, busy, beacons, sent_fec[16];
 static uint32_t aprs_hz = 144800000;
 uint32_t radio_aprs_hz(void) { return aprs_hz; }
+int radio_aprs_on_sat(void) { return aprs_hz >= 145820000u && aprs_hz <= 145830000u; }	// (as radio.c: 145.825 and its Doppler)
 int radio_aprs_rx_busy(void) { return 0; }
 int radio_aprs_ch_busy(void) { return rf.open; }	// (radio.c's rule, an open squelch counting 3 s only, is tested in the simulator: tests/aprsbusy_test.sh)
 int radio_aprs_raw(const uint8_t *f, int n)
@@ -231,6 +232,9 @@ int main(void)
 	aprs_set_path(4); nsent = 0;
 	CHECK(aprs_msg_send("EA7CCC-5", "no path"), "queued"); run(2000);
 	CHECK(nsent >= 1 && strstr(sent[0], ",ARISS,WIDE2-1:"), "by satellite with the path set to None: %s", sent[0]);
+	aprs_hz = 145821700; aprs_set_path(0); nsent = 0;	// EA7JRS: the uplink of a satellite the SAT app follows, with its Doppler
+	CHECK(aprs_msg_send("EA7CCC-5", "doppler"), "queued"); run(2000);
+	CHECK(nsent >= 1 && strstr(sent[0], ",ARISS,WIDE2-1:") && !strstr(sent[0], "WIDE1"), "by satellite, 3.3 kHz off with the Doppler: %s", sent[0]);
 	aprs_hz = 144800000; aprs_set_path(0); nsent = 0;
 	CHECK(aprs_msg_send("EA7CCC-5", "on the ground"), "queued"); run(2000);
 	CHECK(nsent >= 1 && strstr(sent[0], "WIDE1-1,WIDE2-1:") && !strstr(sent[0], "ARISS"), "on the ground: %s", sent[0]);

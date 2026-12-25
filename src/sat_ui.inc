@@ -135,7 +135,10 @@ static void sat_work(void)
 // ---- Doppler: the radio follows both links while "tuned" ----
 static uint16_t sat_tone(void) { const satdef_t *d = &satdefs[sat_view]; return sat_arm && d->tone ? 744 : d->tone; }
 static int32_t sat_up_trim(void) { return sat_inv == 1 ? -sat_trim : sat_inv == 2 ? sat_trim : 0; }
-static void sat_stop_track(void) { sat_tuned = 0; sat_was_tx = 0; sat_was_up = 0; sat_dn = sat_up = 0; radio_sat_clear(); }
+// EA7JRS: an APRS satellite: a digipeater on 145.825, both ways (the ISS, SONATE-2, NO-44). While it is followed, APRS
+// goes through it (radio_aprs_sat): what it repeats is decoded, and P2 sends your beacon up to it
+static int sat_aprs(int s) { const satdef_t *d = &satdefs[s]; return d->up >= 145820000u && d->up <= 145830000u && d->down >= 145820000u && d->down <= 145830000u; }
+static void sat_stop_track(void) { sat_tuned = 0; sat_was_tx = 0; sat_was_up = 0; sat_dn = sat_up = 0; radio_sat_clear(); radio_aprs_sat(0); }
 static int sat_follow(const look_t *L, int force)
 {
 	if (sat_view < 0 || sat_view >= NSATS) { sat_stop_track(); return 0; }
@@ -156,6 +159,7 @@ static int sat_follow(const look_t *L, int force)
 	if (force || a >= step || b >= step) {
 		if (!sat_moved) { sat_moved = 1; sat_pv = radio_is_vfo(); sat_pz = radio_zone(); sat_pi = radio_index(); sat_ph = rv.hz; }	// EA7JRS: remember the VFO before the first Doppler tune
 		radio_sat_vfo(dn, up, sat_tone(), d->name);
+		if (sat_aprs(sat_view)) radio_aprs_sat(up);	// (the beacons go up on the shifted frequency)
 		sat_dn = dn; sat_up = up;
 		return 1;
 	}
@@ -203,7 +207,7 @@ static void sat_status(int y, color_t bg)	// what OK did, the trim and the tone
 	if (bg == C_BG) gfx_fill(0, y, SAFE_W, 18, bg); else gfx_fill(12, y, 198, 18, bg);
 	if (!satdefs[sat_view].down) { gfx_text_c(&f_small, SAFE_W / 2, y, "No frequency: pass tracking only", C_DIM, bg); return; }	// EA7JRS: a TLE with no known frequency
 	if (!sat_tuned) { gfx_text_c(&f_small, SAFE_W / 2, y, "OK: tune the radio", C_ORANGE, bg); return; }
-	p = put_s(t, "Following Doppler");
+	p = put_s(t, sat_aprs(sat_view) ? "APRS on  P2: beacon" : "Following Doppler");
 	if (sat_trim) { p = put_s(p, " "); *p++ = sat_trim < 0 ? '-' : '+'; p = put_u(p, (uint32_t)(sat_trim < 0 ? -sat_trim : sat_trim) / 1000, 1, ' '); *p++ = '.'; p = put_u(p, (uint32_t)(sat_trim < 0 ? -sat_trim : sat_trim) / 100 % 10, 1, '0'); *p++ = 'k'; *p = 0; }
 	if (sat_inv) p = put_s(p, sat_inv == 1 ? " INV" : " LIN");
 	if (sat_arm && satdefs[sat_view].tone) put_s(p, " T74.4");
@@ -339,7 +343,7 @@ static void sat_detail(int full)
 		gfx_fill(0, 48, SAFE_W, 246, C_BG);
 	}
 	if (!sat_ready()) { if (full) { gfx_round(CARD_X, 52, CARD_W, 212, 14, C_CARD, C_BG); gfx_text_c(&f_small, SAFE_W / 2, 120, "Needs a GPS fix once", C_DIM, C_CARD); } return; }
-	if (full) gfx_text_c(&f_tiny, SAFE_W / 2, 294, !sat_page && satdefs[sat_view].tone ? "Up Dn: sky  * #: trim  0: 74.4 Hz" : hint[sat_page], C_DIM, C_BG);
+	if (full) gfx_text_c(&f_tiny, SAFE_W / 2, 294, sat_aprs(sat_view) ? "Up Dn: page  * #: trim  P2: beacon" : !sat_page && satdefs[sat_view].tone ? "Up Dn: sky  * #: trim  0: 74.4 Hz" : hint[sat_page], C_DIM, C_BG);
 	look_t L;
 	double now = jd_now();
 	look(&sats[sat_view], now, obs_lat(), obs_lon(), obs_alt(), &L);
@@ -376,7 +380,12 @@ static void sats_key(int k)
 	if (k == K_UP || k == K_DOWN) { sat_page = (uint8_t)((sat_page + 1) % 2); sat_detail(1); return; }	// EA7JRS: two pages now (figures and the combined sky view)
 	if (k == K_OK) { if (sat_tuned) { sat_stop_track(); toast("Doppler tracking off"); sat_detail(0); return; }
 		if (!satdefs[sat_view].down) { toast("No frequency for this satellite\nDownload a list with frequencies"); return; }	// EA7JRS: a raw TLE has none
-		sat_tuned = 1; force = 1; toast("A=RX  B=TX  Doppler on"); }
+		sat_tuned = 1; force = 1; toast(sat_aprs(sat_view) ? "APRS through the satellite\nP2 sends your beacon" : "A=RX  B=TX  Doppler on"); }
+	else if (k == K_P2 && sat_aprs(sat_view)) {	// EA7JRS: your beacon through the satellite (path ARISS, aprs.c)
+		if (!sat_tuned) { toast("OK first: follow the satellite"); return; }
+		if (radio_aprs_off() || radio_aprs_fsk()) { toast("APRS setup > Modem: AFSK 1200\nfor the satellites"); return; }
+		toast(beacon_send()); sat_detail(0); return;
+	}
 	else if (k == K_STAR || k == K_HASH) { int ts = (rv.mode == 9 || rv.mode == 11 || sat_inv) ? 50 : 500; int v = sat_trim + (k == K_HASH ? ts : -ts); sat_trim = (int16_t)(v > 5000 ? 5000 : v < -5000 ? -5000 : v); force = 1; }
 	else if (k == K_1) { sat_inv = (uint8_t)((sat_inv + 1) % 3); force = 1; toast(sat_inv == 1 ? "Linear: inverting transponder" : sat_inv == 2 ? "Linear: non-inverting" : "FM: RX trim only"); }
 	else if (k == K_0 && satdefs[sat_view].tone) { sat_arm = !sat_arm; force = 1; toast(sat_arm ? "Tone 74.4 Hz (arms SO-50)" : "The satellite's tone"); }

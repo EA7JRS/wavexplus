@@ -5513,7 +5513,7 @@ void ui_tick(uint32_t ms)
 			}
 		}
 		if (screen == S_APP && app_id == A_RADIOCHK) radiochk_draw(0);
-		if (screen == S_APP && app_id == A_SAT) sats_refresh();
+		if (screen == S_APP && app_id == A_SAT && !(toast_card && toast_ms)) sats_refresh();	// (EA7JRS: not over the card of a station heard, through the satellite or not)
 		else if (sat_tuned) sat_bg_tick();
 		p25_track();
 		if (screen == S_APP && app_id == A_P25) p25_draw(0);

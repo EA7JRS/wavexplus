@@ -103,6 +103,8 @@ SAT app, as the SAT tab of APRS LoRa+:
 - **Sky** page with the path of the pass; **pointing** page with the APRS LoRa+ dial (course up while walking).
 - **Doppler** on each link separately (70 cm moves three times as fast as 2 m), the shift shown, a trim of ±5 kHz (`*` `#`) and the 74.4 Hz tone that arms SO-50 (`0`).
 - Pass alarm 5 or 10 minutes before (Settings > Scan & more > Pass alarm).
+- **Only the satellites the radio can work** — in this fork: the web installer offers a list to tick (up to 10), with FM voice on 2 m / 70 cm and the APRS digipeaters on 145.825, from AMSAT's live FM satellite list. Each is written with its frequencies, tone and a note. No linear transponder, weather or telemetry-only satellites are loaded.
+- **APRS through a satellite** — in this fork: on an APRS satellite (*ISS APRS*, *SONATE-2*, *NO-44*), OK follows it with its Doppler and APRS goes through it: P2 sends the beacon on the corrected uplink, with the path `ARISS,WIDE2-1`, and what the satellite repeats is decoded (145.825 ± 5 kHz). `radio_aprs_sat` in `src/radio.c`.
 
 `src/sat_ui.inc`, `src/sats.c`, `src/sgp4.c`.
 
