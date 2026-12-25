@@ -122,10 +122,11 @@ void air_cockpit(int full)
 	gfx_text_round(CARD_X, HOME_Y, CARD_W, 142, 16, C_CARD, C_BG, a, 4);
 	{ int sv = home_full; home_full = 1; home_meter_at(AIR_MY, C_CARD); home_full = sv; }	// the native S-meter, inside the card, with its scale
 	if (rv.hz >= 108000000u && rv.hz <= 117975000u) {	// EA7JRS: VOR / ILS -- the 1020 Hz Morse ident panel (the decoder is centred on 1020 Hz, radio.c)
-		const char *cw = an_heard.cw; int cn = (int)strlen(cw);
+		int idok = an_heard.cw_ident_ok && an_heard.cw_ident[0];	// EA7JRS: ident confirmed by repetition
+		const char *cw = idok ? an_heard.cw_ident : an_heard.cw; int cn = (int)strlen(cw);
 		gfx_item_t b[3] = {
-			{ &f_small, 18, 188, rv.rx ? C_GREEN : C_DIM, rv.rx ? "VOR/ILS  1020 Hz ident" : "VOR/ILS  AM NAV" },
-			{ &f_med,   18, 208, cn ? C_CYAN : C_TEXT, cn ? (cn > 16 ? cw + cn - 16 : cw) : "Listening" },
+			{ &f_small, 18, 188, rv.rx ? C_GREEN : C_DIM, idok ? "VOR/ILS  ident confirmed" : (rv.rx ? "VOR/ILS  1020 Hz ident" : "VOR/ILS  AM NAV") },
+			{ &f_med,   18, 208, idok ? C_GREEN : (cn ? C_CYAN : C_TEXT), cn ? (cn > 16 ? cw + cn - 16 : cw) : "Listening" },
 			{ &f_small, 18, 232, C_DIM, "108-117.975 MHz  Morse 1020 Hz" },
 		};
 		gfx_text_round(CARD_X, 180, CARD_W, 62, 14, C_CARD, C_BG, b, 3);
