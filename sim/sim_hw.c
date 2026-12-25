@@ -176,7 +176,29 @@ int adc_poll(int ch) { return ch == 0 ? sim_key_adc : ch == 1 ? sim_mic_adc : -1
 void c7_fm_rx(int w) {}
 void c7_play(int on) {}
 void c7_audio_off(void) {}
-int c7_audio_half(int16_t *o) { return 0; }
+// EA7JRS: tests ("vor:"): a VOR's ident as the AM receiver would give it, 1020 Hz keyed at 7 WPM over noise, 10 ms a call
+const char *sim_vor; static int vor_ready; void sim_vor_tick(void) { vor_ready = 1; }
+static int vor_key(void)		// the key now: each symbol of sim_vor (1 on, 0 off) lasts one dot of 170 ms
+{
+	static int ms; static const char *s;
+	if (!s || !*s) s = sim_vor;
+	int k = *s == '1';
+	if ((ms += 10) >= 170) { ms = 0; s++; }
+	return k;
+}
+int c7_audio_half(int16_t *o)
+{
+	if (!sim_vor || !vor_ready) return 0;
+	vor_ready = 0;
+	static double a = 0, b = 1; static unsigned r = 1;	// an oscillator by rotation: cos and sin of 2 pi 1020 / 8000
+	int k = vor_key();
+	for (int i = 0; i < 80; i++) {
+		double t = a * 0.6959127966 + b * 0.7181262978; b = b * 0.6959127966 - a * 0.7181262978; a = t;
+		r = r * 1103515245u + 12345u;
+		o[i] = (int16_t)((k ? 4000 * a : 0) + ((int)(r >> 16 & 0x7FFF) - 16384) * 0.3);
+	}
+	return 80;
+}
 uint32_t board_ticks(void) { return 0; }
 uint32_t millis(void) { return 0; }	// 1.3.1 (ui_pc_note: the PC notes are drawn on the radio only)
 int sim_codec; int codec_ready(void) { return sim_codec; }

@@ -49,14 +49,17 @@ Pantalla dedicada:
 
 ## HECHO y APROBADO — no rehacer
 
-- **Decodificado CW del VOR/ILS mejorado** (`analog.c`, `an_cw_nav`): en NAV
-  (108–118 MHz) el ident Morse a 1020 Hz se decodifica aprovechando que es
-  lento (~7 WPM, se siembra `cw_dot_x8` y se acota a 5–10 WPM), de tono puro
-  (barra tonal más alta = anti-voz) y **repetido** (votación: el grupo de 2–4
-  letras oído 2 veces = `an_heard.cw_ident`, confirmado). Clamp de
-  `an_cw_pitch` subido a 1100 Hz. El cockpit muestra «ident confirmed» en
-  verde. Test `tests/vorcw_test.c` (5 checks, saca el ident hasta SNR de banda
-  ancha negativo). Sin probar con un VOR real.
+- **Ident Morse de VOR/ILS** (`analog.c` `an_cw_nav`, `radio.c` `pump`), rehecho
+  tras el PR #170 (que no cabía en la pila). **Pendiente de probar en la radio.**
+  La causa de que no decodificara: con la guardia de 121.5 en VFO B (AIR abierta
+  por la categoría NAV) la doble escucha apagaba el decodificador; y a ~7 WPM
+  empezaba a 20 WPM y leía mal. Ahora decodifica con la guardia, que **espera
+  mientras se está en 108-118 MHz**; tonos 970-1070 Hz en bloques de 20 ms, 6-14
+  WPM; ident confirmado al oírlo 2 veces (3 si son 2 letras), caduca a los 60 s
+  y se borra al cambiar de frecuencia. En el PC: de -3 a -9 dB de S/N (4 kHz).
+  Tests `vorcw_test.c` y `vor_test.sh` (camino completo).
+- **RAM: el margen de pila es de unos 24 bytes.** Antes de fusionar, compilar con
+  el toolchain C-SKY y pasar `tools/stack_depth.sh`; `make test` no lo mira.
 - **Conformidad APRS con `aprs-core` (2.1.14).** El DM-32 está al día con el
   núcleo común: localizador en 180° E, APRS/IL2P/manipulador, PHGR, mensajes
   (`{` no es número; repetido por número + texto) y SmartBeaconing (giro sin

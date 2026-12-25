@@ -248,6 +248,12 @@ int main(int argc, char **argv)
 			if (!strcmp(t, "txwhy")) { const char *w = radio_tx_why(); for (; *w && *w != '\n'; w++) putchar(*w == ' ' ? '_' : *w); printf("|"); continue; }	// EA7JRS: tests: why PTT was refused (its first line)
 			if (!strcmp(t, "nxnow")) { printf("%u/%d|", (unsigned)radio_nxdn_tg(), radio_nxdn_ran()); continue; }	// (the talk group and RAN an NXDN transmission uses now)
 			if (!strcmp(t, "rxtx")) { printf("%u/%u|", (unsigned)rv.hz, (unsigned)radio_tx_hz()); continue; }	// EA7JRS: tests: where it listens and where PTT would send
+			if (!strncmp(t, "vor:", 4)) {	// EA7JRS: tests: so many seconds of the VOR SVL (113.700), then the ident confirmed
+				extern an_heard_t an_heard; extern const char *sim_vor; void sim_vor_tick(void);
+				sim_vor = "10101000101010111000101110101000000000000000000000";
+				for (int ms = atoi(t + 4) * 1000; ms > 0; ms -= 10) { sim_vor_tick(); radio_tick(10); }
+				sim_vor = 0; ui_tick(400); ui_redraw(); printf("%s|", an_heard.cw_ident[0] ? an_heard.cw_ident : "-"); continue;
+			}
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not
 			if (!strncmp(t, "vox:", 4)) {	// 1.5: tests: the mic level VOX reads (ADC channel 1), vox:<level>:<ms>, 10 ms ticks
 				extern int sim_mic_adc; sim_mic_adc = atoi(t + 4); const char *c = strchr(t + 4, ':');

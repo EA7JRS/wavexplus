@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
-// VOR/ILS NAV ident decoding (analog.c, an_cw_nav / an_heard.cw_ident). A VOR ident is a fixed 2-3 letter group keyed
-// as MCW on a 1020 Hz tone (ICAO Annex 10), sent slowly (~7 WPM) and repeated every ~10 s. In NAV mode the decoder
-// seeds the speed slow, keeps the dot tracker in the slow range, raises the tonal bar (rejects voice) and votes across
-// repeats: the group heard twice becomes the confirmed ident. Here it runs against synthesized MCW + noise (no sound
-// file). A weak tone with repeats must confirm; a single pass must not; noise and a voice-like wash must not.
+// The VOR / ILS ident decoder (analog.c, an_cw_nav, an_heard.cw_ident): a 1020 Hz tone (ICAO Annex 10) keying 2-4 letters
+// over and over. Synthesized idents, slow and fast, in noise. Heard twice: confirmed; once: not; noise: nothing; 60 s
+// without it: not confirmed any more. Speech was tried by hand (7 min of a speech synthesizer: nothing confirmed).
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -21,8 +19,8 @@ static double ph;
 static unsigned rs = 2463534242u;
 static double nrnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return ((double)(rs & 0xffff) / 32768.0) - 1.0; }	// ~[-1,1)
 
-#define UNIT_MS 171		// 7 WPM: dot = 1200/7 ms
-#define TONE 1020.0
+static int UNIT_MS = 170;	// 7 WPM: dot = 1200/7 ms
+static double TONE = 1020.0;
 
 static void emit(int ms, double amp, double noise)	// 1020 Hz MCW mark (amp>0) or gap (amp=0), plus a noise floor
 {
@@ -68,29 +66,41 @@ int main(void)
 	an_clear(); an_cw_nav(1);
 	emit(600, 0, 0.05);
 	for (int r = 0; r < 3; r++) keyword("ABC", 0.30, 0.05);
-	CK("weak VOR ident 'ABC' x3 confirmed", an_heard.cw_ident_ok && !strcmp(an_heard.cw_ident, "ABC"));
+	CK("weak VOR ident 'ABC' x3 confirmed", !strcmp(an_heard.cw_ident, "ABC"));
 
 	// 2. A different ident "SOL" also confirms (3 letters, mix of dot/dash)
 	an_clear(); an_cw_nav(1);
 	for (int r = 0; r < 3; r++) keyword("SOL", 0.32, 0.05);
-	CK("VOR ident 'SOL' x3 confirmed", an_heard.cw_ident_ok && !strcmp(an_heard.cw_ident, "SOL"));
+	CK("VOR ident 'SOL' x3 confirmed", !strcmp(an_heard.cw_ident, "SOL"));
 
 	// 3. A single pass must NOT confirm (voting needs two)
 	an_clear(); an_cw_nav(1);
 	emit(600, 0, 0.05);
 	keyword("DME", 0.32, 0.05);
-	CK("single pass not confirmed", !an_heard.cw_ident_ok);
+	CK("single pass not confirmed", an_heard.cw_ident[0] == 0);
 
 	// 4. Noise only: no ident
 	an_clear(); an_cw_nav(1);
 	emit(6000, 0, 0.12);
-	CK("noise only -> no ident", !an_heard.cw_ident_ok);
+	CK("noise only -> no ident", an_heard.cw_ident[0] == 0);
 
 	// 5. Leaving NAV and coming back resets the confirmed ident
 	an_clear(); an_cw_nav(1);
 	for (int r = 0; r < 3; r++) keyword("ABC", 0.30, 0.05);
 	an_cw_nav(0); an_cw_nav(1);
-	CK("re-entering NAV clears the ident", !an_heard.cw_ident_ok && an_heard.cw_ident[0] == 0);
+	CK("re-entering NAV clears the ident", an_heard.cw_ident[0] == 0);
+
+	// 6. The speeds and the tone's tolerance, 6 dB under the noise in 4 kHz (0.15 rms against a uniform 0.52: 0.30 rms)
+	static const int dots[] = { 200, 170, 120, 100, 90 };
+	for (int i = 0; i < 5; i++) for (int t = -50; t <= 50; t += 50) {
+		UNIT_MS = dots[i]; TONE = 1020 + t; an_clear(); an_cw_nav(1);
+		for (int r = 0; r < 5; r++) keyword("SVL", 0.21, 0.52);
+		char n[60]; snprintf(n, sizeof n, "-6 dB, %d WPM, %d Hz", 1200 / UNIT_MS, 1020 + t);
+		CK(n, !strcmp(an_heard.cw_ident, "SVL"));
+	}
+	// 7. It ends when the station stops sending it
+	emit(50000, 0, 0.05); CK("50 s later: still confirmed", an_heard.cw_ident[0] != 0);
+	emit(15000, 0, 0.05); CK("65 s later: not any more", an_heard.cw_ident[0] == 0);
 
 	printf(fails ? "\n%d FAILED\n" : "\nvorcw: all ok\n", fails);
 	return fails ? 1 : 0;

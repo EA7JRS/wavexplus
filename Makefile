@@ -166,6 +166,7 @@ test: sim
 	sh tests/dmrplus_test.sh
 	sh tests/dscapp_test.sh
 	sh tests/marine_test.sh
+	sh tests/vor_test.sh
 	sh tests/nxdn_basics_test.sh
 	sh tests/nmeaout_test.sh
 	sh tests/aprsfreq_test.sh
