@@ -57,6 +57,23 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Flash y RAM, fase 0 (rama `opt/fase0-flash-ram`, tras la 2.1.17; sin probar en
+  la radio).** Estudio completo en el Claude Doc «WAVE-X+: estudio para liberar
+  flash y RAM» (https://claude.ai/artifact/F7hAKFiEd1ZjUiDkbbVUTa). Hecho: el
+  vocoder IMBE de terceros (`src/imbe`) se compila con una sección por función y
+  `imbe_init` ya no prepara el codificador, que nadie llama (se codifica con
+  `src/mbe/imbe_enc.c`): −20 KB de flash y −3,5 KB de RAM; `voice_codeword_bits`
+  una sola vez (en `p25fec.c`); tonos CTCSS / DCS de `tonefind.c` también para
+  `ui.c`; `link.ld` ordena `.bss` y `.data` por alineación; `-fno-jump-tables`
+  fuera del camino de señal. `tests/imbe_dec_test.c` fija la voz decodificada.
+  **Quitados a petición de Manuel (2026-12-25):** la app SCOPE (su barrido sigue
+  en `radio.c` para HUNT; su sitio en `apps[]` se conserva, oculto) y el APRS de
+  300 bd en HF (*Modem* queda en AFSK 1200 / FSK 4800 / Off; un 3 guardado vuelve
+  a AFSK 1200). Resultado: programa 885 416 → 854 044 bytes, flash libre 13,4 →
+  44,1 KB, margen de pila 24 → 7 900 bytes. **Siguientes fases del estudio (sin
+  empezar):** búferes fríos en la memoria del módem (0x18004F90, 11,8 KB),
+  fuentes e iconos en RLE, símbolos APRS y logos a la flash de datos, códec AMBE
+  ejecutado desde la flash (hipótesis, +81 KB de RAM).
 - **APRS con el squelch abierto (2.1.17, PR #175).** Con
   el squelch abierto en la frecuencia APRS (a 0 o abierto por el ruido) todo
   quedaba en «Channel busy» y no salía ninguna baliza, mensaje ni acuse (Manuel,

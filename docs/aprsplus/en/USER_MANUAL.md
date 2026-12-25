@@ -88,10 +88,10 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 | Page | Apps |
 |---|---|
 | 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
-| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT |
-| 3 | SAT, SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, RECENT, REPEAT, SAT, TOOLS |
+| 3 | WIRES-X, ZONES |
 
-In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen).
+In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen). Nor are PAGER (it is in MESSAGES), SIGNALS (Tools > Measure), WEATHER or PMR GMRS. The SCOPE app, the band scope, was taken out to free memory; HUNT still looks for the strongest signals.
 
 **Home screen.** `#` swaps VFO and MR (the memory channels); held 0.8 s it starts the scan of the one showing, and `#`, Back or PTT stop it. **OK** opens the apps; held, Settings. In Mode CW the PTT keys nothing: the paddle keys do (2.0.12). `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
 
@@ -409,7 +409,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 
 ## 16. Tools
 
-**Tools in groups and Scope with channels** (EA7JRS): the *Tools* list is in five groups (Repeater, Measure, GPS, Send, System); the hint names the row's group and `#` / `*` jump to the next or the last. *Tools > **DSP now*** shows on one screen what the receiver is doing now: mode, RX DSP, noise reduction, Notch, DSP AGC, Blanker, the AM filter (with what *Auto* came to), SSB and CW filters, and FM narrow; in brackets what does not act in this mode. In **Scope**, a green tick over the spectrum marks each channel of the zone that falls in the window and, with the marker on it, its name shows; a dotted green line with "SQ" is about where the squelch holds (FM's opens by noise, not by level: it is a guide).
+**Tools in groups** (EA7JRS): the *Tools* list is in five groups (Repeater, Measure, GPS, Send, System); the hint names the row's group and `#` / `*` jump to the next or the last. *Tools > **DSP now*** shows on one screen what the receiver is doing now: mode, RX DSP, noise reduction, Notch, DSP AGC, Blanker, the AM filter (with what *Auto* came to), SSB and CW filters, and FM narrow; in brackets what does not act in this mode.
 
 **CW.** All the CW settings are in their own **CW** group now (Settings > **CW**, no longer in Channel): **CW keyer** (Straight, Iambic A, Iambic B), **CW speed** (10 to 30 WPM), **CW paddles** (P1/P2 or SK1/SK2, as they are or reversed; both held at once are both read), **CW weight** (dash/dot ratio 2.5 to 4.5, default 3.0), **CW auto space** (ACS: holds a new character off until a full 3-dit character space, cleaning up loose spacing; elements squeezed within a character are unaffected), **CW break-in** (0.5 to 2 s), **CW sidetone** (Off, Low, Mid, High: the key in the speaker while sending, at the CW pitch row's note), **CW practice** (PTT and the paddles only sound, nothing is sent), **CW filter**, **CW pitch**, **CW offset** (trims the received CW tone to your pitch; the decoder follows the pitch) and **External key**. The first dit or dash goes out whole. At the top of the group, **CW keyer** opens the memory keyer (below).
 
@@ -444,10 +444,6 @@ Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own ti
 - **ARTS**: both radios on the same DCS; IN RANGE / OUT OF RANGE.
 
 It sends a 700 Hz tone on FM, waits for a clear channel, and only on the amateur bands of your region.
-
-**Scope** (SCOPE app): `*` `#` or the knob move the marker, OK listens there, P1/P2 jump between signals, `1` `3` width, `5` centre, `0` pause.
-
-<img src="../img/scope.png" width="200" alt="Scope">
 
 **Clock**: the app is gone since 2.0.12 (the stopwatch, the timer and the time typed by hand with it). The time comes from the GPS, or from APRS with no GPS.
 

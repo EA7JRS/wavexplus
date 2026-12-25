@@ -195,40 +195,11 @@ static void test_busy(void)
 	}
 }
 
-static void test_hf300(void)
-{
-	uint8_t f[400]; static uint8_t bits[2000];
-	int n = ax25_from_tnc2("EA7JRS-9>APZWVX,WIDE1-1:!3630.50N/00612.25W>HF 300bd APRS", f, sizeof f);
-	int nb = ax25_tx_bits(f, n, FEC_AX25, 16, bits, sizeof bits);
-	// Synthesize 300 baud AFSK (1600/1800 Hz at 8 kHz): clean and noisy
-	for (int pass = 0; pass < 2; pass++) {
-		double noise = pass ? 0.3 : 0.0, ph = 0, t = 0;
-		srand(pass ? 777 : 123);
-		nau = 0;
-		for (int i = 0; i < 800; i++) audio[nau++] = 0;
-		for (int i = 0; i < nb; i++) {
-			double freq = bit_at(bits, i) ? 1600.0 : 1800.0;
-			t += 8000.0 / 300.0;
-			while (t >= 1.0 && nau < (int)(sizeof audio / sizeof audio[0]) - 800) {
-				ph += 2 * M_PI * freq / 8000.0;
-				double r = noise * 8000 * (((rand() + rand() + rand()) / (3.0 * RAND_MAX)) - 0.5) * 2;
-				audio[nau++] = (int16_t)(sin(ph) * 8000 + r);
-				t -= 1.0;
-			}
-		}
-		for (int i = 0; i < 800 && nau < (int)(sizeof audio / sizeof audio[0]); i++) audio[nau++] = 0;
-		afsk_init(on_afsk); af_n = 0;
-		for (int i = 0; i < nau; i += 256) afsk_samples300(audio + i, nau - i < 256 ? nau - i : 256);
-		CHECK(af_n && af_len == n && !memcmp(af_f, f, (size_t)n), "HF 300 baud AFSK (%s)", pass ? "noisy" : "clean");
-	}
-}
-
 int main(void)
 {
 	test_bits();
 	test_air();
 	test_busy();
-	test_hf300();
 	aprs_fmt_tests(&checks, &fails);
 	printf("%d checks, %d failed\n", checks, fails);
 	return fails != 0;

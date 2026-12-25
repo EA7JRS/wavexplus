@@ -254,7 +254,6 @@ Weather app, four pages (P1/P2): **NOAA** (seven channels with an S-meter each, 
 | **CW beacon and fox** — in 1.5 | Morse app, Down | text every 1-60 min with `{CALL}`, `{LOC}`, `{VBAT}`; dashes at stepped power; ARDF fox MOE…MO5 in its minute of five, MO homing; 700 Hz tone on FM; waits for a clear channel; any key stops it |
 | **ARTS as Yaesu's** — in 1.5 | Morse app, Down, Mode ARTS | both radios on the same DCS; a 1 s poll every 15/25/30 s; IN RANGE / OUT OF RANGE after four polls; callsign in Morse every 10 min |
 | **Clock** — in 1.5 (time from APRS: this fork) | Clock app | keeps running without GPS time; time from APRS or typed (Down); seconds, weekday, UTC beside local, source |
-| **Scope** — in 1.5 | SCOPE app | real width, frequency scale, marker (`*` `#` knob) with frequency and S level, OK listens there, P1/P2 signal to signal, peak hold, noise floor, waterfall, ±1 MHz, centre (`5`), pause (`0`) |
 | **ARS by region** — this fork (1.5: Auto offset, one plan) | Settings > Channel > ARS | the usual split of your IARU region's plan for a frequency typed in the VFO, following Up/Down |
 | **IARU region** — in 1.5 | Settings > Zones & region > Region | Auto (GPS, last position or time zone) or R1/R2/R3 |
 | **IARU band plan** | automatic | in this fork it blocks; WaveX wants a warning-only version after 1.5 |

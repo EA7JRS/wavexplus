@@ -74,8 +74,6 @@ int radio_aprs_fsk(void);
 const char *radio_pager_call(uint16_t a, uint16_t b);	// EA7JRS: a two-tone CTCSS page (0.1 Hz each); what happened
 void radio_set_aprs_off(int off);	// EA7JRS: the APRS modem off: nothing heard or sent on APRS (APRS setup > Modem)
 int radio_aprs_off(void);
-void radio_set_aprs_300(int on);	// EA7JRS: HF 300 bd APRS mode (receive only; tune an HF band in SSB)
-int radio_aprs_300(void);
 int radio_cb_channel(uint32_t hz);	// EA7JRS: 1..40 if hz is a standard 11 m CB channel, else 0
 int radio_cb_boat(uint32_t hz);		// EA7JRS: 1..5 if hz is a small-boat 27 MHz safety channel (CNAF UN-5), else 0
 int radio_pmr_channel(uint32_t hz);	// EA7JRS: 1..16 if hz is a PMR446 channel, else 0

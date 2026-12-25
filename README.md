@@ -330,7 +330,7 @@ Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.
 - **NXDN 48 / 96:** 6,25 kHz (4800 bit/s) y 12,5 kHz (9600 bit/s), RAN y talkgroups.
 
 ### 3. APRS, datos e imagen
-- **APRS VHF / UHF / HF (TX + RX):** **AFSK 1200 bd** (2 m), **AFSK 300 bd** (HF) y **FSK 4800 bd G3RUH** (70 cm, interoperable con **APRS-LoRa-Plus**). Soporte **AX.25**, **FX.25** (FEC) e **IL2P**, SmartBeacon, ACK, digipeater, **KISS TNC** y salida `$GPWPL`.
+- **APRS VHF / UHF (TX + RX):** **AFSK 1200 bd** (2 m) y **FSK 4800 bd G3RUH** (70 cm, interoperable con **APRS-LoRa-Plus**). Soporte **AX.25**, **FX.25** (FEC) e **IL2P**, SmartBeacon, ACK, digipeater, **KISS TNC** y salida `$GPWPL`.
 - **SSTV (TX + RX)** con VIS automático y **SSDV (RX)** FSK con Reed-Solomon.
 
 ### 4. Tarjeta de Contacto QR (`MECARD:`) y Tarjeta ICE de Emergencia

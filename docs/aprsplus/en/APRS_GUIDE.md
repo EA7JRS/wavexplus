@@ -106,7 +106,7 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 
 | Row | As it comes | What it is |
 |---|---|---|
-| Modem | AFSK 1200 | *AFSK 1200*, the usual APRS; *FSK 4800*, for APRS LoRa+ trackers; *HF 300 bd*, receive only in SSB; *Off* |
+| Modem | AFSK 1200 | *AFSK 1200*, the usual APRS; *FSK 4800*, for APRS LoRa+ trackers; *Off* |
 | AFSK 1200 | by region | the frequency; *Custom* to type it. On 145.825 (ISS) the path is `ARISS,WIDE2-1` |
 | FSK 4800 | 432.500 (R1) | the one for FSK 4800 |
 | Path | WIDE1,2 | the path. WIDE2-1 where there is a lot of traffic |

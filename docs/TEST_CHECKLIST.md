@@ -74,7 +74,7 @@ Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con trama
 - [ ] Offsets (±600k, 1.6M, 3M, 5M, 7.6M, 12M, personalizado) y ARS automático
 - [ ] Ráfaga 1750 Hz (SK1 transmitiendo), roger beep (Off/On/Long/Low/Melody)
 - [ ] Límite de transmisión (TOT) y bloqueo por canal ocupado (Busy lock)
-- [ ] Escaneo, escucha dual (dual watch), banda scope (cascada)
+- [ ] Escaneo, escucha dual (dual watch)
 - [ ] Banda aérea siempre AM (solo recepción)
 
 ## 3. Voz digital (RX y TX)
@@ -136,7 +136,6 @@ Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con trama
 - [ ] Recepción: arranca por el código VIS; mantiene FM mientras está abierta
 
 ## 11. Herramientas de señal
-- [ ] Scope (escala, marcador, S, peak hold, cascada, pausa)
 - [ ] Hunt (6 señales más fuertes, atenuador)
 - [ ] VOR (más cercanos, sintonía, ident, radial desde GPS)
 - [ ] Tone finder (CTCSS/DCS del audio)

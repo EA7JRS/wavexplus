@@ -394,7 +394,7 @@ static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat
 static int dsc_on;			// EA7JRS: Marine DSC: channel 70 calls from the flat audio (tap 14)
 static int pager_on;			// the Pager app is open: POCSAG from the flat discriminator audio (tap 10)
 static int ssdv_baud;			// APRS+ (EA7JRS): the SSDV app is open: FSK images from the flat audio (tap 12), 4800 or 2400 Bd
-static int aprs_fsk, aprs_off, aprs_300;	// (EA7JRS: aprs_off: APRS setup > Modem Off, no APRS heard or sent; aprs_300: HF 300 bd mode, receive only)
+static int aprs_fsk, aprs_off;	// (EA7JRS: aprs_off: APRS setup > Modem Off, no APRS heard or sent. HF 300 bd, receive only, was taken out)
 static uint32_t fsk_hz;	// EA7JRS: Settings > APRS modem FSK 4800, its frequency (tap 15; radio_set_aprs_fsk)
 static int text_on, text_tx, sms_tx;	// text_on 1: the Text app (raw audio), 2: in the background (Text alerts, normal FM audio)	// the Text app listening (WaveX texts), a text going out, a DMR text going out
 int radio_sending_data(void) { return sms_tx || text_tx; }	// 1.5 (#76): a text, a reply or a position going out (no mic)
@@ -1976,8 +1976,6 @@ static int is_pager_hz(uint32_t hz)	// DAPNET VHF/UHF, P2000 FLEX, or user's con
 // 4.8 kbps and 1.2 kHz deviation: the APRS app then listens and sends there in FSK (the tap, the physical layer)
 void radio_set_aprs_fsk(int on, uint32_t hz) { int was = aprs_fsk && fsk_hz; uint32_t old = fsk_hz; aprs_fsk = on && hz; fsk_hz = hz; if ((was != (aprs_fsk != 0) || (aprs_fsk && old != fsk_hz)) && r_up) tune(); }
 void radio_set_aprs_off(int off) { if ((off != 0) != aprs_off) { aprs_off = off != 0; if (r_up) tune(); } }	// EA7JRS: the APRS modem off
-void radio_set_aprs_300(int on) { if ((on != 0) != aprs_300) { aprs_300 = on != 0; if (r_up) tune(); } }	// EA7JRS: HF 300 bd mode (receive only, HF SSB)
-int radio_aprs_300(void) { return aprs_300; }
 int radio_aprs_off(void) { return aprs_off; }
 int radio_aprs_fsk(void) { return aprs_fsk; }
 static uint32_t aprs_rf(void) { return aprs_fsk ? fsk_hz : aprs_freq; }	// where the APRS app is
@@ -2020,9 +2018,8 @@ static void pump(uint32_t ms)
 	if (tap_mode) { aprs_rx_busy = 0; return; }
 	// 1.5.1 (GitHub #104): DMR has no tap either, and the HR_C7000 is its modem: no decoder takes the FM audio there
 	int dmr = digital_now() == 1;
-	int aprs_hf300 = !aprs_off && !digital_now() && vfo && vfo_ssb && rf.hz < 30000000u;
 	int aprs_fm_rx = !aprs_off && !aprs_fsk && !digital_now() && (rf.hz == aprs_freq || (!(vfo && (vfo_ssb || vfo_cw)) && aprs_extra_rx_hz(rf.hz)));
-	int want = dmr ? 0 : (dec_mask | (aprs_fm_rx || aprs_hf300 || radio_kiss_here() ? DEC_APRS : 0) |	// (EA7JRS: 2m/10m/6m/UHF 1200 + HF 300 bd + KISS)
+	int want = dmr ? 0 : (dec_mask | (aprs_fm_rx || radio_kiss_here() ? DEC_APRS : 0) |	// (EA7JRS: 2m/10m/6m/UHF 1200 + KISS)
 		 (text_on == 2 && !digital_now() ? DEC_TEXT : 0)	// 1.2: Text alerts from the normal FM audio
 		 | (net_audio_on() && !digital_now() ? DEC_AUDIO : 0)	// someone listens on the computer
 		 | (noaa_ch(rf.hz) && !digital_now() ? DEC_SAME : 0)	// SAME on the NOAA channels
@@ -2058,7 +2055,7 @@ static void pump(uint32_t ms)
 	for (int k = 0; k < 4; k++) {		// 1.4: every half waiting (the interrupt takes them: c7000.c)
 	int n = c7_audio_half(buf);
 	if (!n) return;
-	if (want & DEC_APRS) { if (aprs_hf300) aprs_samples300(buf, n); else aprs_samples(buf, n); }
+	if (want & DEC_APRS) aprs_samples(buf, n);
 	if (want & DEC_PAGER) { if (pager_mode != 2) pocsag_samples(buf, n); if (pager_mode != 1) flex_samples(buf, n); }
 	if (want & DEC_SSTV) sstv_samples(buf, n);
 	if ((want & DEC_AUDIO) && rf.open) net_audio(buf, n);	// only while the squelch is open

@@ -3,6 +3,8 @@
 // the Hamming parity columns of table 5-4, BCH g(x) = 6331 1413 6723 5453 octal, GF(64) on x^6 + x + 1, Reed-Solomon
 // generators with roots a^1..a^r, the low speed data's x^8 + x^5 + x^4 + x^3 + 1.
 #include "p25fec.h"
+#define P25_BITS_DEFINE		// EA7JRS: the LDU's voice bit table lives here (p25_bits.h), for p25.c and p25tx.c
+#include "p25_bits.h"
 
 static uint8_t gexp[126], glog[64];
 static int ready;

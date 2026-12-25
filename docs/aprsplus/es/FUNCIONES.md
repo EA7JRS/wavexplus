@@ -254,7 +254,6 @@ App Weather, cuatro páginas (P1/P2): **NOAA** (siete canales con un S-metro cad
 | **Baliza CW y zorro** — en la 1.5 | app Morse, Down | un texto cada 1-60 min con `{CALL}`, `{LOC}`, `{VBAT}`; rayas a potencia escalonada; zorro ARDF MOE…MO5 en su minuto de cada cinco, MO de búsqueda final; tono de 700 Hz en FM; espera a que el canal esté libre; cualquier tecla la detiene |
 | **ARTS como el de Yaesu** — en la 1.5 | app Morse, Down, *Mode ARTS* | las dos radios con el mismo DCS; un sondeo de 1 s cada 15/25/30 s; IN RANGE / OUT OF RANGE tras cuatro sondeos; indicativo en Morse cada 10 min |
 | **Reloj** — en la 1.5 (hora desde APRS: este fork) | app Clock | sigue en marcha sin hora del GPS; hora desde APRS o a mano (Down); segundos, día de la semana, UTC junto a la local, origen de la hora |
-| **Analizador de espectro** — en la 1.5 | app SCOPE | ancho real, escala de frecuencias, marcador (`*` `#` mando) con frecuencia y nivel S, OK escucha allí, P1/P2 de señal en señal, retención de picos, ruido de fondo, cascada, ±1 MHz, centrar (`5`), pausa (`0`) |
 | **ARS por región** — este fork (la 1.5: *Auto offset*, un solo plan) | *Settings > Channel > ARS* | el desplazamiento habitual del plan de tu región IARU para una frecuencia escrita en el VFO, también al moverse con Up/Down |
 | **Región IARU** — en la 1.5 | *Settings > Zones & region > Region* | *Auto* (GPS, última posición o zona horaria) o R1/R2/R3 |
 | **Plan de bandas IARU** | automático | en este fork bloquea; WaveX quiere una versión que solo avise para después de la 1.5 |
