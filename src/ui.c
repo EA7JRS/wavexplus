@@ -9,6 +9,7 @@
 #include "gfx.h"
 #include "gps.h"
 #include "geo.h"
+#include "coldram.h"
 #include "tonefind.h"
 #include "region.h"
 #include "b406.h"
@@ -3498,7 +3499,10 @@ static void radiochk_draw(int full)
 	} else if (!(crash_log.magic == CRASH_MAGIC && crash_log.count) && board_stack_free()) {	// 1.3: the spare stack, for a report
 		p = t + strlen(t); p = put_s(p, "  Stack "); p = put_u(p, board_stack_free() / 1024, 1, ' '); *p++ = '.'; p = put_u(p, board_stack_free() % 1024 * 10 / 1024, 1, '0'); put_s(p, "k");
 	}
-	RC_ADD(&f_tiny, 16, y + 22, t, st == 0 ? C_RED : C_DIM);
+	// EA7JRS: the cold RAM (coldram.h): its painted spare is as it was, or something else writes in that region
+	if (!coldram_whole()) { p = t + strlen(t); put_s(p, "  COLD RAM HIT"); st = 0; }
+	else if (coldram_spare()) { p = t + strlen(t); put_s(p, "  Cold ok"); }
+	RC_FIT(&f_tiny, 16, y + 22, t, st == 0 ? C_RED : C_DIM, 206);
 	gfx_text_panel(10, 52, 204, y + 22 + f_tiny.h - 52, C_CARD, it, ni);
 #undef RC_ADD
 #undef RC_FIT

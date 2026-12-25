@@ -57,6 +57,15 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **RAM, fase 1 (rama `opt/fase1-ram-modem`, tras la 2.1.18; sin probar en la
+  radio: no fusionar hasta que Manuel lo confirme).** `src/coldram.h`: `COLD_RAM`
+  pone un búfer en la parte libre de la SRAM compartida con el módem
+  (0x18004F90 a 0x18007EF0, región `MODEM` de `link.ld`, sección `.modem_bss`,
+  puesta a cero en `reset_c` como hace RadioFoundry en su crt0). Solo para
+  búferes del bucle principal: nunca interrupciones, audio ni pila. Van ahí
+  `port_sect`, `rec` y `back` de los ajustes y `sats` (11 272 bytes). El resto de
+  la región (856 bytes) se pinta y *Tools > Radio check* dice «Cold ok» o
+  «COLD RAM HIT». Margen de pila 7 900 → 19 172 bytes.
 - **Flash y RAM, fase 0 (2.1.18, PR #177; probada en la radio por Manuel el
   2026-12-25: «fase 0 pasa»).** Estudio completo en el Claude Doc «WAVE-X+: estudio para liberar
   flash y RAM» (https://claude.ai/artifact/F7hAKFiEd1ZjUiDkbbVUTa). Hecho: el

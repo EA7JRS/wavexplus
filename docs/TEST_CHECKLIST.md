@@ -17,6 +17,7 @@ Versión del firmware: **2.1.18**.
 ---
 
 ## 0. Novedades de la 2.1.18
+- [ ] **RAM fría (fase 1, rama `opt/fase1-ram-modem`)**: *Tools > Radio check* dice «Cold ok» tras voz DMR en los dos sentidos; leer y escribir la radio desde el PC; cambiar un ajuste, apagar y encender; la lista de satélites antes y después de una llamada DMR
 - [x] **Fase 0 de flash y RAM** (codificador IMBE fuera, SCOPE y APRS de 300 bd quitados): probada en la radio (EA7JRS, 2026-12-25: «fase 0 pasa») · *2.1.18*
 
 ## 0b. Novedades de la 2.1.17

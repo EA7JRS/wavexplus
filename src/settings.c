@@ -5,6 +5,7 @@
 #include "inbox.h"
 #include "flash.h"
 #include "mini.h"
+#include "coldram.h"
 
 #define MAGIC 0x57580335u	// "WX" layout 5
 #define MAGIC4 0x57580334u	// layout 4 (0.6.x): carried over
@@ -24,7 +25,7 @@ static uint32_t sum(const saved_t *s)
 // the newer good one wins at power-on, so a save cut short by the power can't lose everything. Every save is read back.
 // Before 0.6.5 the block lived at 0xFFF000 (FLASH_SETTINGS_OLD): read once if neither new sector has one.
 typedef struct { saved_t s; uint32_t seq, seq_check; } rec_t;
-static rec_t rec, back;			// a save and its read-back; 1.5: also the two sectors read at power-on (4 KB of RAM)
+static COLD_RAM rec_t rec, back;	// (EA7JRS: in the cold RAM, coldram.h) a save and its read-back; 1.5: also the two sectors read at power-on (4 KB of RAM)
 static uint32_t seq, next_addr;
 static int8_t last_ok = -1;		// -1 no save yet, 1 saved and read back, 0 the write didn't stick
 static uint32_t saves;
