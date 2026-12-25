@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.16)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.17)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,26 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.16-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.16-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.17-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.17-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.16-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.17-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.16-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.17-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.17
+
+Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
+
+- **Arreglado: las balizas APRS no salían con el squelch abierto.** Con el squelch a 0, o abierto por el ruido en la frecuencia APRS, todo quedaba en «Channel busy»: ni balizas automáticas, ni mensajes, ni acuses. Ahora el squelch abierto solo retiene sus 3 primeros segundos; un paquete que oye el módem sigue reteniendo.
+- **Tarjeta de estación APRS oída, en el centro.** Con la app APRS cerrada, la estación oída sale en una tarjeta bajo la frecuencia (antes una tira arriba): símbolo y tipo, indicativo, distancia y rumbo, movimiento o tiempo, por dónde llegó y su texto. OK abre su ficha; Back la cierra.
 
 ## Novedades de la 2.1.16
 

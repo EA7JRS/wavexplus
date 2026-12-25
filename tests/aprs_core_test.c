@@ -16,6 +16,7 @@ static char sent[16][200]; static int nsent, busy, beacons, sent_fec[16];
 static uint32_t aprs_hz = 144800000;
 uint32_t radio_aprs_hz(void) { return aprs_hz; }
 int radio_aprs_rx_busy(void) { return 0; }
+int radio_aprs_ch_busy(void) { return rf.open; }	// (radio.c's rule, an open squelch counting 3 s only, is tested in the simulator: tests/aprsbusy_test.sh)
 int radio_aprs_raw(const uint8_t *f, int n)
 {
 	if (busy) return 0;

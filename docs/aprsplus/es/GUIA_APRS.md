@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.16: guía de APRS (uso, funcionamiento y ajustes)
+# WAVE-X+ 2.1.17: guía de APRS (uso, funcionamiento y ajustes)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -116,7 +116,7 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 
 | Fila | De serie | Qué es |
 |---|---|---|
-| Heard | All | aviso de estación oída: todas, solo las nuevas (*New stations*) u *Off* |
+| Heard | All | tarjeta de estación oída: todas, solo las nuevas (*New stations*) u *Off* |
 | Notice kinds | todos | de qué tipos de paquete avisa |
 | Notice lasts | Default | cuánto dura el aviso |
 | Sound kinds | mensajes | qué tipos suenan |
@@ -180,7 +180,7 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 | Set your callsign first | pon tu indicativo con `*` |
 | No GPS fix yet | sal a cielo abierto o usa *My position > Typed* |
 | Poor fix (HDOP over 5) | espera; a mano con P2 sale igual |
-| Channel busy | hay un paquete en el aire: repite |
+| Channel busy | hay un paquete en el aire, o el squelch se acaba de abrir (cuenta 3 s): repite |
 | APRS modem off | *Setup > Modem* en *AFSK 1200* |
 | Duty cycle... waits | la radio ha emitido 3 minutos de los últimos 6: espera |
 | Position sent over DMR | estás en un canal DMR: pasa a FM para enviarla por APRS |

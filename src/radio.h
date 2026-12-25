@@ -281,6 +281,7 @@ int radio_scan_skip_last(void);			// the channel * just locked out: for good (1 
 void radio_scan_zone0(int shown);		// the WaveX zone is in the zone list (Settings)
 int radio_aprs_raw(const uint8_t *f, int n);	// an AX.25 frame out on the APRS frequency (KISS, the APRS app); 0 busy
 int radio_aprs_rx_busy(void);		// 1.5: a packet coming in on the APRS frequency (the channel is busy, heard or not)
+int radio_aprs_ch_busy(void);	// EA7JRS: the APRS channel in use: a packet heard, or the squelch just opened
 int radio_duty_ok(void);		// 1.5 (PR #86): under 50 % on the air in the last 6 minutes (else why says so)
 void radio_duty_add(uint32_t ms);
 void radio_hotspot(int on, uint32_t hz, int cc);	// hotspot mode: DMR receive on hz (0: back to the channel)

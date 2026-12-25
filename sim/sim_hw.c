@@ -118,7 +118,8 @@ void rf_tune_tone(uint32_t hz, int wide, uint16_t t, uint16_t d) { rf_tune(hz, w
 static int sim_tx;
 int tx_policy_ok(uint32_t hz, int digital);
 static int sim_reg; void rf_tx_region(int r) { sim_reg = r; }	// (as rf.c, EA7JRS: the region's amateur bands)
-int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value) { if (tx_policy_ok(hz, 0)) { sim_tx = 1; return 1; } return 0; }
+int sim_tx_count; uint32_t sim_tx_hz;	// EA7JRS: tests ("txn"): how many times the transmitter came up, and where last
+int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value) { if (tx_policy_ok(hz, 0)) { sim_tx = 1; sim_tx_count++; sim_tx_hz = hz; return 1; } return 0; }
 int tx_policy(void) { return 0; }
 int region_ham(int region, uint32_t hz);
 static int sim_txwide; void rf_tx_wide(int on) { sim_txwide = on != 0; }	// (EA7JRS: Settings > TX range, as rf.c)

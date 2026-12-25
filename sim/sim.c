@@ -255,6 +255,7 @@ int main(int argc, char **argv)
 				sim_vor = 0; ui_tick(400); ui_redraw(); printf("%s|", an_heard.cw_ident[0] ? an_heard.cw_ident : "-"); continue;
 			}
 			if (!strcmp(t, "bcn")) { uint32_t a1, b1; int d; const char *w = radio_beacon_last(&a1, &b1, &d); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("|"); continue; }	// EA7JRS: tests: what the last beacon said
+			if (!strcmp(t, "txn")) { extern int sim_tx_count; extern uint32_t sim_tx_hz; printf("%d@%u|", sim_tx_count, (unsigned)sim_tx_hz); continue; }	// EA7JRS: tests: transmissions so far, the last one's frequency
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not
 			if (!strncmp(t, "vox:", 4)) {	// 1.5: tests: the mic level VOX reads (ADC channel 1), vox:<level>:<ms>, 10 ms ticks
 				extern int sim_mic_adc; sim_mic_adc = atoi(t + 4); const char *c = strchr(t + 4, ':');

@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.16 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.17 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.1.16 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.17 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [APRS guide](APRS_GUIDE.md) · [Index](../README.md)
 
@@ -175,7 +175,11 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 
 **Emergency**: Setup > Emergency, OK twice: Mic-E Emergency beacons every minute; OK stops them.
 
-**The list is by the last heard**: a station heard again goes to the top, so the first row is always the latest. The row you are on (and a card you have open) stays on its station while the list moves. With the APRS app closed, a station heard shows a short notice at the top: its symbol, callsign, distance and direction, how it came (direct or which digipeater) and its text. APRS app > `9` setup > **Heard**: *All* (to start: each one heard, the same one once a minute at most), *New stations* or *Off*. Not over another notice, an alert or while you transmit.
+**The list is by the last heard**: a station heard again goes to the top, so the first row is always the latest. The row you are on (and a card you have open) stays on its station while the list moves. With the APRS app closed, a station heard shows a **card in the middle of the screen**, under the frequency: its symbol and kind, callsign, distance and direction, speed, course and altitude (or the weather, from a weather station), how it came (direct or which digipeater) and its text. **OK** opens the station's card, **Back** closes it and any other key closes it and does its job.
+
+![Card of a station heard](../img/aprs_heard.png)
+
+ APRS app > `9` setup > **Heard**: *All* (to start: each one heard, the same one once a minute at most), *New stations* or *Off*. Not over another notice, an alert or while you transmit.
 
 **FSK 4800 with the APRS LoRa+ trackers** (UHF, 420–450 MHz). APRS app > `9` setup > **Modem**: *AFSK 1200* (the usual APRS, with any radio), *FSK 4800* or *Off* (the APRS modem off: nothing heard or sent on APRS). FSK 4800 is two-tone FSK at 4800 bit/s, 1.2 kHz deviation, with the same scrambler and NRZI as G3RUH 9600, so it is what an APRS LoRa+ tracker sends and hears with its FSK profile set to **4.8 kbps, 1.2 kHz deviation, shaping BT 0.5** on the same frequency. Its frequency is the **FSK 4800** row below (asked for the first time you choose it), by the IARU 70 cm band plan of your region: **432.500 MHz** in Regions 1 and 3 (Region 1's APRS frequency in its all-modes segment, as the APRS LoRa+ iGates), 433.025 MHz in Region 2 (its data segment); it is kept. Keep FSK off 433.775, the LoRa APRS channel. The APRS app then beacons and sends its messages there; to hear, put the VFO or an FM channel on that frequency (the list says "Listening on 432.500 FSK"). APRS setup's FEC applies (AX.25, FX.25, IL2P). Commercial radios (Yaesu, Kenwood) do not hear this mode: for them, AFSK 1200. The radio cannot send 9600 bit/s.
 

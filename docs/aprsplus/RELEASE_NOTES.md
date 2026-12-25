@@ -1,10 +1,22 @@
-# WAVE-X+ 2.1.16 · release notes · notas de la versión
+# WAVE-X+ 2.1.17 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.16.bin`, `wavexplus-dm32-2.1.16-baofeng.bin` and the installer `wavexplus-dm32-2.1.16-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.17.bin`, `wavexplus-dm32-2.1.17-baofeng.bin` and the installer `wavexplus-dm32-2.1.17-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); what is new in 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.17
+
+**English**
+
+- **Fixed: APRS beacons did not go out with the squelch open.** With the squelch at 0, or opened by noise on the APRS frequency, everything stopped at "Channel busy": no automatic beacons, messages or acks. Now an open squelch holds them only for its first 3 s; a packet the modem hears still does.
+- **The card of an APRS station heard, in the middle.** With the APRS app closed, a station heard comes in a card under the frequency (it was a strip at the top): symbol and kind, callsign, distance and bearing, movement or weather, how it came and its text. OK opens its card; Back closes it.
+
+**Español**
+
+- **Arreglado: las balizas APRS no salían con el squelch abierto.** Con el squelch a 0, o abierto por el ruido en la frecuencia APRS, todo quedaba en «Channel busy»: ni balizas automáticas, ni mensajes, ni acuses. Ahora el squelch abierto solo retiene sus 3 primeros segundos; un paquete que oye el módem sigue reteniendo.
+- **Tarjeta de estación APRS oída, en el centro.** Con la app APRS cerrada, la estación oída sale en una tarjeta bajo la frecuencia (antes una tira arriba): símbolo y tipo, indicativo, distancia y rumbo, movimiento o tiempo, por dónde llegó y su texto. OK abre su ficha; Back la cierra.
 
 ## 2.1.16
 
