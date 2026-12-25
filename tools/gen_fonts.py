@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # WaveX DM-32: anti-aliased fonts from Inter (SIL OFL 1.1). Each glyph is 4 bits a pixel of coverage, rows packed,
 # so the firmware blends it over the colour beneath. Output: src/fonts.h.
+# EA7JRS (2.1.20): only the rows with ink of each glyph are kept (y0: the first, rows: how many; gfx.h's glyph_t).
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -32,13 +33,18 @@ def build(name, path, px, chars):
         img = Image.new("L", (w, h), 0)
         ImageDraw.Draw(img).text((-x0, 0), ch, font=font, fill=255)
         off = len(data)
+        lines = []
         for y in range(h):
             row = [img.getpixel((x, y)) >> 4 for x in range(w)]
             if len(row) % 2:
                 row.append(0)
-            for i in range(0, len(row), 2):
-                data.append((row[i] << 4) | row[i + 1])
-        glyphs.append((ord(ch), off, w, x0, adv))
+            lines.append(bytes((row[i] << 4) | row[i + 1] for i in range(0, len(row), 2)))
+        ink = [y for y in range(h) if any(lines[y])]
+        y0, rows = (ink[0], ink[-1] - ink[0] + 1) if ink else (0, 0)
+        for y in range(y0, y0 + rows):
+            data += lines[y]
+        assert off < 65536 and h < 256
+        glyphs.append((ord(ch), w, x0, adv, y0, rows, off))
     return h, asc, glyphs, data
 
 with open(OUT, "w") as f:
@@ -51,8 +57,8 @@ with open(OUT, "w") as f:
         f.write(",".join(str(b) for b in data))
         f.write("};\n")
         f.write(f"static const glyph_t {name}_glyphs[{len(glyphs)}] = {{\n")
-        for c, off, w, x0, adv in glyphs:
-            f.write(f"\t{{ {c}, {off}, {w}, {x0}, {adv} }},\n")
+        for c, w, x0, adv, y0, rows, off in glyphs:
+            f.write(f"\t{{ {c}, {w}, {x0}, {adv}, {y0}, {rows}, {off} }},\n")
         f.write("};\n")
         f.write(f"static const font_t {name} = {{ {h}, {asc}, {len(glyphs)}, {name}_glyphs, {name}_bits }};\n\n")
 print("fonts written")

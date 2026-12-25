@@ -17,7 +17,7 @@ Each function says whether it is **in WaveX 1.5** (it began here and WaveX took 
 Stations heard (16 kept) with distance and bearing, your own beacons, messages, map and Setup. Transmits on APRS setup (`9`) > **AFSK 1200** (144.390, 144.800, 145.175, 144.575, 144.640, 144.930, 145.570, 145.525, 145.825 ISS, 144.660 Japan, 144.620 South Korea, or **Custom**: any frequency of 144-148 MHz typed in kHz, such as India's 144.630; the row then shows it) with the path of **APRS path** (WIDE1,2 / WIDE2-1 / WIDE2-2 / WIDE1-1 / none; 145.825 always goes with `ARISS,WIDE2-1`).
 
 - Decoding: Mic-E, compressed and plain positions, objects, items, messages with ack, status, telemetry, weather; FX.25 and IL2P besides plain AX.25.
-- Demodulator: three slicers in parallel (flat; each tone against its own level, as Dire Wolf; the audio high-passed at 1 kHz, the idea of RadioFoundry's second path). On the WA8LMF CD track 2 (de-emphasis), 520 frames before, 939 now. The audio is brought to one level first (2.1.18), so quiet audio no longer costs frames. `src/afsk.c`, `src/ax25.c`, `src/fx25.c`, `src/il2p.c`.
+- Demodulator: three slicers in parallel (flat; each tone against its own level, as Dire Wolf; the audio high-passed at 1 kHz, the idea of RadioFoundry's second path). On the WA8LMF CD track 2 (de-emphasis), 520 frames before, 939 now. The audio is brought to one level first (2.1.22), so quiet audio no longer costs frames. `src/afsk.c`, `src/ax25.c`, `src/fx25.c`, `src/il2p.c`.
 - Setup: beacon on/off, smart beaconing profile, format (plain / compressed / Mic-E), FEC (AX.25, FX.25, IL2P), symbol picked from a grid, emergency (Mic-E Emergency every minute, OK twice).
 - Map with the stations and the 406 MHz beacons heard (the coastline was taken out of this fork for flash).
 - Messages stored in flash, quick texts (P1/P2), delete, recipient chosen from stations that take messages.
@@ -103,6 +103,8 @@ SAT app, as the SAT tab of APRS LoRa+:
 - **Sky** page with the path of the pass; **pointing** page with the APRS LoRa+ dial (course up while walking).
 - **Doppler** on each link separately (70 cm moves three times as fast as 2 m), the shift shown, a trim of ±5 kHz (`*` `#`) and the 74.4 Hz tone that arms SO-50 (`0`).
 - Pass alarm 5 or 10 minutes before (Settings > Scan & more > Pass alarm).
+- **Only the satellites the radio can work** — in this fork: the web installer offers a list to tick (up to 10), with FM voice on 2 m / 70 cm and the APRS digipeaters on 145.825, from AMSAT's live FM satellite list. Each is written with its frequencies, tone and a note. No linear transponder, weather or telemetry-only satellites are loaded.
+- **APRS through a satellite** — in this fork: on an APRS satellite (*ISS APRS*, *SONATE-2*, *NO-44*), OK follows it with its Doppler and APRS goes through it: P2 sends the beacon on the corrected uplink, with the path `ARISS,WIDE2-1`, and what the satellite repeats is decoded (145.825 ± 5 kHz). `radio_aprs_sat` in `src/radio.c`.
 
 `src/sat_ui.inc`, `src/sats.c`, `src/sgp4.c`.
 
@@ -254,7 +256,6 @@ Weather app, four pages (P1/P2): **NOAA** (seven channels with an S-meter each, 
 | **CW beacon and fox** — in 1.5 | Morse app, Down | text every 1-60 min with `{CALL}`, `{LOC}`, `{VBAT}`; dashes at stepped power; ARDF fox MOE…MO5 in its minute of five, MO homing; 700 Hz tone on FM; waits for a clear channel; any key stops it |
 | **ARTS as Yaesu's** — in 1.5 | Morse app, Down, Mode ARTS | both radios on the same DCS; a 1 s poll every 15/25/30 s; IN RANGE / OUT OF RANGE after four polls; callsign in Morse every 10 min |
 | **Clock** — in 1.5 (time from APRS: this fork) | Clock app | keeps running without GPS time; time from APRS or typed (Down); seconds, weekday, UTC beside local, source |
-| **Scope** — in 1.5 | SCOPE app | real width, frequency scale, marker (`*` `#` knob) with frequency and S level, OK listens there, P1/P2 signal to signal, peak hold, noise floor, waterfall, ±1 MHz, centre (`5`), pause (`0`) |
 | **ARS by region** — this fork (1.5: Auto offset, one plan) | Settings > Channel > ARS | the usual split of your IARU region's plan for a frequency typed in the VFO, following Up/Down |
 | **IARU region** — in 1.5 | Settings > Zones & region > Region | Auto (GPS, last position or time zone) or R1/R2/R3 |
 | **IARU band plan** | automatic | in this fork it blocks; WaveX wants a warning-only version after 1.5 |

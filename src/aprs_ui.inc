@@ -55,22 +55,23 @@ static char *put_ago(char *p, uint16_t at_min)	// 1.5: "now", "12 min ago", "3 h
 static char *aprs_put_when(char *p, int h, int m, uint16_t at_min) { return h > 23 ? put_ago(p, at_min) : aprs_put_hm(p, h, m); }
 
 // ---- the APRS symbols (EA7JRS: the standard pictures, the aprs.fi set by OH7LZB, github.com/hessu/aprs-symbols;
-// aprs_syms.h, tools/gen_aprs_syms.py): the primary or the alternate table, and an overlay character drawn on top ----
-#include "aprs_syms.h"
+// tools/gen_aprs_syms.py): the primary or the alternate table, and an overlay character drawn on top. The pictures
+// are in the data flash (symdb.c: the web installer writes them when the radio connects); without them, no symbol ----
+#include "symdb.h"
 static void circle(int cx, int cy, int d, color_t c, color_t bg);
-static int aprs_sym(int x, int y, char t, char c, color_t bg)	// top left corner; 0 if the station sent no symbol
+static int aprs_sym(int x, int y, char t, char c, color_t bg)	// top left corner; 0 if the station sent no symbol (or the radio has no pictures)
 {
-	if (c < '!' || c > '~' || x < 0 || y < 0 || x + APRS_SYM_N > SAFE_W || y + APRS_SYM_N > 310) return 0;
+	if (c < '!' || c > '~' || x < 0 || y < 0 || x + APRS_SYM_N > SAFE_W || y + APRS_SYM_N > 310 || !symdb_have()) return 0;
 	int alt = t != '/';				// the alternate table, or an overlay character in its place
 	int ov = (t >= '0' && t <= '9') || (t >= 'A' && t <= 'Z');
-	uint8_t si = aprs_sym_index[alt][c - '!'], oi = ov ? aprs_sym_index[2][t - '!'] : 255;
-	const aprs_symbol_t *s = si < APRS_SYMS ? &aprs_symbols[si] : 0, *o = oi < APRS_SYMS ? &aprs_symbols[oi] : 0;
+	symdb_sym_t sb, ob;
+	const symdb_sym_t *s = symdb_get(symdb_index(alt, c), &sb) ? &sb : 0, *o = ov && symdb_get(symdb_index(2, t), &ob) ? &ob : 0;
 	color_t px[APRS_SYM_N];
 	for (int r = 0, i = 0; r < APRS_SYM_N; r++) {
 		for (int k = 0; k < APRS_SYM_N; k++, i++) {
 			color_t v = bg;
-			if (s) { unsigned q = s->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend(s->c[q], v, s->a[q]); }
-			if (o) { unsigned q = o->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend(o->c[q], v, o->a[q]); }
+			if (s) { unsigned q = s->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend((color_t)(s->c[2 * q] | s->c[2 * q + 1] << 8), v, s->a[q]); }
+			if (o) { unsigned q = o->px[i >> 1] >> (4 * (i & 1)) & 15; v = gfx_blend((color_t)(o->c[2 * q] | o->c[2 * q + 1] << 8), v, o->a[q]); }
 			px[k] = v;
 		}
 		disp_window(SAFE_X + x, SAFE_Y + y + r, APRS_SYM_N, 1);
@@ -601,7 +602,7 @@ static void asu_row(int i, char *a, char *b)
 	strcpy(a, asu_name[i]);
 	char *p;
 	switch (i) {
-	case ASU_MODEM: strcpy(b, v_aprsmodem[settings[SET_APRSMODEM].v % 4]); break;
+	case ASU_MODEM: strcpy(b, v_aprsmodem[settings[SET_APRSMODEM].v % 3]); break;
 	case ASU_AFSKHZ: put_freq(b, aprs_hz_now(settings[SET_APRSF].v), 3); break;
 	case ASU_FSKHZ: put_freq(b, aprs_fsk_hz_now(), 3); break;
 	case ASU_PATH: { int v = settings[SET_APATH].v % 9; if (v < 5) strcpy(b, v_apath[v]); else if (aprs_cfg.path[v - 5][0]) { strncpy(b, aprs_cfg.path[v - 5], 13); b[13] = 0; if (strlen(aprs_cfg.path[v - 5]) > 13) strcpy(b + 11, ".."); } else { p = put_s(b, "Own "); put_u(p, (uint32_t)(v - 4), 1, ' '); } break; }
@@ -1063,18 +1064,14 @@ static void aprs_show_card(int i)	// a station's card, from elsewhere (the Weath
 static void aprs_open(void)
 {
 	call_edit = 0; aprs_v = AV_LIST;
-	// EA7JRS: HF 300 bd is receive only on an HF band in SSB -- leave the VFO where the user put it, do not tune to the
-	// VHF APRS frequency or force FM/Wide. The HF 300 bd decoder runs from the HF SSB audio (radio.c aprs_hf300).
-	if (!radio_aprs_300()) {
-		if (rf.hz != radio_aprs_hz()) {			// the APRS frequency (Settings > APRS frequency)
-			if (!aprs_moved) { aprs_moved = 1; aprs_pv = radio_is_vfo(); aprs_pz = radio_zone(); aprs_pi = radio_index(); aprs_ph = rv.hz; }
-			radio_vfo(radio_aprs_hz());
-			if (settings[SET_MODE].v != 0 && aprs_pm < 0) { aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
-		}
-		if (!radio_aprs_off() && !radio_aprs_fsk()) {	// EA7JRS: AFSK 1200 needs FM Wide (25 kHz) even when already on the APRS frequency
-			if (settings[SET_MODE].v != 0) { if (aprs_pm < 0) aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
-			if (!settings[SET_BW].v) { if (aprs_pbw < 0) aprs_pbw = settings[SET_BW].v; settings[SET_BW].v = 1; *slot(SET_BW) = 1; radio_set_wide(1); }
-		}
+	if (rf.hz != radio_aprs_hz()) {			// the APRS frequency (Settings > APRS frequency)
+		if (!aprs_moved) { aprs_moved = 1; aprs_pv = radio_is_vfo(); aprs_pz = radio_zone(); aprs_pi = radio_index(); aprs_ph = rv.hz; }
+		radio_vfo(radio_aprs_hz());
+		if (settings[SET_MODE].v != 0 && aprs_pm < 0) { aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
+	}
+	if (!radio_aprs_off() && !radio_aprs_fsk()) {	// EA7JRS: AFSK 1200 needs FM Wide (25 kHz) even when already on the APRS frequency
+		if (settings[SET_MODE].v != 0) { if (aprs_pm < 0) aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
+		if (!settings[SET_BW].v) { if (aprs_pbw < 0) aprs_pbw = settings[SET_BW].v; settings[SET_BW].v = 1; *slot(SET_BW) = 1; radio_set_wide(1); }
 	}
 	radio_decoders(DEC_APRS);
 	aprs_list_set();
@@ -1242,7 +1239,7 @@ static void aprs_key(int k)
 				asu_setting(id, k == K_P1 ? -1 : 1);
 				if (nument_want == 5 || nument_want == 4) { asu_number(nument_want, lst_i); return; }	// FSK 4800 with no frequency, Custom: type it
 				if (lst_i == ASU_MODEM) { list_set(N_ASU, lst_i, asu_row); lst_small = 1; aprs_setup_draw();
-					toast(settings[SET_APRSMODEM].v == 2 ? "APRS modem off: nothing heard or sent" : settings[SET_APRSMODEM].v == 3 ? "HF 300 bd: receive only, tune an HF band in SSB" : settings[SET_APRSMODEM].v == 1 ? "FSK 4800: APRS LoRa+ trackers and iGates" : "AFSK 1200: any APRS radio"); return; }
+					toast(settings[SET_APRSMODEM].v == 2 ? "APRS modem off: nothing heard or sent" : settings[SET_APRSMODEM].v == 1 ? "FSK 4800: APRS LoRa+ trackers and iGates" : "AFSK 1200: any APRS radio"); return; }
 				list_row(lst_i); return;
 			}
 			asu_change(k == K_P1 ? -1 : 1);

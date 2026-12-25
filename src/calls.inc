@@ -34,7 +34,7 @@ static void circle(int cx, int cy, int d, color_t c, color_t bg)	// a filled dis
 // The bottom bar: one button over each key under the screen (OK, P1, P2, Back, left to right), the key's name under it
 static const int bar_x[4] = { 30, 82, 138, 190 };
 enum { B_OK, B_P1, B_P2, B_BACK };
-static void bar_round(int i, color_t c, const uint8_t *icon)	// a round button (call, end, accept, decline)
+static void bar_round(int i, color_t c, icon_t icon)	// a round button (call, end, accept, decline)
 {
 	circle(bar_x[i], 271, 40, c, C_BG);
 	gfx_icon(bar_x[i] - 15, 256, icon, ICON_SIZE, C_WHITE, c);
@@ -375,7 +375,7 @@ static void call_tick(uint32_t ms)
 				if (cl_state == CL_IN && from == cl_peer) cl_ring_at = 0;		// still ringing: keep ringing
 				else if (in_call() && from != cl_peer) { uint32_t p = cl_peer; cl_peer = from; radio_call_signal(from, 'D'); cl_peer = p; }	// busy
 				else if (!in_call() && screen != S_PIN) {
-					if (screen == S_APP) { radio_decoders(0); if (app_id == A_SCOPE || app_id == A_HUNT) scope_stop(); if (app_id == A_TEXT) radio_text_listen(0); }
+					if (screen == S_APP) { radio_decoders(0); if (app_id == A_HUNT) scope_stop(); if (app_id == A_TEXT) radio_text_listen(0); }
 					cl_peer = from; cl_state = CL_IN; cl_ms = 0; cl_ring_at = 0; cl_ring_ms = 1000000;
 					if (fm_on) fm_toggle();
 					backlight(1);

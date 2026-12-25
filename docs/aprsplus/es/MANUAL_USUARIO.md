@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.18 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.22 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.1.18 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.22 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Guía de APRS](GUIA_APRS.md) · [Índice](../README.md)
 
@@ -36,6 +36,7 @@ Los menús de la radio están en inglés; en este manual se citan tal cual apare
 1. Abre el instalador web https://ea7jrs.github.io/wavexplus/ en Chrome o Edge (tienen Web Serial), o descarga `wavexplus-dm32-2.0.12-installer.html` de las [Releases](https://github.com/EA7JRS/wavexplus/releases).
 2. Conecta el cable de programación a la radio y al ordenador.
 3. Sigue la página. El modo de actualización propio de la radio nunca se escribe, así que siempre se puede volver a poner el firmware de Baofeng.
+4. Con la radio ya en WAVE-X+, pulsa una vez **Connect to WAVE-X+** en la misma página (*Settings > Scan & more > Cable* = *PC link*): la página carga en la radio los nombres de los grupos DMR y los **símbolos APRS**, que van en la memoria de datos de la radio y no en el firmware. Solo lo hace si faltan o son de otra versión.
 
 Al encender, la radio muestra la antena y las ondas de WaveX sobre el nombre **WAVE-X+**, *Radio · APRS+ · Data network* y *DM-32*. Una imagen propia puesta desde la página del PC ocupa su lugar.
 
@@ -90,10 +91,10 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 | Página | Apps |
 |---|---|
 | 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
-| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT |
-| 3 | SAT, SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, RECENT, REPEAT, SAT, TOOLS |
+| 3 | WIRES-X, ZONES |
 
-Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal).
+Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal). Tampoco PAGER (está en MESSAGES), SIGNALS (*Tools > Measure*), WEATHER ni PMR GMRS. La app SCOPE, el analizador de banda, se quitó para liberar memoria; *HUNT* sigue buscando las señales más fuertes.
 
 **Pantalla principal.** `#` alterna VFO y MR (canales memorizados); mantenida 0,8 s inicia el escaneo de lo que esté en pantalla, y `#`, *Back* o el PTT lo paran. **OK** abre las aplicaciones; mantenida abre *Settings*. En modo CW el PTT no manipula: lo hacen las teclas de paleta (2.0.12). `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
 
@@ -185,7 +186,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 
 **FSK 4800 con los trackers APRS LoRa+** (UHF, 420–450 MHz). App APRS > `9` setup > **Modem**: *AFSK 1200* (el APRS de siempre, con cualquier emisora), *FSK 4800* u *Off* (módem APRS apagado: no se oye ni se envía nada de APRS). FSK 4800 es FSK de dos tonos a 4800 bit/s, desviación de 1,2 kHz, con el mismo aleatorizador y NRZI que G3RUH 9600, así que es lo que envía y oye un tracker APRS LoRa+ con su perfil FSK en **4,8 kbps, desviación 1,2 kHz, filtrado BT 0,5** en la misma frecuencia. Su frecuencia es la fila **FSK 4800** de debajo (la pide la primera vez que lo eliges), según el plan de bandas de 70 cm de la IARU de tu región: **432,500 MHz** en las regiones 1 y 3 (la frecuencia APRS de la región 1 en su segmento de todos los modos, como los iGates APRS LoRa+), 433,025 MHz en la región 2 (su segmento de datos); se guarda. Deja el FSK fuera de 433,775, el canal de APRS LoRa. La app APRS baliza y envía sus mensajes ahí; para oír, pon el VFO o un canal FM en esa frecuencia (la lista dice «Listening on 432.500 FSK»). El FEC de APRS setup vale (AX.25, FX.25, IL2P). Las emisoras comerciales (Yaesu, Kenwood) no oyen este modo: para ellas, AFSK 1200. La radio no puede enviar 9600 bit/s.
 
-**Símbolos**: los dibujos APRS estándar, el juego de aprs.fi de Heikki Hannikainen OH7LZB (github.com/hessu/aprs-symbols) que usan la mayoría de programas y mapas APRS, las dos tablas y los caracteres superpuestos dibujados sobre el símbolo; los nombres, de su índice de símbolos APRS. Los tres logotipos de marcas del juego (Apple, Windows, Kenwood) se quedan fuera: la radio muestra su código sobre un disco gris.
+**Símbolos**: los dibujos APRS estándar, el juego de aprs.fi de Heikki Hannikainen OH7LZB (github.com/hessu/aprs-symbols) que usan la mayoría de programas y mapas APRS, las dos tablas y los caracteres superpuestos dibujados sobre el símbolo; los nombres, de su índice de símbolos APRS. Los tres logotipos de marcas del juego (Apple, Windows, Kenwood) se quedan fuera: la radio muestra su código sobre un disco gris. Los dibujos van en la memoria de datos de la radio: los escribe el instalador web al conectar (apartado 1). Una radio que aún no los tiene muestra las listas y el mapa sin símbolo y lo avisa al abrir APRS (*Symbols missing: web installer*); todo lo demás funciona igual.
 
 **Como el menú APRS del Yaesu FT5DE** (app APRS > `9` setup):
 - **My position**: *GPS*, *Typed* o una memoria *P1-P10*; **Positions** las guarda (OK teclea la latitud y luego la longitud en grados, 3653000 = 36,53000, `#` N/S o E/O; `#` en la lista guarda ahí la posición del GPS, `*` usa esa, `0` la borra). Con una posición tecleada las balizas salen sin GPS y las distancias se calculan desde ella.
@@ -411,7 +412,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 
 ## 16. Herramientas
 
-**Tools por grupos y Scope con canales** (EA7JRS): la lista *Tools* va ordenada en cinco grupos (Repeater, Measure, GPS, Send, System); el pie dice el grupo de la fila y `#` / `*` saltan al siguiente o al anterior. *Tools > **DSP now*** enseña en una pantalla lo que el receptor hace ahora: modo, RX DSP, reducción de ruido, Notch, DSP AGC, Blanker, filtros de AM (con lo que da *Auto*), SSB y CW, y FM narrow; entre paréntesis lo que no actúa en este modo. En **Scope**, una marca verde sobre el espectro señala cada canal de la zona que cae en la ventana y, con el marcador encima, sale su nombre; una línea verde punteada con «SQ» indica aproximadamente dónde aguanta el silenciador (el de FM abre por ruido, no por nivel: es una guía).
+**Tools por grupos** (EA7JRS): la lista *Tools* va ordenada en cinco grupos (Repeater, Measure, GPS, Send, System); el pie dice el grupo de la fila y `#` / `*` saltan al siguiente o al anterior. *Tools > **DSP now*** enseña en una pantalla lo que el receptor hace ahora: modo, RX DSP, reducción de ruido, Notch, DSP AGC, Blanker, filtros de AM (con lo que da *Auto*), SSB y CW, y FM narrow; entre paréntesis lo que no actúa en este modo.
 
 **CW.** Todos los ajustes de CW están en su propio grupo *Settings > **CW*** (ya no en *Channel*): **CW keyer** (Straight, Iambic A, Iambic B), **CW speed** (10 a 30 PPM), **CW paddles** (P1/P2 o SK1/SK2, normales o invertidas; apretadas las dos a la vez se leen las dos), **CW weight** (relación raya/punto 2.5 a 4.5, por defecto 3.0), **CW auto space** (ACS: retiene un carácter nuevo hasta completar el espacio de 3 puntos, limpiando el espaciado; los elementos en squeeze dentro de un carácter no se tocan), **CW break-in** (0,5 a 2 s), **CW sidetone** (Off, Low, Mid, High: el manipulador en el altavoz mientras se emite, con la nota de *CW pitch*), **CW practice** (el PTT y las palas solo suenan, no se emite), **CW filter**, **CW pitch**, **CW offset** (ajusta el tono CW recibido a tu pitch; el decodificador sigue al pitch) y **External key**. El primer punto o raya sale entero. Arriba del grupo, **CW keyer** abre el manipulador de memorias (ver abajo).
 
@@ -446,10 +447,6 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 - **ARTS**: las dos radios con el mismo DCS; IN RANGE / OUT OF RANGE.
 
 Emite un tono de 700 Hz en FM, espera a que el canal esté libre y solo en las bandas de aficionado de tu región.
-
-**Analizador** (app SCOPE): `*` `#` o el mando mueven el marcador, OK escucha allí, P1/P2 saltan de señal en señal, `1` `3` ancho, `5` centrar, `0` pausa.
-
-<img src="../img/scope.png" width="200" alt="Analizador">
 
 **Reloj**: OK marcha / paro, `*` puesta a cero, `#` temporizador; Down pone la hora a mano (sin GPS también puede venir de APRS).
 

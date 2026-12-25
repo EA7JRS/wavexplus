@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.18** (la 2.1.17 la publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.21** (PR #181, fusionado el 2026-12-25); la **2.1.22** está en el PR #176, sin fusionar (de la 2.1.16 a la 2.1.20 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,16 +57,84 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **Recepción APRS: nivel del audio, minúsculas y GPS en crudo (2.1.18, rama
-  `fix/aprs-nivel-minusculas-gps`; Manuel: «Si», 2026-12-25).** Salió de pasar
-  el TNC Test CD de WA8LMF por el código de la RT-880G (su PR #18) y comparar
-  cada trama con Dire Wolf y aprslib. (1) `afsk.c` lleva el audio a un nivel
-  fijo antes de los correladores (`leveled`: sigue el pico, sube en el acto,
-  baja en 1/8 s, hasta 64 veces): con audio flojo perdía tramas (pista 2 a 1/4
-  de nivel: 568 de 940; ahora 938). Solo en 1200; el de 300 baudios, sin medir.
-  (2) `aprs_fmt.c` y `tests/aprs.tsv` copiados de `aprs-core` (su PR #11):
-  hemisferio en minúsculas, y de `$GPRMC` / `$GPGGA` la velocidad, el rumbo y
-  la altitud. Sin probar en la radio.
+- **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
+  #176; sin probar en la radio).** Viene de pasar el CD de WA8LMF por el código de
+  la RT-880G. `afsk.c`: `leveled()` lleva el audio a un nivel fijo antes de los
+  correladores (sigue el pico, hasta 64 veces). `aprs_fmt.c` y `tests/aprs.tsv`,
+  copiados de `aprs-core`: hemisferio en minúsculas y velocidad, rumbo y altitud
+  de `$GPRMC` / `$GPGGA` (71 casos). `fsk48.c`: dos desplazamientos de un valor
+  negativo pasan a multiplicaciones. El PR se hizo sobre la 2.1.17 como «2.1.18»;
+  rehecho sobre la 2.1.21 el 2026-12-25 (el APRS de 300 bd ya no existe).
+- **Símbolos APRS en la flash de datos, fase 3 (2.1.21, PR #181; probada en la
+  radio por Manuel el 2026-12-25: «esta fase también ha pasado»).** Decidido por Manuel el 2026-12-25: los
+  símbolos van a la flash de datos, **sin símbolo de respaldo**; la pantalla de
+  arranque se queda como está, dentro del programa; el logo de About se quita.
+  Los 192 dibujos (`tools/aprs-symbols/aprs_syms.h`, ya no se compila en el
+  firmware) van como paquete «WXSY» en `FLASH_SYMS` (0x750000–0x770000, 32
+  sectores, usa 17): cabecera de 16 bytes con CRC-32, índice [3][94] y, desde el
+  sector 1, 336 bytes por símbolo. `tools/symdb_pack.h` lo empaqueta (el mismo
+  para `tools/syms_dump.c`, el simulador y las pruebas); `src/symdb.c` lo lee al
+  dibujar (2 lecturas por símbolo, 2 bytes de RAM). El instalador web lo escribe
+  al pulsar *Connect to WAVE-X+* si falta o es otro (`ensureSyms`, orden `y` de
+  `port.c`, bit 4 de `N`, zona `PCR_SYMS`; cabecera en blanco primero y escrita
+  al final). Sin paquete: listas y mapa sin símbolo y aviso «Symbols missing: web
+  installer» al abrir APRS. Simulador: paquete puesto; `SIM_NOSYMS=1` lo quita.
+  Programa 818 024 → 750 460 bytes; flash libre 79,3 → 145,3 KB. Pruebas:
+  `tests/symdb_test.c` (17), `tools/test_syms.mjs` (15), `tests/symbols_test.sh`
+  (7); 16 pantallas de APRS idénticas byte a byte a las de la 2.1.20.
+- **Gráficos sin zonas vacías, fase 2 (2.1.20, PR #180; probada en la radio por
+  Manuel el 2026-12-25: «ha pasado»).** Cada carácter de las seis
+  fuentes guarda solo sus filas con tinta (`glyph_t` con `y0` y `rows`, 8 bytes;
+  `gfx_glyph_row` da la fila o 0) y cada icono solo su rectángulo ocupado
+  (`icon_t`, `gfx_icon_px`). Sin descompresor. `tools/gen_fonts.py` y
+  `tools/gen_icons.py` generan ya ese formato. Programa 853 704 → 818 024 bytes;
+  flash libre 44,5 → 79,3 KB. `tests/gfx_pack_test.c` comprueba que cada glifo
+  e icono es el de la 2.1.19; 60 pantallas del simulador idénticas byte a byte
+  antes y después. Queda del estudio: el códec AMBE desde la flash (fase 4,
+  hipótesis) y la reagrupación de código (fase 5).
+- **Satélites operables y APRS por satélite (PR #179, fusionado por Manuel el
+  2026-12-25 tras publicar la 2.1.19: va en la 2.1.20; sin probar en la radio).** Pedido
+  por Manuel el 2026-12-25: que no se descarguen satélites que la radio no puede
+  trabajar. El instalador (`<script id="satcore">` de
+  `tools/flasher-template.html`, `tools/test_sats.mjs`) ofrece una lista para
+  marcar, hasta 10: voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131;
+  sin marcar CAS-3H, RS95S, PO-101, IO-86) y APRS en 145.825 (ISS APRS; sin
+  marcar SONATE-2 y NO-44), de la lista de satélites FM de AMSAT del 17-12-2026.
+  Escribe frecuencias, tono y nota en cada registro; las órbitas salen de la
+  base de APRS LoRa+ y, si falta alguna, de `nasabare.txt` de AMSAT o de un
+  fichero TLE. Fuera: transpondedores lineales, SO-132 (subida en 29 MHz USB),
+  ARICA-2 (GMSK 4k8) y los grupos de CelesTrak. En la radio: `known[]` en
+  `sats.c` (frecuencias por número de catálogo, con Alpha-5); en un satélite APRS
+  OK lo sigue y `radio_aprs_sat` pone su subida como frecuencia APRS (ruta
+  ARISS), P2 envía la baliza; APRS se decodifica en 145.825 ± 5 kHz.
+  `tests/sataprs_test.sh`. Sin confirmar: la bajada de SONATE-2 (JE9PEL da
+  145.880) y que NO-44 acepte el alias ARISS.
+- **RAM, fase 1 (2.1.19, PR #178; probada en la radio por Manuel el 2026-12-25:
+  «la fase 1 pasa»).** `src/coldram.h`: `COLD_RAM`
+  pone un búfer en la parte libre de la SRAM compartida con el módem
+  (0x18004F90 a 0x18007EF0, región `MODEM` de `link.ld`, sección `.modem_bss`,
+  puesta a cero en `reset_c` como hace RadioFoundry en su crt0). Solo para
+  búferes del bucle principal: nunca interrupciones, audio ni pila. Van ahí
+  `port_sect`, `rec` y `back` de los ajustes y `sats` (11 272 bytes). El resto de
+  la región (856 bytes) se pinta y *Tools > Radio check* dice «Cold ok» o
+  «COLD RAM HIT». Margen de pila 7 900 → 19 172 bytes.
+- **Flash y RAM, fase 0 (2.1.18, PR #177; probada en la radio por Manuel el
+  2026-12-25: «fase 0 pasa»).** Estudio completo en el Claude Doc «WAVE-X+: estudio para liberar
+  flash y RAM» (https://claude.ai/artifact/F7hAKFiEd1ZjUiDkbbVUTa). Hecho: el
+  vocoder IMBE de terceros (`src/imbe`) se compila con una sección por función y
+  `imbe_init` ya no prepara el codificador, que nadie llama (se codifica con
+  `src/mbe/imbe_enc.c`): −20 KB de flash y −3,5 KB de RAM; `voice_codeword_bits`
+  una sola vez (en `p25fec.c`); tonos CTCSS / DCS de `tonefind.c` también para
+  `ui.c`; `link.ld` ordena `.bss` y `.data` por alineación; `-fno-jump-tables`
+  fuera del camino de señal. `tests/imbe_dec_test.c` fija la voz decodificada.
+  **Quitados a petición de Manuel (2026-12-25):** la app SCOPE (su barrido sigue
+  en `radio.c` para HUNT; su sitio en `apps[]` se conserva, oculto) y el APRS de
+  300 bd en HF (*Modem* queda en AFSK 1200 / FSK 4800 / Off; un 3 guardado vuelve
+  a AFSK 1200). Resultado: programa 885 416 → 854 044 bytes, flash libre 13,4 →
+  44,1 KB, margen de pila 24 → 7 900 bytes. **Siguientes fases del estudio (sin
+  empezar):** búferes fríos en la memoria del módem (0x18004F90, 11,8 KB),
+  fuentes e iconos en RLE, símbolos APRS y logos a la flash de datos, códec AMBE
+  ejecutado desde la flash (hipótesis, +81 KB de RAM).
 - **APRS con el squelch abierto (2.1.17, PR #175).** Con
   el squelch abierto en la frecuencia APRS (a 0 o abierto por el ruido) todo
   quedaba en «Channel busy» y no salía ninguna baliza, mensaje ni acuse (Manuel,

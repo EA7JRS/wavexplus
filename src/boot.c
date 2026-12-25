@@ -37,9 +37,9 @@ static void note(uint32_t hz, uint32_t ms, int vol)	// one note (0 Hz: a rest), 
 		voice_tone(buf);
 	}
 }
+static const int16_t z[160];	// silence (EA7JRS: one for finish and beep_quick, it was two)
 static void finish(void)		// let the queue play out, then the speaker off
 {
-	static const int16_t z[160];
 	for (int i = 0; i < 6; i++) { uint32_t t0 = board_ticks(); while (!voice_room() && board_ticks() - t0 < 100u * TICK_MS) {} voice_tone(z); }
 	delay_ms(260);
 	voice_stop();
@@ -100,7 +100,6 @@ void boot_emblem(int cx, int ey, int pc)
 }
 void boot_word(int y) { logo_draw(y, WORD_W, WORD_H, word_pal, word_x0, word_n, word_px); }	// the "WAVE-X+" word, centred
 void boot_mylogo(int y) { logo_draw(y, MY_W, MY_H, my_pal, my_x0, my_n, my_px); }	// EA7JRS: the brand logo, centred
-void boot_mylogo_sm(int y) { logo_draw(y, MY_SM_W, MY_SM_H, my_sm_pal, my_sm_x0, my_sm_n, my_sm_px); }	// EA7JRS: the small brand logo (About)
 void boot_logo(void)
 {
 	gfx_clear(C_BG);
@@ -143,7 +142,7 @@ void boot_jingle(int sound, int waves)
 // single tones for Morse practice (0 Hz: a rest), then beep_done() lets them play out
 void beep_tone(uint32_t hz, uint32_t ms) { voice_init(); note(hz, ms, 70); }
 void beep_done(void) { finish(); }
-void beep_quick(uint32_t hz, uint32_t ms) { static const int16_t z[160]; voice_init(); note(hz, ms, 70); voice_out(z); voice_out(z); }
+void beep_quick(uint32_t hz, uint32_t ms) { voice_init(); note(hz, ms, 70); voice_out(z); voice_out(z); }
 
 void chime(void)			// a new message: two quick rising notes, twice
 {

@@ -7,6 +7,8 @@ uint32_t flash_id(void);
 #define FLASH_SETTINGS  0x71E000u	// WaveX settings: two 4 KB sectors used in turn, the only ones WaveX writes
 #define FLASH_SETTINGS2 0x71F000u	// (above the stock codeplug, contacts and calibration; RadioFoundry's spare gap)
 #define FLASH_SETTINGS_OLD 0xFFF000u	// before 0.6.5 (the stock firmware's "unallocated block" sentinel: left alone now)
+#define FLASH_SYMS     0x750000u	// EA7JRS: the APRS symbols' pictures (symdb.c), right above the start-up picture; were 63 KB of program flash
+#define FLASH_SYMS_END 0x770000u	// (32 sectors; the package takes 17)
 #define FLASH_IDDB     0x800000u	// the DMR ID database (header sector, then 24-byte records sorted by ID)
 #define FLASH_IDDB_END 0xF68000u	// (was 0xF78000; the top 64 KB now holds the talkgroup names; 0xFB0000 before 1.1)
 #define FLASH_TGDB     0xF68000u	// EA7JRS: DMR talkgroup names (tgdb.c), 16 sectors; was ~49 KB compiled into the program flash

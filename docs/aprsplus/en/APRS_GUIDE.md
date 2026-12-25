@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.18: APRS guide (use, how it works and settings)
+# WAVE-X+ 2.1.22: APRS guide (use, how it works and settings)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -106,7 +106,7 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 
 | Row | As it comes | What it is |
 |---|---|---|
-| Modem | AFSK 1200 | *AFSK 1200*, the usual APRS; *FSK 4800*, for APRS LoRa+ trackers; *HF 300 bd*, receive only in SSB; *Off* |
+| Modem | AFSK 1200 | *AFSK 1200*, the usual APRS; *FSK 4800*, for APRS LoRa+ trackers; *Off* |
 | AFSK 1200 | by region | the frequency; *Custom* to type it. On 145.825 (ISS) the path is `ARISS,WIDE2-1` |
 | FSK 4800 | 432.500 (R1) | the one for FSK 4800 |
 | Path | WIDE1,2 | the path. WIDE2-1 where there is a lot of traffic |
@@ -173,7 +173,18 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 | Emerg. lasts | 10 min | how long it lasts |
 | Group: OUT after, max dist., poll | 10 min, Any, Off | when a member counts as lost and whether it is asked |
 
-## 7. Problems
+## 7. APRS through a satellite
+
+The ISS and a few other satellites carry an APRS digipeater on 145.825 MHz (AFSK 1200). A handheld with a small directional antenna reaches it.
+
+1. In the web installer, *Satellites*: tick **ISS APRS** (and *SONATE-2* or *NO-44* if you like) and write the list to the radio.
+2. *APRS setup > Modem* on **AFSK 1200**.
+3. The **SAT** app: pick *ISS APRS* and see when it passes. During the pass press **OK**: the radio follows the satellite with its Doppler, and APRS goes through it.
+4. **P2** sends your beacon up to the satellite, with the path `ARISS,WIDE2-1`. What the satellite repeats is decoded and shows as any station heard: your own callsign "via RS0ISS" means you got in.
+
+While the radio follows the satellite, messages and the automatic beacons go through it too. When the pass ends, or on OK again, APRS is back on your usual frequency. *Back* goes to the home screen and keeps following.
+
+## 8. Problems
 
 | Notice | What to do |
 |---|---|

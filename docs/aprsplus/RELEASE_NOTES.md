@@ -1,26 +1,78 @@
-# WAVE-X+ 2.1.18 · release notes · notas de la versión
+# WAVE-X+ 2.1.22 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.18.bin`, `wavexplus-dm32-2.1.18-baofeng.bin` and the installer `wavexplus-dm32-2.1.18-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.22.bin`, `wavexplus-dm32-2.1.22-baofeng.bin` and the installer `wavexplus-dm32-2.1.22-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); what is new in 2.1.18, 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.18, la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.22, the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.22, los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
 
-## 2.1.18
+## 2.1.22
 
 **English**
 
-- **APRS 1200 receive no longer depends on the audio level.** The demodulator works in integers and lost frames with quiet audio: on the WA8LMF TNC Test CD at 8 kHz, track 2 at a quarter of its level gave 568 frames of 940, at a sixteenth 7; now 938 and 943. The audio is brought to one level before the correlators (it follows the peak: up at once, so nothing clips; down in an eighth of a second; never more than 64 times). At its own level nothing changes: 980, 939, 100 and 99 on the four tracks. Not on the 300 baud receiver.
+- **APRS 1200 receive no longer depends on the audio level.** The demodulator works in integers and lost frames with quiet audio: on the WA8LMF TNC Test CD at 8 kHz, track 2 at a quarter of its level gave 568 frames of 940, at a sixteenth 7; now 938 and 943. The audio is brought to one level before the correlators (it follows the peak: up at once, so nothing clips; down in an eighth of a second; never more than 64 times). At its own level nothing changes: 980, 939, 100 and 99 on the four tracks.
 - **Positions with the hemisphere in lower case** (`3301.22n/11653.34w`) are read. The specification wants capitals; Dire Wolf, aprx and aprslib read them too.
 - **Raw GPS packets** (`$GPRMC`, `$GPGGA`): besides the position, the speed and course from RMC and the altitude from GGA, as Dire Wolf reads them.
 - The parser and its 71 cases are those of `aprs-core`. With it, the 846 different frames of the CD's tracks 1 and 2 give the same position, speed, course and altitude as Dire Wolf.
 
 **Español**
 
-- **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en el CD de pruebas de WA8LMF a 8 kHz, la pista 2 a la cuarta parte de su nivel daba 568 tramas de 940, y a la decimosexta parte 7; ahora 938 y 943. El audio se lleva a un nivel fijo antes de los correladores (sigue el pico: sube en el acto, así que nada se recorta; baja en un octavo de segundo; nunca más de 64 veces). A su nivel no cambia nada: 980, 939, 100 y 99 en las cuatro pistas. No en el receptor de 300 baudios.
+- **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en el CD de pruebas de WA8LMF a 8 kHz, la pista 2 a la cuarta parte de su nivel daba 568 tramas de 940, y a la decimosexta parte 7; ahora 938 y 943. El audio se lleva a un nivel fijo antes de los correladores (sigue el pico: sube en el acto, así que nada se recorta; baja en un octavo de segundo; nunca más de 64 veces). A su nivel no cambia nada: 980, 939, 100 y 99 en las cuatro pistas.
 - **Posiciones con el hemisferio en minúsculas** (`3301.22n/11653.34w`): se leen. La norma pide mayúsculas; Dire Wolf, aprx y aprslib también las leen.
 - **GPS en crudo** (`$GPRMC`, `$GPGGA`): además de la posición, la velocidad y el rumbo de RMC y la altitud de GGA, como las lee Dire Wolf.
 - El analizador y sus 71 casos son los de `aprs-core`. Con él, las 846 tramas distintas de las pistas 1 y 2 del CD dan la misma posición, velocidad, rumbo y altitud que Dire Wolf.
+
+## 2.1.21
+
+**English**
+
+- **66 KB more flash freed: the APRS symbols live in the data memory.** The 192 symbol pictures leave the firmware. The web installer loads them into the radio when you press **Connect to WAVE-X+**, only if they are missing or of another version. Free flash goes from 79 to 145 KB.
+- **After updating, connect the radio to the page once.** Until then the APRS lists and map show no symbol and the radio says so on opening APRS (*Symbols missing: web installer*). Everything else works the same.
+- **About** no longer shows the small logo; the start-up screen is unchanged.
+
+**Español**
+
+- **Otros 66 KB de flash libres: los símbolos APRS van en la memoria de datos.** Los 192 dibujos de los símbolos salen del firmware. El instalador web los carga en la radio al pulsar **Connect to WAVE-X+**, solo si faltan o son de otra versión. La flash libre pasa de 79 a 145 KB.
+- **Después de actualizar, conecta una vez la radio a la página.** Hasta entonces las listas y el mapa de APRS salen sin símbolo y la radio lo avisa al abrir APRS (*Symbols missing: web installer*). Todo lo demás funciona igual.
+- **About** ya no lleva el logo pequeño; la pantalla de arranque no cambia.
+
+## 2.1.20
+
+**English**
+
+- **Satellites: only the ones the radio can work.** The web installer no longer downloads whole CelesTrak groups: it offers a list to tick (up to 10) with FM voice on 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131...) and the APRS digipeaters on 145.825, from AMSAT's live FM satellite list. Each is written with its frequencies, tone and a note.
+- **APRS through a satellite.** On *ISS APRS* (or *SONATE-2*, *NO-44*), OK follows the satellite with its Doppler and APRS goes through it: **P2** sends your beacon with the path `ARISS,WIDE2-1`, and what the satellite repeats shows as a station heard. When the pass ends your APRS frequency is back. See the APRS guide.
+- **35 KB more flash freed.** The fonts and the icons are kept without their blank parts; the screen is the same. Free flash goes from 44 to 79 KB.
+
+**Español**
+
+- **Satélites: solo los que la radio puede trabajar.** El instalador web ya no descarga grupos enteros de CelesTrak: ofrece una lista para marcar (hasta 10) con voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131…) y los digipetidores APRS de 145.825, tomada de la lista de satélites FM en servicio de AMSAT. Cada uno se escribe con sus frecuencias, su tono y una nota.
+- **APRS por satélite.** En *ISS APRS* (o *SONATE-2*, *NO-44*), OK sigue al satélite con su Doppler y el APRS pasa a ir por él: **P2** envía tu baliza con la ruta `ARISS,WIDE2-1` y lo que repite el satélite sale como estación oída. Al acabar el pase vuelve tu frecuencia de APRS. Ver la guía de APRS.
+- **35 KB más de flash libres.** Las fuentes y los iconos se guardan sin sus zonas vacías; la pantalla es idéntica. La flash libre pasa de 44 a 79 KB.
+
+## 2.1.19
+
+**English**
+
+- **Another 11 KB of RAM freed.** Three buffers only the main loop uses (the PC link's, the working copies of the settings and the satellite list) move to a part of the memory shared with the modem that nothing used. The stack's margin goes from 7.9 to 19 KB. Nothing changes on screen; *Tools > Radio check* adds "Cold ok" to its last line.
+
+**Español**
+
+- **Otros 11 KB de RAM libres.** Tres búferes que solo usa el bucle principal (el del enlace con el PC, las copias de trabajo de los ajustes y la lista de satélites) pasan a una parte de la memoria compartida con el módem que estaba sin usar. El margen de pila sube de 7,9 a 19 KB. No cambia nada a la vista; *Tools > Radio check* añade «Cold ok» a su última línea.
+
+## 2.1.18
+
+**English**
+
+- **31 KB of flash and 7.7 KB of RAM freed.** Free flash goes from 13 to 44 KB and the stack's margin from 24 bytes to 7.9 KB: room for new functions. The largest part was the encoder of the third-party IMBE vocoder, which nothing had used since 1.1.2 and was still inside (20 KB). The voice received in P25 and C4FM VW does not change.
+- **The SCOPE app (the band scope) was taken out.** *HUNT* still looks for the strongest signals.
+- **APRS at 300 bd on HF was taken out**; it only received. *Modem* is now *AFSK 1200*, *FSK 4800* or *Off*; a radio set to *HF 300 bd* goes back to *AFSK 1200*.
+
+**Español**
+
+- **31 KB de flash y 7,7 KB de RAM libres.** La flash libre pasa de 13 a 44 KB y el margen de pila de 24 bytes a 7,9 KB: sitio para funciones nuevas. Lo que más pesaba era el codificador del vocoder IMBE de terceros, que nadie usaba desde la 1.1.2 y seguía dentro (20 KB). La voz recibida en P25 y C4FM VW no cambia.
+- **Quitada la app SCOPE** (el analizador de banda). *HUNT* sigue buscando las señales más fuertes.
+- **Quitado el APRS de 300 bd en HF**, que solo recibía. *Modem* queda en *AFSK 1200*, *FSK 4800* y *Off*; si tenías *HF 300 bd*, vuelve a *AFSK 1200*.
 
 ## 2.1.17
 

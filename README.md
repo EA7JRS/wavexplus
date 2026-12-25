@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.18)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.22)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,27 +19,57 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.18-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.18-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.22-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.22-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.18-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.22-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.18-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.22-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
 
-## Novedades de la 2.1.18
+## Novedades de la 2.1.22
 
 Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
 
 - **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en la pista 2 del CD de pruebas de WA8LMF, con el audio a la cuarta parte, 568 tramas de 940; ahora 938. Antes de demodular lleva el audio a un nivel fijo, sin recortarlo. Con el audio a su nivel no cambia nada (980, 939, 100 y 99 en las cuatro pistas).
 - **Posiciones con el hemisferio en minúsculas** (`3301.22n/11653.34w`): se leen, como hacen Dire Wolf, aprx y aprslib.
 - **GPS en crudo por APRS** (`$GPRMC`, `$GPGGA`): además de la posición, la velocidad y el rumbo de RMC y la altitud de GGA.
+
+## Novedades de la 2.1.21
+
+Probada en la radio por EA7JRS (2026-12-25).
+
+- **Otros 66 KB de flash libres: los símbolos APRS van en la memoria de datos.** Los 192 dibujos de los símbolos salen del firmware. El instalador web los carga en la radio al pulsar **Connect to WAVE-X+**, solo si faltan o son de otra versión. La flash libre pasa de 79 a 145 KB.
+- **Después de actualizar, conecta una vez la radio a la página.** Hasta entonces las listas y el mapa de APRS salen sin símbolo y la radio lo avisa al abrir APRS (*Symbols missing: web installer*). Todo lo demás funciona igual.
+- **About** ya no lleva el logo pequeño; la pantalla de arranque no cambia.
+
+## Novedades de la 2.1.20
+
+Los gráficos, probados en la radio por EA7JRS (2026-12-25); los satélites, comprobados en el PC y aún sin probar en una radio.
+
+- **Satélites: solo los que la radio puede trabajar.** El instalador web ya no descarga grupos enteros de CelesTrak: ofrece una lista para marcar (hasta 10) con voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131…) y los digipetidores APRS de 145.825, tomada de la lista de satélites FM en servicio de AMSAT. Cada uno se escribe con sus frecuencias, su tono y una nota.
+- **APRS por satélite.** En *ISS APRS* (o *SONATE-2*, *NO-44*), OK sigue al satélite con su Doppler y el APRS pasa a ir por él: **P2** envía tu baliza con la ruta `ARISS,WIDE2-1` y lo que repite el satélite sale como estación oída. Al acabar el pase vuelve tu frecuencia de APRS. Ver la [guía de APRS](docs/aprsplus/es/GUIA_APRS.md).
+- **35 KB más de flash libres.** Las fuentes y los iconos se guardan sin sus zonas vacías; la pantalla es idéntica. La flash libre pasa de 44 a 79 KB.
+
+## Novedades de la 2.1.19
+
+Probada en la radio por EA7JRS (2026-12-25).
+
+- **Otros 11 KB de RAM libres.** Tres búferes que solo usa el bucle principal (el del enlace con el PC, las copias de trabajo de los ajustes y la lista de satélites) pasan a una parte de la memoria compartida con el módem que estaba sin usar. El margen de pila sube de 7,9 a 19 KB. No cambia nada a la vista; *Tools > Radio check* añade «Cold ok» a su última línea.
+
+## Novedades de la 2.1.18
+
+Probada en la radio por EA7JRS (2026-12-25).
+
+- **31 KB de flash y 7,7 KB de RAM libres.** La flash libre pasa de 13 a 44 KB y el margen de pila de 24 bytes a 7,9 KB: sitio para funciones nuevas. Lo que más pesaba era el codificador del vocoder IMBE de terceros, que nadie usaba desde la 1.1.2 y seguía dentro (20 KB). La voz recibida en P25 y C4FM VW no cambia.
+- **Quitada la app SCOPE** (el analizador de banda). *HUNT* sigue buscando las señales más fuertes.
+- **Quitado el APRS de 300 bd en HF**, que solo recibía. *Modem* queda en *AFSK 1200*, *FSK 4800* y *Off*; si tenías *HF 300 bd*, vuelve a *AFSK 1200*.
 
 ## Novedades de la 2.1.17
 
@@ -338,7 +368,7 @@ Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.
 - **NXDN 48 / 96:** 6,25 kHz (4800 bit/s) y 12,5 kHz (9600 bit/s), RAN y talkgroups.
 
 ### 3. APRS, datos e imagen
-- **APRS VHF / UHF / HF (TX + RX):** **AFSK 1200 bd** (2 m), **AFSK 300 bd** (HF) y **FSK 4800 bd G3RUH** (70 cm, interoperable con **APRS-LoRa-Plus**). Soporte **AX.25**, **FX.25** (FEC) e **IL2P**, SmartBeacon, ACK, digipeater, **KISS TNC** y salida `$GPWPL`.
+- **APRS VHF / UHF (TX + RX):** **AFSK 1200 bd** (2 m) y **FSK 4800 bd G3RUH** (70 cm, interoperable con **APRS-LoRa-Plus**). Soporte **AX.25**, **FX.25** (FEC) e **IL2P**, SmartBeacon, ACK, digipeater, **KISS TNC** y salida `$GPWPL`.
 - **SSTV (TX + RX)** con VIS automático y **SSDV (RX)** FSK con Reed-Solomon.
 
 ### 4. Tarjeta de Contacto QR (`MECARD:`) y Tarjeta ICE de Emergencia

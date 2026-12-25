@@ -314,10 +314,10 @@ int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg, color_t b
 		uint8_t acc; char ch = utf8_latin1(&s, &acc);
 		const glyph_t *g = find(f, ch);
 		if (!g) continue;
-		int gx = x + g->x0, stride = (g->w + 1) / 2;
-		const uint8_t *b = f->bits + g->off;
+		int gx = x + g->x0;
 		for (int row = 0; row < f->h; row++) {
 			int yy = y + row;
+			const uint8_t *b = gfx_glyph_row(f, g, row);	// (0: a blank row, the background and an accent's dots)
 			if (yy < 0 || yy >= SAFE_H) continue;
 			int x0 = gx, n = g->w, skip = 0;
 			if (x0 < 0) { skip = -x0; n -= skip; x0 = 0; }
@@ -325,7 +325,7 @@ int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg, color_t b
 			if (n <= 0 || n > 64) continue;
 			for (int k = 0; k < n; k++) {
 				int c = k + skip;
-				uint8_t v = b[row * stride + c / 2];
+				uint8_t v = b ? b[c / 2] : 0;
 				uint8_t a = (c & 1) ? (v & 15) : (v >> 4);
 				if (acc) { uint8_t da = accent_alpha(acc, c, row, g->w, f->h); if (da > a) a = da; }
 				px[k] = lut[a];
@@ -364,12 +364,12 @@ void gfx_text_round(int x, int y, int w, int h, int r, color_t c, color_t bg, co
 				uint8_t acc; char ch = utf8_latin1(&s, &acc);
 				const glyph_t *g = find(f, ch);
 				if (!g) continue;
-				int gx = gx0 + g->x0, stride = (g->w + 1) / 2;
-				const uint8_t *b = f->bits + g->off + fr * stride;
-				for (int k = 0; k < g->w; k++) {
+				int gx = gx0 + g->x0;
+				const uint8_t *b = gfx_glyph_row(f, g, fr);
+				for (int k = 0; (b || acc) && k < g->w; k++) {
 					int px = gx + k - x;
 					if (px < 0 || px >= w) continue;
-					uint8_t v = b[k / 2], a = (k & 1) ? (v & 15) : (v >> 4);
+					uint8_t v = b ? b[k / 2] : 0, a = (k & 1) ? (v & 15) : (v >> 4);
 					if (acc) { uint8_t da = accent_alpha(acc, k, fr, g->w, f->h); if (da > a) a = da; }
 					if (a) row[px] = gfx_blend(it[m].fg, row[px], a);
 				}
@@ -406,17 +406,13 @@ int gfx_text_r(const font_t *f, int rx, int y, const char *s, color_t fg, color_
 	return gfx_text(f, rx - gfx_text_w(f, s), y, s, fg, bg);
 }
 
-// A size x size icon, 4-bit coverage, rows packed two pixels a byte
-void gfx_icon(int x, int y, const uint8_t *mask, int size, color_t fg, color_t bg)
+// A size x size icon (4-bit coverage); only the rectangle with ink is kept (icon_t, gfx.h)
+void gfx_icon(int x, int y, icon_t ic, int size, color_t fg, color_t bg)
 {
 	color_t lut[16], px[64];
 	for (int a = 0; a < 16; a++) lut[a] = gfx_blend(fg, bg, (unsigned)a);
-	int stride = (size + 1) / 2;
 	for (int row = 0; row < size; row++) {
-		for (int k = 0; k < size && k < 64; k++) {
-			uint8_t v = mask[row * stride + k / 2];
-			px[k] = lut[(k & 1) ? (v & 15) : (v >> 4)];
-		}
+		for (int k = 0; k < size && k < 64; k++) px[k] = lut[gfx_icon_px(ic, k, row)];
 		int xx = x, yy = y + row, w = size, h = 1;
 		if (!clip(&xx, &yy, &w, &h)) continue;
 		disp_window(SAFE_X + xx, SAFE_Y + yy, w, 1);

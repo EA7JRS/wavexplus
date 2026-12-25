@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.18: guía de APRS (uso, funcionamiento y ajustes)
+# WAVE-X+ 2.1.22: guía de APRS (uso, funcionamiento y ajustes)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -106,7 +106,7 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 
 | Fila | De serie | Qué es |
 |---|---|---|
-| Modem | AFSK 1200 | *AFSK 1200*, el APRS de siempre; *FSK 4800*, para trackers APRS LoRa+; *HF 300 bd*, solo recepción en SSB; *Off* |
+| Modem | AFSK 1200 | *AFSK 1200*, el APRS de siempre; *FSK 4800*, para trackers APRS LoRa+; *Off* |
 | AFSK 1200 | según la región | la frecuencia; *Custom* para teclearla. En 145.825 (ISS) la ruta es `ARISS,WIDE2-1` |
 | FSK 4800 | 432.500 (R1) | la de FSK 4800 |
 | Path | WIDE1,2 | la ruta. WIDE2-1 donde hay mucho tráfico |
@@ -173,7 +173,18 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 | Emerg. lasts | 10 min | cuánto dura |
 | Group: OUT after, max dist., poll | 10 min, Any, Off | cuándo se da por perdido a un miembro y si se le pregunta |
 
-## 7. Problemas
+## 7. APRS por satélite
+
+La ISS y otros satélites llevan un digipetidor APRS en 145.825 MHz (AFSK 1200). Con una antena direccional de mano llega un walkie.
+
+1. En el instalador web, *Satellites*: marca **ISS APRS** (y *SONATE-2* o *NO-44* si quieres) y escribe la lista en la radio.
+2. *APRS setup > Modem* en **AFSK 1200**.
+3. App **SAT**: elige *ISS APRS* y mira cuándo pasa. Durante el pase pulsa **OK**: la radio sigue al satélite con su Doppler y el APRS pasa a ir por él.
+4. **P2** envía tu baliza hacia el satélite, con la ruta `ARISS,WIDE2-1`. Lo que el satélite repite se decodifica y sale como cualquier estación oída: si ves tu indicativo «via RS0ISS», has entrado.
+
+Mientras la radio sigue al satélite, también los mensajes y las balizas automáticas van por él. Al acabar el pase, o al pulsar OK otra vez, el APRS vuelve a tu frecuencia de siempre. Con *Back* sales a la pantalla principal sin dejar de seguirlo.
+
+## 8. Problemas
 
 | Aviso | Qué hacer |
 |---|---|

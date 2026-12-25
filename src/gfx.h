@@ -46,8 +46,19 @@ void gfx_theme(int t);			// 0 WaveX, 1 Night red, 2 Black/orange, 3 Light
 #define SAFE_W		220
 #define SAFE_H		310
 
-typedef struct { uint8_t ch; uint32_t off; uint8_t w; int8_t x0; uint8_t adv; } glyph_t;
+// EA7JRS (2.1.20): a glyph keeps only its rows with ink: rows of them, from row y0 of the font's height (the rest is
+// blank: a full stop took the room of an M). 29 KB less of fonts, the same pixels. gfx_glyph_row gives a row's bits, 0
+// for a blank one. The glyph is 8 bytes (12 before)
+typedef struct { uint8_t ch, w; int8_t x0; uint8_t adv, y0, rows; uint16_t off; } glyph_t;
 typedef struct { uint8_t h, asc; uint16_t n; const glyph_t *g; const uint8_t *bits; } font_t;
+static inline const uint8_t *gfx_glyph_row(const font_t *f, const glyph_t *g, int row)
+{
+	unsigned r = (unsigned)(row - g->y0);
+	return r < g->rows ? f->bits + g->off + r * ((g->w + 1u) / 2) : 0;
+}
+// EA7JRS (2.1.20): an icon keeps the rectangle with ink: w x h pixels at (x0, y0) of its square (x0 and w even: two
+// pixels a byte), 4-bit coverage. 5 KB less of icons, the same pixels
+typedef struct { const uint8_t *bits; uint8_t x0, y0, w, h; } icon_t;
 
 // The display below this layer: a window, then that many pixels in order
 void disp_init(void);
@@ -69,7 +80,14 @@ int gfx_text(const font_t *f, int x, int y, const char *s, color_t fg, color_t b
 int gfx_text_w(const font_t *f, const char *s);
 int gfx_text_c(const font_t *f, int cx, int y, const char *s, color_t fg, color_t bg);	// centred on cx
 int gfx_text_r(const font_t *f, int rx, int y, const char *s, color_t fg, color_t bg);	// ending at rx
-void gfx_icon(int x, int y, const uint8_t *mask, int size, color_t fg, color_t bg);
+void gfx_icon(int x, int y, icon_t ic, int size, color_t fg, color_t bg);
+static inline unsigned gfx_icon_px(icon_t ic, int col, int row)	// the coverage, 0..15, of a pixel of the icon's square
+{
+	unsigned c = (unsigned)(col - ic.x0), r = (unsigned)(row - ic.y0);
+	if (c >= ic.w || r >= ic.h) return 0;
+	uint8_t v = ic.bits[r * (ic.w / 2u) + c / 2];
+	return (c & 1) ? (v & 15u) : (v >> 4);
+}
 color_t gfx_blend(color_t fg, color_t bg, unsigned a16);
 // Text that changes in place (issue #74): a rectangle painted once, row by row, with its background and the texts in it,
 // so the panel never shows it cleared and half drawn. Each text at (x, y), in the visible area's coordinates; the parts

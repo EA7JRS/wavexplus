@@ -3,7 +3,11 @@
 // The table is TIA-102.BAAA data as tabulated in OP25 (op25_imbe_frame.h, GPL-3.0).
 #pragma once
 #include <stdint.h>
-static const uint16_t voice_codeword_bits[9][144] = {
+// EA7JRS: one copy (it was static, and so twice in the firmware: p25.c and p25tx.c). p25fec.c, which both link, holds it
+#ifndef P25_BITS_DEFINE
+extern const uint16_t voice_codeword_bits[9][144];
+#else
+const uint16_t voice_codeword_bits[9][144] = {
 
       { 114, 121, 126, 133, 138, 147, 152, 159, 164, 171, 176, 183,
         188, 195, 200, 207, 212, 221, 226, 233, 238, 245, 250, 257,
@@ -123,3 +127,4 @@ static const uint16_t voice_codeword_bits[9][144] = {
         1659, 1664, 1671, 1676, 1683, 1688, 1695, 1700, 1707, 1712, 1719, 1724 },
 
    };
+#endif

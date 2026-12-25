@@ -6,6 +6,7 @@
 #include <string.h>
 #include "../src/rf.h"
 #include "../src/flash.h"
+#include "../tools/symdb_pack.h"	// EA7JRS: the APRS symbols' package the radio keeps in its data flash
 #include "../src/settings.h"
 #include "../src/ui.h"
 
@@ -63,6 +64,18 @@ int flash_read(uint32_t addr, void *buf, uint32_t len)
 #endif
 	{ int sim_ch_hit(uint32_t, uint32_t); extern unsigned char *sim_ch_mem(void); if (sim_ch_hit(addr, len)) { memcpy(buf, sim_ch_mem() + (addr - 0xF80000u), len); return 1; } }
 	{ int sim_ssdv_read(uint32_t, void *, uint32_t); if (sim_ssdv_read(addr, buf, len)) return 1; }	// APRS+ (EA7JRS)
+	{	// EA7JRS: the APRS symbols' pictures, as the web installer leaves them (tools/symdb_pack.h); SIM_NOSYMS=1: a radio without them
+		static unsigned char sy[SYMDB_PACK_LEN]; static int have = -1;
+		if (have < 0) { have = 1; symdb_pack(sy);
+#ifndef WASM
+			if (getenv("SIM_NOSYMS")) have = 0;
+#endif
+		}
+		if (addr >= FLASH_SYMS && addr + len <= FLASH_SYMS_END) {
+			for (uint32_t i = 0, o = addr - FLASH_SYMS; i < len; i++) ((unsigned char *)buf)[i] = have && o + i < SYMDB_PACK_LEN ? sy[o + i] : 0xFF;
+			return 1;
+		}
+	}
 #ifndef WASM
 	{	// EA7JRS: pictures and tests: a VOR list (SIM_VOR, a file as tools/vor.html writes it)
 		static unsigned char *vp; static long vn = -1;
@@ -416,7 +429,7 @@ void dmr_set_alias(const char *t) { (void)t; }
 uint8_t port_sect[4096];
 void board_cpuid(uint32_t w[4]) { w[0] = 0x0A240000u; w[1] = 0x10000000u; w[2] = 0x20000000u; w[3] = 0x30000000u; }	// (made up, for the picture)
 uint32_t board_cpu_ext(void) { return 0x00050500u; }	// (made up: neither, illegal instruction)
-uint32_t board_stack_free(void) { return 0; } crash_t crash_log; void wd_start(void) {} void wd_stop(void) {} void wd_feed(void) {} void wd_up_10s(void) {}
+uint32_t board_stack_free(void) { return 0; } uint32_t coldram_spare(void) { return 0; } int coldram_whole(void) { return 1; } crash_t crash_log; void wd_start(void) {} void wd_stop(void) {} void wd_feed(void) {} void wd_up_10s(void) {}
 void rf_counter(int on) { (void)on; } int rf_counter_read(uint32_t *a, uint32_t *b) { *a = 0x8000; *b = 0; return 0; }
 static int sim_nap; void rf_sleep(int on) { sim_nap = on; } int rf_napping(void) { return sim_nap; }
 // APRS+ (EA7JRS): the SSDV picture's sectors (FLASH_SSDV) kept in memory, so the app finds its packets again

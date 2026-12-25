@@ -9,6 +9,7 @@
 #include "gfx.h"
 #include "gps.h"
 #include "geo.h"
+#include "coldram.h"
 #include "tonefind.h"
 #include "region.h"
 #include "b406.h"
@@ -162,9 +163,7 @@ static const char *const v_fmta[] = { "Off", "Alert", "Switch" };	// EA7JRS: RDS
 static const char *const v_smute[] = { "Off", "Soft", "Strong" };	// EA7JRS: FD6818 soft mute (quiets weak, low-SNR audio)
 static const uint32_t step_hz[] = { 2500, 5000, 6250, 12500, 25000, 8333 };
 static const char *const v_bw[] = { "Narrow", "Wide" };
-static const uint16_t ctcss[] = { 0, 670, 693, 719, 744, 770, 797, 825, 854, 885, 915, 948, 974, 1000, 1035, 1072, 1109,
-	1148, 1188, 1230, 1273, 1318, 1365, 1413, 1462, 1500, 1567, 1598, 1622, 1655, 1679, 1713, 1738, 1773, 1799, 1835,
-	1862, 1899, 1928, 1966, 1995, 2035, 2065, 2107, 2181, 2257, 2291, 2336, 2418, 2503, 2541 };
+#define ctcss tonefind_ctcss		// EA7JRS: tonefind.c's tables, the same 51 tones and 104 codes: one copy in the firmware
 static const char *const v_ctcss[] = { "Off", "67.0", "69.3", "71.9", "74.4", "77.0", "79.7", "82.5", "85.4", "88.5",
 	"91.5", "94.8", "97.4", "100.0", "103.5", "107.2", "110.9", "114.8", "118.8", "123.0", "127.3", "131.8", "136.5",
 	"141.3", "146.2", "150.0", "156.7", "159.8", "162.2", "165.5", "167.9", "171.3", "173.8", "177.3", "179.9",
@@ -201,7 +200,7 @@ static const uint16_t dhold_ms[] = { 3000, 5000, 10000, 60, 1000 };
 static const char *const v_dtx[] = { "Side A", "Heard" };
 static const char *const v_gpssys[] = { "As is", "GPS + BeiDou", "GPS only" }, *const v_gpsdyn[] = { "As is", "Walk", "Car", "Sea" };	// EA7JRS: the GPS module set up (CASIC, experimental)
 static const char *const v_aprspop[] = { "New stations", "All", "Off" };
-static const char *const v_aprsmodem[] = { "AFSK 1200", "FSK 4800", "Off", "HF 300 bd" };	// (Off: the APRS modem off; kept as 2 so 0 and 1 mean what they did; EA7JRS: HF 300 bd = 3, receive only on HF SSB)	// EA7JRS: FSK 4800 for the APRS LoRa+ trackers' FSK profile (UHF)	// EA7JRS: the notice of a station heard (APRS app closed)
+static const char *const v_aprsmodem[] = { "AFSK 1200", "FSK 4800", "Off" };	// (Off: the APRS modem off; kept as 2 so 0 and 1 mean what they did. EA7JRS: FSK 4800 for the APRS LoRa+ trackers; "HF 300 bd", 3, receive only, was taken out: a 3 kept from before reads as AFSK 1200)
 static const char *const v_beeplvl[] = { "Mid", "Low", "High" };	// EA7JRS: the beeps' level (OE1PNN bug 33; High: as before)
 static const char *const v_msgpop[] = { "DMR, calls", "All", "Off", "DMR, silent", "All, silent" };	// EA7JRS: the message and missed-call window (OE1PNN bugs 41, 42)	// EA7JRS: dual watch, PTT talks on A or on the side heard
 static const char *const v_roger[] = { "Off", "On", "Long", "Low", "Melody" };	// 1.5 (Discord): longer, lower and three-note roger beeps
@@ -276,12 +275,7 @@ static const char *const v_cbreg[] = { "US AM", "CEPT FM", "PL AM", "PL FM", "UK
 static const char *const v_showhide[] = { "On", "Off" };	// (shown / hidden)
 static const char *const v_hours[] = { "12 h", "24 h" };
 // DCS: the 104 standard codes (octal), normal then inverted: "023N" ... "754I"
-static const uint16_t dcs_codes[104] = { 023, 025, 026, 031, 032, 036, 043, 047, 051, 053, 054, 065, 071, 072, 073, 074,
-	0114, 0115, 0116, 0122, 0125, 0131, 0132, 0134, 0143, 0145, 0152, 0155, 0156, 0162, 0165, 0172, 0174, 0205, 0212,
-	0223, 0225, 0226, 0243, 0244, 0245, 0246, 0251, 0252, 0255, 0261, 0263, 0265, 0266, 0271, 0274, 0306, 0311, 0315,
-	0325, 0331, 0332, 0343, 0346, 0351, 0356, 0364, 0365, 0371, 0411, 0412, 0413, 0423, 0431, 0432, 0445, 0446, 0452,
-	0454, 0455, 0462, 0464, 0465, 0466, 0503, 0506, 0516, 0523, 0526, 0532, 0546, 0565, 0606, 0612, 0624, 0627, 0631,
-	0632, 0654, 0662, 0664, 0703, 0712, 0723, 0731, 0732, 0734, 0743, 0754 };
+#define dcs_codes tonefind_dcs
 // EA7JRS: their names in flash (built in RAM before: 2 KB of it)
 static const char *const v_dcs[209] = {
 	"Off", "023N", "025N", "026N", "031N", "032N", "036N", "043N", "047N", "051N", "053N", "054N", "065N", "071N",
@@ -455,7 +449,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_GPSSYS] = { "GPS systems", IC_GPS, C_BLUE, 3, v_gpssys, 0 },	// (2.0.10: the module is GPS + BeiDou: no GLONASS to ask for)
 	[SET_GPSDYN] = { "GPS motion", IC_GPS, C_BLUE, 4, v_gpsdyn, 0 },
 	[SET_APRSPOP] = { "APRS heard", IC_APRS, C_GREEN, 3, v_aprspop, 1 },	// EA7JRS: default All, a card for every received beacon (one per station per minute); was New stations
-	[SET_APRSMODEM] = { "Modem", IC_APRS, C_GREEN, 4, v_aprsmodem, 0 },	// (EA7JRS: AFSK 1200 / FSK 4800 / Off / HF 300 bd; in the Settings APRS group and the app Setup)
+	[SET_APRSMODEM] = { "Modem", IC_APRS, C_GREEN, 3, v_aprsmodem, 0 },	// (EA7JRS: AFSK 1200 / FSK 4800 / Off; in the Settings APRS group and the app Setup)
 	[SET_LANG] = { "Language", IC_SETTINGS, C_BLUE, NLANG, v_lang, 0 },	// EA7JRS: xplus[XP_LANG] (EN/ES/CA/PT/FR/IT/DE)
 	[SET_CWKEYER] = { "CW keyer", IC_RADIO, C_ORANGE, 3, v_cwkeyer, 0 },
 	[SET_CWWPM] = { "CW speed", IC_RADIO, C_ORANGE, 8, v_cwwpm, 0 },
@@ -597,7 +591,7 @@ static void settings_apply(int i)	// a row's value to the radio, and kept for th
 		if (v == APRSF_CUSTOM && !restoring) { nument_want = 4; break; }	// EA7JRS: type it (or keep the one typed)
 		if (!restoring) { const char *n = bandplan_note(ui_region(), aprs_hz_now(v), BP_DATA, 0); if (n) toast(n); }	// EA7JRS: a note
 		break;
-	case SET_APRSMODEM: radio_set_aprs_off(v == 2); radio_set_aprs_fsk(v == 1, aprs_fsk_hz_now()); radio_set_aprs_300(v == 3); if (v == 0) radio_set_aprs_hz(aprs_hz_now(settings[SET_APRSF].v)); break;	// EA7JRS: default APRS frequency follows IARU region; v==3 HF 300 bd (receive only)
+	case SET_APRSMODEM: radio_set_aprs_off(v == 2); radio_set_aprs_fsk(v == 1, aprs_fsk_hz_now()); if (v == 0) radio_set_aprs_hz(aprs_hz_now(settings[SET_APRSF].v)); break;	// EA7JRS: default APRS frequency follows IARU region; v==3 HF 300 bd (receive only)
 	case SET_APATH: aprs_set_path(v); break;	// 1.2
 	case SET_REGION: region_update(); if (!restoring) aprs_region_sync(1); break;
 	case SET_PAGERMODE: pager_mode = v; break;
@@ -857,8 +851,7 @@ static void status_icons(void)
 		for (int k = 0; k < SAFE_W - SB_X; k++) row[k] = C_BG;
 		if (led_unread && y >= 5 && y < 18) envelope_row(row, y - 5, C_ORANGE);
 		if (gps_on && y >= 3 && y < 3 + ICON_SMALL) {
-			const uint8_t *m = icons_small[IC_GPS] + (y - 3) * ((ICON_SMALL + 1) / 2);
-			for (int k = 0; k < ICON_SMALL; k++) { uint8_t v = m[k / 2]; row[SB_O + k] = gfx_blend(pin, row[SB_O + k], (k & 1) ? (v & 15) : (v >> 4)); }
+			for (int k = 0; k < ICON_SMALL; k++) row[SB_O + k] = gfx_blend(pin, row[SB_O + k], gfx_icon_px(icons_small[IC_GPS], k, y - 3));
 		}
 		for (int i = 0; i < 4; i++) {		// the signal: four bars, round by a pixel
 			int top = 15 - i * 3, hh = 4 + i * 3;
@@ -1549,6 +1542,7 @@ static uint8_t vis[NAPPS]; static int nvis = -1;
 static int hidden(int i) { return apps[i].id == A_SCAN || apps[i].id == A_CLOCK || apps[i].id == A_PAGER
 	|| apps[i].id == A_WEATHER || apps[i].id == A_SVC	// EA7JRS: off the grid. A_SVC from the band (Preset RX / SK2); A_WEATHER only its SAME area editor, from Settings > Weather alert (OK). AIR is back on the grid (Manuel 2026-12-20)
 	|| apps[i].id == A_SIGNALS	// EA7JRS: off the grid; reached from Tools > Measure > Signals
+	|| apps[i].id == A_SCOPE	// EA7JRS: the band scope app was taken out (its place in the list is kept, for the mask's bits)
 	|| (appmask.hide >> (i < 17 ? i : i + 1) & 1); }
 static uint8_t app_az;		// EA7JRS: Settings > Display & sound > App order: A-Z as it comes (1), or Classic, the list's (0)
 static void vis_init(void) { nvis = 0; for (int i = 0; i < NAPPS; i++) if (!hidden(i)) vis[nvis++] = (uint8_t)i; if (!nvis) { for (int i = 0; i < NAPPS; i++) vis[i] = (uint8_t)i; nvis = NAPPS; }
@@ -2538,7 +2532,7 @@ static void scan_draw_part(int full)
 	gfx_text(&f_small, 16, 222, t, radio_scanning() ? (rv.rx ? C_GREEN : C_ORANGE) : C_DIM, C_CARD);
 }
 
-#include "scope.inc"	// the band scope
+// (EA7JRS: the band scope app, scope.inc, was taken out: 3 KB of flash and 2.4 KB of RAM. Its sweep, in radio.c, stays: Hunt)
 
 #include "weather.inc"	// the Weather app and SAME
 
@@ -3504,7 +3498,10 @@ static void radiochk_draw(int full)
 	} else if (!(crash_log.magic == CRASH_MAGIC && crash_log.count) && board_stack_free()) {	// 1.3: the spare stack, for a report
 		p = t + strlen(t); p = put_s(p, "  Stack "); p = put_u(p, board_stack_free() / 1024, 1, ' '); *p++ = '.'; p = put_u(p, board_stack_free() % 1024 * 10 / 1024, 1, '0'); put_s(p, "k");
 	}
-	RC_ADD(&f_tiny, 16, y + 22, t, st == 0 ? C_RED : C_DIM);
+	// EA7JRS: the cold RAM (coldram.h): its painted spare is as it was, or something else writes in that region
+	if (!coldram_whole()) { p = t + strlen(t); put_s(p, "  COLD RAM HIT"); st = 0; }
+	else if (coldram_spare()) { p = t + strlen(t); put_s(p, "  Cold ok"); }
+	RC_FIT(&f_tiny, 16, y + 22, t, st == 0 ? C_RED : C_DIM, 206);
 	gfx_text_panel(10, 52, 204, y + 22 + f_tiny.h - 52, C_CARD, it, ni);
 #undef RC_ADD
 #undef RC_FIT
@@ -3809,7 +3806,6 @@ static void app_draw(void)
 	case A_CHANNELS: channels_draw(); return;
 	case A_ZONES: zones_draw(); return;
 	case A_SCAN: scan_draw_part(1); return;
-	case A_SCOPE: scope_draw_part(1); return;
 	case A_WEATHER: weather_draw(); return;
 	case A_FM: fm_draw_part(1); return;
 	case A_P25: p25_draw(1); return;
@@ -3843,12 +3839,12 @@ static void open_app(int id)
 	if (screen == S_APP && app_id == A_SAR && id != A_SAR) sar_leave();	// (EA7JRS)
 	if (screen == S_APP && app_id == A_DSC && id != A_DSC) dsc_leave();
 	if (screen == S_APP && app_id == A_SSTV && id != A_SSTV) { radio_decoders(0); radio_force_fm(0); sstv_restore(); }
+	if (id == A_SCOPE) id = A_HUNT;		// EA7JRS: the band scope app is gone; its place in the list opens Hunt
 	screen = S_APP;
 	app_id = id;
 	if (id == A_CHANNELS) channels_open(radio_zone());
 	if (id == A_ZONES) { zmap_build(); zdel_z = -1; zones_list_set(zmap_pos(radio_zone())); }
-	ysf_wx_list = 0; if (id == A_WIRESX) wiresx_open();	// (EA7JRS: its rooms' list shares the scope's waterfall)
-	if (id == A_SCOPE) scope_open();
+	ysf_wx_list = 0; if (id == A_WIRESX) wiresx_open();
 	if (id == A_HUNT) { if (hunt_mode) fox_peak = -200; else hunt_start(); }
 	if (id == A_TEXT) { radio_text_listen(1); led_unread &= (uint8_t)~2; }
 	if (id == A_TOOLS) tools_list();
@@ -3867,9 +3863,10 @@ static void open_app(int id)
 	if (id == A_FIND) find_open();
 	if (id == A_FCOUNT) { fc_last = 0; fc_same = 0; rf_counter(1); }
 	app_draw();
+	if (id == A_APRS && !symdb_have()) toast("Symbols missing: web installer");	// EA7JRS: the pictures are in the data flash (symdb.c): the web page writes them when the radio connects
 }
 
-static void scope_off_for_tx(void) { if (screen == S_APP && (app_id == A_SCOPE || (app_id == A_HUNT && !hunt_mode))) { scope_stop(); screen = S_HOME; home_draw(); } }
+static void scope_off_for_tx(void) { if (screen == S_APP && app_id == A_HUNT && !hunt_mode) { scope_stop(); screen = S_HOME; home_draw(); } }
 
 static void open_app(int id);
 static void home_live(void);
@@ -3918,8 +3915,8 @@ static void app_leave(void)
 	if (app_id == A_SAR) sar_leave();
 	if (app_id == A_DSC) dsc_leave();
 	if (app_id == A_SAT) sat_leave();	// EA7JRS: stop Doppler tracking and restore the VFO (it was staying active in the background)
-	if (app_id == A_HUNT || app_id == A_SCOPE || app_id == A_SAR) rf_atten(0);	// attenuator off on leaving Hunt, Scope or SAR
-	if (app_id == A_SCOPE || app_id == A_HUNT) scope_stop();
+	if (app_id == A_HUNT || app_id == A_SAR) rf_atten(0);	// attenuator off on leaving Hunt or SAR
+	if (app_id == A_HUNT) scope_stop();
 	if (app_id == A_TEXT) radio_text_listen(0);
 	screen = S_APPS; apps_draw();
 }
@@ -4173,7 +4170,6 @@ static void app_key(int k)
 		else if (k == K_UP || k == K_DOWN) radio_step(k == K_UP ? 1 : -1);
 		scan_draw_part(0);
 		break;
-	case A_SCOPE: if (scope_key(k)) return; break;
 	case A_WEATHER: if (weather_key(k)) return; break;
 	case A_SIGNALS:
 		if (k == K_STAR) { an_clear(); signals_draw(1); }
@@ -4674,14 +4670,13 @@ static void settings_key(int k)
 	if (set_grp >= 0 && (set_id(old) == SET_TZ || set_id(set_i) == SET_TZ || set_id(old) == SET_TRIM || set_id(set_i) == SET_TRIM || set_id(old) == SET_VOX || set_id(set_i) == SET_VOX)) set_hint();
 }
 
-// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): About: WaveX's antenna and waves, the WAVE-X+ word and the radio's
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): About: the WAVE-X+ word and the radio's
 // data in rows (the radio ID from its factory calibration, to match backup files to radios: GitHub #27)
 static void about_draw(void)
 {
 	gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG);
 	status_bar();
-	boot_mylogo_sm(28);		// EA7JRS: the brand logo (was WaveX's antenna emblem)
-	boot_word(119);
+	boot_word(66);			// (the brand logo above it is gone: 6 KB of program flash; it stays on the start-up screen)
 	char id[12], cpu[24], *p = id;
 	uint32_t v = cal_radio_id();
 	if (v) { for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 15]; *p = 0; } else put_s(p, "-");
@@ -4690,8 +4685,8 @@ static void about_draw(void)
 	const char *const row[7][2] = { { "Radio:", "Baofeng DM-32UV" }, { "CPU:", cpu }, { "Firmware:", "WAVE-X+ " WAVEXPLUS_VERSION },
 		{ "Base:", "WaveX" }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
 	for (int i = 0; i < 7; i++) {
-		gfx_text_r(&f_small, 76, 162 + 18 * i, row[i][0], C_DIM, C_BG);
-		gfx_text(&f_small, 82, 162 + 18 * i, row[i][1], C_TEXT, C_BG);
+		gfx_text_r(&f_small, 76, 124 + 18 * i, row[i][0], C_DIM, C_BG);
+		gfx_text(&f_small, 82, 124 + 18 * i, row[i][1], C_TEXT, C_BG);
 	}
 	gfx_text_c(&f_tiny, SAFE_W / 2, 291, "Back: Settings", C_DIM, C_BG);
 }
@@ -5053,7 +5048,6 @@ static uint32_t burst_ms;
 void ui_knob(int dir)
 {
 	if (screen == S_APP && app_id == A_FM) ui_key(dir > 0 ? K_P2 : K_P1);
-	else if (screen == S_APP && app_id == A_SCOPE) ui_key(dir > 0 ? K_HASH : K_STAR);	// the scope's marker
 	else ui_key(dir > 0 ? K_UP : K_DOWN);
 }
 
@@ -5324,7 +5318,7 @@ void ui_tick(uint32_t ms)
 	  if (screen == S_APP && app_id == A_WIRESX) wiresx_tick(ms);
 	  if (screen == S_APP && app_id == A_NET && !toast_ms && (net_hits() != net_seen || net_up() != net_was)) net_draw(0); }
 	call_tick(ms);
-	if (rf_atten_on() && !(screen == S_APP && (app_id == A_HUNT || app_id == A_SCOPE || app_id == A_SAR))) { rf_atten(0); radio_retune(); }
+	if (rf_atten_on() && !(screen == S_APP && (app_id == A_HUNT || app_id == A_SAR))) { rf_atten(0); radio_retune(); }
 	if (radio_rpt_fail_take()) { beep_tone(660, 180); beep_tone(0, 60); beep_tone(330, 320); beep_done(); }	// the repeater didn't answer: two falling tones
 	{ static uint32_t ok_ms; if (radio_rpt_ok_take()) { beep_quick(1320, 60); ok_ms = 1; }	// it answered: one short high beep (in TX)
 	  else if (ok_ms && (ok_ms += ms) >= 400) { ok_ms = 0; voice_idle_check(); } }	// then the speaker off (dmr_poll doesn't while sending)
@@ -5502,7 +5496,6 @@ void ui_tick(uint32_t ms)
 		}
 		{ int pn = pocsag_new(); if (pn && !(screen == S_APP && app_id == A_PAGER)) led_unread |= 4; if (pn && screen == S_APP && app_id == A_PAGER) pager_draw(); }
 		if (sstv_new() && screen == S_APP && app_id == A_SSTV) sstv_status();
-		if (screen == S_APP && app_id == A_SCOPE && scope_pass() != scope_seen) { scope_seen = scope_pass(); scope_sweep(); }
 		if (screen == S_APP && app_id == A_HUNT && !hunt_mode) hunt_tick();
 		{ static int fx, fb; if (screen == S_APP && app_id == A_HUNT && hunt_mode) { if (++fx >= 2) { fx = 0; hunt_draw(0); } if (fox_beep && rf.dbm > -118 && ++fb >= 4) { fb = 0; int fhz = 400 + (rf.dbm + 118) * 16; if (fhz > 1800) fhz = 1800; beep_quick((uint32_t)fhz, 35); } } else fb = 0; }
 	}
@@ -5523,7 +5516,7 @@ void ui_tick(uint32_t ms)
 			}
 		}
 		if (screen == S_APP && app_id == A_RADIOCHK) radiochk_draw(0);
-		if (screen == S_APP && app_id == A_SAT) sats_refresh();
+		if (screen == S_APP && app_id == A_SAT && !(toast_card && toast_ms)) sats_refresh();	// (EA7JRS: not over the card of a station heard, through the satellite or not)
 		else if (sat_tuned) sat_bg_tick();
 		p25_track();
 		if (screen == S_APP && app_id == A_P25) p25_draw(0);

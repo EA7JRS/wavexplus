@@ -250,13 +250,13 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 	if (!saved.call[0] || il + 7 * 10 + 2 > max) return 0;
 	int n = 0;
 	ax25_put_addr(f + n, dest, 0, 0, 0); n += 7;
-	int last = !with_path || (path_sel == 4 && radio_aprs_hz() != 145825000u);
+	int last = !with_path || (path_sel == 4 && !radio_aprs_on_sat());
 	ax25_put_addr(f + n, saved.call, saved.ssid, last, 0); n += 7;
 	if (!last) {
 		// 1.2: the path from Settings > Zones & region > APRS path (GitHub #15)
 		// On the satellite frequency (145.825 MHz: the ISS and the other APRS digipeaters in orbit) the path is
 		// ARISS,WIDE2-1
-		if (radio_aprs_hz() == 145825000u) { ax25_put_addr(f + n, "ARISS", 0, 0, 0); n += 7; ax25_put_addr(f + n, "WIDE2", 1, 1, 0); n += 7; }
+		if (radio_aprs_on_sat()) { ax25_put_addr(f + n, "ARISS", 0, 0, 0); n += 7; ax25_put_addr(f + n, "WIDE2", 1, 1, 0); n += 7; }
 		else if (path_sel == 0) { ax25_put_addr(f + n, "WIDE1", 1, 0, 0); n += 7; ax25_put_addr(f + n, "WIDE2", 1, 1, 0); n += 7; }
 		else if (path_sel == 1) { ax25_put_addr(f + n, "WIDE2", 1, 1, 0); n += 7; }
 		else if (path_sel == 2) { ax25_put_addr(f + n, "WIDE2", 2, 1, 0); n += 7; }
@@ -880,7 +880,6 @@ static void team_message(const char *from, const char *text)
 	changed = 1;
 }
 void aprs_samples(const int16_t *x, int n) { afsk_samples(x, n); }
-void aprs_samples300(const int16_t *x, int n) { afsk_samples300(x, n); }
 static uint8_t inj_f[AX25_MAX];		// (aprs_inject and aprs_heard_tnc2: one buffer)
 void aprs_inject(const char *tnc2, int kind)	// the simulators and the web emulator: a frame as if heard
 {

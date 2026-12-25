@@ -17,7 +17,7 @@ Cada función indica si ya está **en WaveX 1.5** (empezó aquí y WaveX la inco
 Estaciones oídas (se guardan 16) con distancia y rumbo, tus propias balizas, mensajes, mapa y *Setup*. Emite en *APRS setup (`9`) > **AFSK 1200*** (144,390, 144,800, 145,175, 144,575, 144,640, 144,930, 145,570, 145,525, 145,825 ISS, 144,660 Japón, 144,620 Corea del Sur, o **Custom**: cualquier frecuencia de 144-148 MHz tecleada en kHz, como la 144,630 de la India; la fila la muestra) con la ruta de ***APRS path*** (WIDE1,2 / WIDE2-1 / WIDE2-2 / WIDE1-1 / ninguna; 145,825 siempre sale con `ARISS,WIDE2-1`).
 
 - Decodificación: Mic-E, posiciones comprimidas y sin comprimir, objetos, ítems, mensajes con ack, estado, telemetría, meteorología; FX.25 e IL2P además de AX.25.
-- Demodulador: tres decisores en paralelo (plano; cada tono frente a su propio nivel, como Dire Wolf; el audio con paso alto a 1 kHz, idea de la segunda vía de RadioFoundry). En la pista 2 del CD de WA8LMF (con deénfasis), antes 520 tramas, ahora 939. El audio se lleva antes a un nivel fijo (2.1.18), así que el audio flojo ya no cuesta tramas. `src/afsk.c`, `src/ax25.c`, `src/fx25.c`, `src/il2p.c`.
+- Demodulador: tres decisores en paralelo (plano; cada tono frente a su propio nivel, como Dire Wolf; el audio con paso alto a 1 kHz, idea de la segunda vía de RadioFoundry). En la pista 2 del CD de WA8LMF (con deénfasis), antes 520 tramas, ahora 939. El audio se lleva antes a un nivel fijo (2.1.22), así que el audio flojo ya no cuesta tramas. `src/afsk.c`, `src/ax25.c`, `src/fx25.c`, `src/il2p.c`.
 - *Setup*: baliza sí/no, perfil de baliza inteligente, formato (sin comprimir / comprimido / Mic-E), FEC (AX.25, FX.25, IL2P), símbolo elegido en una rejilla, emergencia (Mic-E Emergency cada minuto, OK dos veces).
 - Mapa con las estaciones y las radiobalizas de 406 MHz oídas (la línea de costa se quitó de este fork por la flash).
 - Mensajes guardados en flash, textos rápidos (P1/P2), borrado, destinatario elegido entre las estaciones que admiten mensajes.
@@ -103,6 +103,8 @@ App SAT, como la pestaña SAT de APRS LoRa+:
 - Página del **cielo** con la trayectoria del pase; página de **apuntado** con la esfera de APRS LoRa+ (rumbo arriba al caminar).
 - **Doppler** en cada enlace por separado (el de 70 cm se mueve tres veces más que el de 2 m), con el desplazamiento a la vista, un ajuste de ±5 kHz (`*` `#`) y el tono de 74,4 Hz que activa el SO-50 (`0`).
 - Alarma de pase 5 o 10 minutos antes (*Settings > Scan & more > Pass alarm*).
+- **Solo los satélites que la radio puede trabajar** — en este fork: el instalador web ofrece una lista para marcar (hasta 10), con voz FM en 2 m / 70 cm y los digipetidores APRS de 145.825, de la lista de satélites FM en servicio de AMSAT. Cada uno se escribe con sus frecuencias, su tono y una nota. No se cargan satélites de transpondedor lineal, meteorológicos ni de solo telemetría.
+- **APRS por satélite** — en este fork: en un satélite APRS (*ISS APRS*, *SONATE-2*, *NO-44*), OK lo sigue con su Doppler y el APRS va por él: P2 envía la baliza por el enlace de subida corregido, con la ruta `ARISS,WIDE2-1`, y lo que repite el satélite se decodifica (145.825 ± 5 kHz). `radio_aprs_sat` en `src/radio.c`.
 
 `src/sat_ui.inc`, `src/sats.c`, `src/sgp4.c`.
 
@@ -254,7 +256,6 @@ App Weather, cuatro páginas (P1/P2): **NOAA** (siete canales con un S-metro cad
 | **Baliza CW y zorro** — en la 1.5 | app Morse, Down | un texto cada 1-60 min con `{CALL}`, `{LOC}`, `{VBAT}`; rayas a potencia escalonada; zorro ARDF MOE…MO5 en su minuto de cada cinco, MO de búsqueda final; tono de 700 Hz en FM; espera a que el canal esté libre; cualquier tecla la detiene |
 | **ARTS como el de Yaesu** — en la 1.5 | app Morse, Down, *Mode ARTS* | las dos radios con el mismo DCS; un sondeo de 1 s cada 15/25/30 s; IN RANGE / OUT OF RANGE tras cuatro sondeos; indicativo en Morse cada 10 min |
 | **Reloj** — en la 1.5 (hora desde APRS: este fork) | app Clock | sigue en marcha sin hora del GPS; hora desde APRS o a mano (Down); segundos, día de la semana, UTC junto a la local, origen de la hora |
-| **Analizador de espectro** — en la 1.5 | app SCOPE | ancho real, escala de frecuencias, marcador (`*` `#` mando) con frecuencia y nivel S, OK escucha allí, P1/P2 de señal en señal, retención de picos, ruido de fondo, cascada, ±1 MHz, centrar (`5`), pausa (`0`) |
 | **ARS por región** — este fork (la 1.5: *Auto offset*, un solo plan) | *Settings > Channel > ARS* | el desplazamiento habitual del plan de tu región IARU para una frecuencia escrita en el VFO, también al moverse con Up/Down |
 | **Región IARU** — en la 1.5 | *Settings > Zones & region > Region* | *Auto* (GPS, última posición o zona horaria) o R1/R2/R3 |
 | **Plan de bandas IARU** | automático | en este fork bloquea; WaveX quiere una versión que solo avise para después de la 1.5 |
