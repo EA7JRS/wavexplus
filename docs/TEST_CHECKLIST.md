@@ -18,6 +18,8 @@ Versión del firmware: **2.1.22**.
 
 ## 0. Novedades de la 2.1.22
 - [x] **APRS 1200 con audio flojo, hemisferio en minúsculas, GPS en crudo y arreglo de FSK 4800** (PR #176): firmware `2.1.22-T1` instalado y probado (EA7JRS, 2026-12-26) · *2.1.22*
+- [x] **P25 fase 2 enganchado al trunking** (PR #182): firmware `2.1.21-P2` instalado y probado, lo demás sigue igual (EA7JRS, 2026-12-26) · *2.1.22*
+- [ ] **P25 fase 2 con una señal real**: en un sistema troncal con canales TDMA, *DV > P25 trunking* sigue una llamada de fase 2 y se oye; grupo y llamante en pantalla · *2.1.22*
 
 ## 0b. Novedades de la 2.1.21
 - [x] **Símbolos APRS en la flash de datos (fase 3)**: sin el paquete, aviso al abrir APRS y listas sin símbolo; tras *Connect to WAVE-X+*, símbolos en lista, mapa, tarjeta y *Your symbol*; About sin logo (EA7JRS, 2026-12-25: «esta fase también ha pasado») · *2.1.21*

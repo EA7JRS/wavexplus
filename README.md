@@ -35,11 +35,12 @@ gh attestation verify wavexplus-dm32-2.1.22-baofeng.bin --repo EA7JRS/wavexplus
 
 ## Novedades de la 2.1.22
 
-Instalada y probada en la radio por EA7JRS (2026-12-26).
+Instalada y probada en la radio por EA7JRS (2026-12-26). La recepción de P25 fase 2 no se ha podido oír con una señal real.
 
 - **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en la pista 2 del CD de pruebas de WA8LMF, con el audio a la cuarta parte, 568 tramas de 940; ahora 938. Antes de demodular lleva el audio a un nivel fijo, sin recortarlo. Con el audio a su nivel no cambia nada (980, 939, 100 y 99 en las cuatro pistas).
 - **Posiciones con el hemisferio en minúsculas** (`3301.22n/11653.34w`): se leen, como hacen Dire Wolf, aprx y aprslib.
 - **GPS en crudo por APRS** (`$GPRMC`, `$GPGGA`): además de la posición, la velocidad y el rumbo de RMC y la altitud de GGA.
+- **P25 fase 2 (TDMA) en recepción.** Con *P25 trunking* activo, una llamada concedida en un canal de dos slots ya se sigue: la radio va a su portadora y a su slot y la voz sale por el códec de Baofeng, el mismo de DMR. Antes decía «Phase 2: can't follow». Solo recepción y sin claves: una llamada cifrada no se oye. **Comprobado en el PC con una señal modelada; aún no con una red real.** Cuesta 8,8 KB de flash.
 
 ## Novedades de la 2.1.21
 

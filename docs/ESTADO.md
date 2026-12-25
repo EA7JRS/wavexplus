@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.21** (PR #181, fusionado el 2026-12-25); la **2.1.22** está en el PR #176, sin fusionar (de la 2.1.16 a la 2.1.20 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.22** (PR #176 y #182, fusionados el 2026-12-26 por indicación de Manuel: «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,6 +57,54 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Pendiente del estudio de flash y RAM (Manuel, 2026-12-25: «recuerda la fase que
+  queda pendiente»): la fase 4**, el códec AMBE ejecutado desde la flash (81,5 KB
+  de RAM; hipótesis). Propuesta: 4a, solo medir (firmware de prueba que lo ejecuta
+  desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
+  reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
+  Las fases 0 a 3 están hechas y probadas en la radio.
+- **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
+  probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
+  sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,
+  firmware `2.1.21-TX1`: el procesador escribe los dos niveles de continua del
+  modulador, `SIG_CENTER`; a la espera de la grabación I/Q de Manuel).** Decidido por Manuel el 2026-12-25 tras comparar otra vez con
+  M17Forge: solo P25 fase 2, recepción y transmisión; TETRA no. Plan: (1)
+  recepción en el PC, (2) recepción en la radio, (3) transmisión solo como
+  experimento (el HR_C7000 emite 144 símbolos por slot, 4800 símbolos/s fijos;
+  la fase 2 pide 6000 y H-CPM: no se conoce un modo que lo dé; primero, medir
+  con una grabación I/Q de Manuel una ráfaga emitida por la vía de audio FM).
+  **Hecho del paso 1:** `src/p25p2/` con el núcleo de RadioFoundry / M17Forge
+  v26.12.24 (MIT, con su copyright y `LICENSE-MIT.txt`: ráfagas, ISCH, DUID,
+  aleatorizador, RS(63), MAC, motor de recepción sin AES; `p25p2_port.h` les da
+  lo que esperan de su árbol) y, propios, el entramador (`p25p2_frm.c`: busca
+  el S-ISCH, corta ráfagas de 180 símbolos, pierde el enganche a los 6 límites
+  sin ISCH legible) y el demodulador (`p25p2_dem.c`: discriminador a 8 kHz →
+  48 kHz, suma de un símbolo leída en el mejor de 8 instantes, nivel y
+  desplazamiento de portadora seguidos de la señal, ecualizador LMS de 9 tomas
+  a medio símbolo que se ajusta solo con el enganche). `tests/p25p2_test.c`: las
+  pruebas de M17Forge sobre esos archivos y, por nuestro demodulador, su señal
+  H-DQPSK modelada con ruido, desplazamiento, niveles y copias de banda
+  estrecha (1921 comprobaciones). Medido en el PC: sin errores hasta 18 dB de
+  señal a ruido en 12,5 kHz, 29 bits corregidos en 136 tramas a 14 dB, se rompe
+  hacia 10 dB; aguanta la banda cortada a 3,0 kHz y una caída lenta desde
+  2,7 kHz; no una cortada a 2,7 kHz. **Enganchado al firmware (2026-12-26):**
+  `p25.c` guarda los slots de cada identificador TDMA (`p25t.slots`,
+  `p25t_type_slots`, `p25t_chan_hz`: la portadora es el número de canal entre
+  los slots, el slot el resto) y las concesiones de dos slots entran en la cola
+  con su slot; `radio.c` (`trunk_p2`, `trunk_p2_set`) sintoniza, abre
+  `src/p25p2r.c` en ese slot con la semilla del canal de control (WACN, sistema,
+  NAC) y le pasa la toma; vuelve al canal de control cuando la señalización dice
+  que la llamada acabó, si va cifrada, o tras 1,2 s sin voz (2,5 s si nunca
+  llegó). La voz va por `ambe_decode_e0` → `conceal_ambe` → `codec_decode` →
+  `voice_out`, como NXDN; sin códec la concesión no se sigue («Phase 2: can't
+  follow»). El grupo y el llamante se copian a `p25` y salen en la pantalla de
+  P25 de siempre: la pantalla no cambia. Programa 750 460 → 759 232 bytes
+  (+8,8 KB), RAM +1,4 KB, margen de pila 17 808 bytes. `tests/p25p2_test.c`
+  (1985 comprobaciones) pasa también por `p25p2r.c` con el códec y el altavoz
+  simulados. **Sin comprobar:** nada en la radio (no hay señal de fase 2: el
+  RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
+  discriminador (se supone el de P25 fase 1); la carga de procesador.
+  **Siguiente:** firmware del experimento de modulación para la transmisión.
 - **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
   #176; instalado y probado en la radio por Manuel el 2026-12-26).** Viene de pasar el CD de WA8LMF por el código de
   la RT-880G. `afsk.c`: `leveled()` lleva el audio a un nivel fijo antes de los
