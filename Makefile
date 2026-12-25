@@ -172,6 +172,7 @@ test: sim
 	gcc -O2 -Wall -Wextra -Isrc -o build/vordb_test tests/vordb_test.c src/vordb.c src/geo.c src/fmath.c -lm
 	./build/vordb_test
 	sh tests/vor_test.sh
+	sh tests/beaconkey_test.sh
 	sh tests/nxdn_basics_test.sh
 	sh tests/nmeaout_test.sh
 	sh tests/aprsfreq_test.sh

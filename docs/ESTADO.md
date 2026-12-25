@@ -57,6 +57,10 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Baliza APRS con una tecla (2.1.16), pedida por Manuel; pendiente de probar en la
+  radio.** *Settings > Keys*: «APRS beacon» en SK1, SK2 y las pulsaciones largas de
+  SK1, SK2, P1 y P2 (`beacon_manual`; `tests/beaconkey_test.sh`). Sin GPS envía la
+  última posición conocida, como P2 en la app APRS. En un canal DMR va a BrandMeister.
 - **Ident Morse de VOR/ILS** (`analog.c` `an_cw_nav`, `radio.c` `pump`), rehecho
   tras el PR #170 (que no cabía en la pila). **Probado en la radio por Manuel
   (2026-12-25): identifica con señal débil bajo ruido.** Mismo decodificador en

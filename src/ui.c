@@ -217,7 +217,7 @@ static const char *const v_pin[] = { "Off", "On" };
 static const char *const v_dlevel[] = { "Off", "Auto" };
 static const char *const v_scanres[] = { "Carrier", "5 s", "Stop" };
 static const char *const v_btrim[] = { "0", "+0.1 V", "+0.2 V", "+0.3 V", "-0.3 V", "-0.2 V", "-0.1 V" };
-static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now", "Preset RX" };	// EA7JRS: Preset RX = the preset receivers (P.RCVR) from the band	// (EA7JRS 2.0.11: 5 was the S-meter tool)
+static const char *const v_sk2[] = { "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "Roam now", "Preset RX", "APRS beacon" };	// EA7JRS: Preset RX = the preset receivers (P.RCVR) from the band	// (EA7JRS 2.0.11: 5 was the S-meter tool)
 static const char *const v_trim[] = { "0", "+1 ppm", "+2 ppm", "+3 ppm", "+4 ppm", "+5 ppm", "-5 ppm", "-4 ppm", "-3 ppm", "-2 ppm", "-1 ppm" };
 static const char *const v_bright[] = { "100%", "75%", "50%", "25%" };
 static const char *const v_dimmode[] = { "Dim", "Dim + signal", "Dark" };
@@ -231,7 +231,7 @@ static const char *const v_lonework[] = { "Off", "5 min", "15 min", "30 min", "6
 static const uint16_t lonework_min[] = { 0, 5, 15, 30, 60 };
 static const char *const v_keyact[] = { "Default", "FM radio", "Off", "Monitor", "Scan", "Call app", "Signal graph", "VFO / channel", "Next zone",
 	"TX power", "Key lock", "Dual watch", "Text app", "GPS", "Weather", "Find channel", "Bands", "Band down", "Band up", "Preset RX",	// EA7JRS: Preset RX = cycle the preset receivers (P.RCVR)
-	"CW SPOT", "CW ZIN" };	// EA7JRS 2.1.7: a CW zero-beat tone, and auto zero-in (Mode CW)
+	"CW SPOT", "CW ZIN", "APRS beacon" };	// EA7JRS 2.1.7: a CW zero-beat tone, and auto zero-in (Mode CW)
 static const uint32_t callch_hz[] = { 441000000, 446075000, 446500000, 433450000 };
 static const char *const v_apo[] = { "Off", "30 min", "1 h", "2 h", "4 h" };
 // Time zones by name, with daylight saving worked out from the date (US and European rules)
@@ -395,7 +395,7 @@ static const setting_t settings_rom[NSET] = {
 	[SET_ENDBEEP] = { "End beep", IC_FM, C_GREEN, 2, v_onoff, 0 },
 	[SET_BRIGHT] = { "Brightness", IC_WEATHER, C_ORANGE, 4, v_bright, 0 },
 	[SET_DIM] = { "When idle", IC_WEATHER, C_GRAY, 3, v_dimmode, 0 },
-	[SET_SK2] = { "SK2 key", IC_RADIO, C_BLUE, 8, v_sk2, 0 },
+	[SET_SK2] = { "SK2 key", IC_RADIO, C_BLUE, 9, v_sk2, 0 },
 	[SET_SCANALL] = { "Scan", IC_SCAN, C_RED, 3, v_scanall, 0 },
 	[SET_PRIOW] = { "Priority ch.", IC_SCAN, C_ORANGE, 2, v_onoff, 0 },
 	[SET_SAVER] = { "Battery saver", IC_TOOLS, C_GREEN, 2, v_onoff, 0 },
@@ -407,11 +407,11 @@ static const setting_t settings_rom[NSET] = {
 	[SET_LONEWORK] = { "Lone worker", IC_GPS, C_ORANGE, 5, v_lonework, 0 },	// EA7JRS: no activity for this long -> a warning, then your emergency
 	[SET_EREV] = { "Emerg. revert", IC_GPS, C_ORANGE, 2, v_onoff, 0 },	// EA7JRS: on an emergency, go to the region's calling channel to call for help by voice
 	[SET_TALIAS] = { "Send alias", IC_CONTACTS, C_GREEN, 2, v_onoff, 0 },
-	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 22, v_keyact, 0 },
-	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 22, v_keyact, 0 },
-	[SET_SK2L] = { "SK2 hold", IC_RADIO, C_TEAL, 22, v_keyact, 0 },
-	[SET_P1L] = { "P1 hold", IC_RADIO, C_PURPLE, 22, v_keyact, 0 },
-	[SET_P2L] = { "P2 hold", IC_RADIO, C_PURPLE, 22, v_keyact, 0 },
+	[SET_SK1K] = { "SK1 key", IC_RADIO, C_BLUE, 23, v_keyact, 0 },
+	[SET_SK1L] = { "SK1 hold", IC_RADIO, C_TEAL, 23, v_keyact, 0 },
+	[SET_SK2L] = { "SK2 hold", IC_RADIO, C_TEAL, 23, v_keyact, 0 },
+	[SET_P1L] = { "P1 hold", IC_RADIO, C_PURPLE, 23, v_keyact, 0 },
+	[SET_P2L] = { "P2 hold", IC_RADIO, C_PURPLE, 23, v_keyact, 0 },
 	[SET_TRIM] = { "Freq trim", IC_SCOPE, C_TEAL, 11, v_trim, 0 },
 	[SET_SHAREPOS] = { "Share GPS", IC_GPS, C_GREEN, 2, v_onoff, 0 },
 	[SET_WIDERX] = { "Wide receive", IC_SCOPE, C_PURPLE, 2, v_onoff, 0 },
@@ -2960,6 +2960,7 @@ static void ab_swap(void)
 // EA7JRS 2.0.11 (Copyright (C) 2026 Manuel - EA7JRS): the home screen's keys with two jobs: the short one when the key
 // is let go, the other held 0.8 s. *: A/B, held the monitor. #: VFO / MR, held the scan of the one showing (it stepped
 // VFO > MR > SCAN). OK: the apps, held Settings
+static void beacon_manual(void);	// EA7JRS: an APRS beacon now (aprs_ui.inc)
 static void home_live(void);
 static int star_wait, star_fired;	// star_wait: the key waited on (0 none)
 static void marvfo_list_open(void); static void air_list_open(int row);	// EA7JRS: OK in the maritime / aviation mode opens the list
@@ -3901,6 +3902,7 @@ static void sk2_action(void)		// Settings > SK2 key
 	case 5: open_app(A_RSSI); return;
 	case 6: toast(radio_roam_now() ? "Looking for a repeater" : "Roaming: on a DMR repeater channel"); return;	// EA7JRS (#66)
 	case 7: open_app(A_PRCVR); return;	// EA7JRS: Preset receivers from the band
+	case 8: beacon_manual(); return;	// EA7JRS
 	default: fm_button(); return;
 	}
 }
