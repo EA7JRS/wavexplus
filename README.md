@@ -41,6 +41,8 @@ Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
 - **Instalador de VOR** (`vor.html`, con un botón en el configurador web). Descarga la base de OurAirports, la filtra por países y por distancia a tu posición, y la envía a la radio: caben 1152. En España lleva 7 estaciones corregidas y 8 añadidas con el AIP de ENAIRE. La lista se conserva al actualizar el firmware. **Es para escuchar e identificar, no para navegar.**
 - **Baliza APRS con una tecla.** *Settings > Keys*: la acción **APRS beacon** se puede poner en SK1, SK2 y en las pulsaciones largas de SK1, SK2, P1 y P2. Envía una baliza desde la pantalla principal y vuelve a tu frecuencia.
 - **[Guía de APRS](docs/aprsplus/es/GUIA_APRS.md) nueva** ([English](docs/aprsplus/en/APRS_GUIDE.md)): uso, funcionamiento y las 48 filas de *APRS setup*.
+- **Arreglado: las balizas APRS no salían con el squelch abierto.** Con el squelch a 0, o abierto por el ruido en la frecuencia APRS, todo quedaba en «Channel busy»: ni balizas automáticas, ni mensajes, ni acuses. Ahora el squelch abierto solo retiene sus 3 primeros segundos; un paquete que oye el módem sigue reteniendo.
+- **Tarjeta de estación APRS oída, en el centro.** Con la app APRS cerrada, la estación oída sale en una tarjeta bajo la frecuencia (antes una tira arriba): símbolo y tipo, indicativo, distancia y rumbo, movimiento o tiempo, por dónde llegó y su texto. OK abre su ficha; Back la cierra.
 - **Arreglado:** al volver con *Back* desde las listas de AIR y Marine quedaban restos en pantalla, y en AIR cambiaba el rótulo sin cambiar la frecuencia.
 
 ## Novedades de la 2.1.15

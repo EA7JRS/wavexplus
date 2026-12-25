@@ -14,6 +14,8 @@ Files · Ficheros: `wavexplus-dm32-2.1.16.bin`, `wavexplus-dm32-2.1.16-baofeng.b
 - **VOR installer** (`vor.html`, with a button in the web configurator). It downloads OurAirports' data, filters it by country and by distance from you, and sends it to the radio: 1152 fit. For Spain, 7 stations are corrected and 8 added from ENAIRE's AIP. The list stays when the firmware is updated. **It is to listen and identify, not to navigate.**
 - **An APRS beacon with one key.** *Settings > Keys*: the job **APRS beacon** can go on SK1, SK2 and on SK1, SK2, P1 and P2 held. It sends a beacon from the home screen and comes back to your frequency.
 - **New APRS guide**: use, how it works and the 48 rows of *APRS setup*.
+- **Fixed: APRS beacons did not go out with the squelch open.** With the squelch at 0, or opened by noise on the APRS frequency, everything stopped at "Channel busy": no automatic beacons, messages or acks. Now an open squelch holds them only for its first 3 s; a packet the modem hears still does.
+- **The card of an APRS station heard, in the middle.** With the APRS app closed, a station heard comes in a card under the frequency (it was a strip at the top): symbol and kind, callsign, distance and bearing, movement or weather, how it came and its text. OK opens its card; Back closes it.
 - **Fixed:** *Back* from the AIR and Marine lists left remains on the screen, and in AIR it changed the label without changing the frequency.
 
 **Español**
@@ -22,6 +24,8 @@ Files · Ficheros: `wavexplus-dm32-2.1.16.bin`, `wavexplus-dm32-2.1.16-baofeng.b
 - **Instalador de VOR** (`vor.html`, con un botón en el configurador web). Descarga la base de OurAirports, la filtra por países y por distancia a tu posición, y la envía a la radio: caben 1152. En España lleva 7 estaciones corregidas y 8 añadidas con el AIP de ENAIRE. La lista se conserva al actualizar el firmware. **Es para escuchar e identificar, no para navegar.**
 - **Baliza APRS con una tecla.** *Settings > Keys*: la acción **APRS beacon** se puede poner en SK1, SK2 y en las pulsaciones largas de SK1, SK2, P1 y P2. Envía una baliza desde la pantalla principal y vuelve a tu frecuencia.
 - **Guía de APRS nueva**: uso, funcionamiento y las 48 filas de *APRS setup*.
+- **Arreglado: las balizas APRS no salían con el squelch abierto.** Con el squelch a 0, o abierto por el ruido en la frecuencia APRS, todo quedaba en «Channel busy»: ni balizas automáticas, ni mensajes, ni acuses. Ahora el squelch abierto solo retiene sus 3 primeros segundos; un paquete que oye el módem sigue reteniendo.
+- **Tarjeta de estación APRS oída, en el centro.** Con la app APRS cerrada, la estación oída sale en una tarjeta bajo la frecuencia (antes una tira arriba): símbolo y tipo, indicativo, distancia y rumbo, movimiento o tiempo, por dónde llegó y su texto. OK abre su ficha; Back la cierra.
 - **Arreglado:** al volver con *Back* desde las listas de AIR y Marine quedaban restos en pantalla, y en AIR cambiaba el rótulo sin cambiar la frecuencia.
 
 ## 2.1.15

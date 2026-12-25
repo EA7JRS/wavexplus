@@ -65,8 +65,8 @@ Pantalla dedicada:
   `tests/aprsbusy_test.sh`. **Sin resolver:** por qué se abre el squelch al
   entrar en la app APRS (no se reproduce en el PC; el nivel es el mismo `rv.sq`;
   cambia a *Wide*, filtro 0x43 = 0x4028, y a la ruta de audio del HR_C7000).
-- **Tarjeta centrada de estación APRS oída (misma rama; vista previa enviada,
-  pendiente de aprobar).** `aprs_heard_card` sustituye a la tira de arriba: bajo
+- **Tarjeta centrada de estación APRS oída (misma rama; **vista previa aprobada por Manuel
+  el 2026-12-25: «es así como debe de salir»**, no rediseñar).** `aprs_heard_card` sustituye a la tira de arriba: bajo
   la frecuencia, OK abre la ficha, Back cierra, otra tecla cierra y actúa.
   No llamar a `ui_redraw` desde `toast`: desborda la pila.
 - **Baliza APRS con una tecla (2.1.16), pedida por Manuel; pendiente de probar en la

@@ -22,6 +22,9 @@ Versión del firmware: **2.1.16**.
 - [ ] **Tarjeta**: nombre, distancia y rumbo al confirmarse el ident · *2.1.16*
 - [ ] **Baliza con una tecla** (*Settings > Keys > P2 hold = APRS beacon*): sale en 144.800 y la radio vuelve a su frecuencia · *2.1.16*
 - [ ] ***Back* desde las listas de AIR y Marine**: sin restos en pantalla · *2.1.16*
+- [ ] **Balizas automáticas** (intervalo fijo y Smart) con la app APRS abierta y con el VFO en otra frecuencia: salen a su hora · *2.1.16*
+- [ ] **Tarjeta centrada de estación oída** en el VFO: OK abre la ficha, Back cierra, otra tecla cierra y actúa · *2.1.16*
+- [ ] **Squelch al abrir la app APRS**: ¿entra ruido? Comparar con el VFO en 144.800 y *Width = Wide* · *2.1.16*
 
 ## 0b. Novedades de la 2.1.15
 - [x] **Ident de un VOR** leído y confirmado con señal débil bajo ruido (EA7JRS, 2026-12-25) · *2.1.15*

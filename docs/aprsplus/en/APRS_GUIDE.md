@@ -116,7 +116,7 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 
 | Row | As it comes | What it is |
 |---|---|---|
-| Heard | All | the notice of a station heard: all, *New stations* only or *Off* |
+| Heard | All | the card of a station heard: all, *New stations* only or *Off* |
 | Notice kinds | all | for which kinds of packet |
 | Notice lasts | Default | how long it stays |
 | Sound kinds | messages | which kinds sound |
@@ -180,7 +180,7 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 | Set your callsign first | set it with `*` |
 | No GPS fix yet | go out under open sky, or *My position > Typed* |
 | Poor fix (HDOP over 5) | wait; by hand with P2 it goes anyway |
-| Channel busy | a packet is on the air: try again |
+| Channel busy | a packet is on the air, or the squelch has just opened (it counts for 3 s): try again |
 | APRS modem off | *Setup > Modem* on *AFSK 1200* |
 | Duty cycle... waits | the radio sent for 3 of the last 6 minutes: wait |
 | Position sent over DMR | you are on a DMR channel: go to FM to send it as APRS |
