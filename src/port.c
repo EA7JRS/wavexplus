@@ -27,6 +27,7 @@
 #include "pcread.h"
 #include "dlog.h"
 #include "aprs.h"
+#include "coldram.h"
 void net_out(const uint8_t *p, int n) { if (port_mode() == PORT_NET) port_write(p, n); }
 
 #define IRQ_UART0 12
@@ -162,7 +163,7 @@ static void kiss_byte(int c)
 #include "cat.inc"
 static saved_t stage;
 static int staged;
-uint8_t port_sect[4096];	// also chans.c's write buffer
+COLD_RAM uint8_t port_sect[4096];	// also chans.c's write buffer (EA7JRS: in the cold RAM, coldram.h: the main loop's only)
 #define sect port_sect
 static uint8_t fr[1100]; static int fr_n, fr_len;
 static int reboot_ms = -1;

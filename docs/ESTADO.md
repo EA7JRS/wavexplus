@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.18** (la 2.1.16 y la 2.1.17 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.19** (la 2.1.16, la 2.1.17 y la 2.1.18 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,7 +57,7 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **Satélites operables y APRS por satélite (rama `sat/fm-aprs`, tras la 2.1.18;
+- **Satélites operables y APRS por satélite (rama `sat/fm-aprs`, tras la 2.1.19;
   vista previa enviada, pendiente de aprobar; sin probar en la radio).** Pedido
   por Manuel el 2026-12-25: que no se descarguen satélites que la radio no puede
   trabajar. El instalador (`<script id="satcore">` de
@@ -74,6 +74,15 @@ Pantalla dedicada:
   ARISS), P2 envía la baliza; APRS se decodifica en 145.825 ± 5 kHz.
   `tests/sataprs_test.sh`. Sin confirmar: la bajada de SONATE-2 (JE9PEL da
   145.880) y que NO-44 acepte el alias ARISS.
+- **RAM, fase 1 (2.1.19, PR #178; probada en la radio por Manuel el 2026-12-25:
+  «la fase 1 pasa»).** `src/coldram.h`: `COLD_RAM`
+  pone un búfer en la parte libre de la SRAM compartida con el módem
+  (0x18004F90 a 0x18007EF0, región `MODEM` de `link.ld`, sección `.modem_bss`,
+  puesta a cero en `reset_c` como hace RadioFoundry en su crt0). Solo para
+  búferes del bucle principal: nunca interrupciones, audio ni pila. Van ahí
+  `port_sect`, `rec` y `back` de los ajustes y `sats` (11 272 bytes). El resto de
+  la región (856 bytes) se pinta y *Tools > Radio check* dice «Cold ok» o
+  «COLD RAM HIT». Margen de pila 7 900 → 19 172 bytes.
 - **Flash y RAM, fase 0 (2.1.18, PR #177; probada en la radio por Manuel el
   2026-12-25: «fase 0 pasa»).** Estudio completo en el Claude Doc «WAVE-X+: estudio para liberar
   flash y RAM» (https://claude.ai/artifact/F7hAKFiEd1ZjUiDkbbVUTa). Hecho: el
