@@ -1,0 +1,18 @@
+P25 Phase 2 (TDMA) receive: what in this directory comes from elsewhere
+
+From RadioFoundry / M17Forge (github.com/pyopower/M17Forge, v26.12.24, commit 903b550), MIT licence
+(LICENSE-MIT.txt), Copyright (c) 2026 The RadioFoundry Authors:
+
+  p25p2.h, p25p2_burst.c, p25p2_mac.c, p25p2_scramble.c   core/p25/   bursts, ISCH, DUID, scrambling, MAC PDUs
+  p25p2_rx.c, p25p2_rx.h                                   core/p25/   the receive engine
+  rs63.c, rs63.h, gf64.c, gf64.h                           core/fec/   Reed-Solomon over GF(64)
+  air_syms.h                                               core/air/   packed dibits
+
+Changed here: what they include (p25p2_port.h gives them what their own tree did); in p25p2_rx.c and p25p2_rx.h the
+AES decryption is left out and the bursts come from this firmware's framer (p25p2_rx_burst, p25p2_rx_lost) instead of
+RadioFoundry's. Each file says so under its copyright line.
+
+tests/p25p2_test.c is their tests/host/p25p2Test.c (MIT), with this firmware's framer and demodulator in place of theirs.
+
+This firmware's own (GPL-3.0-or-later, Copyright (C) 2026 Manuel - EA7JRS): p25p2_port.h, p25p2_frm.c, p25p2_frm.h,
+p25p2_dem.c, p25p2_dem.h.

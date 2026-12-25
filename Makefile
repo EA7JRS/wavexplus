@@ -185,6 +185,8 @@ test: sim
 	./build/symdb_test build/aprs_syms.bin
 	node tools/test_syms.mjs build/aprs_syms.bin
 	sh tests/symbols_test.sh
+	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/p25p2_test tests/p25p2_test.c src/p25p2/*.c src/ambe.c src/golay_soft.c -lm
+	./build/p25p2_test
 	node tools/test_sats.mjs
 	sh tests/sataprs_test.sh
 	gcc -O1 -w -DIMBE_SUM=0xe8b3a585u -DIMBE_AGAIN=0x775524d6u -Isrc -Isrc/imbe -o build/imbe_dec_test tests/imbe_dec_test.c src/imbe/*.c -lm
