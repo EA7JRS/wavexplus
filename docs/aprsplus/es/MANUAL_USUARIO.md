@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.17 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.18 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.1.17 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.18 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Guía de APRS](GUIA_APRS.md) · [Índice](../README.md)
 
@@ -90,10 +90,10 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 | Página | Apps |
 |---|---|
 | 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
-| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, PAGER, PMR GMRS, RECENT, REPEAT |
-| 3 | SAT, SCOPE, SIGNALS, TOOLS, WEATHER, WIRES-X, ZONES |
+| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, RECENT, REPEAT, SAT, TOOLS |
+| 3 | WIRES-X, ZONES |
 
-Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal).
+Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal). Tampoco PAGER (está en MESSAGES), SIGNALS (*Tools > Measure*), WEATHER ni PMR GMRS. La app SCOPE, el analizador de banda, se quitó para liberar memoria; *HUNT* sigue buscando las señales más fuertes.
 
 **Pantalla principal.** `#` alterna VFO y MR (canales memorizados); mantenida 0,8 s inicia el escaneo de lo que esté en pantalla, y `#`, *Back* o el PTT lo paran. **OK** abre las aplicaciones; mantenida abre *Settings*. En modo CW el PTT no manipula: lo hacen las teclas de paleta (2.0.12). `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
 
@@ -411,7 +411,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 
 ## 16. Herramientas
 
-**Tools por grupos y Scope con canales** (EA7JRS): la lista *Tools* va ordenada en cinco grupos (Repeater, Measure, GPS, Send, System); el pie dice el grupo de la fila y `#` / `*` saltan al siguiente o al anterior. *Tools > **DSP now*** enseña en una pantalla lo que el receptor hace ahora: modo, RX DSP, reducción de ruido, Notch, DSP AGC, Blanker, filtros de AM (con lo que da *Auto*), SSB y CW, y FM narrow; entre paréntesis lo que no actúa en este modo. En **Scope**, una marca verde sobre el espectro señala cada canal de la zona que cae en la ventana y, con el marcador encima, sale su nombre; una línea verde punteada con «SQ» indica aproximadamente dónde aguanta el silenciador (el de FM abre por ruido, no por nivel: es una guía).
+**Tools por grupos** (EA7JRS): la lista *Tools* va ordenada en cinco grupos (Repeater, Measure, GPS, Send, System); el pie dice el grupo de la fila y `#` / `*` saltan al siguiente o al anterior. *Tools > **DSP now*** enseña en una pantalla lo que el receptor hace ahora: modo, RX DSP, reducción de ruido, Notch, DSP AGC, Blanker, filtros de AM (con lo que da *Auto*), SSB y CW, y FM narrow; entre paréntesis lo que no actúa en este modo.
 
 **CW.** Todos los ajustes de CW están en su propio grupo *Settings > **CW*** (ya no en *Channel*): **CW keyer** (Straight, Iambic A, Iambic B), **CW speed** (10 a 30 PPM), **CW paddles** (P1/P2 o SK1/SK2, normales o invertidas; apretadas las dos a la vez se leen las dos), **CW weight** (relación raya/punto 2.5 a 4.5, por defecto 3.0), **CW auto space** (ACS: retiene un carácter nuevo hasta completar el espacio de 3 puntos, limpiando el espaciado; los elementos en squeeze dentro de un carácter no se tocan), **CW break-in** (0,5 a 2 s), **CW sidetone** (Off, Low, Mid, High: el manipulador en el altavoz mientras se emite, con la nota de *CW pitch*), **CW practice** (el PTT y las palas solo suenan, no se emite), **CW filter**, **CW pitch**, **CW offset** (ajusta el tono CW recibido a tu pitch; el decodificador sigue al pitch) y **External key**. El primer punto o raya sale entero. Arriba del grupo, **CW keyer** abre el manipulador de memorias (ver abajo).
 
@@ -446,10 +446,6 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 - **ARTS**: las dos radios con el mismo DCS; IN RANGE / OUT OF RANGE.
 
 Emite un tono de 700 Hz en FM, espera a que el canal esté libre y solo en las bandas de aficionado de tu región.
-
-**Analizador** (app SCOPE): `*` `#` o el mando mueven el marcador, OK escucha allí, P1/P2 saltan de señal en señal, `1` `3` ancho, `5` centrar, `0` pausa.
-
-<img src="../img/scope.png" width="200" alt="Analizador">
 
 **Reloj**: OK marcha / paro, `*` puesta a cero, `#` temporizador; Down pone la hora a mano (sin GPS también puede venir de APRS).
 

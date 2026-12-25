@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.17: guía de APRS (uso, funcionamiento y ajustes)
+# WAVE-X+ 2.1.18: guía de APRS (uso, funcionamiento y ajustes)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -106,7 +106,7 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 
 | Fila | De serie | Qué es |
 |---|---|---|
-| Modem | AFSK 1200 | *AFSK 1200*, el APRS de siempre; *FSK 4800*, para trackers APRS LoRa+; *HF 300 bd*, solo recepción en SSB; *Off* |
+| Modem | AFSK 1200 | *AFSK 1200*, el APRS de siempre; *FSK 4800*, para trackers APRS LoRa+; *Off* |
 | AFSK 1200 | según la región | la frecuencia; *Custom* para teclearla. En 145.825 (ISS) la ruta es `ARISS,WIDE2-1` |
 | FSK 4800 | 432.500 (R1) | la de FSK 4800 |
 | Path | WIDE1,2 | la ruta. WIDE2-1 donde hay mucho tráfico |

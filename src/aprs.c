@@ -880,7 +880,6 @@ static void team_message(const char *from, const char *text)
 	changed = 1;
 }
 void aprs_samples(const int16_t *x, int n) { afsk_samples(x, n); }
-void aprs_samples300(const int16_t *x, int n) { afsk_samples300(x, n); }
 static uint8_t inj_f[AX25_MAX];		// (aprs_inject and aprs_heard_tnc2: one buffer)
 void aprs_inject(const char *tnc2, int kind)	// the simulators and the web emulator: a frame as if heard
 {

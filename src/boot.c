@@ -37,9 +37,9 @@ static void note(uint32_t hz, uint32_t ms, int vol)	// one note (0 Hz: a rest), 
 		voice_tone(buf);
 	}
 }
+static const int16_t z[160];	// silence (EA7JRS: one for finish and beep_quick, it was two)
 static void finish(void)		// let the queue play out, then the speaker off
 {
-	static const int16_t z[160];
 	for (int i = 0; i < 6; i++) { uint32_t t0 = board_ticks(); while (!voice_room() && board_ticks() - t0 < 100u * TICK_MS) {} voice_tone(z); }
 	delay_ms(260);
 	voice_stop();
@@ -143,7 +143,7 @@ void boot_jingle(int sound, int waves)
 // single tones for Morse practice (0 Hz: a rest), then beep_done() lets them play out
 void beep_tone(uint32_t hz, uint32_t ms) { voice_init(); note(hz, ms, 70); }
 void beep_done(void) { finish(); }
-void beep_quick(uint32_t hz, uint32_t ms) { static const int16_t z[160]; voice_init(); note(hz, ms, 70); voice_out(z); voice_out(z); }
+void beep_quick(uint32_t hz, uint32_t ms) { voice_init(); note(hz, ms, 70); voice_out(z); voice_out(z); }
 
 void chime(void)			// a new message: two quick rising notes, twice
 {

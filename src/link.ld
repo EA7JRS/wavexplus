@@ -18,7 +18,7 @@ SECTIONS {
 	} > FLASH
 	.data : {
 		__data_start = .;
-		*(.data .data.*)
+		*(SORT_BY_ALIGNMENT(.data) SORT_BY_ALIGNMENT(.data.*))
 		*(.ramfunc .ramfunc.*)
 		. = ALIGN(4);
 		__data_end = .;
@@ -26,7 +26,8 @@ SECTIONS {
 	__data_load = LOADADDR(.data);
 	.bss (NOLOAD) : {
 		__bss_start = .;
-		*(.bss .bss.* COMMON)
+		/* EA7JRS: the most aligned first (the vector table is aligned to 1024): 0.5 KB less padding */
+		*(SORT_BY_ALIGNMENT(.bss) SORT_BY_ALIGNMENT(.bss.*) COMMON)
 		. = ALIGN(4);
 		__bss_end = .;
 	} > RAM

@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.17 · release notes · notas de la versión
+# WAVE-X+ 2.1.18 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.17.bin`, `wavexplus-dm32-2.1.17-baofeng.bin` and the installer `wavexplus-dm32-2.1.17-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.18.bin`, `wavexplus-dm32-2.1.18-baofeng.bin` and the installer `wavexplus-dm32-2.1.18-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.18 was tried on a radio by EA7JRS; what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.18 la probó EA7JRS en la radio; lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.18
+
+**English**
+
+- **31 KB of flash and 7.7 KB of RAM freed.** Free flash goes from 13 to 44 KB and the stack's margin from 24 bytes to 7.9 KB: room for new functions. The largest part was the encoder of the third-party IMBE vocoder, which nothing had used since 1.1.2 and was still inside (20 KB). The voice received in P25 and C4FM VW does not change.
+- **The SCOPE app (the band scope) was taken out.** *HUNT* still looks for the strongest signals.
+- **APRS at 300 bd on HF was taken out**; it only received. *Modem* is now *AFSK 1200*, *FSK 4800* or *Off*; a radio set to *HF 300 bd* goes back to *AFSK 1200*.
+
+**Español**
+
+- **31 KB de flash y 7,7 KB de RAM libres.** La flash libre pasa de 13 a 44 KB y el margen de pila de 24 bytes a 7,9 KB: sitio para funciones nuevas. Lo que más pesaba era el codificador del vocoder IMBE de terceros, que nadie usaba desde la 1.1.2 y seguía dentro (20 KB). La voz recibida en P25 y C4FM VW no cambia.
+- **Quitada la app SCOPE** (el analizador de banda). *HUNT* sigue buscando las señales más fuertes.
+- **Quitado el APRS de 300 bd en HF**, que solo recibía. *Modem* queda en *AFSK 1200*, *FSK 4800* y *Off*; si tenías *HF 300 bd*, vuelve a *AFSK 1200*.
 
 ## 2.1.17
 

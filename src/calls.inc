@@ -375,7 +375,7 @@ static void call_tick(uint32_t ms)
 				if (cl_state == CL_IN && from == cl_peer) cl_ring_at = 0;		// still ringing: keep ringing
 				else if (in_call() && from != cl_peer) { uint32_t p = cl_peer; cl_peer = from; radio_call_signal(from, 'D'); cl_peer = p; }	// busy
 				else if (!in_call() && screen != S_PIN) {
-					if (screen == S_APP) { radio_decoders(0); if (app_id == A_SCOPE || app_id == A_HUNT) scope_stop(); if (app_id == A_TEXT) radio_text_listen(0); }
+					if (screen == S_APP) { radio_decoders(0); if (app_id == A_HUNT) scope_stop(); if (app_id == A_TEXT) radio_text_listen(0); }
 					cl_peer = from; cl_state = CL_IN; cl_ms = 0; cl_ring_at = 0; cl_ring_ms = 1000000;
 					if (fm_on) fm_toggle();
 					backlight(1);
