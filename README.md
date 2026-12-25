@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.15)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.16)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,29 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.15-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.15-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.16-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.16-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.15-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.16-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.15-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.16-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.16
+
+Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
+
+- **VOR cercanos en la app AIR.** *AIR > OK > Near VOR* muestra los 100 más cercanos, con distancia y rumbo desde tu GPS; OK sintoniza. Al confirmarse el ident Morse, la tarjeta pone el nombre, la distancia y el rumbo, o «not in the list» si no está en tu lista.
+- **Instalador de VOR** (`vor.html`, con un botón en el configurador web). Descarga la base de OurAirports, la filtra por países y por distancia a tu posición, y la envía a la radio: caben 1152. En España lleva 7 estaciones corregidas y 8 añadidas con el AIP de ENAIRE. La lista se conserva al actualizar el firmware. **Es para escuchar e identificar, no para navegar.**
+- **Baliza APRS con una tecla.** *Settings > Keys*: la acción **APRS beacon** se puede poner en SK1, SK2 y en las pulsaciones largas de SK1, SK2, P1 y P2. Envía una baliza desde la pantalla principal y vuelve a tu frecuencia.
+- **[Guía de APRS](docs/aprsplus/es/GUIA_APRS.md) nueva** ([English](docs/aprsplus/en/APRS_GUIDE.md)): uso, funcionamiento y las 48 filas de *APRS setup*.
+- **Arreglado:** al volver con *Back* desde las listas de AIR y Marine quedaban restos en pantalla, y en AIR cambiaba el rótulo sin cambiar la frecuencia.
 
 ## Novedades de la 2.1.15
 

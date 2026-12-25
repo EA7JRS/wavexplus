@@ -76,9 +76,9 @@ From the FT5DE's APRS, GM and Advance manuals. `src/aprs.c` / `aprs.h`: the APRS
 
 GPS app, page 2 (Up/Down): a compass rose with course up (`#`: north up; `0`: true or magnetic), COG, speed, altitude, the likely error (ERR, from HDOP), grid locator, magnetic variation, and how far to trust the heading (2.5). With a destination (GO TO on an APRS card, a waypoint, a beacon or a DSC call) an arrow points at it with distance, bearing, how much to turn and time left. The radio has no magnetometer: the heading is the GPS course, or below 10 km/h the direction moved (2.5). Great-circle formulas of the APRS LoRa+ project. `src/nav.inc`, `src/geo.c`.
 
-### 2.2 VOR — taken out of this fork
+### 2.2 VOR
 
-Tools > VOR ident (WaveX 1.5) is not in this fork: its worldwide VOR list took 43 KB of flash for a tool aside from amateur radio. The air band is still received in AM, and the AIR app reads a VOR's or an ILS's Morse ident on 108–118 MHz and confirms it by repetition (2.1.15).
+WaveX 1.5's worldwide VOR list (Tools > VOR ident, 43 KB of program) is not in this fork. Instead, the AIR app reads a VOR's or an ILS's Morse ident on 108–118 MHz and confirms it by repetition (2.1.15), and *AIR > OK > Near VOR* shows the nearest of the list you load with the web installer, in the data flash (2.1.16). The bearing is from the GPS to the station; it gives no radial.
 
 ### 2.3 Waypoints
 

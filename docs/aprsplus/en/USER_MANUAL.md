@@ -1,8 +1,8 @@
-# WAVE-X+ 2.1.15 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.16 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.0.12 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.16 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-[Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [Index](../README.md)
+[Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [APRS guide](APRS_GUIDE.md) · [Index](../README.md)
 
 > **Before you start.** Back up the radio while it still runs Baofeng's firmware ([backup page](https://wavexradio.com/dm32/backup)). The DM-32 can always go back to stock. Transmitting needs the right licence. You use this firmware at your own risk. Most APRS+ functions are tested on the PC but **not yet on a radio**.
 
@@ -99,6 +99,15 @@ In A-Z order as it comes; Settings > Display & sound > App order > Classic bring
 
 **VOR and ILS (in AIR, 108–118 MHz).** Press OK, choose *NAV VOR/ILS* and tune the frequency. The card shows the Morse received and, once the ident is heard twice (three times for two letters), shows it large as *ident confirmed*. A station repeats it every few seconds, so allow up to a minute. It goes on a change of frequency or after 60 s without it. **The 121.500 guard stops while you are on 108–118 MHz** and comes back when you leave. It is for listening only: it gives no bearing and is not for navigation.
 
+**Nearest VORs.** <img src="../img/vor_near.png" width="200" alt="Near VOR"> <img src="../img/vor_ident.png" width="200" alt="A VOR identified">
+
+1. On the PC, open the VOR installer from the web configurator (*Databases from the internet > Open the VOR installer*), in Chrome or Edge.
+2. *Download from OurAirports*, choose the countries and, if you like, your position and a distance in km. 1152 fit; with more, the nearest go in.
+3. On the radio, *Settings > Cable port > PC link*; on the page, *Send to radio*. *Remove from radio* takes it off.
+4. *AIR > OK > Near VOR*: the 100 nearest, with the distance and true bearing from your GPS to the station. OK tunes.
+
+When the ident is confirmed the card gives the name, the distance and the bearing. "not in the list" means your list does not have that ident on that frequency. The bearing is towards the station, worked out from the GPS: it is not the VOR's radial. The data can have errors.
+
 **PMR GMRS (the PMR446, FRS and GMRS channels).** Three lists: PMR446 (16 channels), FRS (22) and GMRS (22 and its 8 repeater pairs, +5 MHz). `#` changes the service; OK tunes the VFO with its width, 12.5 kHz step and power cap. Each row shows the frequency, the most power and the width (N narrow, W wide). BANDS has GMRS and FRS too.
 
 **Power caps by service.** The radio applies them by frequency, on memory channels too and whatever power is asked for:
@@ -127,7 +136,7 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 | Display & sound | Theme (**APRS+ auto, light, dark, amber, red, green, blue**), Brightness, Backlight, When idle, **LED** (All), Clock, Time zone, Start-up sound, End beep, **Beep level** (Mid to start, Low, High: the beeps on the speaker; the volume knob still sets the speaker), Pager mode, Page alert, **Msg window** |
 | Lock & power | Auto lock, Power-on PIN, Auto off, Sleep timer, Battery saver, Watchdog, PTT latch, Battery trim |
 | Scan & more | Resume, Scan, Priority ch., **Dual hold**, **Dual TX**, Scan at start, Weather alert, GPS track, Pass alarm, Wide receive, Freq trim, GPS, Text alerts, **Cable**, **KISS on** (APRS / Channel), **NMEA talker** (As sent / GP), **NMEA waypoints** (Off / GPWPL / Kenwood), **AIS alarm** (Off / CPA 0.5, 1, 2 nm) |
-| Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold |
+| Keys | SK1 key, SK2 key, SK1 hold, SK2 hold, P1 hold, P2 hold (one of their jobs, **APRS beacon**, sends a beacon now) |
 | Zones & region | WaveX zone, Old zones, Time zone, **Region** (Auto, IARU R1/R2/R3), **TX range** (Ham: your region's amateur bands; Wide: PTT over 137-174 and 420-470 MHz, only where your licence allows; never on the marine DSC and AIS channels; what the radio sends by itself stays on the amateur bands). The APRS settings are all in the APRS app (`9`: setup) |
 | About | version, CPU, DSP/FPU |
 
@@ -135,25 +144,28 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 
 <img src="../img/aprs_list.png" width="200" alt="APRS list"> <img src="../img/aprs_card.png" width="200" alt="A station's card"> <img src="../img/aprs_map.png" width="200" alt="APRS map"> <img src="../img/aprs_packet.png" width="200" alt="Last packet">
 
-**First steps**
+**Everything on beacons and each row of *APRS setup* is in the [APRS guide](APRS_GUIDE.md).** The least you need:
 
-1. APRS app > `9` setup > **AFSK 1200**: your country's frequency (144.800 in Europe, 144.390 in North America...). 145.825 is the ISS: it is sent with the path `ARISS,WIDE2-1`.
-2. APRS app > `9` setup > **Path**: WIDE1,2 by default; WIDE2-1 in busy areas.
-3. APRS app, `9` Setup: your callsign and SSID (Back on a letter deletes, P1/P2 change the SSID), **Beacon On**, the smart beaconing profile, the format, the FEC and the **symbol** (a grid of icons).
+1. APRS app > `*`: your callsign; P1 / P2 change the SSID.
+2. `9` (*APRS setup*): **Modem** on *AFSK 1200* and **AFSK 1200** on your country's frequency (144.800 in Europe, 144.390 in North America).
+3. **Beacon** comes *Off*: put *Smart* or a fixed rate.
+4. To send one by hand: **P2** in the list, or a key with **APRS beacon** in *Settings > Keys* from the home screen.
 
 **In the list**
 
 | Key | Does |
 |---|---|
 | OK | the station's card |
+| `*` | your callsign |
+| `#` | beacon mode |
+| P2 | send a beacon now |
 | 1 | messages |
-| 3 | filter: all, moving, weather, digipeaters and iGates, objects |
+| 2 | *My beacon*: whether yours goes out, why not, and who repeated it |
+| 3 | filter: all, moving, weather, digipeaters, objects, AIS vessels |
+| 4 | order: recent, nearest, emergencies and AIS first |
 | 5 | the group page |
 | 9 | Setup |
 | 0 | the map |
-| P2 | send a beacon now |
-| `#` | beacon interval |
-| `*` | your callsign |
 
 **On a station's card**: `2` its **last packet**: the frame as heard, what it says (type, symbol, SSID meaning, radio) and how it got here (who sent it, each digipeater that repeated it and the alias it used, who you heard it from; the last 6 stations are kept); OK message; `0` **QSY** (tunes the VFO to the frequency the station announces, with offset and tones); `#` GO TO; `*` add to / remove from the group; Up/Down the next station.
 
@@ -163,7 +175,7 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 
 **Emergency**: Setup > Emergency, OK twice: Mic-E Emergency beacons every minute; OK stops them.
 
-**The list is by the last heard**: a station heard again goes to the top, so the first row is always the latest. The row you are on (and a card you have open) stays on its station while the list moves. With the APRS app closed, a station heard shows a short notice at the top: its symbol, callsign, distance and direction, how it came (direct or which digipeater) and its text. APRS app > `9` setup > **Heard**: *New stations* (to start), *All* (each one heard, the same one once a minute at most) or *Off*. Not over another notice, an alert or while you transmit.
+**The list is by the last heard**: a station heard again goes to the top, so the first row is always the latest. The row you are on (and a card you have open) stays on its station while the list moves. With the APRS app closed, a station heard shows a short notice at the top: its symbol, callsign, distance and direction, how it came (direct or which digipeater) and its text. APRS app > `9` setup > **Heard**: *All* (to start: each one heard, the same one once a minute at most), *New stations* or *Off*. Not over another notice, an alert or while you transmit.
 
 **FSK 4800 with the APRS LoRa+ trackers** (UHF, 420–450 MHz). APRS app > `9` setup > **Modem**: *AFSK 1200* (the usual APRS, with any radio), *FSK 4800* or *Off* (the APRS modem off: nothing heard or sent on APRS). FSK 4800 is two-tone FSK at 4800 bit/s, 1.2 kHz deviation, with the same scrambler and NRZI as G3RUH 9600, so it is what an APRS LoRa+ tracker sends and hears with its FSK profile set to **4.8 kbps, 1.2 kHz deviation, shaping BT 0.5** on the same frequency. Its frequency is the **FSK 4800** row below (asked for the first time you choose it), by the IARU 70 cm band plan of your region: **432.500 MHz** in Regions 1 and 3 (Region 1's APRS frequency in its all-modes segment, as the APRS LoRa+ iGates), 433.025 MHz in Region 2 (its data segment); it is kept. Keep FSK off 433.775, the LoRa APRS channel. The APRS app then beacons and sends its messages there; to hear, put the VFO or an FM channel on that frequency (the list says "Listening on 432.500 FSK"). APRS setup's FEC applies (AX.25, FX.25, IL2P). Commercial radios (Yaesu, Kenwood) do not hear this mode: for them, AFSK 1200. The radio cannot send 9600 bit/s.
 
