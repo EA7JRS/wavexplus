@@ -173,7 +173,18 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 | Emerg. lasts | 10 min | cuánto dura |
 | Group: OUT after, max dist., poll | 10 min, Any, Off | cuándo se da por perdido a un miembro y si se le pregunta |
 
-## 7. Problemas
+## 7. APRS por satélite
+
+La ISS y otros satélites llevan un digipetidor APRS en 145.825 MHz (AFSK 1200). Con una antena direccional de mano llega un walkie.
+
+1. En el instalador web, *Satellites*: marca **ISS APRS** (y *SONATE-2* o *NO-44* si quieres) y escribe la lista en la radio.
+2. *APRS setup > Modem* en **AFSK 1200**.
+3. App **SAT**: elige *ISS APRS* y mira cuándo pasa. Durante el pase pulsa **OK**: la radio sigue al satélite con su Doppler y el APRS pasa a ir por él.
+4. **P2** envía tu baliza hacia el satélite, con la ruta `ARISS,WIDE2-1`. Lo que el satélite repite se decodifica y sale como cualquier estación oída: si ves tu indicativo «via RS0ISS», has entrado.
+
+Mientras la radio sigue al satélite, también los mensajes y las balizas automáticas van por él. Al acabar el pase, o al pulsar OK otra vez, el APRS vuelve a tu frecuencia de siempre. Con *Back* sales a la pantalla principal sin dejar de seguirlo.
+
+## 8. Problemas
 
 | Aviso | Qué hacer |
 |---|---|

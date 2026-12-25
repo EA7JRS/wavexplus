@@ -17,6 +17,7 @@ Versión del firmware: **2.1.19**.
 ---
 
 ## 0. Novedades de la 2.1.19
+- [ ] **Satélites (rama `sat/fm-aprs`, sin fusionar)**: el instalador escribe los marcados con sus frecuencias; en un pase de la ISS, *ISS APRS* > OK > P2 y ver el indicativo propio «via RS0ISS»
 - [x] **RAM fría (fase 1)**: búferes del bucle principal en la memoria del módem; *Tools > Radio check* dice «Cold ok» (EA7JRS, 2026-12-25: «la fase 1 pasa») · *2.1.19*
 
 ## 0b. Novedades de la 2.1.18

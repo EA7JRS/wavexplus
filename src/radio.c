@@ -1979,7 +1979,18 @@ void radio_set_aprs_off(int off) { if ((off != 0) != aprs_off) { aprs_off = off 
 int radio_aprs_off(void) { return aprs_off; }
 int radio_aprs_fsk(void) { return aprs_fsk; }
 static uint32_t aprs_rf(void) { return aprs_fsk ? fsk_hz : aprs_freq; }	// where the APRS app is
-void radio_set_aprs_hz(uint32_t hz) { if (hz >= 144000000 && hz <= 148000000) aprs_freq = hz; }
+// EA7JRS: APRS through a satellite. While the SAT app follows one of the digipeaters on 145.825 (the ISS, SONATE-2,
+// NO-44), its uplink, with the Doppler shift, is the APRS frequency: beacons, messages and acks go up to it, with the
+// path ARISS (aprs.c). The frequency of Settings is kept aside and comes back when the tracking ends
+static uint32_t aprs_user_hz;		// the APRS frequency of Settings while a satellite has its place; 0: none has
+static int aprs_sat_band(uint32_t hz) { return hz >= 145820000u && hz <= 145830000u; }	// 145.825 and its Doppler (3.5 kHz at most)
+void radio_aprs_sat(uint32_t up_hz)
+{
+	if (up_hz && aprs_sat_band(up_hz)) { if (!aprs_user_hz) aprs_user_hz = aprs_freq; aprs_freq = up_hz; }
+	else if (aprs_user_hz) { aprs_freq = aprs_user_hz; aprs_user_hz = 0; }
+}
+int radio_aprs_on_sat(void) { return !aprs_fsk && aprs_sat_band(aprs_freq); }	// (also with 145.825 picked in APRS setup)
+void radio_set_aprs_hz(uint32_t hz) { if (hz >= 144000000 && hz <= 148000000) { if (aprs_user_hz) aprs_user_hz = hz; else aprs_freq = hz; } }
 uint32_t radio_aprs_hz(void) { return aprs_rf(); }
 // 1.5: a packet coming in on the APRS frequency, while the decoder has the audio (afsk_busy) and a carrier is there:
 // APRS setup's Packet sound Off keeps it off the speaker (Discord: "is there no APRS mute?"), as a text's warble is.
@@ -2018,7 +2029,7 @@ static void pump(uint32_t ms)
 	if (tap_mode) { aprs_rx_busy = 0; return; }
 	// 1.5.1 (GitHub #104): DMR has no tap either, and the HR_C7000 is its modem: no decoder takes the FM audio there
 	int dmr = digital_now() == 1;
-	int aprs_fm_rx = !aprs_off && !aprs_fsk && !digital_now() && (rf.hz == aprs_freq || (!(vfo && (vfo_ssb || vfo_cw)) && aprs_extra_rx_hz(rf.hz)));
+	int aprs_fm_rx = !aprs_off && !aprs_fsk && !digital_now() && (rf.hz == aprs_freq || (!(vfo && (vfo_ssb || vfo_cw)) && (aprs_extra_rx_hz(rf.hz) || aprs_sat_band(rf.hz))));	// (EA7JRS: and a satellite's 145.825 with its Doppler)
 	int want = dmr ? 0 : (dec_mask | (aprs_fm_rx || radio_kiss_here() ? DEC_APRS : 0) |	// (EA7JRS: 2m/10m/6m/UHF 1200 + KISS)
 		 (text_on == 2 && !digital_now() ? DEC_TEXT : 0)	// 1.2: Text alerts from the normal FM audio
 		 | (net_audio_on() && !digital_now() ? DEC_AUDIO : 0)	// someone listens on the computer

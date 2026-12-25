@@ -57,6 +57,23 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Satélites operables y APRS por satélite (rama `sat/fm-aprs`, tras la 2.1.19;
+  vista previa enviada, pendiente de aprobar; sin probar en la radio).** Pedido
+  por Manuel el 2026-12-25: que no se descarguen satélites que la radio no puede
+  trabajar. El instalador (`<script id="satcore">` de
+  `tools/flasher-template.html`, `tools/test_sats.mjs`) ofrece una lista para
+  marcar, hasta 10: voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131;
+  sin marcar CAS-3H, RS95S, PO-101, IO-86) y APRS en 145.825 (ISS APRS; sin
+  marcar SONATE-2 y NO-44), de la lista de satélites FM de AMSAT del 17-12-2026.
+  Escribe frecuencias, tono y nota en cada registro; las órbitas salen de la
+  base de APRS LoRa+ y, si falta alguna, de `nasabare.txt` de AMSAT o de un
+  fichero TLE. Fuera: transpondedores lineales, SO-132 (subida en 29 MHz USB),
+  ARICA-2 (GMSK 4k8) y los grupos de CelesTrak. En la radio: `known[]` en
+  `sats.c` (frecuencias por número de catálogo, con Alpha-5); en un satélite APRS
+  OK lo sigue y `radio_aprs_sat` pone su subida como frecuencia APRS (ruta
+  ARISS), P2 envía la baliza; APRS se decodifica en 145.825 ± 5 kHz.
+  `tests/sataprs_test.sh`. Sin confirmar: la bajada de SONATE-2 (JE9PEL da
+  145.880) y que NO-44 acepte el alias ARISS.
 - **RAM, fase 1 (2.1.19, PR #178; probada en la radio por Manuel el 2026-12-25:
   «la fase 1 pasa»).** `src/coldram.h`: `COLD_RAM`
   pone un búfer en la parte libre de la SRAM compartida con el módem
