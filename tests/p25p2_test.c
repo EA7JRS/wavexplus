@@ -22,6 +22,24 @@
 #include "p25p2/rs63.h"
 #include "p25p2/gf64.h"
 #define ambeFecEncode(bits, frame) ambe_encode(bits, frame)	// (WAVE-X+: src/ambe.c)
+// WAVE-X+: the radio's side of it (src/p25p2r.c) with the vocoder and the speaker stood in for
+#include "p25p2r.h"
+#include "p25.h"
+#include "codec.h"
+#include "voice.h"
+p25_state_t p25;
+static int glue_frames, glue_right, glue_out;
+static uint8_t glue_want[400][49]; static int glue_nwant, glue_next;
+int codec_ready(void) { return 1; }
+void codec_decode(const uint8_t bits[49], int16_t pcm[CODEC_FRAME])
+{
+	memset(pcm, 0, CODEC_FRAME * sizeof pcm[0]);
+	glue_frames++;
+	for (int k = glue_next; k < glue_nwant && k < glue_next + 16; k++) if (!memcmp(bits, glue_want[k], 49)) { glue_right++; glue_next = k + 1; break; }
+}
+int voice_room(void) { return 1; }
+void voice_out(const int16_t *pcm) { (void)pcm; glue_out++; }
+void voice_idle_check(void) {}
 
 static int failures, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { failures++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -1088,6 +1106,8 @@ static void testMac(void)
 #define IF_N 385	// the channel filter, taps at FS_MOD
 static p25p2_dem_t dm;
 static int dem_eq = 1;	// 0: the equalizer left as it starts
+static int glue_active, glue_ended_at;
+static int dem_glue;	// 1: through the radio's side (p25p2r.c), 256 samples at a time as the modem hands them over
 static double dem_roll;	// a copy that falls off slowly: two poles at this frequency (0: none) ahead of the band's edge
 static void dem_sym(uint8_t dibit, void *ctx) { p25p2_frm_sym(ctx, dibit); p25p2_dem_train(&dm, dem_eq && p25p2_frm_locked(ctx)); }
 static double gauss(void)
@@ -1115,6 +1135,11 @@ static int demRun(double snr_db, double off_hz, double band_hz, int invert, doub
 		ess_make(P25_ALGID_CLEAR, 0);
 		for (int i = 0; i < 8; i++)
 			tx_superframe(sfv);
+		if (dem_glue) {	// the talker lets go and the channel is released
+			static const int end[6] = { T_END, T_IDLE, T_IDLE, T_IDLE, T_IDLE, T_IDLE };
+
+			tx_superframe(end);
+		}
 		tx_isch(0);
 	}
 	nsym = (uint32_t)(tx_n - first) * P25P2_BURST_SYMS;
@@ -1143,6 +1168,12 @@ static int demRun(double snr_db, double off_hz, double band_hz, int invert, doub
 	voice_loose = 1;
 	p25p2_dem_init(&dm, invert, dem_sym, &fr);
 	dm.eq = eq; dm.eq_n = (uint8_t)eq_n;
+	if (dem_glue) {
+		glue_frames = glue_right = glue_out = glue_next = 0; glue_nwant = exp_n;
+		for (int k = 0; k < exp_n; k++) ambe_decode(exp_voice[k], glue_want[k]);
+		memset(&p25, 0, sizeof p25); p25.nac = sys.nac;
+		p25p2r_open(0, 1, sys.wacn, sys.sysid, sys.nac);
+	}
 	{
 		double phase = 0, prev_ang = 0, rot = 0, r1 = 0, r2 = 0;
 		uint32_t total = (nsym + 8) * OSR, ns = 0;
@@ -1201,22 +1232,52 @@ static int demRun(double snr_db, double off_hz, double band_hz, int invert, doub
 				samp[ns++] = (int16_t)lround(v > 32000 ? 32000 : v < -32000 ? -32000 : v);
 				freq_acc = 0;
 				acc_n = 0;
-				if (ns == sizeof samp / sizeof samp[0]) {
+				if (dem_glue && ns == 256) {
+					p25p2r_samples(samp, (int)ns); p25p2r_poll(32);
+					if (p25p2r.active) glue_active++;
+					if (p25p2r.ended && !glue_ended_at) glue_ended_at = (int)(j / OSR / P25P2_BURST_SYMS);
+					ns = 0;
+				} else if (ns == sizeof samp / sizeof samp[0]) {
 					p25p2_dem_samples(&dm, samp, (int)ns);
 					ns = 0;
 				}
 			}
 		}
-		if (ns)
+		if (ns && !dem_glue)
 			p25p2_dem_samples(&dm, samp, (int)ns);
 	}
 	voice_loose = 0;
+	if (dem_glue) return glue_right;
 	{ int good = got.voice - got.voice_far;
 	printf("  %-56s %3d of %3d voice frames right, %4d bits off in them, %3d wrong, %2u ESS, locks %u, slips %u, lost %u\n", what, good,
 	       exp_n, got.voice_bits, got.voice_far, rx.stats.ess, fr.stats.locks, fr.stats.slips, fr.stats.lost);
 	if (need >= 0)
 		CHECK(good >= need && got.voice_far <= 2, "%s: %d of %d voice frames right (%d wanted), %d wrong", what, good, exp_n, need, got.voice_far);
 	return good; }
+}
+
+// WAVE-X+ (EA7JRS): the same signal through the radio's side: p25p2r.c, with the vocoder and the speaker stood in for
+static void testRadioSide(void)
+{
+	uint8_t slot = 9;
+
+	CHECK(p25t_type_slots(0) == 1 && p25t_type_slots(1) == 1 && p25t_type_slots(2) == 1 && p25t_type_slots(3) == 2 && p25t_type_slots(4) == 4 && p25t_type_slots(5) == 2, "TDMA channel types to slots");
+	CHECK(p25t_chan_hz(0x1005, 851012500, 12500, 1, &slot) == 851075000 && slot == 255, "a Phase 1 channel number: the fifth channel, no slot");
+	CHECK(p25t_chan_hz(0x1005, 851012500, 12500, 2, &slot) == 851037500 && slot == 1, "a two-slot channel number: the carrier is the number over two, the slot what is left");
+	CHECK(p25t_chan_hz(0x1004, 851012500, 12500, 2, &slot) == 851037500 && slot == 0, "... its other slot, on the same carrier");
+	CHECK(p25t_chan_hz(0x1005, 0, 12500, 2, &slot) == 0, "an identifier not heard yet: no frequency");
+	dem_glue = 1; glue_active = glue_ended_at = 0;
+	int right = demRun(18, 150, 3800, 0, 100, NULL, 0, "", -1);
+	dem_glue = 0;
+	printf("the radio's side (p25p2r.c), 18 dB and 150 Hz off: %d of %d frames reached the vocoder as sent (%d decoded, %d to the speaker); talk group %u from %u; ended at burst %d of %d\n",
+	       right, glue_nwant, glue_frames, glue_out, p25.tg, (unsigned)p25.src, glue_ended_at, tx_n);
+	CHECK(right >= 120 && glue_frames - right <= 2 && glue_out == glue_frames, "the voice reaches the vocoder: %d of %d as sent, %d decoded", right, glue_nwant, glue_frames);
+	CHECK(p25.lc_ok && p25.group && p25.tg == 100 && p25.src == 1234567 && p25.alg == P25_ALGID_CLEAR, "the screen's talk group and caller: %u from %u", p25.tg, (unsigned)p25.src);
+	CHECK(p25p2r.calls >= 1 && !p25p2r.enc && glue_active > 50, "a clear call, heard");
+	CHECK(p25p2r.ended && glue_ended_at >= tx_n - 12, "over when the channel is released, not before: burst %d of %d", glue_ended_at, tx_n);
+	CHECK(!p25p2r.active && !p25.active, "no voice after it");
+	p25p2r_close();
+	CHECK(!p25p2r.open, "closed");
 }
 
 static void testDemod(void)
@@ -1268,6 +1329,7 @@ int main(void)
 #endif
 	testWeakAndLost();
 	testDemod();
+	testRadioSide();
 	printf("p25p2Test: %d checks, %d failures\n", checks, failures);
 	return failures ? 1 : 0;
 }

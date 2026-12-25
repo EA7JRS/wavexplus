@@ -341,6 +341,9 @@ int phy_tx_begin(uint32_t hz, int p, uint16_t d, uint8_t i, phy_source_t s, phy_
 int sim_phy_off_asks;	// 1.5: phy_busy() asked with the layer off (the firmware's turns the modem's interrupts off then)
 void phy_poll(void) {} int phy_busy(void) { if (!sim_tx) sim_phy_off_asks++; return sim_tx; } void phy_abort(void) { sim_tx = 0; }
 p25_trunk_t p25t;
+#include "../src/p25p2r.h"	// EA7JRS: P25 Phase 2 receive: not on the PC (the trunking follower is the radio's)
+p25p2r_state_t p25p2r; void p25p2r_open(int slot, int sys, uint32_t wacn, uint16_t sysid, uint16_t nac) {} void p25p2r_close(void) {}
+void p25p2r_samples(const int16_t *x, int n) {} void p25p2r_poll(uint32_t ms) {}
 void p25_rx_reset(void) { p25.alg = 0x80; }	// 1.5: (as p25.c: the last call's encryption forgotten)
 #include "../src/nxdntx.h"
 nxdntx_stats_t nxdntx_stats;

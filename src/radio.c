@@ -50,6 +50,7 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "dmr.h"
 #include "nxdn.h"
 #include "p25.h"
+#include "p25p2r.h"
 
 // ---- WaveX's own channels (zone 0) ----
 #define W 1
@@ -705,6 +706,13 @@ static uint8_t gw_dgid(void) { return (uint8_t)radio_dgid_sent(0); }
 // DGId=0 for Wires-X to work"): on a channel with its own DG-ID they go with 00, the voice with the channel's
 int radio_dgid_cmd(void) { int f, d = radio_dgid_sent(&f); return f == 2 ? 0 : d; }
 static int trunk_on, trunk_voice, trunk_heard;
+static int trunk_p2;			// EA7JRS: the voice channel in hand is a Phase 2 (TDMA) slot (p25p2r.c)
+static void trunk_p2_set(int slot)	// after the tune to a grant's channel: its slot (0 / 1), or 255 a Phase 1 channel
+{
+	if (trunk_p2) p25p2r_close();
+	trunk_p2 = slot <= 1;
+	if (trunk_p2) { p25p2r_open(slot, p25t.wacn && p25t.sysid && p25.nac, p25t.wacn, p25t.sysid, p25.nac); p25t.p2_calls++; }
+}
 static uint32_t trunk_cc, trunk_hz, trunk_ms;
 static uint32_t trunk_sys[4]; static int trunk_nsys, trunk_cur;
 static uint32_t trunk_idle_ms;
@@ -716,7 +724,7 @@ uint8_t p25_load[3];		// EA7JRS: P25's share, demodulator / codes / vocoder (%)
 static int tap_mode;
 static int t3_on, nxt_on, roam_on, hot_on;
 static void tune(void);		// a software-demodulated mode is on (2 NXDN)
-static void tap_stop(void) { trunk_on = 0; trunk_voice = 0; nxt_on = 0; if (tap_mode) { c7_tap(0); rf_dmr(0, 0); voice_stop(); tap_mode = 0; dsp_load = 0; } }
+static void tap_stop(void) { trunk_on = 0; trunk_voice = 0; nxt_on = 0; if (trunk_p2) { p25p2r_close(); trunk_p2 = 0; } if (tap_mode) { c7_tap(0); rf_dmr(0, 0); voice_stop(); tap_mode = 0; dsp_load = 0; } }
 // P25 trunking (receive): the control channel is the VFO frequency when trunking starts; a grant that passes the
 // filter takes the receiver to its voice channel, and the end of the call (or 1.5 s of nothing) brings it back
 static uint32_t t3_tscc;
@@ -802,9 +810,10 @@ static void trunk_tick(uint32_t ms)
 {
 	if (trunk_voice && trunk_priority && trunk_tg != trunk_priority) {	// a priority call pre-empts this one
 		while (p25t.g_tail != p25t.g_head) {
-			uint32_t hz = p25t.g[p25t.g_tail % 8].hz; uint16_t tg = p25t.g[p25t.g_tail % 8].tg;
+			uint32_t hz = p25t.g[p25t.g_tail % 8].hz; uint16_t tg = p25t.g[p25t.g_tail % 8].tg; uint8_t slot = p25t.g[p25t.g_tail % 8].slot;
 			p25t.g_tail++;
-			if (tg == trunk_priority && hz) { trunk_hz = hz; trunk_tg = tg; trunk_heard = 0; trunk_ms = 0; rf_quick_tune(hz); p25_rx_reset(); changed = 1; return; }
+			if (slot <= 1 && !codec_ready()) continue;
+			if (tg == trunk_priority && hz) { trunk_hz = hz; trunk_tg = tg; trunk_heard = 0; trunk_ms = 0; rf_quick_tune(hz); p25_rx_reset(); trunk_p2_set(slot); changed = 1; return; }
 		}
 	}
 	if (!trunk_voice) {				// the control channel still there?
@@ -835,13 +844,14 @@ static void trunk_tick(uint32_t ms)
 	}
 	if (!trunk_voice) {
 		while (p25t.g_tail != p25t.g_head) {
-			uint32_t hz = p25t.g[p25t.g_tail % 8].hz; uint16_t tg = p25t.g[p25t.g_tail % 8].tg;
+			uint32_t hz = p25t.g[p25t.g_tail % 8].hz; uint16_t tg = p25t.g[p25t.g_tail % 8].tg; uint8_t slot = p25t.g[p25t.g_tail % 8].slot;
 			p25t.g_tail++;
 			if (trunk_filter && tg != trunk_filter) continue;
 			if (trunk_locked(tg)) continue;
 			if (hz < 30000000u || hz > 1000000000u) continue;
+			if (slot <= 1 && !codec_ready()) { p25t.phase2++; p25t.phase2_tg = tg; continue; }	// EA7JRS: Phase 2 voice is the half-rate vocoder's: none without the codec
 			trunk_hz = hz; trunk_tg = tg; trunk_voice = 1; trunk_heard = 0; trunk_ms = 0; trunk_idle_ms = 0;
-			rf_quick_tune(hz); p25_rx_reset();
+			rf_quick_tune(hz); p25_rx_reset(); trunk_p2_set(slot);
 			changed = 1;
 			break;
 		}
@@ -850,7 +860,10 @@ static void trunk_tick(uint32_t ms)
 	trunk_ms += ms;
 	if (p25.active) { trunk_heard = 1; trunk_ms = 0; }
 	if (trunk_heard && p25.alg != 0x80) trunk_ms = 5000;	// encrypted (no P25 keys here): nothing to hear, back at once
-	if (trunk_ms > (trunk_heard ? 800u : 1500u)) {	// the call ended (or never came): back to the control channel
+	// EA7JRS: a Phase 2 slot: encrypted or over as its own signaling says; and it takes longer to find (a sync is up
+	// to three bursts away, then the burst's place, then the scrambler's seed if the control channel didn't give it)
+	if (trunk_p2 && (p25p2r.enc || p25p2r.ended)) trunk_ms = 5000;
+	if (trunk_ms > (trunk_p2 ? (trunk_heard ? 1200u : 2500u) : trunk_heard ? 800u : 1500u)) {	// the call ended (or never came): back to the control channel
 		trunk_voice = 0;
 		p25t.g_tail = p25t.g_head;		// grants that came meanwhile are stale
 		rf_quick_tune(trunk_cc); p25_rx_reset();
@@ -2601,17 +2614,21 @@ void radio_tick(uint32_t ms)
 		static int16_t buf[256];
 		static uint32_t busy, span_ms;
 		uint32_t t0 = board_ticks();
+		if (trunk_p2 && !(tap_mode == 3 && trunk_on && trunk_voice)) { p25p2r_close(); trunk_p2 = 0; p25_rx_reset(); }	// EA7JRS: off the Phase 2 slot, however it was left
 		// 1.4: every half the interrupt took (after a long pass several wait), up to four a pass
 		int n = c7_audio_half(buf);
 		for (int more = 0; n && more < 3; more++) {
-			if (tap_mode == 3) p25_samples(buf, n); else if (tap_mode == 6) ysf_samples(buf, n);
+			if (tap_mode == 3) { if (trunk_p2) p25p2r_samples(buf, n); else p25_samples(buf, n); } else if (tap_mode == 6) ysf_samples(buf, n);
 			else if (tap_mode == 8) m17_samples(buf, n); else if (tap_mode == 9) dstar_samples(buf, n); else if (tap_mode == 10) pocsag_samples(buf, n);
 			else if (tap_mode == 11) tonefind_samples(buf, n); else if (tap_mode == 15) fsk48_samples(buf, n); else if (tap_mode == 12) ssdvrx_samples(buf, n); else if (tap_mode == 13) b406_samples(buf, n); else if (tap_mode == 14) dsc_samples(buf, n);
 			else if (tap_mode == 7) wxtext_samples(buf, n); else nxdn_samples(buf, n);
 			n = c7_audio_half(buf);
 		}
 		uint8_t on;
-		if (tap_mode == 3) { if (n) p25_samples(buf, n); p25_poll(); on = p25.active; rv.nac = p25.nac; if (trunk_on) trunk_tick(ms); }
+		if (tap_mode == 3) {
+			if (trunk_p2) { if (n) p25p2r_samples(buf, n); p25p2r_poll(ms); } else { if (n) p25_samples(buf, n); p25_poll(); }
+			on = p25.active; rv.nac = p25.nac; if (trunk_on) trunk_tick(ms);
+		}
 		else if (tap_mode == 6) {
 			if (n) ysf_samples(buf, n);
 			ysf_poll(); on = ysf.active;

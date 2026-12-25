@@ -300,9 +300,10 @@ static void tsbk(const uint8_t *b)
 		p25t.base[id] = ARG(32, 32) * 5u;
 		p25t.spacing[id] = ARG(22, 10) * 125u;
 		p25t.idens |= (uint16_t)(1u << id);
-		// the TDMA form's channel type: 0-2 are FDMA (Phase 1, 12.5 / 6.25 kHz), 3-5 TDMA (Phase 2), which this
-		// radio can't receive. (Types 0 and 2 used to count as Phase 2 here: their grants were never followed)
+		// the TDMA form's channel type: 0-2 are FDMA (Phase 1, 12.5 / 6.25 kHz), 3-5 TDMA (Phase 2): the two-slot
+		// ones are followed (EA7JRS, p25p2r.c), the others can't be received. (Types 0 and 2 used to count as Phase 2 here: their grants were never followed)
 		if (op == 0x33 && ARG(4, 4) >= 3) p25t.tdma |= (uint16_t)(1u << id); else p25t.tdma &= (uint16_t)~(1u << id);
+		p25t.slots[id] = op == 0x33 ? p25t_type_slots(ARG(4, 4)) : 1;	// EA7JRS: 2: followed (p25p2r.c)
 		break;
 	}
 	case 0x3B:					// network status: WACN, system, the control channel
@@ -325,19 +326,23 @@ uint32_t p25t_hz(uint32_t ch)		// a channel number (identifier 4 bits, channel 1
 {
 	int id = (int)(ch >> 12) & 15;
 	if (!(p25t.idens & (1u << id)) || !p25t.base[id]) return 0;
-	return p25t.base[id] + (ch & 0xFFF) * p25t.spacing[id];
+	return p25t_chan_hz(ch, p25t.base[id], p25t.spacing[id], p25t.slots[id], 0);	// (a TDMA carrier: its slots share the frequency)
 }
 void p25t_grant(uint32_t ch, uint16_t tg, uint32_t src, int full, uint8_t svc)
 {
 	if (!tg) return;
 	p25t.grants++;
 	if (svc & 0x40) { p25t.enc++; return; }			// an encrypted call: nothing to hear, the receiver stays here
-	if (p25t.tdma & (1u << ((ch >> 12) & 15))) { p25t.phase2++; p25t.phase2_tg = tg; return; }	// Phase 2: can't follow
+	int id = (int)(ch >> 12) & 15; uint8_t slot = 255;
+	if (p25t.tdma & (1u << id)) {
+		if (p25t.slots[id] != 2) { p25t.phase2++; p25t.phase2_tg = tg; return; }	// a Phase 2 kind this radio can't receive
+		p25t_chan_hz(ch, p25t.base[id], p25t.spacing[id], 2, &slot);		// EA7JRS: a two-slot carrier: followed, on its slot
+	}
 	uint32_t hz = p25t_hz(ch);
 	if (!hz) return;
 	if (hz > rf_rx_max()) { p25t.oob++; p25t.oob_hz = hz; return; }	// 700 / 800 MHz: beyond this receiver (unless Wide receive)
 	if (p25t.g_head - p25t.g_tail < 8) {
-		p25t.g[p25t.g_head % 8].hz = hz; p25t.g[p25t.g_head % 8].tg = tg; p25t.g[p25t.g_head % 8].src = full ? src : 0;
+		p25t.g[p25t.g_head % 8].hz = hz; p25t.g[p25t.g_head % 8].tg = tg; p25t.g[p25t.g_head % 8].src = full ? src : 0; p25t.g[p25t.g_head % 8].slot = slot;
 		p25t.g_head++;
 	}
 }

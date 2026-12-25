@@ -84,12 +84,24 @@ Pantalla dedicada:
   estrecha (1921 comprobaciones). Medido en el PC: sin errores hasta 18 dB de
   señal a ruido en 12,5 kHz, 29 bits corregidos en 136 tramas a 14 dB, se rompe
   hacia 10 dB; aguanta la banda cortada a 3,0 kHz y una caída lenta desde
-  2,7 kHz; no una cortada a 2,7 kHz. En C-SKY: 8,7 KB de programa y unos 760
-  bytes de RAM. **Falta del paso 1:** que el seguimiento de trunking
-  (`p25t_grant`, `radio.c`) tome las concesiones TDMA (canal → portadora y
-  slot) y la voz salga por el códec AMBE. **Sin comprobar:** nada en la radio;
-  no se conoce la banda real de la toma de 8 kHz; no hay señal de fase 2 con
-  la que probar (el RSPdx-R2 solo recibe).
+  2,7 kHz; no una cortada a 2,7 kHz. **Enganchado al firmware (2026-12-26):**
+  `p25.c` guarda los slots de cada identificador TDMA (`p25t.slots`,
+  `p25t_type_slots`, `p25t_chan_hz`: la portadora es el número de canal entre
+  los slots, el slot el resto) y las concesiones de dos slots entran en la cola
+  con su slot; `radio.c` (`trunk_p2`, `trunk_p2_set`) sintoniza, abre
+  `src/p25p2r.c` en ese slot con la semilla del canal de control (WACN, sistema,
+  NAC) y le pasa la toma; vuelve al canal de control cuando la señalización dice
+  que la llamada acabó, si va cifrada, o tras 1,2 s sin voz (2,5 s si nunca
+  llegó). La voz va por `ambe_decode_e0` → `conceal_ambe` → `codec_decode` →
+  `voice_out`, como NXDN; sin códec la concesión no se sigue («Phase 2: can't
+  follow»). El grupo y el llamante se copian a `p25` y salen en la pantalla de
+  P25 de siempre: la pantalla no cambia. Programa 750 460 → 759 232 bytes
+  (+8,8 KB), RAM +1,4 KB, margen de pila 17 808 bytes. `tests/p25p2_test.c`
+  (1985 comprobaciones) pasa también por `p25p2r.c` con el códec y el altavoz
+  simulados. **Sin comprobar:** nada en la radio (no hay señal de fase 2: el
+  RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
+  discriminador (se supone el de P25 fase 1); la carga de procesador.
+  **Siguiente:** firmware del experimento de modulación para la transmisión.
 - **Símbolos APRS en la flash de datos, fase 3 (2.1.21, PR #181; probada en la
   radio por Manuel el 2026-12-25: «esta fase también ha pasado»).** Decidido por Manuel el 2026-12-25: los
   símbolos van a la flash de datos, **sin símbolo de respaldo**; la pantalla de

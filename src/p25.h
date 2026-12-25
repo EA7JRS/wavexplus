@@ -21,13 +21,25 @@ extern uint8_t p25_load[3];		// the same as % of the last second (radio.c), for 
 typedef struct {
 	uint32_t base[16], spacing[16];		// channel identifiers: base and spacing in Hz
 	uint16_t idens, tdma;			// identifiers known; the Phase 2 (TDMA) ones (bit per id)
-	uint32_t phase2; uint16_t phase2_tg;	// grants on Phase 2 channels (not followed), the last one's talk group
+	uint8_t slots[16];			// EA7JRS: channels a carrier of each identifier (1: FDMA; 2: the Phase 2 kind this radio follows)
+	uint32_t phase2; uint16_t phase2_tg;	// grants on Phase 2 channels not followed (a kind this radio can't receive, or no codec), the last one's talk group
+	uint32_t p2_calls;			// EA7JRS: Phase 2 grants followed
 	uint32_t wacn; uint16_t sysid; uint8_t rfss, site, seen;
 	uint32_t tsbks, bad, grants;
 	uint32_t enc, oob, oob_hz;		// grants skipped: encrypted, on a band the radio can't receive (and the last such)
 	uint32_t alt[2];			// secondary control channels the site announced (Hz)
-	struct { uint32_t hz, src; uint16_t tg; } g[8];
+	struct { uint32_t hz, src; uint16_t tg; uint8_t slot; } g[8];	// slot (EA7JRS): 0 / 1 of a Phase 2 carrier, 255 a Phase 1 channel
 	uint32_t g_head, g_tail;
 } p25_trunk_t;
 extern p25_trunk_t p25t;
+// EA7JRS: a channel number of a TDMA identifier counts the carrier's logical channels: the carrier is the number over
+// the slots, the slot what is left (TIA-102.AABC). Its type (the identifier update's 4 bits) to slots: 0-2 FDMA, 3 two
+// slots at 12.5 kHz (the Phase 2 voice channel this radio follows), 4 four slots, the rest two (RadioFoundry's table)
+static inline uint8_t p25t_type_slots(unsigned type) { return (uint8_t)(type < 3 ? 1 : type == 4 ? 4 : 2); }
+static inline uint32_t p25t_chan_hz(uint32_t ch, uint32_t base, uint32_t spacing, unsigned slots, uint8_t *slot)
+{
+	uint32_t n = ch & 0xFFF;
+	if (slot) *slot = (uint8_t)(slots > 1 ? n % slots : 255);
+	return base ? base + (slots > 1 ? n / slots : n) * spacing : 0;
+}
 uint32_t p25t_hz(uint32_t ch);
