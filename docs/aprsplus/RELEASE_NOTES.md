@@ -1,10 +1,20 @@
-# WAVE-X+ 2.1.18 · release notes · notas de la versión
+# WAVE-X+ 2.1.19 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.18.bin`, `wavexplus-dm32-2.1.18-baofeng.bin` and the installer `wavexplus-dm32-2.1.18-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.19.bin`, `wavexplus-dm32-2.1.19-baofeng.bin` and the installer `wavexplus-dm32-2.1.19-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.18 was tried on a radio by EA7JRS; what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.18 la probó EA7JRS en la radio; lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.19 y la 2.1.18 las probó EA7JRS en la radio; lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.19
+
+**English**
+
+- **Another 11 KB of RAM freed.** Three buffers only the main loop uses (the PC link's, the working copies of the settings and the satellite list) move to a part of the memory shared with the modem that nothing used. The stack's margin goes from 7.9 to 19 KB. Nothing changes on screen; *Tools > Radio check* adds "Cold ok" to its last line.
+
+**Español**
+
+- **Otros 11 KB de RAM libres.** Tres búferes que solo usa el bucle principal (el del enlace con el PC, las copias de trabajo de los ajustes y la lista de satélites) pasan a una parte de la memoria compartida con el módem que estaba sin usar. El margen de pila sube de 7,9 a 19 KB. No cambia nada a la vista; *Tools > Radio check* añade «Cold ok» a su última línea.
 
 ## 2.1.18
 

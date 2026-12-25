@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.18** (la 2.1.16 y la 2.1.17 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.19** (la 2.1.16, la 2.1.17 y la 2.1.18 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,8 +57,8 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **RAM, fase 1 (rama `opt/fase1-ram-modem`, tras la 2.1.18; sin probar en la
-  radio: no fusionar hasta que Manuel lo confirme).** `src/coldram.h`: `COLD_RAM`
+- **RAM, fase 1 (2.1.19, PR #178; probada en la radio por Manuel el 2026-12-25:
+  «la fase 1 pasa»).** `src/coldram.h`: `COLD_RAM`
   pone un búfer en la parte libre de la SRAM compartida con el módem
   (0x18004F90 a 0x18007EF0, región `MODEM` de `link.ld`, sección `.modem_bss`,
   puesta a cero en `reset_c` como hace RadioFoundry en su crt0). Solo para
