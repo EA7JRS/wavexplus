@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.17** (la 2.1.16 la publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.18** (la 2.1.16 y la 2.1.17 las publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,8 +57,8 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
-- **Flash y RAM, fase 0 (rama `opt/fase0-flash-ram`, tras la 2.1.17; sin probar en
-  la radio).** Estudio completo en el Claude Doc «WAVE-X+: estudio para liberar
+- **Flash y RAM, fase 0 (2.1.18, PR #177; probada en la radio por Manuel el
+  2026-12-25: «fase 0 pasa»).** Estudio completo en el Claude Doc «WAVE-X+: estudio para liberar
   flash y RAM» (https://claude.ai/artifact/F7hAKFiEd1ZjUiDkbbVUTa). Hecho: el
   vocoder IMBE de terceros (`src/imbe`) se compila con una sección por función y
   `imbe_init` ya no prepara el codificador, que nadie llama (se codifica con
