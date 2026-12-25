@@ -9,6 +9,7 @@
 #define PCR_IDS  1	// the DMR ID database (FLASH_IDDB: the header sector, then 24-byte records)
 #define PCR_RPT  2	// the repeaters from the website (FLASH_RPT: the header sector, then 32-byte records)
 #define PCR_SATS 3	// the satellites from the website (FLASH_TLE, one sector)
+#define PCR_SYMS 5	// EA7JRS: the APRS symbols' pictures (FLASH_SYMS), written by the installer when the radio lacks them
 #define PCR_TGDB 4	// EA7JRS: the DMR talkgroup names (FLASH_TGDB), written by the installer right after the firmware
 
 #define PCR_ZPAGE 46	// 'k': zones in one answer (3 + 46 x 22 bytes)

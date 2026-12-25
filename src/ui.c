@@ -3863,6 +3863,7 @@ static void open_app(int id)
 	if (id == A_FIND) find_open();
 	if (id == A_FCOUNT) { fc_last = 0; fc_same = 0; rf_counter(1); }
 	app_draw();
+	if (id == A_APRS && !symdb_have()) toast("Symbols missing: web installer");	// EA7JRS: the pictures are in the data flash (symdb.c): the web page writes them when the radio connects
 }
 
 static void scope_off_for_tx(void) { if (screen == S_APP && app_id == A_HUNT && !hunt_mode) { scope_stop(); screen = S_HOME; home_draw(); } }
@@ -4669,14 +4670,13 @@ static void settings_key(int k)
 	if (set_grp >= 0 && (set_id(old) == SET_TZ || set_id(set_i) == SET_TZ || set_id(old) == SET_TRIM || set_id(set_i) == SET_TRIM || set_id(old) == SET_VOX || set_id(set_i) == SET_VOX)) set_hint();
 }
 
-// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): About: WaveX's antenna and waves, the WAVE-X+ word and the radio's
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): About: the WAVE-X+ word and the radio's
 // data in rows (the radio ID from its factory calibration, to match backup files to radios: GitHub #27)
 static void about_draw(void)
 {
 	gfx_fill(0, 0, SAFE_W, SAFE_H, C_BG);
 	status_bar();
-	boot_mylogo_sm(28);		// EA7JRS: the brand logo (was WaveX's antenna emblem)
-	boot_word(119);
+	boot_word(66);			// (the brand logo above it is gone: 6 KB of program flash; it stays on the start-up screen)
 	char id[12], cpu[24], *p = id;
 	uint32_t v = cal_radio_id();
 	if (v) { for (int i = 7; i >= 0; i--) *p++ = "0123456789ABCDEF"[(v >> (4 * i)) & 15]; *p = 0; } else put_s(p, "-");
@@ -4685,8 +4685,8 @@ static void about_draw(void)
 	const char *const row[7][2] = { { "Radio:", "Baofeng DM-32UV" }, { "CPU:", cpu }, { "Firmware:", "WAVE-X+ " WAVEXPLUS_VERSION },
 		{ "Base:", "WaveX" }, { "Build:", __DATE__ }, { "Radio ID:", id }, { "License:", "GPL v3" } };
 	for (int i = 0; i < 7; i++) {
-		gfx_text_r(&f_small, 76, 162 + 18 * i, row[i][0], C_DIM, C_BG);
-		gfx_text(&f_small, 82, 162 + 18 * i, row[i][1], C_TEXT, C_BG);
+		gfx_text_r(&f_small, 76, 124 + 18 * i, row[i][0], C_DIM, C_BG);
+		gfx_text(&f_small, 82, 124 + 18 * i, row[i][1], C_TEXT, C_BG);
 	}
 	gfx_text_c(&f_tiny, SAFE_W / 2, 291, "Back: Settings", C_DIM, C_BG);
 }

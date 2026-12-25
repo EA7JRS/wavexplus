@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.20 · release notes · notas de la versión
+# WAVE-X+ 2.1.21 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.20.bin`, `wavexplus-dm32-2.1.20-baofeng.bin` and the installer `wavexplus-dm32-2.1.20-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.21.bin`, `wavexplus-dm32-2.1.21-baofeng.bin` and the installer `wavexplus-dm32-2.1.21-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.21
+
+**English**
+
+- **66 KB more flash freed: the APRS symbols live in the data memory.** The 192 symbol pictures leave the firmware. The web installer loads them into the radio when you press **Connect to WAVE-X+**, only if they are missing or of another version. Free flash goes from 79 to 145 KB.
+- **After updating, connect the radio to the page once.** Until then the APRS lists and map show no symbol and the radio says so on opening APRS (*Symbols missing: web installer*). Everything else works the same.
+- **About** no longer shows the small logo; the start-up screen is unchanged.
+
+**Español**
+
+- **Otros 66 KB de flash libres: los símbolos APRS van en la memoria de datos.** Los 192 dibujos de los símbolos salen del firmware. El instalador web los carga en la radio al pulsar **Connect to WAVE-X+**, solo si faltan o son de otra versión. La flash libre pasa de 79 a 145 KB.
+- **Después de actualizar, conecta una vez la radio a la página.** Hasta entonces las listas y el mapa de APRS salen sin símbolo y la radio lo avisa al abrir APRS (*Symbols missing: web installer*). Todo lo demás funciona igual.
+- **About** ya no lleva el logo pequeño; la pantalla de arranque no cambia.
 
 ## 2.1.20
 

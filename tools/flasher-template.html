@@ -138,7 +138,7 @@
 
   <div class="card" id="pc">
     <h2>WAVE-X+ PC link: settings, channels, keys, boot screen</h2>
-    <p class="small">For a radio already running WAVE-X+: turn it on normally (not update mode), plug in the programming cable, Settings &gt; Scan &amp; more &gt; Cable = <b>PC link</b> (or KISS TNC). Then Connect. The radio answers while it runs; nothing is installed.</p>
+    <p class="small">For a radio already running WAVE-X+: turn it on normally (not update mode), plug in the programming cable, Settings &gt; Scan &amp; more &gt; Cable = <b>PC link</b> (or KISS TNC). Then Connect. The radio answers while it runs; nothing is installed. On connecting, the page gives the radio its talkgroup names and APRS symbols if it lacks them (they live in the radio's data memory, not in the firmware).</p>
     <div class="row"><button id="pcConnect">Connect to WAVE-X+</button><button id="pcRead" class="alt" disabled>Read from radio</button><button id="pcWrite" class="alt" disabled>Write to radio</button></div>
     <p class="status" id="pcSt"></p>
     <div id="pcBody" style="display:none">
@@ -258,6 +258,27 @@
     <pre id="log"></pre>
   </div>
 </main>
+<script id="symcore">
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Manuel - EA7JRS
+// The APRS symbols' pictures (src/symdb.h): the radio keeps them in its data flash, and this page writes them when
+// the radio connects without them, or with another set. Nothing here touches the page: tools/test_syms.mjs runs it.
+const SymCore = {
+  SECT: 4096,
+  valid(b) { return !!b && b.length >= 16 && b[0] === 0x57 && b[1] === 0x58 && b[2] === 0x53 && b[3] === 0x59 && b[4] === 1 && b[5] === 24 && b[6] > 0 && b[6] < 255; },
+  // have: the first 16 bytes the radio holds (or null); pkg: this page's package
+  needs(have, pkg) { if (!this.valid(pkg)) return false; if (!this.valid(have)) return true; for (let i = 0; i < 16; i++) if (have[i] !== pkg[i]) return true; return false; },
+  // the sectors to send, in order: the header blank first (a write cut short leaves no half set), the pictures, the header last
+  plan(pkg) {
+    const n = Math.ceil(pkg.length / this.SECT), out = [], sect = s => { const b = new Uint8Array(this.SECT).fill(0xFF); b.set(pkg.subarray(s * this.SECT, Math.min(pkg.length, (s + 1) * this.SECT))); return b; };
+    out.push({ s: 0, data: new Uint8Array(this.SECT).fill(0xFF) });
+    for (let s = 1; s < n; s++) out.push({ s, data: sect(s) });
+    out.push({ s: 0, data: sect(0) });
+    return out;
+  },
+};
+if (typeof module !== "undefined") module.exports = SymCore;
+</script>
 <script id="satcore">
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
@@ -335,7 +356,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = SatCore;
 //   01 -> 43; 00 FF + 128-byte header (name, 0, size) + CRC16 -> 06 43 (after erasing, up to 15 s);
 //   per 1 KB block: 02 -> 43, then n, FF-n, 1024 bytes, CRC16 -> 06; finally 04 (the radio restarts).
 // It writes only the application area: the loader itself is never touched.
-const WAVEX = { version: "__VERSION__", b64: "__B64__", sha256: "__SHA__", tgdb: "__TGDB_B64__" };
+const WAVEX = { version: "__VERSION__", b64: "__B64__", sha256: "__SHA__", tgdb: "__TGDB_B64__", syms: "__SYMS_B64__" };
 const BAUD = 115200, BLOCK = 1024, MAX_APP = 0xF4000;
 
 const $ = id => document.getElementById(id);
@@ -974,7 +995,7 @@ async function run(sim) {
       await install(link, img, name);
     }
     status(sim ? "Practice run finished: with your radio it now restarts into " + (what === "wavex" ? "WAVE-X+." : "the new firmware.")
-               : "Installed. The radio restarts by itself" + (what === "wavex" ? " into WAVE-X+. If the screen stays dark, take the battery off and on." : "."), "ok");
+               : "Installed. The radio restarts by itself" + (what === "wavex" ? " into WAVE-X+. If the screen stays dark, take the battery off and on. Then press Connect to WAVE-X+ below once: the page loads the talkgroup names and the APRS symbols into the radio." : "."), "ok");
   } catch (e) {
     const m = String(e && e.message || e);
     // 1.2: the no-keys way's own failures. Past the loader, a stop leaves the application area part written: the
@@ -1159,6 +1180,25 @@ async function ensureTgdb() {	// non-fatal: never let it break the connection
     await writeTgdb();
   } catch (e) { log("tgdb: " + e); }
 }
+// EA7JRS: the APRS symbols' pictures (src/symdb.c), in the radio's data flash since they left the program: written when
+// the radio connects without them or with another set (SymCore above). Non-fatal, as the talkgroup names.
+const SYMS = Uint8Array.from(atob(WAVEX.syms), c => c.charCodeAt(0));
+const PCR_SYMS = 5;
+async function ensureSyms() {
+  try {
+    const caps = await pcCmd("N");
+    if (caps.length < 14 || !(caps[13] & 16)) return;				// this firmware keeps its symbols in the program
+    const have = await pcCmd("r", [PCR_SYMS, 0, 0, 0], 2000, 0, 1024).catch(() => null);
+    if (!SymCore.needs(have, SYMS)) return;
+    const plan = SymCore.plan(SYMS), t0 = performance.now();
+    for (let i = 0; i < plan.length; i++) {
+      const { s: sc, data } = plan[i];
+      for (let part = 0; part < 4; part++) { const r = await pcCmd("y", [sc & 255, sc >> 8, part, ...data.slice(part * 1024, part * 1024 + 1024)], 4000); if (!r[0]) throw new Error("the APRS-symbol write failed at sector " + sc); }
+      pcSt("Loading APRS symbols: " + Math.round(100 * (i + 1) / plan.length) + "%");
+    }
+    pcSt("APRS symbols loaded (" + Math.round((performance.now() - t0) / 1000) + " s).", "ok");
+  } catch (e) { log("symbols: " + e); }
+}
 $("pcConnect").onclick = () => guard(async () => {
   if (pc) { await pc.close(); pc = null; }
   const port = await pickPort(); pc = new LazyLink(port);
@@ -1167,7 +1207,7 @@ $("pcConnect").onclick = () => guard(async () => {
   let r; try { r = await pcCmd("I"); } catch (e) { if (pc && pc.err) throw e; throw new Error("The radio didn't answer. Check: the radio is on and running WAVE-X+ (not in update mode), Settings > Scan & more > Cable is PC link, and the plug is pushed all the way in. If it still doesn't answer, unplug the cable from the computer and plug it back in (twice if needed), then Connect again."); }
   let name = ""; for (let i = 0; i < 24 && r[i]; i++) name += String.fromCharCode(r[i]);
   if (u16(r, 24) !== L.size) throw new Error(`connected to ${name}, but its settings are a different size (${u16(r, 24)} vs ${L.size}): use the page from the same WAVE-X+ version`);
-  pcSt("Connected: " + name, "ok"); $("pcRead").disabled = false; $("bootWrite").disabled = !bootImg; await pcRead(); await ensureTgdb(); rmStart();
+  pcSt("Connected: " + name, "ok"); $("pcRead").disabled = false; $("bootWrite").disabled = !bootImg; await pcRead(); await ensureTgdb(); await ensureSyms(); rmStart();
 });
 $("pcRead").onclick = () => guard(pcRead);
 $("pcWrite").onclick = () => guard(pcWriteAll);

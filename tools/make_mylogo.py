@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Manuel - EA7JRS
-# EA7JRS brand logo (assets/logo_ea7jrs.png) for the start-up and About screens, in the same picture format as
+# EA7JRS brand logo (assets/logo_ea7jrs.png) for the start-up screen, in the same picture format as
 # logo_wavexplus.h (a palette in RGB565, each row its first lit column, length and those pixels only; dark background
-# dropped). Two sizes: MY (150, start-up) and MY_SM (80, About). python3 tools/make_mylogo.py [src.png]
+# dropped). One size: MY (150). python3 tools/make_mylogo.py [src.png]
 import sys
 from PIL import Image, ImageFilter
 SRC = sys.argv[1] if len(sys.argv) > 1 else 'assets/logo_ea7jrs.png'
@@ -28,11 +28,11 @@ def build(W):
     return W, h, [to565(pal[3*i:3*i+3]) for i in range(len(pal)//3)], x0s, ns, data
 with open('src/logo_ea7jrs.h', 'w') as f:
     f.write('// SPDX-License-Identifier: GPL-3.0-or-later\n// Copyright (C) 2026 Manuel - EA7JRS\n')
-    f.write('// EA7JRS brand logo for the start-up and About screens, made by tools/make_mylogo.py: do not edit.\n')
+    f.write('// EA7JRS brand logo for the start-up screen, made by tools/make_mylogo.py: do not edit.\n')
     f.write('// A palette (RGB565); row y is <p>_n[y] pixels from column <p>_x0[y], one byte each (dark background not kept)\n')
     f.write('#pragma once\n#include <stdint.h>\n')
     total = 0
-    for pre, W in (('my', 150), ('my_sm', 80)):
+    for pre, W in (('my', 150),):	# (the 80-pixel one of About is gone: it took 6 KB of program flash)
         w, h, pal, x0s, ns, data = build(W)
         P = pre.upper()
         f.write('#define %s_W %d\n#define %s_H %d\n' % (P, w, P, h))

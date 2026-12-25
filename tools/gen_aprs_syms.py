@@ -7,7 +7,8 @@
 # Left out: the three brand logos of the set (/M Apple, /Z Windows, \K Kenwood); the radio writes their code instead.
 # The names: from the APRS symbol index (github.com/hessu/aprs-symbol-index, CC BY-SA 4.0; tools/aprs-symbols/symbols.csv),
 # shortened (up to the first comma, or ours where that says less).
-#   python3 tools/gen_aprs_syms.py src/aprs_syms.h src/aprs_symnames.h [preview.png]
+#   python3 tools/gen_aprs_syms.py tools/aprs-symbols/aprs_syms.h src/aprs_symnames.h [preview.png]
+# (the pictures go to the data flash as a package: tools/symdb_pack.h, src/symdb.c; only the names are compiled in)
 import sys
 from PIL import Image
 

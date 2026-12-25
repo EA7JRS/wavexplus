@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.20**.
+Versión del firmware: **2.1.21**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -16,35 +16,38 @@ Versión del firmware: **2.1.20**.
 
 ---
 
-## 0. Novedades de la 2.1.20
+## 0. Novedades de la 2.1.21
+- [x] **Símbolos APRS en la flash de datos (fase 3)**: sin el paquete, aviso al abrir APRS y listas sin símbolo; tras *Connect to WAVE-X+*, símbolos en lista, mapa, tarjeta y *Your symbol*; About sin logo (EA7JRS, 2026-12-25: «esta fase también ha pasado») · *2.1.21*
+
+## 0b. Novedades de la 2.1.20
 - [x] **Gráficos (fase 2)**: textos e iconos iguales en todas las pantallas (EA7JRS, 2026-12-25: «ha pasado») · *2.1.20*
 - [ ] **Satélites (PR #179)**: el instalador escribe los marcados con sus frecuencias; en un pase de la ISS, *ISS APRS* > OK > P2 y ver el indicativo propio «via RS0ISS» · *2.1.20*
 
-## 0b. Novedades de la 2.1.19
+## 0c. Novedades de la 2.1.19
 - [x] **RAM fría (fase 1)**: búferes del bucle principal en la memoria del módem; *Tools > Radio check* dice «Cold ok» (EA7JRS, 2026-12-25: «la fase 1 pasa») · *2.1.19*
 
-## 0c. Novedades de la 2.1.18
+## 0d. Novedades de la 2.1.18
 - [x] **Fase 0 de flash y RAM** (codificador IMBE fuera, SCOPE y APRS de 300 bd quitados): probada en la radio (EA7JRS, 2026-12-25: «fase 0 pasa») · *2.1.18*
 
-## 0d. Novedades de la 2.1.17
+## 0e. Novedades de la 2.1.17
 - [ ] **Balizas automáticas** (intervalo fijo y Smart) con la app APRS abierta y con el VFO en otra frecuencia: salen a su hora · *2.1.17*
 - [ ] **Tarjeta centrada de estación oída** en el VFO: OK abre la ficha, Back cierra, otra tecla cierra y actúa · *2.1.17*
 - [ ] **Squelch al abrir la app APRS**: ¿entra ruido? Comparar con el VFO en 144.800 y *Width = Wide* · *2.1.17*
 
-## 0e. Novedades de la 2.1.16
+## 0f. Novedades de la 2.1.16
 - [ ] **Instalador de VOR** (`vor.html`): descarga, filtro por países y km, y envío a la radio · *2.1.16*
 - [ ] ***AIR > OK > Near VOR***: los cercanos en orden, distancia y rumbo creíbles; OK sintoniza · *2.1.16*
 - [ ] **Tarjeta**: nombre, distancia y rumbo al confirmarse el ident · *2.1.16*
 - [ ] **Baliza con una tecla** (*Settings > Keys > P2 hold = APRS beacon*): sale en 144.800 y la radio vuelve a su frecuencia · *2.1.16*
 - [ ] ***Back* desde las listas de AIR y Marine**: sin restos en pantalla · *2.1.16*
 
-## 0f. Novedades de la 2.1.15
+## 0g. Novedades de la 2.1.15
 - [x] **Ident de un VOR** leído y confirmado con señal débil bajo ruido (EA7JRS, 2026-12-25) · *2.1.15*
 - [x] **Cambiar de VOR** borra el ident anterior · *2.1.15*
 - [x] **Salir a 118 MHz o más**: vuelve la tarjeta y la guardia de 121.500 · *2.1.15*
 - [x] **CW con *CW pitch* de 650 o 750 Hz**: el decodificador lee · *2.1.15*
 
-## 0g. Novedades de la 2.1.14 (por verificar en radio)
+## 0h. Novedades de la 2.1.14 (por verificar en radio)
 
 Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con tramas reales, no a ojo):
 - [ ] **Localizador correcto en 180° E** (una estación en el antimeridiano da el locator bien) · *2.1.14*
@@ -54,7 +57,7 @@ Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con trama
 - [ ] **Mensaje repetido** se reconoce por número **y** texto (no se cuela un duplicado con otro texto) · *2.1.14*
 - [ ] **SmartBeaconing**: el giro a baja velocidad baliza sin saltos (sin redondeo a mph enteras) · *2.1.14*
 
-## 0h. Novedades de la 2.1.13 (por verificar en radio)
+## 0i. Novedades de la 2.1.13 (por verificar en radio)
 - [ ] **App MARINE entra directa al walkie** (sin submenú); pantalla como la maqueta (CH grande, B WATCH, S-meter nativo) · *2.1.13*
 - [ ] **App AIR entra directa a la cabina**; pantalla como la maqueta (AM+rol, freq grande, VFO B GUARD 121.500) · *2.1.13*
 - [ ] **Marino ✱ cicla la guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri); **AIR ✱ cambia el paso 8,33 / 25 kHz** (ya no alterna VFO B) · *2.1.13*
