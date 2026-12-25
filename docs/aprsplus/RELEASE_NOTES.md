@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.19 · release notes · notas de la versión
+# WAVE-X+ 2.1.20 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.19.bin`, `wavexplus-dm32-2.1.19-baofeng.bin` and the installer `wavexplus-dm32-2.1.19-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.20.bin`, `wavexplus-dm32-2.1.20-baofeng.bin` and the installer `wavexplus-dm32-2.1.20-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.19 y la 2.1.18 las probó EA7JRS en la radio; lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.20
+
+**English**
+
+- **Satellites: only the ones the radio can work.** The web installer no longer downloads whole CelesTrak groups: it offers a list to tick (up to 10) with FM voice on 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131...) and the APRS digipeaters on 145.825, from AMSAT's live FM satellite list. Each is written with its frequencies, tone and a note.
+- **APRS through a satellite.** On *ISS APRS* (or *SONATE-2*, *NO-44*), OK follows the satellite with its Doppler and APRS goes through it: **P2** sends your beacon with the path `ARISS,WIDE2-1`, and what the satellite repeats shows as a station heard. When the pass ends your APRS frequency is back. See the APRS guide.
+- **35 KB more flash freed.** The fonts and the icons are kept without their blank parts; the screen is the same. Free flash goes from 44 to 79 KB.
+
+**Español**
+
+- **Satélites: solo los que la radio puede trabajar.** El instalador web ya no descarga grupos enteros de CelesTrak: ofrece una lista para marcar (hasta 10) con voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131…) y los digipetidores APRS de 145.825, tomada de la lista de satélites FM en servicio de AMSAT. Cada uno se escribe con sus frecuencias, su tono y una nota.
+- **APRS por satélite.** En *ISS APRS* (o *SONATE-2*, *NO-44*), OK sigue al satélite con su Doppler y el APRS pasa a ir por él: **P2** envía tu baliza con la ruta `ARISS,WIDE2-1` y lo que repite el satélite sale como estación oída. Al acabar el pase vuelve tu frecuencia de APRS. Ver la guía de APRS.
+- **35 KB más de flash libres.** Las fuentes y los iconos se guardan sin sus zonas vacías; la pantalla es idéntica. La flash libre pasa de 44 a 79 KB.
 
 ## 2.1.19
 
