@@ -58,7 +58,7 @@ Pantalla dedicada:
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
 - **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
-  #176; sin probar en la radio).** Viene de pasar el CD de WA8LMF por el código de
+  #176; instalado y probado en la radio por Manuel el 2026-12-26).** Viene de pasar el CD de WA8LMF por el código de
   la RT-880G. `afsk.c`: `leveled()` lleva el audio a un nivel fijo antes de los
   correladores (sigue el pico, hasta 64 veces). `aprs_fmt.c` y `tests/aprs.tsv`,
   copiados de `aprs-core`: hemisferio en minúsculas y velocidad, rumbo y altitud

@@ -17,9 +17,7 @@ Versión del firmware: **2.1.22**.
 ---
 
 ## 0. Novedades de la 2.1.22
-- [ ] **APRS 1200 con audio flojo**: se reciben balizas débiles o de equipos con poca desviación que antes se perdían; las fuertes, igual · *2.1.22*
-- [ ] **Hemisferio en minúsculas** y **GPS en crudo** (`$GPRMC` / `$GPGGA`): la estación sale con posición, velocidad, rumbo y altitud · *2.1.22*
-- [ ] **FSK 4800**: recibe y emite como antes (arreglo interno, sin cambio de resultado) · *2.1.22*
+- [x] **APRS 1200 con audio flojo, hemisferio en minúsculas, GPS en crudo y arreglo de FSK 4800** (PR #176): firmware `2.1.22-T1` instalado y probado (EA7JRS, 2026-12-26) · *2.1.22*
 
 ## 0b. Novedades de la 2.1.21
 - [x] **Símbolos APRS en la flash de datos (fase 3)**: sin el paquete, aviso al abrir APRS y listas sin símbolo; tras *Connect to WAVE-X+*, símbolos en lista, mapa, tarjeta y *Your symbol*; About sin logo (EA7JRS, 2026-12-25: «esta fase también ha pasado») · *2.1.21*

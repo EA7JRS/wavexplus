@@ -35,7 +35,7 @@ gh attestation verify wavexplus-dm32-2.1.22-baofeng.bin --repo EA7JRS/wavexplus
 
 ## Novedades de la 2.1.22
 
-Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
+Instalada y probada en la radio por EA7JRS (2026-12-26).
 
 - **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en la pista 2 del CD de pruebas de WA8LMF, con el audio a la cuarta parte, 568 tramas de 940; ahora 938. Antes de demodular lleva el audio a un nivel fijo, sin recortarlo. Con el audio a su nivel no cambia nada (980, 939, 100 y 99 en las cuatro pistas).
 - **Posiciones con el hemisferio en minúsculas** (`3301.22n/11653.34w`): se leen, como hacen Dire Wolf, aprx y aprslib.
