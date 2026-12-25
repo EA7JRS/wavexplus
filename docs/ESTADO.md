@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.17** (la 2.1.16 la publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.18** (la 2.1.17 la publicó Manuel el 2026-12-25). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,6 +57,16 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Recepción APRS: nivel del audio, minúsculas y GPS en crudo (2.1.18, rama
+  `fix/aprs-nivel-minusculas-gps`; Manuel: «Si», 2026-12-25).** Salió de pasar
+  el TNC Test CD de WA8LMF por el código de la RT-880G (su PR #18) y comparar
+  cada trama con Dire Wolf y aprslib. (1) `afsk.c` lleva el audio a un nivel
+  fijo antes de los correladores (`leveled`: sigue el pico, sube en el acto,
+  baja en 1/8 s, hasta 64 veces): con audio flojo perdía tramas (pista 2 a 1/4
+  de nivel: 568 de 940; ahora 938). Solo en 1200; el de 300 baudios, sin medir.
+  (2) `aprs_fmt.c` y `tests/aprs.tsv` copiados de `aprs-core` (su PR #11):
+  hemisferio en minúsculas, y de `$GPRMC` / `$GPGGA` la velocidad, el rumbo y
+  la altitud. Sin probar en la radio.
 - **APRS con el squelch abierto (2.1.17, PR #175).** Con
   el squelch abierto en la frecuencia APRS (a 0 o abierto por el ruido) todo
   quedaba en «Channel busy» y no salía ninguna baliza, mensaje ni acuse (Manuel,

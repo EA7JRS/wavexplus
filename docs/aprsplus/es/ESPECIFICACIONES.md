@@ -80,7 +80,7 @@ En la radio los menús y textos están en inglés; aquí se citan tal cual apare
 
 | Prueba | Resultado |
 |---|---|
-| APRS, CD de prueba TNC de WA8LMF a 8 kHz (`make tnccd`) | pista 1: 976 tramas; pista 2 (con deénfasis): 935; pista 3: 100; pista 4: 100 (949, 918, 100, 90 sin corregir bits; Dire Wolf 1.8 con los mismos archivos: 978, 927, 100, 99) |
+| APRS, CD de prueba TNC de WA8LMF a 8 kHz (`make tnccd`) | pista 1: 980 tramas; pista 2 (con deénfasis): 939; pista 3: 100; pista 4: 99 (Dire Wolf 1.8 con los mismos archivos: 978, 927, 100, 99). Con el audio a la decimosexta parte de su nivel: 982 y 943 en las pistas 1 y 2 (979 y 7 antes de la 2.1.18) |
 | APRS AX.25 con ruido (`tests/aprs_test.c`) | de 40 con ruido 0,5 / 0,6: 37 / 25 (27 / 11 sin corregir bits) |
 | Voz P25 reproducida (`tests/p25_air_test.c`) | C/N 9 dB: 79 → 96 %; 8 dB: 57 → 87 %; 6 dB: 38 → 75 % (integración y descarga) |
 | M17 a C/N 3 dB (`tests/dig_air_test.c`) | 67 % → 74-80 % de las tramas |

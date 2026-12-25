@@ -1,10 +1,26 @@
-# WAVE-X+ 2.1.17 · release notes · notas de la versión
+# WAVE-X+ 2.1.18 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.17.bin`, `wavexplus-dm32-2.1.17-baofeng.bin` and the installer `wavexplus-dm32-2.1.17-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.18.bin`, `wavexplus-dm32-2.1.18-baofeng.bin` and the installer `wavexplus-dm32-2.1.18-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); what is new in 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); what is new in 2.1.18, 2.1.17 and 2.1.16 has not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); lo nuevo de la 2.1.18, la 2.1.17 y la 2.1.16 aún no se ha probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.18
+
+**English**
+
+- **APRS 1200 receive no longer depends on the audio level.** The demodulator works in integers and lost frames with quiet audio: on the WA8LMF TNC Test CD at 8 kHz, track 2 at a quarter of its level gave 568 frames of 940, at a sixteenth 7; now 938 and 943. The audio is brought to one level before the correlators (it follows the peak: up at once, so nothing clips; down in an eighth of a second; never more than 64 times). At its own level nothing changes: 980, 939, 100 and 99 on the four tracks. Not on the 300 baud receiver.
+- **Positions with the hemisphere in lower case** (`3301.22n/11653.34w`) are read. The specification wants capitals; Dire Wolf, aprx and aprslib read them too.
+- **Raw GPS packets** (`$GPRMC`, `$GPGGA`): besides the position, the speed and course from RMC and the altitude from GGA, as Dire Wolf reads them.
+- The parser and its 71 cases are those of `aprs-core`. With it, the 846 different frames of the CD's tracks 1 and 2 give the same position, speed, course and altitude as Dire Wolf.
+
+**Español**
+
+- **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en el CD de pruebas de WA8LMF a 8 kHz, la pista 2 a la cuarta parte de su nivel daba 568 tramas de 940, y a la decimosexta parte 7; ahora 938 y 943. El audio se lleva a un nivel fijo antes de los correladores (sigue el pico: sube en el acto, así que nada se recorta; baja en un octavo de segundo; nunca más de 64 veces). A su nivel no cambia nada: 980, 939, 100 y 99 en las cuatro pistas. No en el receptor de 300 baudios.
+- **Posiciones con el hemisferio en minúsculas** (`3301.22n/11653.34w`): se leen. La norma pide mayúsculas; Dire Wolf, aprx y aprslib también las leen.
+- **GPS en crudo** (`$GPRMC`, `$GPGGA`): además de la posición, la velocidad y el rumbo de RMC y la altitud de GGA, como las lee Dire Wolf.
+- El analizador y sus 71 casos son los de `aprs-core`. Con él, las 846 tramas distintas de las pistas 1 y 2 del CD dan la misma posición, velocidad, rumbo y altitud que Dire Wolf.
 
 ## 2.1.17
 
