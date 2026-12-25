@@ -78,7 +78,7 @@ GPS app, page 2 (Up/Down): a compass rose with course up (`#`: north up; `0`: tr
 
 ### 2.2 VOR — taken out of this fork
 
-Tools > VOR ident (WaveX 1.5) is not in this fork: its worldwide VOR list took 43 KB of flash for a tool aside from amateur radio. The air band is still received in AM, and the Morse decoder still reads a VOR's ident on any frequency tuned.
+Tools > VOR ident (WaveX 1.5) is not in this fork: its worldwide VOR list took 43 KB of flash for a tool aside from amateur radio. The air band is still received in AM, and the AIR app reads a VOR's or an ILS's Morse ident on 108–118 MHz and confirms it by repetition (2.1.15).
 
 ### 2.3 Waypoints
 

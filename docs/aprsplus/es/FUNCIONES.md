@@ -78,7 +78,7 @@ App GPS, página 2 (Up/Down): rosa con el rumbo arriba (`#`: norte arriba; `0`: 
 
 ### 2.2 VOR — quitado de este fork
 
-*Tools > VOR ident* (WaveX 1.5) no está en este fork: su lista mundial de VOR ocupaba 43 KB de flash para una herramienta ajena a la radioafición. La banda aérea se sigue recibiendo en AM, y el decodificador Morse sigue leyendo el indicativo de un VOR en cualquier frecuencia sintonizada.
+*Tools > VOR ident* (WaveX 1.5) no está en este fork: su lista mundial de VOR ocupaba 43 KB de flash para una herramienta ajena a la radioafición. La banda aérea se sigue recibiendo en AM, y la app AIR lee el ident Morse de un VOR o ILS en 108–118 MHz y lo confirma por repetición (2.1.15).
 
 ### 2.3 Waypoints
 

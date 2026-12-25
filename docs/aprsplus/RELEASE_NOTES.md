@@ -1,10 +1,26 @@
-# WAVE-X+ 2.1.14 · release notes · notas de la versión
+# WAVE-X+ 2.1.15 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.14.bin`, `wavexplus-dm32-2.1.14-baofeng.bin` and the installer `wavexplus-dm32-2.1.14-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.15.bin`, `wavexplus-dm32-2.1.15-baofeng.bin` and the installer `wavexplus-dm32-2.1.15-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); nothing new in this version has been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); nada de lo nuevo está probado aún en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> The VOR ident was tried on the radio; the rest of what is new was built and checked on the PC only (tests and simulator). The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · El ident del VOR está probado en la radio; el resto de lo nuevo, solo compilado y comprobado en el PC (pruebas y simulador). El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.15
+
+**English**
+
+- **VOR / ILS Morse ident in the AIR app.** Read by itself on 108–118 MHz, at the slow speed VORs use (6 to 14 WPM) and with a weak signal. Heard twice (three times for two letters), the card shows it large as *ident confirmed*; it goes on a change of frequency or after 60 s without it. Tried on the radio by EA7JRS with a weak signal in noise.
+- **With the guard on.** Entering by the *NAV VOR/ILS* category, the 121.500 guard kept the decoder off. It now decodes, and **the 121.500 guard stops while on 108–118 MHz** (its looks would cut the letters); it comes back by itself on leaving that band.
+- **A larger VOR card**, with the ident large and the text received under it.
+- **CW: every *CW pitch*.** At 350, 450, 550, 650, 750, 850 or 950 Hz the CW decoder read nothing; it now works at all of them, 300 to 1000 Hz (checked on the PC).
+
+**Español**
+
+- **Ident Morse de VOR / ILS en la app AIR.** Se lee solo en 108–118 MHz, a la velocidad lenta de los VOR (6 a 14 WPM) y con señal débil. Al oírlo dos veces (tres si son dos letras) la tarjeta lo muestra en grande como *ident confirmed*; se borra al cambiar de frecuencia o tras 60 s sin oírlo. Probado en la radio por EA7JRS con señal débil bajo ruido.
+- **Con la guardia puesta.** Al entrar por la categoría *NAV VOR/ILS*, la guardia de 121.500 dejaba el decodificador apagado. Ahora decodifica, y **la guardia de 121.500 se detiene mientras se está en 108–118 MHz** (sus saltos cortarían las letras); vuelve sola al salir de esa banda.
+- **Tarjeta del VOR más grande**, con el ident en grande y debajo el texto recibido.
+- **CW: todos los tonos de *CW pitch*.** Con 350, 450, 550, 650, 750, 850 o 950 Hz el decodificador de CW no leía nada; ahora funciona con todos, de 300 a 1000 Hz (comprobado en el PC).
 
 ## 2.1.14
 

@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.14)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.15)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,26 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.14-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.14-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.15-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.15-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.14-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.15-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.14-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.15-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.15
+
+- **Ident Morse de VOR / ILS en la app AIR.** Se lee solo en 108–118 MHz, a la velocidad lenta de los VOR (6 a 14 WPM) y con señal débil. Al oírlo dos veces (tres si son dos letras) la tarjeta lo muestra en grande como *ident confirmed*; se borra al cambiar de frecuencia o tras 60 s sin oírlo. Probado en la radio por EA7JRS con señal débil bajo ruido.
+- **Con la guardia puesta.** Al entrar por la categoría *NAV VOR/ILS*, la guardia de 121.500 dejaba el decodificador apagado. Ahora decodifica, y **la guardia de 121.500 se detiene mientras se está en 108–118 MHz** (sus saltos cortarían las letras); vuelve sola al salir de esa banda.
+- **Tarjeta del VOR más grande**, con el ident en grande y debajo el texto recibido.
+- **CW: todos los tonos de *CW pitch*.** Con 350, 450, 550, 650, 750, 850 o 950 Hz el decodificador de CW no leía nada; ahora funciona con todos, de 300 a 1000 Hz (comprobado en el PC).
 
 ## Novedades de la 2.1.14
 
