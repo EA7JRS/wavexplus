@@ -2393,15 +2393,16 @@ static void list_row(int i)
 	if (sel) gfx_round(8, y + 2, 204, LROW_H - 4, 12, C_SELBG, C_CARD);
 	color_t nc = SEL_TX(i < 32 && (lst_dim >> i & 1) ? C_DIM : C_TEXT, sel);
 	int more = b[0] == '>' && !b[1], wb = more ? 6 : gfx_text_w(&f_small, b), tx = 16;	// 1.5: ">" is the chevron
+	int ty = y + (lst_icon && !lst_icon_w ? 5 : 12);	// EA7JRS: a "picture" of no width is a second line (AIR > Near VOR): the first one higher
 	if (lst_icon) { lst_icon(i, 14, y + (LROW_H - lst_icon_w) / 2, bg); tx = 14 + lst_icon_w + 6; }
 	if (!lst_small && gfx_text_w(&f_med, a) + wb + 14 <= 204 - tx) gfx_text(&f_med, tx, y + 10, a, nc, bg);
 	else {	// long: the smaller font so the two never meet (EA7JRS: and cut with ".." if it still runs into the right one)
 		int room = 204 - wb - 8 - tx, n = (int)strlen(a); if (n > 60) n = 60;
 		if (gfx_text_w(&f_small, a) > room) { while (n > 1 && (a[n] = 0, gfx_text_w(&f_small, a) + gfx_text_w(&f_small, "..") > room)) n--; a[n] = '.'; a[n + 1] = '.'; a[n + 2] = 0; }
-		gfx_text(&f_small, tx, y + 12, a, nc, bg);
+		gfx_text(&f_small, tx, ty, a, nc, bg);
 	}
 	if (more) chevron(198, y + (LROW_H - 11) / 2, sel ? C_SELTX : C_DIM, bg);
-	else gfx_text_r(&f_small, 204, y + 12, b, sel ? C_SELTX : C_DIM, bg);
+	else gfx_text_r(&f_small, 204, ty, b, sel ? C_SELTX : C_DIM, bg);
 	if (!sel && !last && i + 1 != lst_i) gfx_fill(16, y + LROW_H - 1, 190, 1, C_SEP);
 }
 static void list_draw(const char *title, const char *hint)
