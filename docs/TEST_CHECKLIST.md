@@ -18,9 +18,9 @@ Versión del firmware: **2.1.15**.
 
 ## 0. Novedades de la 2.1.15
 - [x] **Ident de un VOR** leído y confirmado con señal débil bajo ruido (EA7JRS, 2026-12-25) · *2.1.15*
-- [ ] **Cambiar de VOR** borra el ident anterior · *2.1.15*
-- [ ] **Salir a 118 MHz o más**: vuelve la tarjeta y la guardia de 121.500 · *2.1.15*
-- [ ] **CW con *CW pitch* de 650 o 750 Hz**: el decodificador lee · *2.1.15*
+- [x] **Cambiar de VOR** borra el ident anterior · *2.1.15*
+- [x] **Salir a 118 MHz o más**: vuelve la tarjeta y la guardia de 121.500 · *2.1.15*
+- [x] **CW con *CW pitch* de 650 o 750 Hz**: el decodificador lee · *2.1.15*
 
 ## 0b. Novedades de la 2.1.14 (por verificar en radio)
 

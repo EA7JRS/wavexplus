@@ -61,7 +61,8 @@ Pantalla dedicada:
   y se borra al cambiar de frecuencia. En el PC: de -3 a -9 dB de S/N (4 kHz).
   Tests `vorcw_test.c` y `vor_test.sh` (camino completo).
 - **CW pitch terminado en 50** (2.1.15): faltaban sus tonos en la tabla `coef` de
-  `analog.c` y no se decodificaba nada; `tests/cwpitch_test.c`.
+  `analog.c` y no se decodificaba nada; `tests/cwpitch_test.c`. Probado en la
+  radio (2026-12-25), igual que el cambio de VOR y la vuelta de la guardia.
 - **RAM: el margen de pila es de unos 24 bytes.** Antes de fusionar, compilar con
   el toolchain C-SKY y pasar `tools/stack_depth.sh`; `make test` no lo mira.
 - **Conformidad APRS con `aprs-core` (2.1.14).** El DM-32 está al día con el

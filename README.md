@@ -38,7 +38,7 @@ gh attestation verify wavexplus-dm32-2.1.15-baofeng.bin --repo EA7JRS/wavexplus
 - **Ident Morse de VOR / ILS en la app AIR.** Se lee solo en 108–118 MHz, a la velocidad lenta de los VOR (6 a 14 WPM) y con señal débil. Al oírlo dos veces (tres si son dos letras) la tarjeta lo muestra en grande como *ident confirmed*; se borra al cambiar de frecuencia o tras 60 s sin oírlo. Probado en la radio por EA7JRS con señal débil bajo ruido.
 - **Con la guardia puesta.** Al entrar por la categoría *NAV VOR/ILS*, la guardia de 121.500 dejaba el decodificador apagado. Ahora decodifica, y **la guardia de 121.500 se detiene mientras se está en 108–118 MHz** (sus saltos cortarían las letras); vuelve sola al salir de esa banda.
 - **Tarjeta del VOR más grande**, con el ident en grande y debajo el texto recibido.
-- **CW: todos los tonos de *CW pitch*.** Con 350, 450, 550, 650, 750, 850 o 950 Hz el decodificador de CW no leía nada; ahora funciona con todos, de 300 a 1000 Hz (comprobado en el PC).
+- **CW: todos los tonos de *CW pitch*.** Con 350, 450, 550, 650, 750, 850 o 950 Hz el decodificador de CW no leía nada; ahora funciona con todos, de 300 a 1000 Hz. Probado en la radio.
 
 ## Novedades de la 2.1.14
 
