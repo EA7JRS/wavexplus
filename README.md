@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.21)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.22)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.21-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.21-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.22-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.22-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.21-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.22-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.21-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.22-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.22
+
+Instalada y probada en la radio por EA7JRS (2026-12-26).
+
+- **La recepción de APRS a 1200 ya no depende del nivel del audio.** El demodulador trabaja con enteros y con audio flojo perdía tramas: en la pista 2 del CD de pruebas de WA8LMF, con el audio a la cuarta parte, 568 tramas de 940; ahora 938. Antes de demodular lleva el audio a un nivel fijo, sin recortarlo. Con el audio a su nivel no cambia nada (980, 939, 100 y 99 en las cuatro pistas).
+- **Posiciones con el hemisferio en minúsculas** (`3301.22n/11653.34w`): se leen, como hacen Dire Wolf, aprx y aprslib.
+- **GPS en crudo por APRS** (`$GPRMC`, `$GPGGA`): además de la posición, la velocidad y el rumbo de RMC y la altitud de GGA.
 
 ## Novedades de la 2.1.21
 
