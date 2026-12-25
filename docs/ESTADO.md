@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.14**. Idioma: español, respuestas breves.
+Versión en `main`: **2.1.15**. Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -50,7 +50,9 @@ Pantalla dedicada:
 ## HECHO y APROBADO — no rehacer
 
 - **Ident Morse de VOR/ILS** (`analog.c` `an_cw_nav`, `radio.c` `pump`), rehecho
-  tras el PR #170 (que no cabía en la pila). **Pendiente de probar en la radio.**
+  tras el PR #170 (que no cabía en la pila). **Probado en la radio por Manuel
+  (2026-12-25): identifica con señal débil bajo ruido.** Mismo decodificador en
+  `aprs-core` (`src/cwdec.c`): un cambio en uno se lleva al otro.
   La causa de que no decodificara: con la guardia de 121.5 en VFO B (AIR abierta
   por la categoría NAV) la doble escucha apagaba el decodificador; y a ~7 WPM
   empezaba a 20 WPM y leía mal. Ahora decodifica con la guardia, que **espera
@@ -58,6 +60,8 @@ Pantalla dedicada:
   WPM; ident confirmado al oírlo 2 veces (3 si son 2 letras), caduca a los 60 s
   y se borra al cambiar de frecuencia. En el PC: de -3 a -9 dB de S/N (4 kHz).
   Tests `vorcw_test.c` y `vor_test.sh` (camino completo).
+- **CW pitch terminado en 50** (2.1.15): faltaban sus tonos en la tabla `coef` de
+  `analog.c` y no se decodificaba nada; `tests/cwpitch_test.c`.
 - **RAM: el margen de pila es de unos 24 bytes.** Antes de fusionar, compilar con
   el toolchain C-SKY y pasar `tools/stack_depth.sh`; `make test` no lo mira.
 - **Conformidad APRS con `aprs-core` (2.1.14).** El DM-32 está al día con el

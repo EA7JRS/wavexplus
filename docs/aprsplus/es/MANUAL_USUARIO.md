@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.14 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.15 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.0.12 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -98,6 +98,8 @@ Orden alfabético de serie; *Settings > Display & sound > App order > Classic* v
 **Pantalla principal.** `#` alterna VFO y MR (canales memorizados); mantenida 0,8 s inicia el escaneo de lo que esté en pantalla, y `#`, *Back* o el PTT lo paran. **OK** abre las aplicaciones; mantenida abre *Settings*. En modo CW el PTT no manipula: lo hacen las teclas de paleta (2.0.12). `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
 
 **AIR (banda aérea, solo escucha).** Lista de las partes de la banda aérea de VHF (108–137 MHz, AM) y de sus frecuencias comunes: 121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV (VOR / ILS), COM, ACARS y VDL2. `#` elige el paso (25 u 8,33 kHz): de serie 8,33 kHz en la Región 1 y 25 kHz en las demás y en Canarias (recuadro 27–30° N, 13–19° O), y siempre 25 kHz en emergencia, SAR, NAV, ACARS y VDL2 (Reglamento (UE) 2023/1771, art. 3 septies; el pie dice «25k fix»). `*` elige el filtro de AM (1,7 / 2,5 / 3,0 kHz o *Auto*; es el ajuste *AM filter*, y *Auto* pone 3,0 kHz con paso de 25 kHz y 2,5 kHz con el filtro de canal de 6,25 kHz con paso de 8,33 kHz; experimental, sin medir en la radio) y *OK* sintoniza el VFO en AM; las frecuencias de cada aeropuerto se buscan desde ahí con el paso. La radio no emite nunca en esta banda, tampoco con *TX range > Wide* (que empieza en 137 MHz).
+
+**VOR e ILS (en AIR, 108–118 MHz).** Pulsa OK, elige *NAV VOR/ILS* y sintoniza la frecuencia. La tarjeta muestra el Morse recibido y, al oír el ident dos veces (tres si son dos letras), lo pone en grande como *ident confirmed*. Una estación lo repite cada pocos segundos, así que cuenta con hasta un minuto. Se borra al cambiar de frecuencia o tras 60 s sin oírlo. **La guardia de 121.500 se detiene mientras estás en 108–118 MHz** y vuelve al salir. Es solo escucha: no da rumbo y no sirve para navegar.
 
 **PMR GMRS (canales de PMR446, FRS y GMRS).** Tres listas: PMR446 (16 canales), FRS (22) y GMRS (22 y sus 8 pares de repetidor, +5 MHz). `#` cambia de servicio; *OK* sintoniza el VFO con su ancho, paso de 12,5 kHz y límite de potencia. Cada fila muestra la frecuencia, la potencia máxima y el ancho (N estrecho, W ancho). En *BANDS* también están GMRS y FRS.
 
