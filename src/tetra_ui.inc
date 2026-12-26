@@ -8,9 +8,9 @@ static uint8_t tv, tv_menu, tv_sel, tv_top;
 static uint8_t tk_hex[20], tk_pos, tk_alg;		// the encryption key being typed, and its cipher (1 TEA1..3 TEA3)
 static uint32_t tv_num; static uint8_t tv_num_n;	// a group or frequency being typed
 #define TETRA_MEM_N 8
-static uint32_t tetra_mem_hz[TETRA_MEM_N];		// simple frequency memories (kept while on)
 
-static int tetra_ok(void) { return rf.section == 'A'; }	// the 32 kHz tap runs on the classic RF section
+static int tetra_ok(void) { return rf.section == 'A'; }
+static void tetra_key_load(void);	// the 32 kHz tap runs on the classic RF section
 
 static void tetra_bar(int x, int y, int pct, color_t col)	// a 20-cell quality bar
 {
@@ -30,9 +30,10 @@ static void tetra_main_draw(void)
 		p = put_s(t, "MCC "); put_u(p, w->mcc, 1, ' '); gfx_text(&f_small, 16, 60, t, C_CYAN, C_CARD);
 		p = put_s(t, "MNC "); put_u(p, w->mnc, 1, ' '); gfx_text(&f_small, 120, 60, t, C_CYAN, C_CARD);
 		p = put_s(t, "LA "); put_u(p, w->la, 1, ' '); gfx_text(&f_small, 16, 80, t, C_TEXT, C_CARD);
-		p = put_s(t, "CC "); put_u(p, w->cc, 1, ' '); gfx_text(&f_small, 90, 80, t, C_TEXT, C_CARD);
-		if (w->main_hz) { p = put_u(t, w->main_hz / 1000000u, 1, ' '); *p++ = '.'; put_u(p, w->main_hz / 100u % 10000u, 4, '0');
-			gfx_text_r(&f_small, 204, 80, t, C_TEXT, C_CARD); }
+		p = put_s(t, "CC "); put_u(p, w->cc, 1, ' '); gfx_text(&f_small, 86, 80, t, C_TEXT, C_CARD);
+		{ const char *op = radio_tetra_operator(w->mcc, w->mnc); const char *co = op ? op : radio_tetra_country(w->mcc);
+		  if (co) gfx_text_r(&f_small, 204, 80, co, C_CYAN, C_CARD);
+		  else if (w->main_hz) { p = put_u(t, w->main_hz / 1000000u, 1, ' '); *p++ = '.'; put_u(p, w->main_hz / 100u % 10000u, 4, '0'); gfx_text_r(&f_small, 204, 80, t, C_TEXT, C_CARD); } }
 	} else gfx_text(&f_small, 16, 60, w->lock ? "Reading the network..." : "No cell yet", C_DIM, C_CARD);
 	gfx_text(&f_tiny, 16, 104, "RX", C_DIM, C_CARD);
 	tetra_bar(44, 103, w->quality <= 100 ? w->quality : 0, w->quality > 80 ? C_GREEN : C_ORANGE);
@@ -90,9 +91,12 @@ static void tetra_key_draw(void)
 {
 	char t[48], *p; app_title("Encryption key");
 	gfx_round(CARD_X, 56, CARD_W, 92, 12, C_CARD, C_BG);
-	if (radio_wtap.cell) { p = put_s(t, "Network "); p = put_u(p, radio_wtap.mcc, 1, ' '); *p++ = '/'; put_u(p, radio_wtap.mnc, 1, ' ');
-		gfx_text_c(&f_tiny, SAFE_W / 2, 64, t, C_DIM, C_CARD); }
-	else gfx_text_c(&f_tiny, SAFE_W / 2, 64, "Receive the network first", C_DIM, C_CARD);
+	if (radio_wtap.cell) {
+		p = put_s(t, "Network "); p = put_u(p, radio_wtap.mcc, 1, ' '); *p++ = '/'; p = put_u(p, radio_wtap.mnc, 1, ' ');
+		const char *op = radio_tetra_operator(radio_wtap.mcc, radio_wtap.mnc); const char *co = op ? op : radio_tetra_country(radio_wtap.mcc);
+		if (co) { p = put_s(p, " ("); p = put_s(p, co); *p++ = ')'; }
+		*p = 0; gfx_text_c(&f_tiny, SAFE_W / 2, 64, t, C_DIM, C_CARD);
+	} else gfx_text_c(&f_tiny, SAFE_W / 2, 64, "Receive the network first", C_DIM, C_CARD);
 	// 20 hex digits in two rows of 10, the cursor underlined
 	for (int row = 0; row < 2; row++) {
 		p = t; for (int i = 0; i < 10; i++) { int j = row * 10 + i; static const char hx[] = "0123456789ABCDEF";
@@ -135,7 +139,8 @@ static void tetra_mem_draw(void)
 		if (sel) gfx_round(12, y, 216, 26, 7, C_SELBG, C_BG);
 		p = put_s(t, "M"); p = put_u(p, i + 1, 1, ' ');
 		gfx_text(&f_small, 22, y + 5, t, sel ? C_CYAN : C_DIM, sel ? C_SELBG : C_BG);
-		if (tetra_mem_hz[i]) { p = put_u(t, tetra_mem_hz[i] / 1000000u, 1, ' '); *p++ = '.'; put_u(p, tetra_mem_hz[i] / 100u % 10000u, 4, '0');
+		uint32_t mhz = radio_tetra_mem(i);
+		if (mhz) { p = put_u(t, mhz / 1000000u, 1, ' '); *p++ = '.'; put_u(p, mhz / 100u % 10000u, 4, '0');
 			gfx_text_r(&f_small, 216, y + 5, t, C_TEXT, sel ? C_SELBG : C_BG); }
 		else gfx_text_r(&f_small, 216, y + 5, "empty", C_DIM, sel ? C_SELBG : C_BG);
 	}
@@ -164,12 +169,21 @@ static void tetra_open(void)
 }
 static void tetra_leave(void) { radio_wide_test(0); }
 
+static void tetra_key_load(void)	// the stored key for the network on screen, into the editor
+{
+	int alg = 0; uint8_t ck[10];
+	if (radio_wtap.cell && radio_tetra_key_get(radio_wtap.mcc, radio_wtap.mnc, &alg, ck) && alg) {
+		tk_alg = (uint8_t)alg; for (int i = 0; i < 10; i++) { tk_hex[2 * i] = (uint8_t)(ck[i] >> 4); tk_hex[2 * i + 1] = (uint8_t)(ck[i] & 15); }
+	} else { tk_alg = 2; for (int i = 0; i < 20; i++) tk_hex[i] = 0; }
+	tk_pos = 0;
+}
 static void tetra_key_save(void)
 {
 	uint8_t ck[10]; for (int i = 0; i < 10; i++) ck[i] = (uint8_t)((tk_hex[2 * i] << 4) | tk_hex[2 * i + 1]);
-	radio_tetra_key(tk_alg ? tk_alg : 2, tk_alg ? ck : 0);
+	if (radio_wtap.cell) radio_tetra_key_save(radio_wtap.mcc, radio_wtap.mnc, tk_alg ? tk_alg : 2, tk_alg ? ck : 0);
+	else radio_tetra_key(tk_alg ? tk_alg : 2, tk_alg ? ck : 0);	// no network yet: just apply
 	if (!tk_alg) tk_alg = 2;
-	toast("Key saved");
+	toast(radio_wtap.cell ? "Key saved for this network" : "Key applied");
 }
 
 static int tetra_back(void)	// 1: handled here
@@ -201,7 +215,7 @@ static void tetra_app_key(int k)
 	switch (tv) {
 	case TV_MAIN:
 		if (k == K_OK) { tv = TV_MENU; tetra_draw(); }
-		else if (k == K_STAR) { tv = TV_KEY; tk_pos = 0; tetra_draw(); }
+		else if (k == K_STAR) { tetra_key_load(); tv = TV_KEY; tk_pos = 0; tetra_draw(); }
 		else if (k == K_HASH) { tv = TV_SEARCH; tetra_draw(); }
 		return;
 	case TV_MENU:
@@ -209,7 +223,7 @@ static void tetra_app_key(int k)
 		else if (k == K_DOWN) { tv_menu = (uint8_t)((tv_menu + 1) % TV_MENU_N); tetra_draw(); }
 		else if (k == K_OK) {
 			if (tv_menu == 0) { tv = TV_GROUPS; tv_sel = tv_top = 0; }
-			else if (tv_menu == 1) { tv = TV_KEY; tk_pos = 0; }
+			else if (tv_menu == 1) { tetra_key_load(); tv = TV_KEY; tk_pos = 0; }
 			else if (tv_menu == 2) { tv = TV_SEARCH; }
 			else if (tv_menu == 3) { tv = TV_MEM; tv_sel = 0; }
 			else if (tv_menu == 4) { radio_tetra_private(!(radio_wtap.marks & 2)); }
@@ -235,9 +249,9 @@ static void tetra_app_key(int k)
 	case TV_MEM:
 		if (k == K_UP && tv_sel) { tv_sel--; tetra_draw(); return; }
 		if (k == K_DOWN && tv_sel < TETRA_MEM_N - 1) { tv_sel++; tetra_draw(); return; }
-		if (k == K_HASH) { tetra_mem_hz[tv_sel] = radio_wtap.hz; tetra_draw(); return; }
-		if (k == K_STAR) { tetra_mem_hz[tv_sel] = 0; tetra_draw(); return; }
-		if (k == K_OK && tetra_mem_hz[tv_sel]) { radio_tetra_tune(tetra_mem_hz[tv_sel]); tv = TV_MAIN; tetra_draw(); return; }
+		if (k == K_HASH) { radio_tetra_mem_set(tv_sel, radio_wtap.hz); tetra_draw(); return; }
+		if (k == K_STAR) { radio_tetra_mem_set(tv_sel, 0); tetra_draw(); return; }
+		if (k == K_OK && radio_tetra_mem(tv_sel)) { radio_tetra_tune(radio_tetra_mem(tv_sel)); tv = TV_MAIN; tetra_draw(); return; }
 		return;
 	}
 }

@@ -540,3 +540,15 @@ Pantalla dedicada:
    compara el render real con la imagen aprobada fijada aquí y corrige la
    diferencia.
 3. Actualiza este archivo cuando algo pase de EN CURSO a HECHO y APROBADO.
+
+## TETRA fase 4 — descifrado por red, país y memorias (rama tetra/f4-descifrado, firmware 2.1.29-T5)
+- SCK por red guardada en xplus (región nueva LPSJ, XP_TETKEY: 4 redes × 15 B = MCC u16, MNC u16, alg u8, key[10];
+  migración desde LPSI; xplus_test pasa). `radio_tetra_key_save/get`, auto-aplica la clave guardada cuando aparece
+  una celda con ese MCC/MNC (`tetra_view_now`). El motor de descifrado (tetra_tea) es el de M17Forge, probado aguas arriba.
+- País por MCC: tabla completa del Boletín de Explotación UIT-T E.212 1280 (15-XI-2023), 221 países, `src/tetra/mcc.inc`
+  generada por `tools/gen_mcc.py` (el PDF de la UIT NO se sube al repo); búsqueda binaria en `radio_tetra_country`.
+- Operadores de España (214): `radio_tetra_operator` con las redes que usan TETRA/emcom y las marcas principales
+  (ADIF, CTTI, Gobierno Vasco, Defensa, Iberdrola, Endesa, Univ. Málaga, Gen. Valenciana, Puerto de Valencia; Movistar,
+  Vodafone, Orange, Yoigo, Euskaltel, DIGI, R, Truphone). La pantalla muestra el operador si se conoce, si no el país.
+- Memorias de frecuencia TETRA persistentes (XP_TETMEM, 8 × u32). `radio_tetra_mem/_set`.
+- Sin probar en la radio con señal real. Si cambian las reglas de MNC/operadores, actualizar también aquí.

@@ -17,4 +17,7 @@ check "cipher cycles: one # -> TEA3"    "$(run "$P * # tetradbg")" "3/0/3|"
 check "cipher cycles: two # -> none"    "$(run "$P * # # tetradbg")" "3/0/0|"
 check "#: search from the main"         "$(run "$P # tetradbg")" "4/0/2|"
 check "menu Down x3, OK: memories"      "$(run "$P ok down down down ok tetradbg")" "5/0/2|"
+check "key store, country and Spanish operator" "$(run "$P tetrakey")" "1/2/A1/Suiza/ADIF (rail)|"
 echo "$n checks, $fails failed"; [ $fails = 0 ]
+# EA7JRS (phase 4): the key store (xplus) and the country
+# (appended)

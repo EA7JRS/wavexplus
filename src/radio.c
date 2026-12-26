@@ -24,6 +24,7 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "voice.h"
 #include "fsk4.h"
 #include "tetra/tetra_rx.h"
+#include "xplus.h"
 #include "adsp.h"
 #include "p25tx.h"
 #include "phy.h"
@@ -399,6 +400,27 @@ static int tonefind_on;			// the Tone app is listening for a CTCSS tone or DCS c
 static int wtap_on;
 radio_wtap_t radio_wtap;
 static tetra_rx_t *tr;			// (TETRA phase 2) the receiver, while the page runs
+// EA7JRS (TETRA phase 4): the operator for an MCC/MNC where known (Spain, 214: the private, utility, railway and
+// government networks that run TETRA/emcom, and the main brands; ITU Operational Bulletin). NULL: unknown, show country
+const char *radio_tetra_operator(uint16_t mcc, uint16_t mnc)
+{
+	if (mcc != 214) return 0;
+	switch (mnc) {
+	case 1: case 6: case 24: case 37: return "Vodafone";
+	case 3: case 9: case 704: return "Orange";
+	case 5: case 7: case 38: return "Movistar";
+	case 4: case 23: case 33: return "Yoigo";
+	case 8: return "Euskaltel"; case 22: return "DIGI";
+	case 16: case 17: return "R"; case 27: return "Truphone";
+	case 51: case 705: return "ADIF (rail)";
+	case 700: return "Iberdrola"; case 701: case 703: return "Endesa";
+	case 702: return "Univ Malaga"; case 706: return "Gob. Vasco";
+	case 707: return "Defensa"; case 708: return "Gen Valenc.";
+	case 709: return "CTTI (Cat.)"; case 710: return "Port Valncia";
+	default: return 0;
+	}
+}
+static uint32_t tet_applied;	// (phase 4) network whose stored key is applied
 extern const tetra_heard_t *radio_tetra_demo_groups; extern int radio_tetra_demo_n;	// sim demo (defined below)
 static void tetra_open(uint32_t hz);
 static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat discriminator audio (tap 13)
@@ -1928,9 +1950,48 @@ static void tetra_view_now(void)
 	radio_wtap.air_enc = v.air_enc; radio_wtap.ssi = v.ssi; radio_wtap.party = v.party; radio_wtap.enc = v.enc; radio_wtap.playing = v.playing;
 	radio_wtap.good = tr->dl.crc_good; radio_wtap.bad = tr->dl.crc_bad;
 	radio_wtap.filter = v.filter; radio_wtap.key = v.key; radio_wtap.key_bad = v.key_bad; radio_wtap.marks = v.marks;
+	if (v.cell && v.mcc) {	// (phase 4) apply the network's stored key the first time we see it
+		uint32_t net = (uint32_t)v.mcc << 16 | v.mnc;
+		if (net != tet_applied) { tet_applied = net; int alg = 0; uint8_t ck[10];
+			if (radio_tetra_key_get(v.mcc, v.mnc, &alg, ck) && alg) radio_tetra_key(alg, ck); }
+	}
 }
 // EA7JRS (TETRA phase 3): the app's window onto the receiver tr (running while the TETRA app or the test page is open)
 const tetra_heard_t *radio_tetra_demo_groups; int radio_tetra_demo_n;	// sim only (tetrademo); firmware leaves them 0
+// EA7JRS (TETRA phase 4): the SCKs kept per network in xplus (survive power-off), the frequency memories, and the
+// country for an MCC. A key is applied to the receiver by itself when its network is received (tetra_view_now).
+static uint8_t *tet_key(int i) { return xplus() + XP_TETKEY + i * XP_TETKEY_LEN; }	// MCC u16, MNC u16, alg u8, key[10]
+static int tet_find(uint16_t mcc, uint16_t mnc)	// the slot for this network, or -1
+{
+	for (int i = 0; i < XP_TETKEY_N; i++) { uint8_t *k = tet_key(i);
+		if (k[4] && (uint16_t)(k[0] | k[1] << 8) == mcc && (uint16_t)(k[2] | k[3] << 8) == mnc) return i; }
+	return -1;
+}
+void radio_tetra_key_save(uint16_t mcc, uint16_t mnc, int alg, const uint8_t *ck)
+{
+	int i = tet_find(mcc, mnc);
+	if (i < 0) { for (i = 0; i < XP_TETKEY_N; i++) if (!tet_key(i)[4]) break; if (i == XP_TETKEY_N) i = 0; }	// a free slot, else the first
+	uint8_t *k = tet_key(i);
+	if (alg && ck) { k[0] = mcc & 255; k[1] = mcc >> 8; k[2] = mnc & 255; k[3] = mnc >> 8; k[4] = (uint8_t)alg; for (int j = 0; j < 10; j++) k[5 + j] = ck[j]; }
+	else k[4] = 0;	// delete
+	xplus_later();
+	radio_tetra_key(alg, alg && ck ? ck : 0);	// apply now
+	tet_applied = 0xFFFFFFFFu;	// make the auto-apply re-evaluate
+}
+int radio_tetra_key_get(uint16_t mcc, uint16_t mnc, int *alg, uint8_t *ck)	// 1: there is one
+{
+	int i = tet_find(mcc, mnc); if (i < 0) return 0;
+	uint8_t *k = tet_key(i); if (alg) *alg = k[4]; if (ck) for (int j = 0; j < 10; j++) ck[j] = k[5 + j]; return 1;
+}
+uint32_t radio_tetra_mem(int i) { if (i < 0 || i >= XP_TETMEM_N) return 0; uint8_t *m = xplus() + XP_TETMEM + i * 4; return (uint32_t)m[0] | m[1] << 8 | m[2] << 16 | (uint32_t)m[3] << 24; }
+void radio_tetra_mem_set(int i, uint32_t hz) { if (i < 0 || i >= XP_TETMEM_N) return; uint8_t *m = xplus() + XP_TETMEM + i * 4; m[0] = hz & 255; m[1] = hz >> 8; m[2] = hz >> 16; m[3] = hz >> 24; xplus_later(); }
+#include "tetra/mcc.inc"	// EA7JRS: the MCC -> country table, generated from ITU-T E.212
+const char *radio_tetra_country(uint16_t mcc)
+{
+	int lo = 0, hi = (int)(sizeof tet_mcc / sizeof tet_mcc[0]) - 1;
+	while (lo <= hi) { int m = (lo + hi) / 2; if (tet_mcc[m].mcc == mcc) return tet_mcc[m].c; if (tet_mcc[m].mcc < mcc) lo = m + 1; else hi = m - 1; }
+	return 0;
+}
 int radio_tetra_running(void) { return tr != 0 || radio_tetra_demo_groups != 0; }
 int radio_tetra_group(int i, tetra_heard_t *g) { if (radio_tetra_demo_groups) { if (i < radio_tetra_demo_n) { *g = radio_tetra_demo_groups[i]; return 1; } return 0; } return tr ? tetra_rx_group(tr, (uint8_t)i, g) : 0; }
 void radio_tetra_mark(uint32_t ssi, int on) { if (tr) tetra_rx_mark(tr, ssi, on != 0); }

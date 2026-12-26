@@ -275,6 +275,13 @@ int main(int argc, char **argv)
 				radio_wtap.main_hz = 426700000; radio_wtap.air_enc = 0; radio_wtap.ssi = 100601; radio_wtap.party = 100701;
 				radio_wtap.playing = 1; radio_wtap.good = 1935; radio_wtap.bad = 103; radio_wtap.filter = 0; continue;
 			}
+			if (!strcmp(t, "tetrakey")) {	// EA7JRS: save a key for 228/8889, read it back, and the country for an MCC
+				void radio_tetra_key_save(uint16_t, uint16_t, int, const uint8_t *); int radio_tetra_key_get(uint16_t, uint16_t, int *, uint8_t *);
+				const char *radio_tetra_country(uint16_t);
+				static const uint8_t ck[10] = { 0xA1, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0x10, 0x32 };
+				radio_tetra_key_save(228, 8889, 2, ck); int al = 0; uint8_t rk[10]; int ok = radio_tetra_key_get(228, 8889, &al, rk);
+				const char *radio_tetra_operator(uint16_t, uint16_t); printf("%d/%d/%02X/%s/%s|", ok, al, ok ? rk[0] : 0, radio_tetra_country(228), radio_tetra_operator(214, 51)); continue;
+			}
 			if (!strcmp(t, "tetradbg")) { int tetra_dbg(uint32_t *, int *); uint32_t ss = 0; int al = 0; int sc = tetra_dbg(&ss, &al); printf("%d/%u/%d|", sc, (unsigned)ss, al); continue; }	// EA7JRS: screen/selGroup/cipher
 			if (!strcmp(t, "wtap")) { extern int sim_wtap; printf("%d/%d/%u|", sim_wtap, radio_wtap.running, (unsigned)(radio_wtap.rate / 1000u)); continue; }	// EA7JRS: tests: the 32 kHz tap on, its page running, kS/s
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not

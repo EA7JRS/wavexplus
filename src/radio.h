@@ -274,7 +274,13 @@ void radio_tetra_filter(int on);
 void radio_tetra_private(int on);
 void radio_tetra_key(int alg, const uint8_t *ck);	// alg 0 none, 1 TEA1, 2 TEA2, 3 TEA3; ck 10 bytes or NULL
 void radio_tetra_search(void);
-void radio_tetra_tune(uint32_t hz);	// why: 1 RF section B, 2 the audio clock
+void radio_tetra_tune(uint32_t hz);
+void radio_tetra_key_save(uint16_t mcc, uint16_t mnc, int alg, const uint8_t *ck);	// store per network (xplus) and apply
+int radio_tetra_key_get(uint16_t mcc, uint16_t mnc, int *alg, uint8_t *ck);
+uint32_t radio_tetra_mem(int i);
+void radio_tetra_mem_set(int i, uint32_t hz);
+const char *radio_tetra_country(uint16_t mcc);	// 0 if unknown
+const char *radio_tetra_operator(uint16_t mcc, uint16_t mnc);	// the network's operator where known (Spain); 0 otherwise	// why: 1 RF section B, 2 the audio clock
 extern radio_wtap_t radio_wtap;
 void radio_wide_test(int on);
 void radio_b406(int on);		// EA7JRS: Distress beacons: 406 MHz beacons from the tap (b406.c)
