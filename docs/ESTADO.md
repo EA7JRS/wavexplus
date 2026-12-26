@@ -96,6 +96,19 @@ Pantalla dedicada:
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
+- **APRS 1200: la desviación por el camino de sonido (rama `fix/aprs-afsk-desviacion`; firmware de prueba
+  `2.1.27-F4F`; Manuel, 2026-12-26: «si»; sin probar en la radio).** Medido por Manuel con el RSPdx-R2 y el GPSDO:
+  las balizas AFSK salían con ±1,35 kHz (17:36) y ±0,8 kHz (18:51, desde la app con P2), lejos de los ~3 kHz de
+  APRS, y cambiando de una a otra. El AFSK salía del generador de tonos del HR_C7000, cuyo campo de desviación
+  está al máximo (0xFF) y no pasa de ~1,5 kHz (RadioFoundry, `modem-hrc7000.md` 8.3). Ahora los tonos son
+  muestras de 8 kHz, fase continua, por el camino de reproducción (la FIFO de avisos), que en emisión FM llega al
+  modulador: `voice.c` `voice_tx_begin/put/end` (sin el amplificador del altavoz), `c7000.c` `c7_afsk_route`
+  (micrófono del códec silenciado y micrófono a la vía DMR, como `afsk_tx_route` de RadioFoundry; la entrada de
+  audio del FD6818 sigue abierta, los tonos llegan por ella), `aprs.c` (generador; nivel `AFSK_AMP` 435, el que
+  RadioFoundry midió en la DM-32 para 3,1 kHz de pico a 25 kHz). `aprs_core_test`: las muestras se decodifican
+  otra vez con el demodulador de la radio en AX.25, FX.25 e IL2P, y la ruta del micrófono se deshace. El
+  firmware de prueba (compilado con `-DAFSK_LEVEL_TEST`) cambia de nivel en cada envío, 300 / 435 / 600, y lo
+  dice en un aviso: con las grabaciones se elige el que da ~3 kHz. MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,

@@ -189,6 +189,16 @@ void c7_dtmf(uint16_t low, uint16_t high)	// a DTMF pair instead of the mic (0, 
 	C7(TONE_SEND) = (1u << 7) | 1u;
 	tone_on = 1;
 }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): APRS AFSK through the playback path (voice.c voice_tx_*). As
+// RadioFoundry routes it on this radio (boards/dm32 afsk_tx_route, MIT): the codec's microphone muted (CR_ADC b7) and
+// the microphone switched to the DMR path, where that mute holds it (on the analog FM path it doesn't, and the voice
+// rode on the tones); the FD6818's audio input stays on, the tones reach the modulator through it. Off: the microphone
+// back on the FM path, as the transmission had it
+void c7_afsk_route(int on)
+{
+	if (on) CODEC(0x0F) |= 0x80; else CODEC(0x0F) &= (uint8_t)~0x80;
+	pin_out(PIN_AUDIO_SEL, !on);
+}
 void c7_mic_pcm(int on) { C7(AUDIO_CONTROL) = on ? C7(AUDIO_CONTROL) | (1u << 4) : C7(AUDIO_CONTROL) & ~(1u << 4); }
 
 void c7_tone_freq(uint32_t hz)	// change a running tone's frequency (AFSK: 1200 / 2200 Hz)

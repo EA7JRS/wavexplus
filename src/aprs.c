@@ -10,6 +10,7 @@ extern void inbox_add(int type, const char *from, const char *text) __attribute_
 #include "afsk.h"
 #include "port.h"
 #include "c7000.h"
+#include "voice.h"
 #include "board.h"
 #include "ui.h"
 #include "radio.h"
@@ -284,16 +285,28 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 	return n;
 }
 
-// ---- transmit: tone bits from the HR_C7000's tone sender, 1200 a second ----
-static uint32_t t_next; static int tone_now, bits_out;
+// ---- transmit: Bell 202 at 1200 baud ----
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the tones as 8 kHz samples, phase continuous, through the playback path
+// into the modulator (voice.c voice_tx_*, c7000.c c7_afsk_route). The HR_C7000's tone generator, used until now, tops
+// out near 1.5 kHz deviation (RadioFoundry, modem-hrc7000.md 8.3); Manuel measured 0.8 to 1.35 kHz on the air with an
+// RSPdx-R2 and a GPSDO (2026-12-26), against the 3 kHz APRS wants. Here the level sets it: RadioFoundry measured 435 for
+// 3.1 kHz peak on the DM-32 at 25 kHz (boards/dm32 amp_per_level). A bit is 6 2/3 samples: 20 thirds, kept exact
+#ifndef AFSK_AMP
+#define AFSK_AMP 435
+#endif
+static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
+	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,
+	14732, 15446, 16151, 16846, 17530, 18204, 18868, 19519, 20159, 20787, 21403, 22005, 22594, 23170, 23731, 24279, 24811,
+	25329, 25832, 26319, 26790, 27245, 27683, 28105, 28510, 28898, 29268, 29621, 29956, 30273, 30571, 30852, 31113, 31356,
+	31580, 31785, 31971, 32137, 32285, 32412, 32521, 32609, 32678, 32728, 32757 };
+static int32_t sin256(uint32_t i) { uint32_t j = i & 63; int32_t v = (i & 64) ? (j ? sin_q[64 - j] : 32767) : sin_q[j]; return i & 128 ? -v : v; }
+static uint32_t afsk_ph, afsk_third; static int afsk_amp, bits_out;
 static void tone_bit(int tone, void *ctx)
 {
 	(void)ctx;
-	if (tone != tone_now) { tone_now = tone; c7_tone_freq(tone ? 1200 : 2200); }
-	t_next += 70000;		// 84 MHz / 1200 baud
-	uint32_t spin = 0, t0 = board_ticks();
-	while ((int32_t)(board_ticks() - t_next) < 0)
-		if (++spin > 1000 && board_ticks() == t0) break;	// (the simulator's clock stands still)
+	uint32_t inc = tone ? 644245094u : 1181116006u;	// 1200 / 2200 Hz at 8 kHz, 2^32 a turn
+	afsk_third += 20; int n = (int)(afsk_third / 3); afsk_third %= 3;
+	for (int i = 0; i < n; i++) { afsk_ph += inc; voice_tx_put((int16_t)(sin256(afsk_ph >> 24) * afsk_amp / 32767)); }
 	if (!(++bits_out & 63)) wd_feed();	// FX.25 / IL2P frames can take a few seconds
 }
 // EA7JRS: a frame from the computer (KISS) may ask for its own FEC (its KISS port) and TX delay (KISS TXDELAY)
@@ -306,13 +319,18 @@ int aprs_send_raw(const uint8_t *f, int len)
 	uint8_t *c = (uint8_t *)f;		// (the frames are ours, or KISS's buffer)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
-	tone_now = 1; bits_out = 0;
-	rf_tx_mic(0);		// EA7JRS: mute the mic -- the AFSK is the HR_C7000's tone; with the mic open it mixed in, corrupting the packet and going out as an open mic
-	c7_tone(1200);
-	t_next = board_ticks();
+	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = AFSK_AMP;
+#ifdef AFSK_LEVEL_TEST
+	{ static const int16_t lv[3] = { 300, 435, 600 }; static uint8_t k; static char t[24];	// test build: each send the next level
+	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
+	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
+#endif
+	c7_afsk_route(1);	// EA7JRS: the microphone off (codec mute, DMR path); the tones through the playback path
+	voice_tx_begin();
 	ax25_tx_stream(c, len, aprs_tx_fec(), lead, tone_bit, 0);
-	c7_tone(0);
-	rf_tx_mic(1);		// restore (the caller tears the TX down right after, but keep it clean)
+	for (int i = 0; i < 40; i++) voice_tx_put(0);	// 5 ms after the last flag
+	voice_tx_end();
+	c7_afsk_route(0);
 	return 1;
 }
 

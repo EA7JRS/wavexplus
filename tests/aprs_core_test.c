@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../src/aprs.h"
+#include "../src/afsk.h"
 #include "../src/ui.h"
 #include "../src/rf.h"
 #include "../src/gps.h"
@@ -33,6 +34,13 @@ void port_kiss_ax25(const uint8_t *f, int n) { (void)f; (void)n; }
 void c7_tone(uint32_t hz) { (void)hz; }
 void c7_tone_freq(uint32_t hz) { (void)hz; }
 void rf_tx_mic(int on) { (void)on; }	// EA7JRS: the APRS AFSK path mutes the mic (rf.c); stubbed here
+// EA7JRS: the AFSK as samples through the playback path (voice.c), kept here to be decoded again (afsk.c)
+static int16_t afsk_buf[200000]; static int afsk_n, afsk_route, afsk_open;
+void voice_tx_begin(void) { afsk_open = 1; }
+void voice_tx_put(int16_t v) { if (afsk_n < (int)(sizeof afsk_buf / 2)) afsk_buf[afsk_n++] = v; }
+void voice_tx_end(void) { afsk_open = 0; }
+void c7_afsk_route(int on) { afsk_route = on; }
+void ui_toast(const char *s) { (void)s; }
 uint32_t board_ticks(void) { return 0; }
 void wd_feed(void) {}
 #include "../src/flash.h"
@@ -42,6 +50,8 @@ int flash_read(uint32_t a, void *b, uint32_t n) { uint8_t *p = fl(a); if (p) mem
 int flash_save(uint32_t a, const void *b, uint32_t n) { uint8_t *p = fl(a); if (p) { memset(p, 0xFF, 4096); memcpy(p, b, n); } return 1; }
 
 static int fails, checks;
+static uint8_t afsk_rx_f[AX25_MAX]; static int afsk_rx_n, afsk_rx_len;
+static void afsk_rx(const uint8_t *f, int len, int kind, int fixed) { (void)kind; (void)fixed; afsk_rx_n++; afsk_rx_len = len; memcpy(afsk_rx_f, f, (size_t)(len < AX25_MAX ? len : AX25_MAX)); }
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
 static void run(int ms) { for (int t = 0; t < ms; t += 10) aprs_tick(10); }
 static int find(const char *s) { for (int i = 0; i < nsent; i++) if (strstr(sent[i], s)) return 1; return 0; }
@@ -399,6 +409,29 @@ int main(void)
 		CHECK(!strcmp(LASTM.text, "ejercicio a las 10"), "ALL taken off the groups: not shown (%s)", LASTM.text);
 		strcpy(aprs_cfg.grp[0], "ALL");
 		CHECK(aprs_msg_send("REMER", "a mi grupo") && !aprs_msgs[aprs_nmsgs - 1].id[0], "to your group: no message number");
+	}
+	// EA7JRS: the AFSK sent as samples (aprs_send_raw: 1200 / 2200 Hz at 8 kHz, phase continuous, through the playback
+	// path) decodes again with the radio's own demodulator, plain AX.25, FX.25 and IL2P, at three levels; the
+	// microphone route is set for the tones and back after, and the level is the one asked for
+	{
+		static const char *const tx = "EA7JRS-7>APZWVX,WIDE2-1:=3632.29N/00610.59W[/A=000013 WaveX DM-32 AFSK test";
+		uint8_t fr[AX25_MAX]; int n = ax25_from_tnc2(tx, fr, sizeof fr);
+		CHECK(n > 16, "test frame not built");
+		static const int fecs[3] = { FEC_AX25, FEC_FX25_16, FEC_IL2P };
+		for (int k = 0; k < 3; k++) {
+			afsk_n = 0; aprs_cfg.fec = (uint8_t)fecs[k];
+			int routed_before = afsk_route;
+			CHECK(aprs_send_raw(fr, n) == 1, "aprs_send_raw refused");
+			CHECK(routed_before == 0 && afsk_route == 0 && !afsk_open, "the AFSK route not undone");
+			int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
+			CHECK(pk >= 430 && pk <= 436, "AFSK peak %d, not the level 435", pk);
+			afsk_rx_n = 0; afsk_init(afsk_rx);
+			static int16_t sc[200000];
+			for (int i = 0; i < afsk_n; i++) sc[i] = (int16_t)(afsk_buf[i] * 20);	// (as received, louder)
+			int16_t z[400] = { 0 }; afsk_samples(z, 400); afsk_samples(sc, afsk_n); afsk_samples(z, 400);
+			CHECK(afsk_rx_n == 1 && afsk_rx_len == n && !memcmp(afsk_rx_f, fr, (size_t)n), "AFSK (FEC %d) not decoded back: %d frames", fecs[k], afsk_rx_n);
+		}
+		aprs_cfg.fec = FEC_AX25;
 	}
 	printf("%d checks, %d failed\n", checks, fails);
 	return fails != 0;
