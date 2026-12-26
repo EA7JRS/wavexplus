@@ -12,13 +12,13 @@ Files · Ficheros: `wavexplus-dm32-2.1.29.bin`, `wavexplus-dm32-2.1.29-baofeng.b
 
 Tried on a radio by EA7JRS with I/Q recordings (SDRplay RSPdx-R2 locked to a Leo Bodnar LBE-1420 GPSDO, test firmwares `2.1.28-W1` to `2.1.28-W7`, 26 December 2026).
 
-- **APRS follows the VFO's width.** The APRS app and the beacons no longer force wide FM: they send and listen with *Settings > Width*. In narrow (12.5 kHz, the one for 144.800 in IARU Region 1) the AFSK beacon goes out at ~2.0 kHz peak, clean and without spreading over the channel (5.6 kHz bandwidth); in wide, ~2.85 kHz. In narrow no noise comes in with the VFO's squelch either, and other stations' beacons are still received.
+- **APRS follows the VFO's width.** The APRS app and the beacons no longer force wide FM: they send and listen with *Settings > Width*. In narrow (12.5 kHz, the one for 144.800 in IARU Region 1) the AFSK beacon goes out at 1.65 to 2.0 kHz peak, clean and without spreading over the channel (5.6 kHz bandwidth); in wide, ~2.85 kHz. In narrow no noise comes in with the VFO's squelch either, and other stations' beacons are still received.
 
 **Español**
 
 Probada en la radio por EA7JRS con grabaciones I/Q (SDRplay RSPdx-R2 con GPSDO Leo Bodnar LBE-1420, firmwares de prueba `2.1.28-W1` a `2.1.28-W7`, 2026-12-26).
 
-- **APRS sigue el ancho del VFO.** La app APRS y las balizas ya no fuerzan FM ancha: emiten y escuchan con *Settings > Width*. En estrecho (12,5 kHz, el de 144.800 en la Región 1 de la IARU) la baliza AFSK sale con ~2,0 kHz de pico, limpia y sin ensanchar el canal (5,6 kHz de banda); en ancho, ~2,85 kHz. En estrecho tampoco entra ruido con el silenciador del VFO, y se siguen recibiendo las balizas de otras estaciones.
+- **APRS sigue el ancho del VFO.** La app APRS y las balizas ya no fuerzan FM ancha: emiten y escuchan con *Settings > Width*. En estrecho (12,5 kHz, el de 144.800 en la Región 1 de la IARU) la baliza AFSK sale con 1,65 a 2,0 kHz de pico, limpia y sin ensanchar el canal (5,6 kHz de banda); en ancho, ~2,85 kHz. En estrecho tampoco entra ruido con el silenciador del VFO, y se siguen recibiendo las balizas de otras estaciones.
 
 ## 2.1.28
 

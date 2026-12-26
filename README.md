@@ -37,7 +37,7 @@ gh attestation verify wavexplus-dm32-2.1.29-baofeng.bin --repo EA7JRS/wavexplus
 
 Probada en la radio por EA7JRS con grabaciones I/Q (SDRplay RSPdx-R2 con GPSDO Leo Bodnar LBE-1420, firmwares de prueba `2.1.28-W1` a `2.1.28-W7`, 2026-12-26).
 
-- **APRS sigue el ancho del VFO.** La app APRS y las balizas ya no fuerzan FM ancha: emiten y escuchan con *Settings > Width*. En estrecho (12,5 kHz, el de 144.800 en la Región 1 de la IARU) la baliza AFSK sale con ~2,0 kHz de pico, limpia y sin ensanchar el canal (5,6 kHz de banda); en ancho, ~2,85 kHz. En estrecho tampoco entra ruido con el silenciador del VFO, y se siguen recibiendo las balizas de otras estaciones.
+- **APRS sigue el ancho del VFO.** La app APRS y las balizas ya no fuerzan FM ancha: emiten y escuchan con *Settings > Width*. En estrecho (12,5 kHz, el de 144.800 en la Región 1 de la IARU) la baliza AFSK sale con 1,65 a 2,0 kHz de pico, limpia y sin ensanchar el canal (5,6 kHz de banda); en ancho, ~2,85 kHz. En estrecho tampoco entra ruido con el silenciador del VFO, y se siguen recibiendo las balizas de otras estaciones.
 
 ## Novedades de la 2.1.28
 

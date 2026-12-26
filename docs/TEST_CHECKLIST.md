@@ -17,7 +17,7 @@ Versión del firmware: **2.1.29**.
 ---
 
 ## 0. Novedades de la 2.1.29
-- [x] **APRS en FM estrecha**: con *Width* en estrecho, la baliza manual desde la app (P2) sale con ~2,0 kHz de pico, limpia, 12 de 12 tramas: firmware `2.1.28-W6` / `W7` (EA7JRS, 2026-12-26) · *2.1.29*
+- [x] **APRS en FM estrecha**: con *Width* en estrecho, la baliza manual desde la app (P2) sale con 1,65 a 2,0 kHz de pico, limpia (W3 1,97, W7 1,65 kHz), 6 de 6 tramas: firmware `2.1.28-W3` / `W7` (EA7JRS, 2026-12-26) · *2.1.29*
 - [x] **APRS en FM ancha**: ~2,85 kHz de pico, 6 de 6 tramas: firmware `2.1.28-W3` (EA7JRS, 2026-12-26) · *2.1.29*
 - [x] **Silenciador en estrecho**: la app APRS no deja entrar ruido con el squelch del VFO y sigue recibiendo balizas de otras estaciones: firmware `2.1.28-W7` (EA7JRS, 2026-12-26) · *2.1.29*
 - [ ] **Una baliza automática desde el VFO en FM estrecho** sale igual que la manual · *2.1.29*
