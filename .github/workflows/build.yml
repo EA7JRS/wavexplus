@@ -104,6 +104,7 @@ jobs:
           mkdir -p dist/db
           cp _webdb/*.bin dist/db/ 2>/dev/null || true
           cp _webdb/index.txt _webdb/db-built.json dist/db/ 2>/dev/null || true
+          cp _webdb/nasabare.txt dist/db/ 2>/dev/null || true	# EA7JRS: AMSAT's orbits, for the installer
           ls -l dist/db/ || true
 
       - name: Upload GitHub Pages artifact

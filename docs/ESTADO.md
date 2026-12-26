@@ -57,6 +57,16 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Instalador, satélites: «satellites: AMSAT: Failed to fetch» (rama
+  `fix/satelites-orbitas`; registro de instalación de Manuel, 2026-12-26).** SO-131
+  (número provisional 101101) venía marcado de serie y no tiene órbita ni en la
+  base APRS LoRa+ (CelesTrak) ni en el boletín de AMSAT de hoy, así que cada
+  descarga iba a buscarla a amsat.org, que una página web no puede leer (no
+  envía cabecera CORS): fallaba siempre. Ahora SO-131 no viene marcado, y el
+  boletín de AMSAT se lee de una copia diaria (`db-blobs.yml` la baja y la deja
+  en la rama `webdb`, `nasabare.txt`; `build.yml` la copia a `db/`). Solo
+  instalador y flujos: el firmware no cambia. La copia existe cuando
+  `db-blobs.yml` corra en `main` (a diario, o a mano). `tools/test_sats.mjs`: 17.
 - **Baliza CW, zorro y ARTS: elegir no arranca (2.1.23, PR #184, en `main`;
   vista previa aprobada por Manuel el 2026-12-26; probado por él en la radio
   con `2.1.23-T1`: «ok pasa»).** En
