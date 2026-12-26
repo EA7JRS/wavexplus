@@ -137,7 +137,7 @@ Pantalla dedicada:
   la distancia de cada tono al nivel de corte; `fsk48.c` pone `nofix` (en FSK el
   arreglo no recuperaba nada y dejaba pasar falsas). CD de WA8LMF con ruido (24
   pasadas): 14 141 buenas y 24 falsas → 15 166 y 1; limpio a 8 kHz: 985, 946,
-  100, 102 (antes 980, 939, 100, 99). Sobre la 2.1.23: programa 761 376 bytes (+588), RAM +396,
+  100, 102 (antes 980, 939, 100, 99). Sobre la 2.1.23: programa 761 380 bytes (+612), RAM +396,
   flash libre 134,6 KB, margen de pila 17 404 bytes. Con K = 16 no hubo
   ninguna falsa (14 838 buenas); con 32, 15 345 y 3.
 - **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
