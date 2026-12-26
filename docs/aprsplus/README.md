@@ -2,7 +2,7 @@
 
 <img src="../../assets/wavexplus-logo-small.jpg" width="320" alt="WAVE-X+">
 
-*Firmware WAVE-X+ 2.1.24 (derived from WaveX) for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.25 (derived from WaveX) for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 | | English | Español |
 |---|---|---|

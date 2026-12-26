@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.24 · release notes · notas de la versión
+# WAVE-X+ 2.1.25 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.24.bin`, `wavexplus-dm32-2.1.24-baofeng.bin` and the installer `wavexplus-dm32-2.1.24-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.25.bin`, `wavexplus-dm32-2.1.25-baofeng.bin` and the installer `wavexplus-dm32-2.1.25-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.25
+
+**English**
+
+Built and checked on the PC; not tried on a radio yet.
+
+- **IL2P goes out with its error correction at the maximum** (IL2P's FEC level 1, "max FEC", which is what Dire Wolf sends by default): 16 check bytes a block, which put 8 wrong bytes right, where level 0 sizes them to the block (2 to 8). 200 frames on 1200 baud AFSK with noise: where level 0 gets 80 through, level 1 gets 166 (read by the RT-880G's decoder; read by Dire Wolf with its best settings, 87 where it got 10; read by the DM-32 itself with a little less noise, 181 where it got 89). In this firmware's own noise test (`tests/aprs_test.c`, 40 frames): 38 where it got 25, 13 where it got 1. The price: 8 to 14 more bytes a frame, 0.09 s at 1200 baud. **Radios that have not been updated read it**: the header says the level, and every receiver of the ecosystem, and Dire Wolf, read both already. A frame of more than 249 bytes of text goes out as AX.25 (269 before).
+- A change common to the ecosystem (`aprs-core`): the trackers, the iGate and the RT-880G send the same. *APRS > Setup > FEC* is unchanged: it is still *IL2P+CRC*.
+- 16 bytes of flash. `src/il2p.c` (`IL2P_TX_MAXFEC`).
+
+**Español**
+
+Compilada y comprobada en el PC; sin probar aún en la radio.
+
+- **IL2P se emite con su corrección de errores al máximo** (el nivel 1 de IL2P, «max FEC», que es el que Dire Wolf usa de fábrica): 16 bytes de control por bloque, que corrigen 8 bytes erróneos, donde el nivel 0 los ajusta al tamaño (de 2 a 8). 200 tramas en AFSK 1200 con ruido: donde el nivel 0 hace llegar 80, el nivel 1 hace llegar 166 (leyendo con el decodificador de la RT-880G; con Dire Wolf en su mejor ajuste, 87 donde eran 10; con el propio DM-32 y algo menos de ruido, 181 donde eran 89). En la prueba de ruido de este firmware (`tests/aprs_test.c`, 40 tramas): 38 donde eran 25, y 13 donde era 1. El precio: de 8 a 14 bytes más por trama, 0,09 s a 1200 baudios. **Lo leen las radios sin actualizar**: la cabecera dice el nivel, y todos los receptores del ecosistema, y Dire Wolf, leían ya los dos. Una trama de más de 249 bytes de texto sale como AX.25 (antes, 269).
+- Es un cambio común al ecosistema (`aprs-core`): los trackers, el iGate y la RT-880G emiten igual. *APRS > Setup > FEC* no cambia: sigue siendo *IL2P+CRC*.
+- 16 bytes de flash. `src/il2p.c` (`IL2P_TX_MAXFEC`).
 
 ## 2.1.24
 
