@@ -138,6 +138,22 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **Los ajustes de APRS, en *Settings > APRS* (rama `feat/ajustes-aprs-en-settings`,
+  encima de `fix/solo-aprs-emite-solo`; sin número de versión hasta fusionar;
+  firmware de prueba `2.1.25-S2`, que lleva las dos; sin probar en la radio).**
+  Manuel, 2026-12-26: «muchos de los parámetros de ajustes de APRS han vuelto a
+  trasladarse a la app, cuando deben de estar en el grupo APRS de ajustes» y «sí
+  quiero así» a que *Settings > APRS* abra la lista completa y la tecla `9` de la
+  app deje de abrirla. Cambia su decisión del 14 de diciembre (todo en la app).
+  Dijo que ya se había hecho así hace poco: en este repositorio no hay rastro
+  (ni en `main`, ni en ramas, ni en ningún PR); el grupo tenía 6 filas desde la
+  2.0.x. `ui.c`: `GRP_APRS` (como `GRP_IDS`): el grupo abre la lista *APRS setup*
+  de `aprs_ui.inc` (`aprs_set_want` / `aprs_in_set`) sin mover la radio a la
+  frecuencia APRS, y *Back* vuelve a *Settings*. Las 6 filas de antes: Modem,
+  APRS, APRS path y APRS heard ya eran filas de la lista; **KISS on** pasa a ser
+  la última; **Text format** (es de DMR) va a *DMR & digital*. En la app, `9`
+  dice dónde está ahora, y los avisos que mandaban a «9: Setup» nombran
+  *Settings > APRS*. **No rehacer: es decisión de Manuel.**
 - **Solo el APRS emite por su cuenta (rama `fix/solo-aprs-emite-solo`, sin número de
   versión hasta fusionar; firmware de prueba `2.1.25-S1`; sin probar en la radio).**
   Manuel, 2026-12-26: «siguen enviándose transmisiones no pedidas estando en VFO

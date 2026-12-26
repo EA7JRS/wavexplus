@@ -4466,6 +4466,7 @@ static void app_key(int k)
 
 // Settings come in groups: the first page lists them, OK opens one
 #define GRP_IDS (-2)	// EA7JRS: a group that opens the personal / User-ID fields (Contacts id_only) instead of standard rows
+#define GRP_APRS (-3)	// EA7JRS: the APRS group opens the whole APRS setup list (aprs_ui.inc): every APRS setting in one place, here
 static const char *const grp_name[] = {
 	"Channel", "FM", "CW", "DMR & digital", "C4FM", "APRS", "GPS", "Pager", "User / ID", "Images",	// EA7JRS: CW and C4FM each their own group
 	"Display & sound", "Lock & power", "Scan & more", "Keys", "Zones & region", "About",
@@ -4487,9 +4488,9 @@ static const int16_t grp_rows[][22] = {	// EA7JRS 2.1.7: int16_t now -- with SET
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_SMUTE, SET_SCRAMBLE, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
 	{ SET_CWKEY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWWEIGHT, SET_CWACS, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_CWOFFSET, SET_EXTKEY, -1 },	// EA7JRS: CW group (SET_CWKEY opens the memory keyer)
-	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
+	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, SET_TXTFMT, -1 },
 	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
-	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
+	{ GRP_APRS, -1 },	// EA7JRS: (Modem, APRS, APRS path, APRS heard and KISS on are rows of that list; Text format, a DMR setting, went to DMR & digital)
 	{ SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
 	{ SET_PAGERMODE, SET_PAGEALERT, SET_MSGPOP, SET_DECODE, -1 },
 	{ GRP_IDS, -1 },	// EA7JRS: User / ID opens the personal fields (Contacts id_only), with Send alias; not standard rows
@@ -4642,6 +4643,7 @@ static void settings_key(int k)
 	else if (set_grp < 0) {
 		if (k != K_OK) return;
 		if (grp_rows[set_i][0] == GRP_IDS) { id_only_want = 1; open_app(A_CONTACTS); return; }	// EA7JRS: User / ID -> personal fields
+		if (grp_rows[set_i][0] == GRP_APRS) { aprs_set_want = 1; open_app(A_APRS); return; }	// EA7JRS: APRS -> the whole APRS setup list
 		if (grp_rows[set_i][0] < 0) { screen = S_ABOUT; ui_redraw(); return; }	// About
 		set_grp_i = set_top; set_grp = set_i; set_i = set_top = 0; settings_draw(); return;
 	} else if (k == K_P2 || k == K_P1 || k == K_OK || k == K_HASH) {

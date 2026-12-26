@@ -383,7 +383,7 @@ static void sats_key(int k)
 		sat_tuned = 1; force = 1; toast(sat_aprs(sat_view) ? "APRS through the satellite\nP2 sends your beacon" : "A=RX  B=TX  Doppler on"); }
 	else if (k == K_P2 && sat_aprs(sat_view)) {	// EA7JRS: your beacon through the satellite (path ARISS, aprs.c)
 		if (!sat_tuned) { toast("OK first: follow the satellite"); return; }
-		if (radio_aprs_off() || radio_aprs_fsk()) { toast("APRS setup > Modem: AFSK 1200\nfor the satellites"); return; }
+		if (radio_aprs_off() || radio_aprs_fsk()) { toast("Settings > APRS > Modem:\nAFSK 1200 for the satellites"); return; }
 		toast(beacon_send()); sat_detail(0); return;
 	}
 	else if (k == K_STAR || k == K_HASH) { int ts = (rv.mode == 9 || rv.mode == 11 || sat_inv) ? 50 : 500; int v = sat_trim + (k == K_HASH ? ts : -ts); sat_trim = (int16_t)(v > 5000 ? 5000 : v < -5000 ? -5000 : v); force = 1; }
