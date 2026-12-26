@@ -35,6 +35,15 @@ jobs:
       #      browser, so no daily copy is kept here (EA7JRS, 2026-12-21). tools/make_db_blobs.py still has the "tle"
       #      packer if a hosted blob is ever wanted again. ----
 
+      # ---- AMSAT's orbits (EA7JRS, 2026-12-26): amsat.org sends no CORS header, so the installer (a web page) can never
+      #      read nasabare.txt there; it takes this daily copy for a ticked satellite the APRS LoRa+ base lacks.
+      #      AMSAT's bulletin, as published, unchanged ----
+      - name: AMSAT orbits (nasabare.txt)
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 3 -o nasabare.txt "https://www.amsat.org/tle/current/nasabare.txt"
+          test "$(grep -c '^1 ' nasabare.txt)" -ge 20 && cp nasabare.txt out/nasabare.txt
+
       # ---- Repeaters: NO sample/demo is hosted (EA7JRS, 2026-12-24). RepeaterBook data cannot be redistributed or
       #      re-hosted, and their Connect API is phone-only (the Android app reads it from the installed RepeaterBook
       #      app). Each owner loads their own area with tools/repeaters.html (export from RepeaterBook, personal use,

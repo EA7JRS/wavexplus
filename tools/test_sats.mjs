@@ -27,5 +27,10 @@ check(str(rec(0), 15) === 'ISS' && str(rec(0) + 16, 2) === '1 ' && str(rec(0) + 
 check(str(rec(1), 15) === 'SO-50' && str(rec(1) + 166, 10) === '74.4 arms', 'in the list\'s order, with the note');
 check(str(rec(3), 15) === 'ISS APRS' && d.getUint32(rec(3) + 156, true) === 145825000 && d.getUint32(rec(3) + 160, true) === 145825000 && str(rec(3) + 166, 10) === 'APRS ARISS', 'the ISS APRS record: 145.825 both ways');
 check(S.image(S.LIST.map(s => s.name), orb.concat(S.LIST.map(s => ({ name: '', norad: s.norad, l1: orb[0].l1, l2: orb[0].l2 })))).n === S.MAX, 'never more than the radio holds');
+// EA7JRS (26 December 2026): a satellite ticked to start with no orbit anywhere sent every download to AMSAT's site,
+// which a web page cannot read (no CORS header): "satellites: AMSAT: Failed to fetch" in the log, each time
+check(!by('SO-131').on, 'SO-131, with no orbit published, is not ticked to start');
+check(!/fetch\(\s*["']https:\/\/www\.amsat\.org|get\(\s*["']https:\/\/www\.amsat\.org/.test(html), 'the page does not try to read amsat.org itself (it cannot): the daily copy instead');
+check(/get\("https:\/\/raw\.githubusercontent\.com\/EA7JRS\/wavexplus\/webdb\/nasabare\.txt"/.test(html), 'AMSAT\'s bulletin comes from the copy in the webdb branch');
 if (process.argv[2]) fs.writeFileSync(process.argv[2], im.bytes);
 console.log(`${n} checks, ${bad} failed`); process.exit(bad ? 1 : 0);
