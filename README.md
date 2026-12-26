@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.26)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.27)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,29 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.26-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.26-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.27-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.27-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.26-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.27-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.26-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.27-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.27
+
+Probada en la radio por EA7JRS (firmware `2.1.25-S2`, 2026-12-26), salvo el nombre que deja en *Auto TX* una emisión que no sea APRS.
+
+- **Solo el APRS emite por su cuenta.** La baliza CW, el zorro y ARTS ya no sobreviven al apagado: la radio se enciende siempre con ellos parados y solo emiten con la app Morse abierta; al salir de ella se paran y lo dicen. El arranque con `*` y confirmación sigue igual.
+- **Las tramas APRS se ven al emitirse.** La baliza, los acuses y las tramas repetidas salían sin encender nada. Ahora el LED se pone en rojo y la pantalla de inicio muestra **TX APRS** con la frecuencia por la que sale; en las demás pantallas, el icono de señal de la barra de estado pasa a rojo.
+- ***Tools > Radio check* dice qué emitió sola.** Su última línea, **Auto TX**, nombra la última emisión hecha sin el PTT, dónde y hace cuánto: en verde si fue APRS, en naranja cualquier otra (baliza CW, zorro, ARTS, señales de la emergencia EAI, PTT o tramas desde el PC). Y sus dos últimas líneas (códec y ajustes), que quedaban fuera de la pantalla, ya caben.
+- **Los ajustes de APRS están en *Settings > APRS*.** El grupo abre la lista completa (antes solo tenía 6 filas y el resto estaba en la app). *Back* guarda y vuelve a *Settings*, y al entrar por ahí la radio no cambia de frecuencia. *KISS on* es la última fila de la lista; *Text format*, que es de DMR, pasa a *DMR & digital*. En la app APRS, la tecla `9` ya no abre la lista: dice dónde está.
+- **Instalador, satélites**: ya no deja `satellites: AMSAT: Failed to fetch`. SO-131, que no tiene órbita publicada, no viene marcado, y el boletín de AMSAT se lee de una copia diaria.
 
 ## Novedades de la 2.1.26
 

@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-La **2.1.24** está en la rama `fix/aprs-arreglo-bits-dudosos` (PR #183, rehecho sobre la 2.1.23 por indicación de Manuel: «si adelante como 2.1.24»; sin fusionar). Versión en `main`: **2.1.23** (PR #184, fusionado el 2026-12-26 tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.27** (PR #190 con el #189 dentro, fusionado el 2026-12-26 tras probarlo Manuel en la radio; el número se puso al fusionar). Ese mismo día entraron la 2.1.24 (PR #183, release publicada), la 2.1.25 (PR #186) y la 2.1.26 (PR #188), estas dos de otras sesiones, y el PR #191 (instalador, satélites). **Varias sesiones trabajan a la vez: `git fetch --prune` antes de cada trabajo y el número de versión, al fusionar.** La 2.1.23 (PR #184, fusionado tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -138,9 +138,9 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
-- **Los ajustes de APRS, en *Settings > APRS* (rama `feat/ajustes-aprs-en-settings`,
-  encima de `fix/solo-aprs-emite-solo`; sin número de versión hasta fusionar;
-  firmware de prueba `2.1.25-S2`, que lleva las dos; sin probar en la radio).**
+- **Los ajustes de APRS, en *Settings > APRS* (2.1.27, PR #190, con el #189 dentro;
+  firmware de prueba `2.1.25-S2`; probado por Manuel en la radio el 2026-12-26:
+  «los 7 puntos ok»; fusionado ese día por su orden: «si fusiona»).**
   Manuel, 2026-12-26: «muchos de los parámetros de ajustes de APRS han vuelto a
   trasladarse a la app, cuando deben de estar en el grupo APRS de ajustes» y «sí
   quiero así» a que *Settings > APRS* abra la lista completa y la tecla `9` de la
@@ -154,8 +154,9 @@ Pantalla dedicada:
   la última; **Text format** (es de DMR) va a *DMR & digital*. En la app, `9`
   dice dónde está ahora, y los avisos que mandaban a «9: Setup» nombran
   *Settings > APRS*. **No rehacer: es decisión de Manuel.**
-- **Solo el APRS emite por su cuenta (rama `fix/solo-aprs-emite-solo`, sin número de
-  versión hasta fusionar; firmware de prueba `2.1.25-S1`; sin probar en la radio).**
+- **Solo el APRS emite por su cuenta (2.1.27, PR #189, que entró con el #190;
+  probado por Manuel en la radio con el `2.1.25-S2`; falta ver «Auto TX» con una
+  emisión que no sea APRS: sigue sin saberse qué emitía sola).**
   Manuel, 2026-12-26: «siguen enviándose transmisiones no pedidas estando en VFO
   FM» (Morse o tonos y portadora muda, sin BCN / FOX / ARTS en la barra), «el
   APRS es primordial, otras balizas o transmisiones no», y eligió que la baliza
