@@ -6,8 +6,15 @@
 //   encoder init, encoder set, FEC init; then the build tag (16 chars). The code follows at +0x80, the tables after it.
 // The code runs only at its own address or moved by a constant with its three self-referencing words patched, and its
 // tables at their modem RAM address (the Baofeng build's own layout).
+// EA7JRS (phase 4 of the flash and RAM study): the code is all relative to itself but for those three words, and of
+// them only one is on a path WAVE-X+ calls (a function's address, kept in the state and called through it). It never
+// writes to itself. So a slot whose words are already those of its own flash address (the run address in the header
+// is SLOT + 0x80: the installer writes it so now) can run where it lies, and the 81.5 KB RAM window is not needed.
+// For now both are kept: the RAM copy runs the voice as before, and Radio check > OK measures the two (codec_measure)
+// and can put the voice on the flash copy until the radio is switched off.
 #include "codec.h"
 #include "mini.h"
+#include "board.h"
 
 #define SLOT		0x030E8000u
 #define WINDOW		0x00043A00u
@@ -32,7 +39,8 @@ static int16_t pcmbuf[CODEC_FRAME] __attribute__((aligned(4)));
 static int ready, half_built;	// 1 decoder, 2 encoder
 static const char *status = "not loaded";
 
-static void *at(uint32_t off) { return (void *)(WINDOW + off); }
+static uint32_t base = WINDOW;	// EA7JRS: where the code that runs is: the RAM window, or the slot itself
+static void *at(uint32_t off) { return (void *)(base + off); }
 static int16_t *h16(int off) { return (int16_t *)(state + off); }
 
 static void dec_start(void)
@@ -120,4 +128,64 @@ int codec_selftest(void)	// one decode and one encode; returns 1 when both came 
 }
 
 int codec_ready(void) { return ready; }
+
+// EA7JRS: ---- the codec run where it lies in the flash: can it, is it the same, how long does it take ----
+#define INPLACE (SLOT + 0x80)
+int codec_inplace(void) { return ready && slot->run_addr == INPLACE; }
+int codec_on_flash(void) { return base == INPLACE; }
+void codec_use_flash(int on)	// the copy that runs the voice (the state holds an address of the code: started afresh)
+{
+	base = on && codec_inplace() ? INPLACE : WINDOW; half_built = 0;
+}
+static uint32_t fnv(uint32_t h, const void *d, int n) { const uint8_t *b = d; while (n--) { h ^= *b++; h *= 16777619u; } return h; }
+#define MEAS_FRAMES 8
+static void measure_one(uint16_t us[4], uint32_t *sum)	// decode and encode, mean and worst frame in tenths of a ms
+{
+	static uint8_t bits[49]; static int16_t pcm[CODEC_FRAME];
+	uint32_t h = 2166136261u, tot = 0, worst = 0;
+	half_built = 0;
+	for (int f = 0; f < MEAS_FRAMES; f++) {		// frames that differ: bits from a small generator
+		uint32_t x = 0x9E3779B9u * (uint32_t)(f + 1);
+		for (int i = 0; i < 49; i++) { x = x * 1664525u + 1013904223u; bits[i] = (uint8_t)(x >> 31); }
+		if (!f) codec_decode(bits, pcm);		// (the first call also starts the decoder: not timed)
+		uint32_t t0 = board_ticks(); codec_decode(bits, pcm); uint32_t t = board_ticks() - t0;
+		tot += t; if (t > worst) worst = t;
+		h = fnv(h, pcm, sizeof pcm);
+	}
+	us[0] = (uint16_t)(tot / MEAS_FRAMES / 8400); us[1] = (uint16_t)(worst / 8400);
+	tot = 0; worst = 0;
+	for (int f = 0; f < MEAS_FRAMES; f++) {		// a tone that moves, 300 Hz and up
+		for (int i = 0; i < CODEC_FRAME; i++) pcm[i] = (int16_t)(((i * (3 + f)) & 63) < 32 ? 5000 : -5000);
+		if (!f) codec_encode(pcm, bits);
+		uint32_t t0 = board_ticks(); codec_encode(pcm, bits); uint32_t t = board_ticks() - t0;
+		tot += t; if (t > worst) worst = t;
+		h = fnv(h, bits, sizeof bits);
+	}
+	us[2] = (uint16_t)(tot / MEAS_FRAMES / 8400); us[3] = (uint16_t)(worst / 8400);
+	*sum = h;
+}
+void codec_measure(codec_meas_t *m)
+{
+	memset(m, 0, sizeof *m);
+	if (!ready) return;
+	uint32_t was = base, hr = 0, hf = 0;
+	const uint8_t *code = (const uint8_t *)SLOT + 0x80;
+	base = WINDOW; measure_one(m->ram, &hr);
+	m->inplace = (uint8_t)codec_inplace();
+	if (m->inplace) { base = INPLACE; measure_one(m->flash, &hf); m->same = hr == hf; }
+	base = was; half_built = 0;
+	// after all that use: the RAM copy against the slot (its moved words apart), and the tables against theirs
+	uint32_t delta = WINDOW - slot->run_addr, diff = 0;
+	for (uint32_t o = 0; o < slot->code_len; o += 4) {
+		uint32_t a, b; memcpy(&a, (const void *)(WINDOW + o), 4); memcpy(&b, code + o, 4);
+		for (uint32_t i = 0; i < slot->nreloc; i++) if (slot->reloc[i] == o) b += delta;
+		if (a != b) diff++;
+	}
+	m->code_diff = diff > 65535 ? 65535 : (uint16_t)diff;
+	diff = 0;
+	const uint8_t *tr = (const uint8_t *)slot->table_ram, *tf = code + slot->code_len;
+	for (uint32_t o = 0; o < slot->table_len; o++) if (tr[o] != tf[o]) diff++;
+	m->table_diff = diff > 65535 ? 65535 : (uint16_t)diff;
+	m->done = 1;
+}
 const char *codec_status(void) { return status; }

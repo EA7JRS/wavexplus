@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.27** (PR #190 con el #189 dentro, fusionado el 2026-12-26 tras probarlo Manuel en la radio; el número se puso al fusionar). Ese mismo día entraron la 2.1.24 (PR #183, release publicada), la 2.1.25 (PR #186) y la 2.1.26 (PR #188), estas dos de otras sesiones, y el PR #191 (instalador, satélites). **Varias sesiones trabajan a la vez: `git fetch --prune` antes de cada trabajo y el número de versión, al fusionar.** La 2.1.23 (PR #184, fusionado tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.28** (la flash rápida #193 con la fase 4a #187 dentro, CW limpio #195 y APRS 1200 a ~3 kHz #196, fusionados el 2026-12-26 tras probarlos Manuel en la radio con grabaciones I/Q; antes, el paso de Aero #194 había entrado en `main` sin subir el número). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -90,12 +90,133 @@ Pantalla dedicada:
   definición exacta de H-CPM), rampa de potencia y espectro de una ráfaga; el
   micrófono estaba abierto (unos 80 Hz de ruido). Siguen las otras barreras de
   P25 fase 2 en emisión: ráfagas alineadas con la red y una red donde probar.
+- **Fase 4a del estudio de flash y RAM: el códec AMBE ejecutado donde está en la
+  flash, solo medir (rama `opt/fase4a-codec-flash`, firmware de prueba
+  `2.1.27-F4A`; Manuel, 2026-12-26: «si fase 4»; sin probar en la radio).**
+  Análisis del códec del fichero de Baofeng (01.048, desensamblado en el PC):
+  - De sus 83 456 bytes, desde las siete entradas que llama `codec.c` se alcanzan
+    71,5 KB de código (156 funciones); 11,6 KB son código de Baofeng que WAVE-X+
+    nunca llama (entre otros, el que toca RAM de Baofeng en 0x33C9C y 0x4A798).
+  - Todo es relativo a sí mismo salvo tres palabras con direcciones propias
+    (`RELOCS`); de ellas solo una (0x2E8C, la dirección de una función que se
+    guarda en el estado y se llama con `jsr`) está en lo que se usa. No hay
+    `jmp`, `jsri` ni tablas de saltos, y ninguna instrucción escribe en el
+    propio código. Las tablas (RAM del módem, 0x18000EB0) solo se leen, hasta
+    donde llega el análisis estático.
+  - Baofeng lo ejecuta desde RAM (0x16CDC): no se sabe si por velocidad. Es lo
+    que hay que medir.
+  Hecho: el instalador escribe el hueco con el código ya reubicado para su
+  dirección de flash (0x030E8080; `CodecCore` en `flasher-template.html`,
+  `tools/test_codecslot.mjs`, 10 comprobaciones); la cabecera lo dice en la
+  dirección de ejecución, y un firmware anterior, que copia a RAM y suma
+  (ventana − dirección de ejecución), obtiene los mismos bytes de siempre
+  (comprobado con el códec real). `codec.c`: `base` (RAM o flash),
+  `codec_inplace`, `codec_use_flash` (la voz desde la flash hasta apagar) y
+  `codec_measure`. *Radio check* > OK abre **Codec test**: milisegundos por
+  trama (media y peor) de decodificar y codificar desde RAM y desde flash, si
+  dan el mismo sonido y los mismos bits, y si el código y las tablas siguen
+  como se escribieron; `#` pasa la voz a la flash. La ventana de RAM sigue
+  reservada: nada cambia si no se pulsa `#`.
+  **Lo que tiene que decir la radio:** los tiempos (una trama son 20 ms), «Same
+  sound and bits», y una llamada DMR escuchada y emitida con la voz desde la
+  flash. Si sale bien, **fase 4b**: quitar la ventana (81,5 KB de RAM), con el
+  hueco nuevo obligatorio. Posible después: quitar del hueco los 11,6 KB que no
+  se usan y dejar las tablas en la flash (12 KB de RAM del módem).
+  **Medido por Manuel en la radio (2026-12-26, `2.1.27-F4A`, dos veces, igual):**
+  desde RAM decodificar 3,8 / 4,2 ms (media / peor) y codificar 13,2 / 13,7;
+  desde flash 12,9 / 14,0 y 74,3 / 75,3. Mismo sonido y mismos bits, código y
+  tablas como se escribieron. O sea: el códec funciona donde está, pero
+  codificar tarda 75 ms por cada trama de 20: **la fase 4b no se puede hacer
+  con la flash como se lee hoy**.
+- **Fase 4a-2: la flash de programa leída de cuatro en cuatro bits (PR #193,
+  en la 2.1.28; rama `opt/fase4a2-flash-rapida`, sobre la de la 4a; firmware de prueba
+  `2.1.27-F4B`; Manuel, 2026-12-26: «Si»; sin probar en la radio).** El cargador
+  de Baofeng entrega la radio con la flash de programa leída de bit en bit y el
+  reloj dividido por 4, y WaveX nunca lo cambió (los registros estaban en
+  `hw.h` sin usar). M17Forge lo documenta para esta radio
+  (`docs/spec/hardware-dm32.md` 1.1 y 1.3, `gotchas.md` 2.7): cuatro bits y
+  divisor 2 traen el código que no está en la caché unas 6 veces más rápido
+  (11,5 KB seguidos: 2,9 ms → 0,48 ms). Los 5,6× del códec son fallos de caché
+  (sin caché serían unos 50×): **la caché ya la deja encendida el cargador**, o
+  eso se deduce; la pantalla nueva lo dice.
+  Hecho: `src/xip.c` / `xip.h`. Todo lo que toca el controlador corre desde RAM
+  (`.ramfunc`, 280 bytes), con las interrupciones cortadas y sin llamar a nada.
+  Al arrancar (`xip_boot`, tras `disp_init`): suma la flash (los primeros 64 KB
+  del programa y una palabra cada 4 KB del megabyte entero), cambia el modo,
+  apaga y vacía la caché, la suma dos veces más y compara; si no sale lo mismo
+  vuelve al modo lento. **La caché se deja siempre como la dejó el cargador**
+  (encendida o no): solo cambia cómo se lee la flash, así que las esperas
+  contadas de la pantalla y de los puertos serie no cambian. Se queda lenta si
+  se mantiene **SK2** al encender, si el arranque anterior acabó en un fallo o
+  no duró 10 s, o si la comprobación falla. Antes de cada reinicio vuelve al
+  modo lento (`xip_safe`): el reinicio del enlace con el PC (`port.c`), un
+  fallo (`trap_c`) y el apagado (`power_off`); el cargador y la ROM solo saben
+  leer la flash despacio y la radio se quedaría apagada hasta quitarle la
+  alimentación. **No cubierto:** un cuelgue que acabe en el reinicio del
+  vigilante (no se sabe si ese reinicio conserva el divisor; se sale apagando y
+  encendiendo). `tests/xip_test.sh` (7 comprobaciones en `make test` y una más, que las cinco funciones están en RAM, con el firmware compilado): nadie
+  más escribe esos registros, cada escritura está en una función de RAM, las
+  de RAM solo se llaman entre sí, y los tres reinicios pasan antes por
+  `xip_safe`. *Codec test*: línea **Flash** (FAST o por qué está lenta), los
+  registros como los dejó el cargador (`q` modo, `d` divisor, `c` y `r` la
+  caché) y `*` para cambiar de modo y volver a medir con OK.
+  De paso, la tabla de vectores (alineada a 1 KB) pasa a ser lo primero de la
+  RAM (`.vectors` en `link.ld`): era lo primero de `.bss` y delante quedaba
+  hasta 1 KB sin usar según el tamaño de `.data`. Con ello la fase cuesta 148
+  bytes de RAM (margen de pila 16 724) y 1,2 KB de flash.
+  **Lo que tiene que decir la radio:** que arranca y dice FAST; los tiempos del
+  códec desde flash en los dos modos (previsión, si la ganancia es la de
+  M17Forge: decodificar ~5 ms, codificar ~23 ms, o sea que **codificar desde
+  flash seguiría sin llegar** y la 4b quedaría en decodificar desde flash o en
+  nada); lo que dejó el cargador; y que todo lo demás sigue igual (FM, DMR,
+  APRS, GPS, teclas, enlace con el PC, apagar, reinicio desde el instalador).
+  Si va bien, la flash rápida vale por sí sola para todo el firmware.
+  **Medido por Manuel en la radio (2026-12-26, `2.1.27-F4B`):** arranca y dice
+  FAST; el cargador deja `q0 d4 c05 r0300002D` (modo lento, divisor 4 y la
+  caché encendida con la misma configuración que pone M17Forge). Códec desde
+  flash, media / peor: en rápido decodificar 4,3 / 4,6 ms y codificar 20,0 /
+  20,4; en lento (`*`) 12,9 / 14,0 y 74,9 / 76,0. Desde RAM, 3,8 / 4,2 y 13,2 /
+  13,6 en los dos modos. Lo que cuesta no estar en la caché baja de 9,1 a 0,5
+  ms al decodificar y de 61,6 a 6,8 al codificar (más que los 6× previstos).
+  **Conclusión:** la flash rápida funciona; decodificar desde flash vale;
+  codificar desde flash ocupa la trama entera (20 ms de 20) y no vale. La fase
+  4b entera (quitar la ventana) sigue sin poder hacerse así. Falta el uso
+  normal de Manuel con la flash rápida antes de fusionarla.
 - **Pendiente del estudio de flash y RAM (Manuel, 2026-12-25: «recuerda la fase que
   queda pendiente»): la fase 4**, el códec AMBE ejecutado desde la flash (81,5 KB
   de RAM; hipótesis). Propuesta: 4a, solo medir (firmware de prueba que lo ejecuta
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
+- **CW: la portadora limpia (PR #195, en la 2.1.28; Manuel, 2026-12-26, con grabaciones I/Q).** El tono local
+  (pitch 750 y luego 500) salía en la emisión como bandas a ±pitch y ±3·pitch a 15-22 dB de la portadora, aunque el
+  audio de emisión del FD6818 estaba silenciado: suena por la reproducción del HR_C7000, que llega al modulador
+  (RadioFoundry, `modem-hrc7000.md` 8.4). `c7_fm_quiet` (c7000.c), desde `rf_tx_on` en CW: desviación del HR_C7000 a
+  0 y su PTT a 0 (F4D: −35 dBc) y además las amplitudes de modulación de `RF_MOD_BIAS` b15:8 y b7:0 a 0, sin tocar
+  la polarización b25:16 (F4E: −40 a −51 dBc, al nivel del ruido de la radio); `rf_tx_off` lo devuelve todo. De paso
+  Manuel ajustó *Freq trim* a −0,2 ppm (portadora a −3 Hz en 144,025). Las bandas a −259 y +374 Hz (−35/−38 dBc)
+  son de la radio y no cambian.
+- **APRS 1200: la desviación por el camino de sonido (PR #196, en la 2.1.28; rama `fix/aprs-afsk-desviacion`; firmware de prueba
+  `2.1.27-F4F`; Manuel, 2026-12-26: «si»; sin probar en la radio).** Medido por Manuel con el RSPdx-R2 y el GPSDO:
+  las balizas AFSK salían con ±1,35 kHz (17:36) y ±0,8 kHz (18:51, desde la app con P2), lejos de los ~3 kHz de
+  APRS, y cambiando de una a otra. El AFSK salía del generador de tonos del HR_C7000, cuyo campo de desviación
+  está al máximo (0xFF) y no pasa de ~1,5 kHz (RadioFoundry, `modem-hrc7000.md` 8.3). Ahora los tonos son
+  muestras de 8 kHz, fase continua, por el camino de reproducción (la FIFO de avisos), que en emisión FM llega al
+  modulador: `voice.c` `voice_tx_begin/put/end` (sin el amplificador del altavoz), `c7000.c` `c7_afsk_route`
+  (micrófono del códec silenciado y micrófono a la vía DMR, como `afsk_tx_route` de RadioFoundry; la entrada de
+  audio del FD6818 sigue abierta, los tonos llegan por ella), `aprs.c` (generador; nivel `AFSK_AMP` 435, el que
+  RadioFoundry midió en la DM-32 para 3,1 kHz de pico a 25 kHz). `aprs_core_test`: las muestras se decodifican
+  otra vez con el demodulador de la radio en AX.25, FX.25 e IL2P, y la ruta del micrófono se deshace. El
+  firmware de prueba (compilado con `-DAFSK_LEVEL_TEST`) cambia de nivel en cada envío y lo dice en un aviso.
+  **Medido (F4F, 19:14, niveles 300 y 435):** las dos tramas decodifican, a ~4,5 kHz de pico las dos y sin
+  recorte (3.er armónico a −40 dB): demasiada desviación. F4F otra vez (19:18, tres balizas, 300 / 435 / 600): las seis tramas a 4,53 kHz exactos: el camino limita
+  ahí (el recorte queda oculto por el filtro de emisión). F4G (19:30): 80 → 4,43 kHz, 130 y 200 → 4,53 kHz: con 80 ya limita (el limitador de emisión FM del FD6818,
+  el de la voz). F4H (19:43): 12 → 0,79 kHz, 24 → 1,63, 40 → 2,76: lineal, 69 Hz por paso; el limitador de FM del FD6818
+  (el de la voz) deja 80 y más en 4,4-4,5 kHz (las grabaciones de 19:30 y 19:36 eran aún de la F4G). Nivel 44: F4J (19:55, mic gain 0) salió a 3,5 kHz de
+  pico, limpio (3.er armónico −68 dBc), 6 de 6 tramas. Manuel: «3 o menos» → nivel 37: F4K (20:05) tonos
+  2,5 kHz, picos 3,1-3,2 kHz, 6 de 6 tramas. **Nivel 35** (picos ~3,0 kHz; Manuel: «si»). (Un intento intermedio, escalar la palabra de desviación del FD6818, se deshizo: partía de una
+  conclusión equivocada.)
+  MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,

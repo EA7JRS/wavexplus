@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.27)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.28)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,28 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.27-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.27-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.28-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.28-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.27-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.28-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.27-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.28-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.28
+
+Probada en la radio por EA7JRS con grabaciones I/Q (SDRplay RSPdx-R2 con GPSDO Leo Bodnar LBE-1420, firmwares de prueba `2.1.27-F4B` a `2.1.27-F4L`, 2026-12-26).
+
+- **La radio va más ágil: la flash de programa se lee de cuatro en cuatro bits.** El cargador de Baofeng la deja en su modo más lento (un bit, reloj dividido por 4) y WaveX nunca lo cambiaba. Ahora, al encender, se comprueba que la flash da lo mismo de las dos maneras y se pasa al modo rápido: arranque y menús más fluidos, y el código que no está en la caché va unas 3 a 9 veces más rápido (el códec de voz desde flash: decodificar 12,9 → 4,3 ms, codificar 74 → 20 ms por trama). Antes de cualquier reinicio vuelve al modo lento, el único que entiende el cargador. Encender con **SK2** pulsado la deja en lento; *Tools > Radio check > OK* (*Codec test*) dice cómo está y `*` la cambia.
+- **CW: la portadora sale limpia.** El tono local se colaba en la emisión: bandas a ±pitch y sus armónicos a solo 15-22 dB de la portadora. Ahora, mientras se emite en CW, el módem no pone nada sobre la portadora (desviación, PTT y amplitudes de modulación a cero) y esas bandas quedan al nivel del ruido de la radio (−40 a −51 dBc); el tono local se sigue oyendo.
+- **APRS 1200 con su desviación.** Las balizas AFSK salían con solo 0,8 a 1,35 kHz de desviación, y cambiando de una a otra: el generador de tonos del módem no da más. Ahora los tonos se generan como sonido y van por el camino de reproducción al modulador, con el micrófono silenciado: unos 2,3 kHz en los tonos y picos por debajo de 3 kHz, limpios (tercer armónico a −67 dBc), y se decodifican con el decodificador de la propia radio en AX.25, FX.25 e IL2P.
+- ***Tools > Radio check > OK* abre *Codec test***: mide el códec de voz desde RAM y desde la flash (para la fase siguiente del estudio de memoria) y muestra el modo de la flash.
 
 ## Novedades de la 2.1.27
 

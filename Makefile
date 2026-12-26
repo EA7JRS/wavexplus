@@ -14,7 +14,7 @@ CFLAGS  = $(EXTRA) -DC2_SCRATCH_EXTERNAL -mcpu=ck803s -Os -g -ffunction-sections
           -ffreestanding -fno-builtin -std=gnu11 -fno-jump-tables
 # EA7JRS: -fno-jump-tables: 2 KB less (a switch as compares; the signal path keeps its tables, below)
 LDFLAGS = -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-Map=build/wavex-dm32.map -T src/link.ld
-SRC     = src/start.S src/irq.S src/cpuprobe.S src/mini.c src/main.c src/led.c src/boot.c src/board.c src/lcd.c src/keys.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/rf.c src/bcast.c src/rds.c src/radio.c src/ssdv.c src/rs8.c src/chans.c src/track.c src/flash.c src/cal.c src/c7000.c src/settings.c src/repeaters.c src/aprs.c src/afsk.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/codec.c src/ambe.c src/dmr.c src/voice.c src/fsk4.c src/nxdn.c src/p25.c src/p25p2r.c src/p25p2/p25p2_dem.c src/p25p2/p25p2_frm.c src/p25p2/p25p2_rx.c src/p25p2/p25p2_burst.c src/p25p2/p25p2_mac.c src/p25p2/p25p2_scramble.c src/p25p2/rs63.c src/p25p2/gf64.c src/p25fec.c src/p25tx.c src/phy.c src/nxdnfec.c src/nxdntx.c src/analog.c src/ysf.c src/ysftx.c src/conceal.c src/wxtext.c src/crypt.c src/iddb.c src/net.c src/port.c src/pcread.c src/hotspot.c src/rf/dmrFec.c src/rf/dmr_lc.c src/rf/dmrDataFrame.c src/t3.c src/m17.c src/m17meta.c src/dstar.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mbe/mbe2400.c src/mbe/mbe2400_frame.c src/mbe/mbe2400_tab.c src/mbe/mbe_dsp.c src/mbe/mbe_est.c src/mbe/mbe_q.c src/mbe/mbe_synth.c src/mbe/mbe_tab.c src/mbe/golay.c src/mbe/imbe_enc.c src/mbe/imbe_tab.c src/mbe/imbe_dec.c src/bandplan.c src/b406.c src/dsc.c src/ysf_gps.c src/dprs.c src/dmr_gps.c src/dlog.c src/dlog_watch.c src/nmea_gen.c src/ais.c src/golay_soft.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c
+SRC     = src/start.S src/irq.S src/cpuprobe.S src/mini.c src/main.c src/led.c src/boot.c src/board.c src/xip.c src/lcd.c src/keys.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/rf.c src/bcast.c src/rds.c src/radio.c src/ssdv.c src/rs8.c src/chans.c src/track.c src/flash.c src/cal.c src/c7000.c src/settings.c src/repeaters.c src/aprs.c src/afsk.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/codec.c src/ambe.c src/dmr.c src/voice.c src/fsk4.c src/nxdn.c src/p25.c src/p25p2r.c src/p25p2/p25p2_dem.c src/p25p2/p25p2_frm.c src/p25p2/p25p2_rx.c src/p25p2/p25p2_burst.c src/p25p2/p25p2_mac.c src/p25p2/p25p2_scramble.c src/p25p2/rs63.c src/p25p2/gf64.c src/p25fec.c src/p25tx.c src/phy.c src/nxdnfec.c src/nxdntx.c src/analog.c src/ysf.c src/ysftx.c src/conceal.c src/wxtext.c src/crypt.c src/iddb.c src/net.c src/port.c src/pcread.c src/hotspot.c src/rf/dmrFec.c src/rf/dmr_lc.c src/rf/dmrDataFrame.c src/t3.c src/m17.c src/m17meta.c src/dstar.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mbe/mbe2400.c src/mbe/mbe2400_frame.c src/mbe/mbe2400_tab.c src/mbe/mbe_dsp.c src/mbe/mbe_est.c src/mbe/mbe_q.c src/mbe/mbe_synth.c src/mbe/mbe_tab.c src/mbe/golay.c src/mbe/imbe_enc.c src/mbe/imbe_tab.c src/mbe/imbe_dec.c src/bandplan.c src/b406.c src/dsc.c src/ysf_gps.c src/dprs.c src/dmr_gps.c src/dlog.c src/dlog_watch.c src/nmea_gen.c src/ais.c src/golay_soft.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c
 IMBE    = $(wildcard src/imbe/*.c)
 # EA7JRS: the signal path built for speed (-O2) and the rest for size (-Os). The demodulators, the FEC and the
 # vocoders run all the time in the digital modes (Radio check's DSP %: half the CPU on P25), and the flash has room
@@ -165,6 +165,7 @@ test: sim
 	sh tests/cw_test.sh
 	sh tests/cwb_test.sh
 	sh tests/version_test.sh
+	sh tests/xip_test.sh
 	sh tests/dual_test.sh
 	sh tests/dgid_test.sh
 	sh tests/dstar_refl_test.sh
@@ -186,6 +187,7 @@ test: sim
 	gcc -O1 -Wall -Wextra -Isrc -o build/symdb_test tests/symdb_test.c src/symdb.c
 	./build/symdb_test build/aprs_syms.bin
 	node tools/test_syms.mjs build/aprs_syms.bin
+	node tools/test_codecslot.mjs
 	sh tests/symbols_test.sh
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/p25p2_test tests/p25p2_test.c src/p25p2/*.c src/p25p2r.c src/ambe.c src/golay_soft.c src/conceal.c -lm
 	./build/p25p2_test

@@ -144,6 +144,22 @@ void c7_fm_tx(int wide)
 	C7(FM_PTT) = 1;
 }
 
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): CW (A1A) with nothing on the carrier. Measured by Manuel with an RSPdx-R2
+// and a GPSDO (2026-12-26): the keyed carrier came out frequency-modulated by the CW sidetone (bands at +-748 Hz and
+// +-2244 Hz with the pitch at 750, 15-18 dB under the carrier), although the FD6818's TX audio was muted: the sidetone
+// plays through the HR_C7000, whose playback reaches the modulator (RadioFoundry, modem-hrc7000.md 8.4). In CW its
+// deviation goes to 0 and its PTT off (as the DCS tail leaves it, carrier on): measured, the bands fell 13-22 dB, to
+// -35 dBc. And the two modulation amplitudes, to the VCO (RF_MOD_BIAS b15:8) and to the reference (b7:0), go to 0 too:
+// nothing is left to move the carrier, whose frequency is the bias (b25:16), kept. rf_tx_off puts it all back
+static uint32_t quiet_dev, quiet_bias, quiet_on;
+void c7_fm_quiet(int on)
+{
+	if (on && !quiet_on) {
+		quiet_dev = C7(FM_DEV_COEF); quiet_bias = C7(RF_MOD_BIAS); quiet_on = 1;
+		C7(FM_DEV_COEF) = 0; C7(FM_PTT) = 0; C7(RF_MOD_BIAS) = quiet_bias & ~0xFFFFu;
+	} else if (!on && quiet_on) { quiet_on = 0; C7(FM_DEV_COEF) = quiet_dev; C7(RF_MOD_BIAS) = quiet_bias; }
+}
+
 int c7_dcs_tail(void)		// DCS: the 134.4 Hz turn-off tail; the caller keeps the carrier ~150 ms
 {
 	if (!(C7(FM_MOD) & MOD_DCS)) return 0;
@@ -188,6 +204,16 @@ void c7_dtmf(uint16_t low, uint16_t high)	// a DTMF pair instead of the mic (0, 
 	C7(FM_MOD) = C7(FM_MOD) | MOD_DTMF;
 	C7(TONE_SEND) = (1u << 7) | 1u;
 	tone_on = 1;
+}
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): APRS AFSK through the playback path (voice.c voice_tx_*). As
+// RadioFoundry routes it on this radio (boards/dm32 afsk_tx_route, MIT): the codec's microphone muted (CR_ADC b7) and
+// the microphone switched to the DMR path, where that mute holds it (on the analog FM path it doesn't, and the voice
+// rode on the tones); the FD6818's audio input stays on, the tones reach the modulator through it. Off: the microphone
+// back on the FM path, as the transmission had it
+void c7_afsk_route(int on)
+{
+	if (on) CODEC(0x0F) |= 0x80; else CODEC(0x0F) &= (uint8_t)~0x80;
+	pin_out(PIN_AUDIO_SEL, !on);
 }
 void c7_mic_pcm(int on) { C7(AUDIO_CONTROL) = on ? C7(AUDIO_CONTROL) | (1u << 4) : C7(AUDIO_CONTROL) & ~(1u << 4); }
 

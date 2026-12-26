@@ -207,3 +207,26 @@ uint32_t voice_gaps(void) { return gaps; }
 int voice_margin_ms(void) { return (int)(want / 8); }
 void voice_idle_check(void) { if (playing && head - tail < 32 && board_ticks() - last_t > 200u * 84000u) on(0); }
 void voice_stop(void) { on(0); }
+
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): APRS AFSK 1200 through the playback path (aprs.c). During an FM
+// transmission the prompt FIFO's samples reach the modulator (RadioFoundry, modem-hrc7000.md 8.4; boards/dm32
+// afsk_tx_route): there the deviation is set by the samples' level, up to about 5 kHz, where the HR_C7000's tone
+// generator, used until now, tops out near 1.5 kHz (measured on the radio by Manuel: 0.8 to 1.35 kHz, against the
+// 3 kHz APRS wants). The same 2 ms feeder pushes the queue; the speaker amplifier stays off. Begin, a sample at a time
+// (waits for room: the queue runs 40 ms ahead of the air), end (what is queued plays out, then playback stops)
+static void tx_on(void) { if (!playing) { playing = 1; dry = 0; C7(0x080) |= 1u << 7; } }
+void voice_tx_begin(void) { voice_init(); on(0); head = tail = 0; dry = 0; }
+void voice_tx_put(int16_t v)
+{
+	for (uint32_t t0 = board_ticks(); N - (head - tail) < 64 && board_ticks() - t0 < 84000u * 100u; ) {}
+	q[head & (N - 1)] = v; WX_SYNC(); head++; last_t = board_ticks();
+	if (!playing && head - tail >= WANT_MIN) tx_on();
+}
+void voice_tx_end(void)
+{
+	while (head & 31) { q[head & (N - 1)] = 0; WX_SYNC(); head++; }	// whole chunks
+	if (head != tail) tx_on();
+	for (uint32_t t0 = board_ticks(); head - tail >= 32 && board_ticks() - t0 < 84000u * 3000u; ) {}
+	for (uint32_t t0 = board_ticks(); board_ticks() - t0 < 84000u * 16u; ) {}	// the FIFO's own two chunks
+	playing = 0; C7(0x080) &= ~(1u << 7); head = tail = 0; dry = 0;
+}
