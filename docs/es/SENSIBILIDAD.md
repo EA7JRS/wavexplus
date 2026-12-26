@@ -29,6 +29,7 @@ Firmwares: **Baofeng** (original), **WaveX 1.5** (el de uv32-wavex, del que deri
 | M17 | no lo recibe | decisión dura | C/N 3 dB ≥ 70 % de tramas; 4 dB 90 %; 6 dB 98,5 % | `tests/dig_air_test.c` |
 | APRS AFSK 1200 | no consta que lo reciba en analógico | demodulador simple | 3 decisores en paralelo y 1-2 bits corregidos: pista 2 del CD WA8LMF **946** tramas (520 antes; Dire Wolf 927 en la misma prueba); con ruido 0,5 / 0,6: 37 / 25 de 40 (27 / 11 sin corregir bits) | `tests/aprs_test.c`, FUNCIONES 1.1 y 5.2.3 |
 | APRS FSK 4800 | no | no | sí (trackers APRS LoRa+), AX.25, FX.25 e IL2P | — |
+| TETRA (π/4-DQPSK, 18 000 símbolos/s) | no | no | en desarrollo (2.1.29-T*: recepción por la toma ancha de 32 kHz, núcleo de M17Forge). Norma para un terminal: **−112 dBm estática, −103 dBm dinámica** (TU50, MER 8 % en SCH/F) | ETSI EN 300 394-1 V3.2.0, tablas 7.16 y A.2 |
 
 Lectura rápida: en **FM y DMR** los tres firmwares deberían oír igual, porque lo hace el hardware. En los **modos digitales que decodifica el procesador** (D-STAR, C4FM, NXDN, M17, APRS) WAVE-X+ saca la señal entre **1 y 3 dB más abajo** que una decisión dura con el mismo ruido, según la simulación; eso son, a grandes rasgos, un 10-40 % más de distancia en visión directa. P25 queda igual que en WaveX 1.5. El firmware original de Baofeng no recibe esos modos.
 
@@ -51,6 +52,7 @@ Cautelas: la simulación usa ruido blanco y los filtros de la radio modelados, n
 4. **APRS 1200 / 4800**: 100 balizas por paso; contar las que aparecen (contador `AX.25` de *Settings > APRS*).
 5. **Repetir con cada firmware** (Baofeng, WaveX, WAVE-X+), la misma radio, misma frecuencia y temperatura. Así la diferencia es solo del firmware.
 6. Medir en VHF (145 MHz) y en UHF (435 MHz).
+7. **TETRA**: el método de la norma es ETSI EN 300 394-1 (apartado 9.3.1): señal de prueba T1 a −103 dBm con desvanecimiento TU50 o estática, y la tasa de errores en el conector de prueba. Sin generador TETRA, la referencia práctica es el porcentaje de bloques correctos frente al nivel de la portadora con el atenuador.
 
 ### 3.3 Hoja de resultados
 
@@ -66,3 +68,4 @@ Cautelas: la simulación usa ruido blanco y los filtros de la radio modelados, n
 | M17 | | | | | | 90 % tramas |
 | APRS 1200 | 144,800 | estrecho | | | | 90 de 100 balizas |
 | APRS FSK 4800 | 432,500 | | | | | 90 de 100 balizas |
+| TETRA | 390–430 | 25 kHz | — | — | | bloques correctos (*Wide tap* / pantalla TETRA); referencia ETSI −112 dBm estática |
