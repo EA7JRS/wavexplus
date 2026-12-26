@@ -2234,7 +2234,7 @@ static const char *beacon_go(void)
 		return "Beacon sent (FSK 4800)";
 	}
 	if (!radio_duty_ok() || !plan_ok(aprs_freq, BP_DATA, 0)) return radio_tx_why();	// 1.5 (PR #86); EA7JRS: the band plan
-	if (!rf_tx_on(aprs_freq, 1, power, 0, 0)) return rf_tx_why(aprs_freq);	// (EA7JRS: the reason, bug 38)
+	if (!rf_tx_on(aprs_freq, vfo_wide, power, 0, 0)) return rf_tx_why(aprs_freq);	// (EA7JRS: the reason, bug 38; the width of Settings > Width, aprs_wide below)
 	auto_tx_show(1, aprs_freq); radio_auto_tx_note("APRS beacon", aprs_freq);
 	delay_ms(150);
 	aprs_beacon_now();		// APRS+: the format, symbol, comment and FEC from the APRS app's Setup
@@ -2390,7 +2390,7 @@ int radio_aprs_raw(const uint8_t *f, int n)	// a frame on the APRS frequency: KI
 	}
 	if (txing || digital_now() || aprs_ch_busy(aprs_freq)) return 0;
 	if (!radio_duty_ok() || !plan_ok(aprs_freq, BP_DATA, 1)) return 0;	// 1.5 (PR #86); EA7JRS: the band plan
-	if (!rf_tx_on(aprs_freq, 1, power, 0, 0)) return 0;
+	if (!rf_tx_on(aprs_freq, vfo_wide, power, 0, 0)) return 0;	// (EA7JRS: Settings > Width, as the beacon)
 	auto_tx_show(1, aprs_freq); radio_auto_tx_note("APRS frame", aprs_freq);
 	delay_ms(150);
 	int ok = aprs_send_raw(f, n);

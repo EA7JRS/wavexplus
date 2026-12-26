@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.28**.
+Versión del firmware: **2.1.29**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -16,16 +16,21 @@ Versión del firmware: **2.1.28**.
 
 ---
 
-## 0. Novedades de la 2.1.28
+## 0. Novedades de la 2.1.29
+- [x] **APRS en FM estrecha**: con *Width* en estrecho, la baliza manual desde la app (P2) sale con 1,65 a 2,0 kHz de pico, limpia (W3 1,97, W7 1,65 kHz), 6 de 6 tramas: firmware `2.1.28-W3` / `W7` (EA7JRS, 2026-12-26) · *2.1.29*
+- [x] **APRS en FM ancha**: ~2,85 kHz de pico, 6 de 6 tramas: firmware `2.1.28-W3` (EA7JRS, 2026-12-26) · *2.1.29*
+- [x] **Silenciador en estrecho**: la app APRS no deja entrar ruido con el squelch del VFO y sigue recibiendo balizas de otras estaciones: firmware `2.1.28-W7` (EA7JRS, 2026-12-26) · *2.1.29*
+- [ ] **Una baliza automática desde el VFO en FM estrecho** sale igual que la manual · *2.1.29*
+
+## 0b. Novedades de la 2.1.28
 - [x] **Flash rápida**: arranca y *Codec test* dice `FAST`; arranque y menús más fluidos: firmware `2.1.27-F4B` instalado y probado (EA7JRS, 2026-12-26) · *2.1.28*
 - [x] **Flash lenta con SK2**: encender con SK2 pulsado deja `slow: SK2 held`; DMR y M17 salen igual: firmware `2.1.27-F4D` (EA7JRS, 2026-12-26) · *2.1.28*
 - [x] **CW limpio**: grabado con el SDR, sin bandas del tono local por encima del ruido de la radio: firmware `2.1.27-F4E` (EA7JRS, 2026-12-26) · *2.1.28*
 - [x] **APRS 1200 a ~3 kHz**: grabado con el SDR, picos 2,8-2,9 kHz, 6 de 6 tramas decodificadas: firmware `2.1.27-F4L` (EA7JRS, 2026-12-26) · *2.1.28*
 - [ ] **Reinstalar desde el instalador** con la flash rápida activa: la radio arranca después sin quitar la batería · *2.1.28*
 - [ ] **FM con micrófono** suena como antes (los arreglos de CW y APRS tocan registros de modulación) · *2.1.28*
-- [ ] **Una baliza automática desde el VFO en FM estrecho**: la desviación de APRS en ese caso · *2.1.28*
 
-## 0b. Novedades de la 2.1.27
+## 0c. Novedades de la 2.1.27
 - [x] **Ajustes de APRS en *Settings > APRS***: el grupo abre la lista completa; cambiar una fila y *Back* vuelve a *Settings* con el VFO donde estaba: firmware `2.1.25-S2` instalado y probado («los 7 puntos ok», EA7JRS, 2026-12-26) · *2.1.27*
 - [x] **Tecla `9` en la app APRS**: sale el aviso «APRS setup is in Settings > APRS»: firmware `2.1.25-S2` instalado y probado («los 7 puntos ok», EA7JRS, 2026-12-26) · *2.1.27*
 - [x] **TX visible en APRS**: al enviar una baliza, LED rojo y «TX APRS 144.8000» en el inicio: firmware `2.1.25-S2` instalado y probado («los 7 puntos ok», EA7JRS, 2026-12-26) · *2.1.27*
@@ -35,57 +40,57 @@ Versión del firmware: **2.1.28**.
 - [ ] **Recepción APRS**: con una baliza recibida en 144.800 sube el contador `AX.25` de *Settings > APRS* y la estación aparece en la lista · *2.1.27*
 - [ ] **Instalador, satélites**: al escribir los satélites no sale `AMSAT: Failed to fetch` · *2.1.27*
 
-## 0c. Novedades de la 2.1.26
+## 0d. Novedades de la 2.1.26
 - [ ] ***CW filter* con otras notas**: con *CW pitch* en 400 o en 900 Hz, *CW filter* de 100 Hz suena tan estrecho como con 700 Hz (antes, más estrecho con notas graves y más ancho con agudas) · *2.1.26*
 
-## 0d. Novedades de la 2.1.25
+## 0e. Novedades de la 2.1.25
 - [ ] **IL2P+CRC entre dos equipos**: con *FEC* en *IL2P+CRC*, la baliza del DM-32 la lee un tracker APRS LoRa+ (FSK 4800) o Dire Wolf (AFSK 1200), y el DM-32 lee las de un tracker con firmware anterior · *2.1.25*
 
-## 0e. Novedades de la 2.1.24
+## 0f. Novedades de la 2.1.24
 - [ ] **APRS 1200 con señal floja**: en 144,800 con estaciones lejanas o con el silenciador abierto, entran las mismas tramas o más que con la 2.1.23, y ninguna con texto o indicativo raro · *2.1.24*
 - [ ] **APRS FSK 4800**: se reciben igual que antes las tramas de un tracker APRS LoRa+ (AX.25, FX.25 e IL2P) · *2.1.24*
 
-## 0f. Novedades de la 2.1.23
+## 0g. Novedades de la 2.1.23
 - [x] **Baliza CW / zorro / ARTS**: elegir el modo en *CW keyer > Down* no emite nada; `*` pregunta *Start ...?* y OK lo arranca; la barra de estado muestra BCN / FOX / ARTS; `*` lo para; cambiar de modo lo para; tras apagar y encender sigue en marcha con su aviso; `#` envía una vez: firmware `2.1.23-T1` instalado y probado («ok pasa», EA7JRS, 2026-12-26) · *2.1.23*
 - [ ] **Tras actualizar**, un modo que estaba activo aparece parado («Not started») · *2.1.23*
 
-## 0g. Novedades de la 2.1.22
+## 0h. Novedades de la 2.1.22
 - [x] **APRS 1200 con audio flojo, hemisferio en minúsculas, GPS en crudo y arreglo de FSK 4800** (PR #176): firmware `2.1.22-T1` instalado y probado (EA7JRS, 2026-12-26) · *2.1.22*
 - [x] **P25 fase 2 enganchado al trunking** (PR #182): firmware `2.1.21-P2` instalado y probado, lo demás sigue igual (EA7JRS, 2026-12-26) · *2.1.22*
 - [ ] **P25 fase 2 con una señal real**: en un sistema troncal con canales TDMA, *DV > P25 trunking* sigue una llamada de fase 2 y se oye; grupo y llamante en pantalla · *2.1.22*
 
-## 0h. Novedades de la 2.1.21
+## 0i. Novedades de la 2.1.21
 - [x] **Símbolos APRS en la flash de datos (fase 3)**: sin el paquete, aviso al abrir APRS y listas sin símbolo; tras *Connect to WAVE-X+*, símbolos en lista, mapa, tarjeta y *Your symbol*; About sin logo (EA7JRS, 2026-12-25: «esta fase también ha pasado») · *2.1.21*
 
-## 0i. Novedades de la 2.1.20
+## 0j. Novedades de la 2.1.20
 - [x] **Gráficos (fase 2)**: textos e iconos iguales en todas las pantallas (EA7JRS, 2026-12-25: «ha pasado») · *2.1.20*
 - [ ] **Satélites (PR #179)**: el instalador escribe los marcados con sus frecuencias; en un pase de la ISS, *ISS APRS* > OK > P2 y ver el indicativo propio «via RS0ISS» · *2.1.20*
 
-## 0j. Novedades de la 2.1.19
+## 0k. Novedades de la 2.1.19
 - [x] **RAM fría (fase 1)**: búferes del bucle principal en la memoria del módem; *Tools > Radio check* dice «Cold ok» (EA7JRS, 2026-12-25: «la fase 1 pasa») · *2.1.19*
 
-## 0k. Novedades de la 2.1.18
+## 0l. Novedades de la 2.1.18
 - [x] **Fase 0 de flash y RAM** (codificador IMBE fuera, SCOPE y APRS de 300 bd quitados): probada en la radio (EA7JRS, 2026-12-25: «fase 0 pasa») · *2.1.18*
 
-## 0l. Novedades de la 2.1.17
+## 0m. Novedades de la 2.1.17
 - [ ] **Balizas automáticas** (intervalo fijo y Smart) con la app APRS abierta y con el VFO en otra frecuencia: salen a su hora · *2.1.17*
 - [ ] **Tarjeta centrada de estación oída** en el VFO: OK abre la ficha, Back cierra, otra tecla cierra y actúa · *2.1.17*
 - [ ] **Squelch al abrir la app APRS**: ¿entra ruido? Comparar con el VFO en 144.800 y *Width = Wide* · *2.1.17*
 
-## 0m. Novedades de la 2.1.16
+## 0n. Novedades de la 2.1.16
 - [ ] **Instalador de VOR** (`vor.html`): descarga, filtro por países y km, y envío a la radio · *2.1.16*
 - [ ] ***AIR > OK > Near VOR***: los cercanos en orden, distancia y rumbo creíbles; OK sintoniza · *2.1.16*
 - [ ] **Tarjeta**: nombre, distancia y rumbo al confirmarse el ident · *2.1.16*
 - [ ] **Baliza con una tecla** (*Settings > Keys > P2 hold = APRS beacon*): sale en 144.800 y la radio vuelve a su frecuencia · *2.1.16*
 - [ ] ***Back* desde las listas de AIR y Marine**: sin restos en pantalla · *2.1.16*
 
-## 0n. Novedades de la 2.1.15
+## 0o. Novedades de la 2.1.15
 - [x] **Ident de un VOR** leído y confirmado con señal débil bajo ruido (EA7JRS, 2026-12-25) · *2.1.15*
 - [x] **Cambiar de VOR** borra el ident anterior · *2.1.15*
 - [x] **Salir a 118 MHz o más**: vuelve la tarjeta y la guardia de 121.500 · *2.1.15*
 - [x] **CW con *CW pitch* de 650 o 750 Hz**: el decodificador lee · *2.1.15*
 
-## 0o. Novedades de la 2.1.14 (por verificar en radio)
+## 0p. Novedades de la 2.1.14 (por verificar en radio)
 
 Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con tramas reales, no a ojo):
 - [ ] **Localizador correcto en 180° E** (una estación en el antimeridiano da el locator bien) · *2.1.14*
@@ -95,7 +100,7 @@ Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con trama
 - [ ] **Mensaje repetido** se reconoce por número **y** texto (no se cuela un duplicado con otro texto) · *2.1.14*
 - [ ] **SmartBeaconing**: el giro a baja velocidad baliza sin saltos (sin redondeo a mph enteras) · *2.1.14*
 
-## 0p. Novedades de la 2.1.13 (por verificar en radio)
+## 0q. Novedades de la 2.1.13 (por verificar en radio)
 - [ ] **App MARINE entra directa al walkie** (sin submenú); pantalla como la maqueta (CH grande, B WATCH, S-meter nativo) · *2.1.13*
 - [ ] **App AIR entra directa a la cabina**; pantalla como la maqueta (AM+rol, freq grande, VFO B GUARD 121.500) · *2.1.13*
 - [ ] **Marino ✱ cicla la guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri); **AIR ✱ cambia el paso 8,33 / 25 kHz** (ya no alterna VFO B) · *2.1.13*

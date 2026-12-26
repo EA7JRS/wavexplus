@@ -298,6 +298,14 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #ifndef AFSK_AMP
 #define AFSK_AMP 35
 #endif
+#ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB). Narrow
+				// gives half the wide deviation: 26 / 30 / 34 -> 1.09 / 1.27 / 1.45 kHz peak (W1, 20:58), and its
+				// limiter holds it near 2.2 kHz: 48 / 56 / 64 -> 2.02 / 2.17 / 2.21 (W2, 21:05; 3rd harmonic -68 dBc
+				// at 48, -59 at 64). So 48: 2.0 kHz peak, clean; 2.5 kHz can't be reached without clipping. Lifting
+				// the FD6818's deviation word (0x40) past the limiter was tried and dropped: steep, and not repeatable
+				// (106 % gave 2.53 kHz in W5, 2.12 kHz in W6, same radio and setup)
+#define AFSK_AMP_N 48
+#endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,
 	14732, 15446, 16151, 16846, 17530, 18204, 18868, 19519, 20159, 20787, 21403, 22005, 22594, 23170, 23731, 24279, 24811,
@@ -323,12 +331,7 @@ int aprs_send_raw(const uint8_t *f, int len)
 	uint8_t *c = (uint8_t *)f;		// (the frames are ours, or KISS's buffer)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
-	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = AFSK_AMP;
-#ifdef AFSK_LEVEL_TEST
-	{ static const int16_t lv[3] = { 38, 44, 50 }; static uint8_t k; static char t[24];	// test build: each send the next level
-	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
-	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
-#endif
+	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N;
 	c7_afsk_route(1);	// EA7JRS: the microphone off (codec mute, DMR path); the tones through the playback path
 	voice_tx_begin();
 	ax25_tx_stream(c, len, aprs_tx_fec(), lead, tone_bit, 0);

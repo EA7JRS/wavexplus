@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.28** (la flash rápida #193 con la fase 4a #187 dentro, CW limpio #195 y APRS 1200 a ~3 kHz #196, fusionados el 2026-12-26 tras probarlos Manuel en la radio con grabaciones I/Q; antes, el paso de Aero #194 había entrado en `main` sin subir el número). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
+Versión en `main`: **2.1.29** (APRS al ancho del VFO, PR #198, fusionado el 2026-12-26 tras probarlo Manuel en la radio con grabaciones I/Q: «si fusiona»; antes, la 2.1.28: flash rápida #193 con la fase 4a #187, CW limpio #195 y APRS 1200 #196). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -188,6 +188,24 @@ Pantalla dedicada:
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
+- **APRS 1200 al ancho del VFO (PR #198, en la 2.1.29; rama `fix/aprs-ancho-vfo`; firmware de prueba `2.1.28-W1`; Manuel, 2026-12-26: «si»;
+  sin probar en la radio).** La baliza y las tramas APRS se emitían siempre en FM ancho (`rf_tx_on(aprs_freq, 1, …)`,
+  desde WaveX) y la app APRS pasaba la recepción a ancho: con el squelch ajustado en estrecho entraba ruido, y en
+  144,800 (IARU R1, canal de 12,5 kHz) la RSGB pide estrecho y 2,5 kHz de pico. Ahora emisión y recepción siguen
+  *Settings > Width* (`vfo_wide`), y el nivel del AFSK va por el ancho de la emisión (`rf_tx_is_wide`): ancho 35
+  (picos 2,85 kHz, medido), estrecho `AFSK_AMP_N`: W1 (20:58) 26 / 30 / 34 → picos 1,09 / 1,27 / 1,45 kHz (la mitad que en ancho),
+  6 de 6 tramas; W2 (21:05) 48 / 56 / 64 → 2,02 / 2,17 / 2,21 kHz: el limitador en estrecho
+  deja ~2,2 kHz (3.er armónico −68 dBc con 48, −59 con 64); 8 de 8 tramas. **Estrecho: nivel 48, 2,0 kHz de pico**
+  (2,5 kHz no se alcanza sin recortar). W3 (21:13 estrecho, 21:14 ancho): 1,97 / 2,85 kHz, limpio, 6 de 6 en cada
+  uno. Mejora pedida por Manuel: en estrecho, la palabra de desviación del FD6818 (0x40) subida mientras suenan los
+  tonos (`rf_tx_dev_pct`, `AFSK_PCT_N` 125 de partida), con el nivel 48 bajo el limitador; W4 (21:28): 115 / 125 / 135 % → 3,5 / 5,0 / 7,0 kHz, limpio (el
+  registro va detrás del limitador, pero no es lineal y es muy sensible). W5 (21:41): 103 / 106 / 109 % → 2,24 / 2,53 / 2,82 kHz, limpio, 8 de 8. W6 (21:48), 106 % fijo:
+  2,12 kHz (12 de 12): el mismo ajuste no repite. **Descartado** (Manuel, «si así»): sin tocar el registro, **estrecho
+  nivel 48, ~2,0 kHz de pico**; ancho 35, ~2,85 kHz. W7 (22:03), estrecho: 1,65 kHz, limpio (3.er armónico −64 a
+  −67 dBc), 6 de 6, banda 4,8 kHz: con el mismo nivel el estrecho varía de una prueba a otra (W3 1,97 kHz), sin causa
+  hallada aún; sin ruido con el silenciador y recibiendo balizas (Manuel). Fusionado: «si fusiona».
+  `aprs_core_test`: estrecho a su nivel y decodificado. Ojo: la recepción en estrecho puede leer peor estaciones
+  que emitan muy anchas; mirar el contador AX.25.
 - **CW: la portadora limpia (PR #195, en la 2.1.28; Manuel, 2026-12-26, con grabaciones I/Q).** El tono local
   (pitch 750 y luego 500) salía en la emisión como bandas a ±pitch y ±3·pitch a 15-22 dB de la portadora, aunque el
   audio de emisión del FD6818 estaba silenciado: suena por la reproducción del HR_C7000, que llega al modulador

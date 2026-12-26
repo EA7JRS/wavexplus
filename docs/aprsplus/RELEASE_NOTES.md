@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.28 · release notes · notas de la versión
+# WAVE-X+ 2.1.29 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.28.bin`, `wavexplus-dm32-2.1.28-baofeng.bin` and the installer `wavexplus-dm32-2.1.28-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.29.bin`, `wavexplus-dm32-2.1.29-baofeng.bin` and the installer `wavexplus-dm32-2.1.29-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.29
+
+**English**
+
+Tried on a radio by EA7JRS with I/Q recordings (SDRplay RSPdx-R2 locked to a Leo Bodnar LBE-1420 GPSDO, test firmwares `2.1.28-W1` to `2.1.28-W7`, 26 December 2026).
+
+- **APRS follows the VFO's width.** The APRS app and the beacons no longer force wide FM: they send and listen with *Settings > Width*. In narrow (12.5 kHz, the one for 144.800 in IARU Region 1) the AFSK beacon goes out at 1.65 to 2.0 kHz peak, clean and without spreading over the channel (5.6 kHz bandwidth); in wide, ~2.85 kHz. In narrow no noise comes in with the VFO's squelch either, and other stations' beacons are still received.
+
+**Español**
+
+Probada en la radio por EA7JRS con grabaciones I/Q (SDRplay RSPdx-R2 con GPSDO Leo Bodnar LBE-1420, firmwares de prueba `2.1.28-W1` a `2.1.28-W7`, 2026-12-26).
+
+- **APRS sigue el ancho del VFO.** La app APRS y las balizas ya no fuerzan FM ancha: emiten y escuchan con *Settings > Width*. En estrecho (12,5 kHz, el de 144.800 en la Región 1 de la IARU) la baliza AFSK sale con 1,65 a 2,0 kHz de pico, limpia y sin ensanchar el canal (5,6 kHz de banda); en ancho, ~2,85 kHz. En estrecho tampoco entra ruido con el silenciador del VFO, y se siguen recibiendo las balizas de otras estaciones.
 
 ## 2.1.28
 
