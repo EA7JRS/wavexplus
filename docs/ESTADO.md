@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.26** (2.1.25: PR #186, IL2P en el nivel 1; 2.1.26: PR #188, ancho del filtro de CW; los dos de otras sesiones, fusionados el 2026-12-26). Antes, la **2.1.24** (PR #183, el arreglo de bits de AX.25, rehecho sobre la 2.1.23 y fusionado el 2026-12-26; release v2.1.24 publicada por Manuel; **el arreglo de bits sigue sin probar en la radio**). La 2.1.23 (PR #184, la baliza CW con arranque por `*`, probada por Manuel: «ok pasa») no tuvo release propia: `main` quedó un rato con `version.h` en 2.1.22 y se corrigió con el PR #185, que entró con el #183 (`tests/version_test.sh` lo vigila desde entonces; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.27** (PR #190 con el #189 dentro, fusionado el 2026-12-26 tras probarlo Manuel en la radio; el número se puso al fusionar). Ese mismo día entraron la 2.1.24 (PR #183, release publicada), la 2.1.25 (PR #186) y la 2.1.26 (PR #188), estas dos de otras sesiones, y el PR #191 (instalador, satélites). **Varias sesiones trabajan a la vez: `git fetch --prune` antes de cada trabajo y el número de versión, al fusionar.** La 2.1.23 (PR #184, fusionado tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,6 +57,16 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Instalador, satélites: «satellites: AMSAT: Failed to fetch» (rama
+  `fix/satelites-orbitas`; registro de instalación de Manuel, 2026-12-26).** SO-131
+  (número provisional 101101) venía marcado de serie y no tiene órbita ni en la
+  base APRS LoRa+ (CelesTrak) ni en el boletín de AMSAT de hoy, así que cada
+  descarga iba a buscarla a amsat.org, que una página web no puede leer (no
+  envía cabecera CORS): fallaba siempre. Ahora SO-131 no viene marcado, y el
+  boletín de AMSAT se lee de una copia diaria (`db-blobs.yml` la baja y la deja
+  en la rama `webdb`, `nasabare.txt`; `build.yml` la copia a `db/`). Solo
+  instalador y flujos: el firmware no cambia. La copia existe cuando
+  `db-blobs.yml` corra en `main` (a diario, o a mano). `tools/test_sats.mjs`: 17.
 - **Baliza CW, zorro y ARTS: elegir no arranca (2.1.23, PR #184, en `main`;
   vista previa aprobada por Manuel el 2026-12-26; probado por él en la radio
   con `2.1.23-T1`: «ok pasa»).** En
@@ -154,6 +164,53 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **Los ajustes de APRS, en *Settings > APRS* (2.1.27, PR #190, con el #189 dentro;
+  firmware de prueba `2.1.25-S2`; probado por Manuel en la radio el 2026-12-26:
+  «los 7 puntos ok»; fusionado ese día por su orden: «si fusiona»).**
+  Manuel, 2026-12-26: «muchos de los parámetros de ajustes de APRS han vuelto a
+  trasladarse a la app, cuando deben de estar en el grupo APRS de ajustes» y «sí
+  quiero así» a que *Settings > APRS* abra la lista completa y la tecla `9` de la
+  app deje de abrirla. Cambia su decisión del 14 de diciembre (todo en la app).
+  Dijo que ya se había hecho así hace poco: en este repositorio no hay rastro
+  (ni en `main`, ni en ramas, ni en ningún PR); el grupo tenía 6 filas desde la
+  2.0.x. `ui.c`: `GRP_APRS` (como `GRP_IDS`): el grupo abre la lista *APRS setup*
+  de `aprs_ui.inc` (`aprs_set_want` / `aprs_in_set`) sin mover la radio a la
+  frecuencia APRS, y *Back* vuelve a *Settings*. Las 6 filas de antes: Modem,
+  APRS, APRS path y APRS heard ya eran filas de la lista; **KISS on** pasa a ser
+  la última; **Text format** (es de DMR) va a *DMR & digital*. En la app, `9`
+  dice dónde está ahora, y los avisos que mandaban a «9: Setup» nombran
+  *Settings > APRS*. **No rehacer: es decisión de Manuel.**
+- **Solo el APRS emite por su cuenta (2.1.27, PR #189, que entró con el #190;
+  probado por Manuel en la radio con el `2.1.25-S2`; falta ver «Auto TX» con una
+  emisión que no sea APRS: sigue sin saberse qué emitía sola).**
+  Manuel, 2026-12-26: «siguen enviándose transmisiones no pedidas estando en VFO
+  FM» (Morse o tonos y portadora muda, sin BCN / FOX / ARTS en la barra), «el
+  APRS es primordial, otras balizas o transmisiones no», y eligió que la baliza
+  CW, el zorro y ARTS «no sobrevivan al apagado». Además: «cuando APRS transmite
+  no se ve ningún indicador de TX en el smeter o LED».
+  - `cwb.inc`: «en marcha» ya no se guarda (`cwb_started`, en RAM; `x[42]` bit 7
+    no se lee y se borra). Solo corre con la app Morse abierta: `cwb_tick` lo para
+    al salir, por el camino que sea, y lo dice.
+  - `radio.c` `auto_tx_show`: las tramas APRS (baliza, `radio_aprs_raw`) y KISS se
+    emiten con el bucle principal parado, y nada las mostraba. Ahora LED rojo
+    (`led_show_tx`, main.c) y pantalla (`ui_tx_mark`: barra de estado, e inicio
+    con «TX APRS» y la frecuencia por la que sale; `rv.auto_tx`).
+  - `radio_auto_tx_note` / `radio_auto_tx_last`: la última emisión sin PTT, con
+    nombre, frecuencia y antigüedad, en la última línea de *Radio check* («Auto
+    TX», verde si es APRS, naranja si no). La anotan: baliza y tramas APRS, APRS
+    por DMR, KISS, baliza CW, zorro, ARTS, EAI (SOS, pitido, micro abierto), texto
+    WaveX, datos D-STAR y PTT desde el PC. **Sirve para saber qué emitió** cuando
+    Manuel vuelva a ver una emisión no pedida: lo visto (Morse o tonos y
+    portadora muda sin aviso de baliza) encaja con las señales de una emergencia
+    EAI (hombre caído, trabajador solo o un mensaje `EAI`), sin confirmar.
+  - *Radio check*: sus dos últimas líneas (códec y ajustes) quedaban fuera de la
+    pantalla desde que se añadieron líneas encima; ahora van a 20 y 16 píxeles
+    por línea (antes 24 y 20) y caben, con la nueva.
+  - Simulador: `beacon`, `autotx`, `SIM_TXSHOT`. `tests/cwb_test.sh`: 18 casos.
+  - **Varias sesiones trabajan a la vez en este repositorio** (PR 186 y 188 son de
+    otras): antes de empezar cada trabajo, `git fetch --prune` y partir de
+    `origin/main`; el número de versión se pone al fusionar, no antes (el PR 188
+    ya se llama 2.1.26).
 - **Ancho del filtro de CW con todas las notas (2.1.26, rama
   `fix/cw-filtro-ancho`; en PR, sin probar en la radio).** `cw_k` de `adsp.c`
   regenerada por `tools/gen_cw_filters.py`: cada Q se calcula para que la

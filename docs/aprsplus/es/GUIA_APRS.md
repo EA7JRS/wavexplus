@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.26: guía de APRS (uso, funcionamiento y ajustes)
+# WAVE-X+ 2.1.27: guía de APRS (uso, funcionamiento y ajustes)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -17,7 +17,7 @@ Todo está en la app **APRS**. Los menús se citan en inglés, como salen en pan
 ## 1. Empezar
 
 1. App APRS > `*`: escribe tu indicativo. P1 / P2 cambian el SSID (-7 portátil, -9 coche, -8 barco).
-2. `9` (*APRS setup*): **Modem** en *AFSK 1200* y **AFSK 1200** en la frecuencia de tu zona (144.800 en Europa).
+2. *Settings > APRS* (la lista *APRS setup*; la tecla `9` de la app ya no la abre): **Modem** en *AFSK 1200* y **AFSK 1200** en la frecuencia de tu zona (144.800 en Europa).
 3. **Beacon**: viene en *Off*. *Smart* si te mueves; 10, 15 o 30 min si estás fijo.
 4. *Back* guarda. Espera a que el GPS tenga posición.
 
@@ -93,12 +93,11 @@ Si pasa por un iGate, saldrá también en aprs.fi.
 | `3` | filtro: todas, en movimiento, meteorológicas, digipetidores, objetos, barcos AIS |
 | `4` | orden: reciente, cercana, emergencias y AIS primero |
 | `5` | el grupo |
-| `9` | *Setup* |
 | `0` | mapa |
 
 ## 6. Todos los ajustes
 
-App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el orden del menú:
+*Settings > APRS*. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el orden del menú:
 
 <img src="../img/aprs_setup.png" width="200" alt="APRS setup">
 

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Manuel - EA7JRS (the map: WaveX 1.1.3)
 #include "afsk.h"
 // WaveX DM-32, the APRS app (included by ui.c): the stations heard, a station's card, messages, the map, Setup.
-//   List: OK a station's card  1 messages  9 Setup  0 map  P2 beacon now  # beacon timer  * your callsign
+//   List: OK a station's card  1 messages  0 map  (EA7JRS: Setup is Settings > APRS)  P2 beacon now  # beacon timer  * your callsign
 //   Card: OK or 1 a message to it  Up/Down the next station  Back the list
 //   Messages: digits type  # delete  * who to  Up/Down the stations that take messages  P1/P2 quick texts  OK send
 //   Setup: Up/Down a row  OK/P2 the next value  P1 the one before  Back saves; Symbol: a grid to pick from;
@@ -569,16 +569,20 @@ static int aprs_type(int k, char *buf, int *len, int max, int call)	// 1 if the 
 // ---- Setup ----
 enum { ASU_MODEM, ASU_AFSKHZ, ASU_FSKHZ, ASU_PATH, ASU_PATHS, ASU_HEARD, ASU_POPK, ASU_POPT, ASU_RINGK, ASU_LISTK, ASU_MYPOS, ASU_POSITIONS, ASU_AMB, ASU_SPDCSE,
        ASU_UNITS, ASU_COORD, ASU_BEACON, ASU_SB, ASU_SBC, ASU_FMT, ASU_FEC, ASU_SYM, ASU_ALT, ASU_DAO, ASU_MICE, ASU_DIGI, ASU_STATUS, ASU_QUERY, ASU_CHIME, ASU_QUIET, ASU_TXD,
-       ASU_COMMENT, ASU_QSY, ASU_STATTXT, ASU_STATSEL, ASU_STATS, ASU_STD, ASU_GRPS, ASU_CALL, ASU_EMERG, ASU_EAISIG, ASU_MANDOWN, ASU_EAI, ASU_EAICODE, ASU_EAIMIN, ASU_TOUT, ASU_TKM, ASU_TPOLL, N_ASU };	// (EA7JRS: QSY in beacon; EAI by message, its code)
+       ASU_COMMENT, ASU_QSY, ASU_STATTXT, ASU_STATSEL, ASU_STATS, ASU_STD, ASU_GRPS, ASU_CALL, ASU_EMERG, ASU_EAISIG, ASU_MANDOWN, ASU_EAI, ASU_EAICODE, ASU_EAIMIN, ASU_TOUT, ASU_TKM, ASU_TPOLL, ASU_KISS, N_ASU };	// (EA7JRS: QSY in beacon; EAI by message, its code)
 static const char *const asu_name[N_ASU] = { "Modem", "AFSK 1200", "FSK 4800", "Path", "Own paths", "Heard", "Notice kinds", "Notice lasts", "Sound kinds", "List kinds", "My position", "Positions",
 	"Ambiguity", "Speed/course", "Units", "Coordinates", "Beacon", "Smart profile", "SB custom", "Format", "FEC", "Symbol", "Altitude",
 	"DAO precision", "Mic-E status", "Digipeater", "Status beacon", "Answer queries", "Message chime", "Packet sound", "TX delay",
 	"Comment", "QSY in beacon", "Status text", "Status sent", "Status 2-5", "Std messages", "Msg groups", "Callsign", "Emergency", "Emerg. signal", "Man down", "EAI by message", "EAI code", "Emerg. lasts",
-	"Group: OUT after", "Group: max dist.", "Group: poll" };
+	"Group: OUT after", "Group: max dist.", "Group: poll", "KISS on" };	// (EA7JRS: KISS on: it was a row of Settings > APRS)
 static const char *const aprs_fmt_names[FMT_N] = { "Plain", "Compressed", "Mic-E" };
 // EA7JRS: every APRS setting here: the modem (AFSK 1200, FSK 4800, Off), each one's frequency, the path and the heard
 // notice are Settings rows (kept as before), shown and changed from this list
 static uint8_t nument_to_aprs;		// the number entry opened from here: back to this list
+// EA7JRS (Manuel, 26 December 2026: "the APRS settings belong in the APRS group of Settings"): this list is Settings >
+// APRS now. The group opens it (ui.c, GRP_APRS) and Back returns there; the app's key 9 no longer does. Opened from
+// Settings, the radio is left where it is: the app's move to the APRS frequency is not made.
+static uint8_t aprs_set_want, aprs_in_set;
 static int asu_ret_row;
 static void nument_open(int kind);
 static void asu_row(int i, char *a, char *b);
@@ -608,6 +612,7 @@ static void asu_row(int i, char *a, char *b)
 	case ASU_PATH: { int v = settings[SET_APATH].v % 9; if (v < 5) strcpy(b, v_apath[v]); else if (aprs_cfg.path[v - 5][0]) { strncpy(b, aprs_cfg.path[v - 5], 13); b[13] = 0; if (strlen(aprs_cfg.path[v - 5]) > 13) strcpy(b + 11, ".."); } else { p = put_s(b, "Own "); put_u(p, (uint32_t)(v - 4), 1, ' '); } break; }
 	case ASU_PATHS: case ASU_POPK: case ASU_RINGK: case ASU_LISTK: case ASU_POSITIONS: case ASU_SBC: case ASU_STATS: case ASU_STD: case ASU_GRPS: strcpy(b, ">"); break;
 	case ASU_HEARD: strcpy(b, v_aprspop[settings[SET_APRSPOP].v % 3]); break;
+	case ASU_KISS: strcpy(b, v_kissf[settings[SET_KISSF].v % 2]); break;
 	case ASU_POPT: strcpy(b, v_popt[aprs_cfg.pop_t % 7]); break;
 	case ASU_MYPOS: if (!aprs_cfg.pos_src) strcpy(b, "GPS"); else if (aprs_cfg.pos_src == 1) strcpy(b, "Typed"); else { *b = 'P'; put_u(b + 1, aprs_cfg.pos_src - 1u, 1, ' '); }
 		if (aprs_cfg.pos_src && aprs_cfg.pos[aprs_cfg.pos_src - 1][0] == 0x7FFFFFFF) put_s(b + strlen(b), " (none)");
@@ -868,7 +873,7 @@ static void aprs_group_key(int k)
 		aprs_info_i = (int)(st - stations); aprs_v = AV_INFO; aprs_draw(); return;
 	}
 	else if (k == K_STAR || k == K_0 || k == K_1) {
-		if (!saved.call[0]) { toast("Set your callsign first (9: Setup)"); return; }
+		if (!saved.call[0]) { toast("Set your callsign first\n(Settings > APRS)"); return; }
 		int n = k == K_1 ? aprs_team_say(grp_quick[grp_q]) : aprs_team_ping(k == K_0 ? -1 : grp_i);
 		p = put_s(t, k == K_1 ? "Sent to " : "Ping to "); p = put_u(p, (uint32_t)n, 1, ' '); *p = 0;
 		toast(n ? t : k == K_1 ? "Nobody in range" : "Nobody to ping");
@@ -912,17 +917,17 @@ static void eai_tick(void)		// every 100 ms
 	eai_ms += 100; if (eai_id_ms < 600000) eai_id_ms += 100;
 	if (rv.tx && !eai_mic) return;			// (a beacon going out, or you on the PTT)
 	if (eai_id_ms >= 600000 && !eai_mic) {		// who it is, in Morse
-		if ((radio_tx_kind(0, 0), radio_ptt(1))) { char t[24]; eai_id_ms = 0; cwb_expand(t, sizeof t, "SOS DE {CALL}"); if (cwb_wait(300)) cwb_key(t); c7_tone(0); radio_ptt(0); }
+		if ((radio_tx_kind(0, 0), radio_ptt(1))) { char t[24]; eai_id_ms = 0; radio_auto_tx_note("EAI SOS", radio_tx_hz()); cwb_expand(t, sizeof t, "SOS DE {CALL}"); if (cwb_wait(300)) cwb_key(t); c7_tone(0); radio_ptt(0); }
 		else eai_id_ms = 590000;		// (refused: a digital channel, or busy; again in 10 s)
 		return;
 	}
 	if (aprs_cfg.eai_local == 1) {			// beeps
 		if (eai_ms < 2500) return;
 		eai_ms = 0;
-		if ((radio_tx_kind(0, 0), radio_ptt(1))) { delay_ms(120); c7_tone(1000); delay_ms(500); c7_tone(0); delay_ms(60); radio_ptt(0); }
+		if ((radio_tx_kind(0, 0), radio_ptt(1))) { radio_auto_tx_note("EAI beep", radio_tx_hz()); delay_ms(120); c7_tone(1000); delay_ms(500); c7_tone(0); delay_ms(60); radio_ptt(0); }
 	} else {					// the microphone open: 50 s on, 10 s to listen (and for the APRS beacon)
 		if (eai_ms >= 60000) eai_ms = 0;
-		if (eai_ms < 50000 && !eai_mic) eai_mic = (uint8_t)((radio_tx_kind(0, 0), radio_ptt(1)) != 0);	// (EA7JRS: an emergency: no band plan)
+		if (eai_ms < 50000 && !eai_mic) { eai_mic = (uint8_t)((radio_tx_kind(0, 0), radio_ptt(1)) != 0); if (eai_mic) radio_auto_tx_note("EAI open mic", radio_tx_hz()); }	// (EA7JRS: an emergency: no band plan)
 		else if (eai_ms >= 50000 && eai_mic) { radio_ptt(0); eai_mic = 0; }
 	}
 }
@@ -1018,7 +1023,7 @@ static void aprs_draw(void)
 	list_draw(flt_name[flt % 5], "");
 	lst_small = 1;
 	if (flt && !flt_n) { static const char *const em[5] = { "", "No station moving", "No weather station", "No digipeater or iGate", "No object" }; empty_card(IC_APRS, C_GREEN, em[flt % 5], "3: the next filter"); }
-	else if (!nstations && radio_aprs_off()) empty_card(IC_APRS, C_GRAY, "APRS modem off", "9: setup > Modem");	// (EA7JRS)
+	else if (!nstations && radio_aprs_off()) empty_card(IC_APRS, C_GRAY, "APRS modem off", "Settings > APRS > Modem");	// (EA7JRS)
 	else if (!nstations) { char lt[80], *q = put_s(lt, "Listening on "); q = put_freq(q, radio_aprs_hz(), 3); if (radio_aprs_fsk()) put_s(q, " FSK"); empty_card(IC_APRS, C_GREEN, lt, "Stations show here when heard"); }
 	gfx_fill(0, 268, SAFE_W, 42, C_BG);
 	// 1.5: "2:" opens My beacon; the call, the beacon mode and the last one sent (or what holds it)
@@ -1028,9 +1033,9 @@ static void aprs_draw(void)
 	  if (saved.beacon && h && (h[0] == 'W' || h[0] == 'P')) p = put_s(p, h[0] == 'W' ? "  no GPS fix" : "  poor fix");
 	  else if (os != 0xFFFFFFFFu) { p = put_s(p, "  sent "); if (os < 60) p = put_s(p, "now"); else { p = put_u(p, os < 7200 ? os / 60 : os / 3600, 1, ' '); p = put_s(p, os < 7200 ? "m ago" : "h ago"); } }
 	  else { p = put_s(p, "  "); put_s(p, aprs_fec_name(aprs_cfg.fec)); } }
-	if (aprs_emergency_on()) gfx_text_c(&f_tiny, SAFE_W / 2, 270, "EMERGENCY ON   9: Setup stops it", C_RED, C_BG);
+	if (aprs_emergency_on()) gfx_text_c(&f_tiny, SAFE_W / 2, 270, "EMERGENCY ON: Settings > APRS stops it", C_RED, C_BG);
 	else gfx_text_c(&f_tiny, SAFE_W / 2, 270, t, C_CYAN, C_BG);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 288, "1 msg 3 filter 5 group 9 setup 0 map", C_DIM, C_BG);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 288, "1 msg  3 filter  5 group  0 map", C_DIM, C_BG);
 }
 // 1.1.3: the APRS app puts the radio back where it was when it closes (GitHub #67: the VFO stayed on 144.390)
 static int aprs_moved, aprs_pv, aprs_pz, aprs_pi; static uint32_t aprs_ph;
@@ -1063,6 +1068,12 @@ static void aprs_show_card(int i)	// a station's card, from elsewhere (the Weath
 }
 static void aprs_open(void)
 {
+	if (aprs_set_want) {		// EA7JRS: Settings > APRS: the list alone
+		aprs_set_want = 0; aprs_in_set = 1; call_edit = 0; aprs_v = AV_SETUP;
+		list_set(N_ASU, 0, asu_row); lst_small = 1;
+		return;
+	}
+	aprs_in_set = 0;
 	call_edit = 0; aprs_v = AV_LIST;
 	if (rf.hz != radio_aprs_hz()) {			// the APRS frequency (Settings > APRS frequency)
 		if (!aprs_moved) { aprs_moved = 1; aprs_pv = radio_is_vfo(); aprs_pz = radio_zone(); aprs_pi = radio_index(); aprs_ph = rv.hz; }
@@ -1101,6 +1112,9 @@ static int aprs_back_key(void)		// Back inside the app: 1 if it stayed in the ap
 	}
 	if (aprs_v == AV_SYM) { aprs_v = AV_SETUP; list_set(N_ASU, ASU_SYM, asu_row); lst_small = 1; aprs_draw(); return 1; }
 	if (aprs_v == AV_SUB) { aprs_cfg_dirty(); aprs_v = AV_SETUP; list_set(N_ASU, sub_from, asu_row); lst_small = 1; aprs_draw(); return 1; }	// (EA7JRS)
+	if (aprs_v == AV_SETUP && aprs_in_set) {	// EA7JRS: back to Settings, on the APRS group
+		aprs_in_set = 0; aprs_restore(); screen = S_SETTINGS; settings_draw(); return 1;
+	}
 	if (aprs_v == AV_SETUP) { aprs_cfg_dirty(); aprs_v = AV_LIST; aprs_list_set(); aprs_draw(); return 1; }
 	if (aprs_map && aprs_map_team) { aprs_map = 0; aprs_map_team = 0; aprs_v = AV_GROUP; aprs_draw(); return 1; }
 	if (aprs_v == AV_PKT) { aprs_v = AV_INFO; aprs_draw(); return 1; }	// (EA7JRS) the packet: back to its card
@@ -1186,14 +1200,14 @@ static void aprs_key(int k)
 		if (k == K_P1 || k == K_P2) {
 			static int qi = -1; int nq = APRS_NSTD, tries = 0;	// (EA7JRS: the standard messages of APRS setup, as the FT5DE's)
 			do { qi = k == K_P2 ? (qi + 1) % nq : (qi + nq - 1) % nq; } while (!aprs_cfg.stdmsg[qi][0] && ++tries < nq);
-			if (!aprs_cfg.stdmsg[qi][0]) { toast("No standard messages: 9 setup"); return; }
+			if (!aprs_cfg.stdmsg[qi][0]) { toast("No standard messages\n(Settings > APRS)"); return; }
 			strcpy(aprs_comp, aprs_cfg.stdmsg[qi]); aprs_clen = (int)strlen(aprs_comp);
 			aprs_msgs_draw(0); return;
 		}
 		if (k == K_OK) {
 			if (!aprs_to[0]) { toast("Who to? Press *"); return; }
 			if (!aprs_clen) return;
-			if (!saved.call[0]) { toast("Set your callsign first (9: Setup)"); return; }
+			if (!saved.call[0]) { toast("Set your callsign first\n(Settings > APRS)"); return; }
 			if (aprs_msg_send(aprs_to, aprs_comp)) { aprs_clen = 0; aprs_comp[0] = 0; aprs_msgs_draw(0); }
 			else toast("Not a callsign: press *");
 		}
@@ -1234,8 +1248,8 @@ static void aprs_key(int k)
 			  if (sub_of[lst_i]) { sub_from = lst_i; sub_open(sub_of[lst_i] - 1, 0); return; } }
 			if (lst_i == ASU_UNITS) { saved.x[134] = (uint8_t)((ui_units() + (k == K_P1 ? 2 : 1)) % 3 + 1); settings_dirty(); list_row(lst_i); return; }
 			if (lst_i == ASU_COORD) { saved.x[135] = (uint8_t)((saved.x[135] % 3 + (k == K_P1 ? 2 : 1)) % 3); settings_dirty(); list_row(lst_i); return; }
-			if (lst_i == ASU_MODEM || lst_i == ASU_AFSKHZ || lst_i == ASU_PATH || lst_i == ASU_HEARD) {
-				int id = lst_i == ASU_MODEM ? SET_APRSMODEM : lst_i == ASU_AFSKHZ ? SET_APRSF : lst_i == ASU_PATH ? SET_APATH : SET_APRSPOP;
+			if (lst_i == ASU_MODEM || lst_i == ASU_AFSKHZ || lst_i == ASU_PATH || lst_i == ASU_HEARD || lst_i == ASU_KISS) {
+				int id = lst_i == ASU_MODEM ? SET_APRSMODEM : lst_i == ASU_AFSKHZ ? SET_APRSF : lst_i == ASU_PATH ? SET_APATH : lst_i == ASU_KISS ? SET_KISSF : SET_APRSPOP;
 				asu_setting(id, k == K_P1 ? -1 : 1);
 				if (nument_want == 5 || nument_want == 4) { asu_number(nument_want, lst_i); return; }	// FSK 4800 with no frequency, Custom: type it
 				if (lst_i == ASU_MODEM) { list_set(N_ASU, lst_i, asu_row); lst_small = 1; aprs_setup_draw();
@@ -1256,7 +1270,7 @@ static void aprs_key(int k)
 	if (k == K_3) { flt = (uint8_t)((flt + 1) % 6); aprs_info_i = flt_st(lst_i); aprs_list_set(); aprs_draw(); toast(flt_name[flt]); return; }	// (EA7JRS) the filter (+ AIS)
 	if (k == K_4) { flt_sort = (uint8_t)((flt_sort + 1) % 3); aprs_info_i = flt_st(lst_i); aprs_list_set(); aprs_draw(); toast(sort_name[flt_sort]); return; }
 	if (k == K_1) { if (!aprs_to[0]) aprs_next_to(1); aprs_v = AV_MSGS; aprs_msgs_draw(1); return; }
-	if (k == K_9) { aprs_v = AV_SETUP; list_set(N_ASU, 0, asu_row); lst_small = 1; aprs_setup_draw(); return; }
+	if (k == K_9) { toast("APRS setup is in\nSettings > APRS"); return; }	// (EA7JRS: it was here)
 	if (k == K_5) { aprs_v = AV_GROUP; aprs_group_draw(1); return; }		// the group (GM)
 	if (k == K_2) { aprs_v = AV_BEACON; aprs_beacon_draw(1); return; }	// 1.5: My beacon
 	if (k == K_STAR) { call_edit = 1; call_len = (int)strlen(saved.call); tap_key = 0; aprs_draw(); return; }

@@ -327,7 +327,7 @@ const SatCore = (function () {
     { name: "SO-50", norad: 27607, alias: ["SO-50", "SAUDISAT 1C"], kind: "fm", down: 436795000, up: 145850000, tone: 670, note: "74.4 arms", on: 1, info: "2 s of 74.4 Hz arms its 10 minute timer (key 0 on the radio)" },
     { name: "AO-91", norad: 43017, alias: ["AO-91", "RADFXSAT", "FOX-1B"], kind: "fm", down: 145960000, up: 435250000, tone: 670, note: "Sunlit", on: 1, info: "only while in sunlight: not in eclipse" },
     { name: "AO-123", norad: 61781, alias: ["AO-123", "ASRTU-1"], kind: "fm", down: 435400000, up: 145850000, tone: 670, note: "FM rptr", on: 1, info: "" },
-    { name: "SO-131", norad: 101101, alias: ["SO-131", "UNNE-1B", "HADES-E2"], kind: "fm", down: 436888000, up: 145925000, tone: 0, note: "No Wed", on: 1, info: "AMSAT-EA; FM voice every day but Wednesday (digital only)" },
+    { name: "SO-131", norad: 101101, alias: ["SO-131", "UNNE-1B", "HADES-E2"], kind: "fm", down: 436888000, up: 145925000, tone: 0, note: "No Wed", on: 0, info: "AMSAT-EA; FM voice every day but Wednesday (digital only). No orbit published for it yet (26 December 2026): it needs a TLE file that has it" },	// (EA7JRS: not ticked to start: neither the base nor AMSAT's bulletin carries it, and ticked it sent every download to look for it)
     { name: "ISS APRS", norad: 25544, alias: ["ISS"], kind: "aprs", down: 145825000, up: 145825000, tone: 0, note: "APRS ARISS", on: 1, info: "RS0ISS digipeater, AFSK 1200, path ARISS" },
     { name: "SONATE-2", norad: 59112, alias: ["SONATE-2"], kind: "aprs", down: 145825000, up: 145825000, tone: 0, note: "APRS", on: 0, info: "DP0SNX digipeater, AFSK 1200, when it is switched on" },
     { name: "NO-44", norad: 26931, alias: ["NO-44", "PCSAT"], kind: "aprs", down: 145827000, up: 145827000, tone: 0, note: "APRS W3ADO", on: 0, info: "PCSAT-1, AFSK 1200, only in sunlight" },
@@ -1417,8 +1417,8 @@ $("dbRpt").onclick = () => window.open("repeaters.html", "_blank");
 $("dbVor").onclick = () => window.open("vor.html", "_blank");	// EA7JRS
 // EA7JRS: satellites. SatCore (above) holds the ones this radio can work and packs the ticked ones, with their
 // frequencies, into the radio's TLE sector ('U', one 4 KB sector). The orbits come from the APRS LoRa+ base (the same
-// file the Android app and the tracker use: CelesTrak elements by catalog number), then AMSAT's nasabare.txt for what
-// the base lacks (a new satellite not catalogued yet), or from a TLE file you picked.
+// file the Android app and the tracker use: CelesTrak elements by catalog number), then AMSAT's nasabare.txt (a copy
+// taken daily: see below) for what the base lacks (a new satellite not catalogued yet), or from a TLE file you picked.
 function satTicked() { return [...document.querySelectorAll("#satList input:checked")].map(e => e.value); }
 function satCountShow() { const n = satTicked().length; $("satCount").textContent = n + " of " + SatCore.MAX + " ticked"; document.querySelectorAll("#satList input").forEach(e => { e.disabled = !e.checked && n >= SatCore.MAX; }); }
 (function satListDraw() {
@@ -1444,7 +1444,9 @@ $("dbSat").onclick = () => guard(async () => {
   pcSt("Downloading the orbits…");
   const get = async (u, what) => { try { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); orb = orb.concat(SatCore.orbits(await r.text())); from.push(what); } catch (e) { log("satellites: " + what + ": " + e.message); } };
   await get("https://raw.githubusercontent.com/EA7JRS/APRS-LoRa-Plus/satdata/sats_all.txt", "the APRS LoRa+ base");
-  if (SatCore.LIST.some(s => satTicked().includes(s.name) && !SatCore.orbitOf(s, orb))) await get("https://www.amsat.org/tle/current/nasabare.txt", "AMSAT");
+  // EA7JRS: AMSAT's bulletin from the copy this repository takes every day (db-blobs.yml, the webdb branch): amsat.org sends
+  // no CORS header, so a web page can never read it there ("satellites: AMSAT: Failed to fetch", each time)
+  if (SatCore.LIST.some(s => satTicked().includes(s.name) && !SatCore.orbitOf(s, orb))) await get("https://raw.githubusercontent.com/EA7JRS/wavexplus/webdb/nasabare.txt", "AMSAT (today's copy)");
   if (!orb.length) throw new Error("Couldn't download the orbits. Your browser or network may be blocking it: download a TLE file (amsat.org/tle/current/nasabare.txt) and use the file picker below.");
   await satWrite(orb, from.join(" and "));
 });

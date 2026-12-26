@@ -131,6 +131,7 @@ void rf_tune_tone(uint32_t hz, int wide, uint16_t t, uint16_t d) { rf_tune(hz, w
 static int sim_tx;
 int tx_policy_ok(uint32_t hz, int digital);
 static int sim_reg; void rf_tx_region(int r) { sim_reg = r; }	// (as rf.c, EA7JRS: the region's amateur bands)
+void led_show_tx(int on) { (void)on; }	// EA7JRS: (main.c on the radio)
 int sim_tx_count; uint32_t sim_tx_hz;	// EA7JRS: tests ("txn"): how many times the transmitter came up, and where last
 int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value) { if (tx_policy_ok(hz, 0)) { sim_tx = 1; sim_tx_count++; sim_tx_hz = hz; return 1; } return 0; }
 int tx_policy(void) { return 0; }
@@ -153,7 +154,8 @@ const char *rf_tx_why(uint32_t hz)	// (EA7JRS: as rf.c, for the sim)
 	}
 	return "TX synthesizer did not lock\nTry again (Radio check counts it)";
 }
-void rf_tx_off(void) { sim_tx = 0; }
+void sim_txshot(void);
+void rf_tx_off(void) { sim_txshot(); sim_tx = 0; }
 int sim_tx_mic = 1;	// EA7JRS: the FD6818 TX mic audio, as the APRS AFSK path mutes/restores it
 void rf_tx_mic(int on) { sim_tx_mic = on; }
 void rf_cw_next(int on) { (void)on; } void rf_cw_key(int down) { extern int sim_cwkey; sim_cwkey = down != 0; } int rf_cw_keyed(void) { extern int sim_cwkey; return sim_cwkey; }

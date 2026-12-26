@@ -208,6 +208,10 @@ extern int recent_n;
 void radio_decoders(int mask);		// which decoders listen (their apps are open)
 void radio_set_pager_hz(uint32_t hz);	// user's custom/active pager frequency for Dual Watch on VFO B
 const char *radio_beacon(void);		// send an APRS position now; what happened
+// EA7JRS: the last transmission the radio made by itself (Tools > Radio check): its name (0: none since power on),
+// where, how long ago, and how many there have been. Whatever keys the transmitter without the PTT says so here
+void radio_auto_tx_note(const char *what, uint32_t hz);
+const char *radio_auto_tx_last(uint32_t *hz, uint32_t *ago_s, int *n);
 const char *radio_beacon_last(uint32_t *try_s, uint32_t *ok_s, int *by_dmr);	// 1.5: the last try's words (0: none) and seconds since it and since the last one sent
 
 // DMR on the VFO, and your ID

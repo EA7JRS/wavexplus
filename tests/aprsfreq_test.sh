@@ -25,6 +25,11 @@ check "AFSK follows R1 -> R2 -> R1"             "$(run 'setv:70,1 setv:70,2 setv
 check "Auto region + Europe TZ: 144.800"        "$(run 'setv:17,9')"                                   "aprs=144800000"
 check "Auto region + Europe TZ + FSK: 432.500"  "$(run 'setv:17,9 setv:102,1')"                        "aprs=432500000"
 check "Boot with R1 saved: 144.800"             "$(SIM_FLASH=/nonexistent SIM_POKE='v0=0,x156=1' $sim 'aprshz' /tmp/aprsfreq_test.rgb565 | grep -o 'aprs=[0-9]*' | tail -1)" "aprs=144800000"
-check "FSK custom 434.850 kept on R1 -> R2"     "$(run 'setv:70,1 setv:102,1 open:207 9 down down ok back back back back back back 4 3 4 8 5 0 ok setv:70,2')" "aprs=434850000"
+check "FSK custom 434.850 kept on R1 -> R2"     "$(run 'setv:70,1 setv:102,1 back t:300 back t:300 hold:ok t:400 down down down down down ok t:300 down down ok back back back back back back 4 3 4 8 5 0 ok setv:70,2')" "aprs=434850000"
+# EA7JRS: the APRS setup list is Settings > APRS (the sixth group); the app's key 9 no longer opens it, and from
+# Settings the radio is not moved to the APRS frequency
+V() { SIM_FLASH=/nonexistent SIM_POKE="v0=0" $sim "$1" /tmp/aprsfreq_test.rgb565 2>/dev/null; }
+check "Settings > APRS: the radio stays where it was"  "$(V 'gpsat:36.53,-6.19 mycall back t:300 back t:300 vfo:434000000 t:500 hold:ok t:400 down down down down down ok t:400 rxtx')" "434000000/434000000|"
+check "the APRS app does go to the APRS frequency"     "$(V 'gpsat:36.53,-6.19 mycall back t:300 back t:300 vfo:434000000 t:500 open:207 t:400 rxtx')" "144800000/144800000|"
 check "FSK 4800 -> AFSK 1200 in R1: 144.800"    "$(run 'setv:70,1 setv:102,1 setv:102,0')"             "aprs=144800000"
 [ $fails = 0 ] && echo "aprsfreq_test: all passed" || { echo "aprsfreq_test: $fails failed"; exit 1; }

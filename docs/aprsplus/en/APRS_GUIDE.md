@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.26: APRS guide (use, how it works and settings)
+# WAVE-X+ 2.1.27: APRS guide (use, how it works and settings)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -17,7 +17,7 @@ Everything is in the **APRS** app. You need a licence to transmit.
 ## 1. Start
 
 1. APRS app > `*`: type your callsign. P1 / P2 change the SSID (-7 handheld, -9 car, -8 boat).
-2. `9` (*APRS setup*): **Modem** on *AFSK 1200* and **AFSK 1200** on your area's frequency (144.800 in Europe, 144.390 in North America).
+2. *Settings > APRS* (the *APRS setup* list; the app's key `9` no longer opens it): **Modem** on *AFSK 1200* and **AFSK 1200** on your area's frequency (144.800 in Europe, 144.390 in North America).
 3. **Beacon** comes *Off*. *Smart* if you move; 10, 15 or 30 min if you stay put.
 4. *Back* saves. Wait for the GPS to have a position.
 
@@ -93,12 +93,11 @@ If an iGate takes it, it shows on aprs.fi too.
 | `3` | filter: all, moving, weather, digipeaters, objects, AIS vessels |
 | `4` | order: recent, nearest, emergencies and AIS first |
 | `5` | the group |
-| `9` | *Setup* |
 | `0` | map |
 
 ## 6. Every setting
 
-APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's order:
+*Settings > APRS*. OK or P2: next value; P1: back; *Back*: saves. In the menu's order:
 
 <img src="../img/aprs_setup.png" width="200" alt="APRS setup">
 

@@ -1040,7 +1040,7 @@ static void home_name(void)
 	char t[80];
 	if (rv.dual == 2 && !rv.tx) { char *p = put_s(t, side_b_now() ? "A: " : "B: "); if (rv.ch || !marine_hz_label(rv.hz, p)) put_s(p, rv.name); }
 	else if (fm_on) put_s(t, "FM RADIO ON");
-	else if (rv.tx) put_s(t, rv.vox ? "VOX TX" : "TX");
+	else if (rv.tx) put_s(t, rv.auto_tx == 1 ? "TX APRS" : rv.auto_tx == 2 ? "TX KISS" : rv.vox ? "VOX TX" : "TX");	// (EA7JRS: a frame sent by itself says what it is)
 	else if (rv.ch) put_s(t, rv.name);
 	else if (mar_in_mode()) put_s(t, "MARINE");	// EA7JRS: the maritime layout shows the big CH nn below, so the name line is just the mode
 	else if (!marine_hz_label(rv.hz, t)) put_s(t, (side_b_now() ^ (rv.dual == 2)) ? "VFO-B" : "VFO-A");	// 1.2: VOX says it keyed (Discord)	// (EA7JRS: which VFO)
@@ -1246,7 +1246,7 @@ static void home_info(void)
 		if (rv.blocked) p = put_s(p, rv.tone & 0x8000 ? "no code" : "no tone");	// 1.3: a signal muted for want of this tone or code
 		else {
 			p = put_s(p, rv.wide ? "FM W" : "FM N");
-			if (!rv.tx_hz) p = put_s(p, "  RX only"); else if (rv.tx_hz != rv.hz) p = put_s(p, rv.tx_hz > rv.hz ? " +" : " -");
+			if (!rv.tx_hz) p = put_s(p, "  RX only"); else if (rv.tx_hz != rv.hz && !rv.auto_tx) p = put_s(p, rv.tx_hz > rv.hz ? " +" : " -");	// (EA7JRS: not for a frame sent by itself on another frequency)
 		}
 		// 1.2.1: what is listened for; with nothing to listen for (or while talking) what is sent, marked "tx"
 		uint16_t tn = rv.tx || !rv.tone ? radio_tx_tone() : rv.tone;
@@ -3463,6 +3463,8 @@ static void radiochk_draw(int full)
 	if (rc_codec) { rc_codec_draw(full); return; }
 	char t[96], *p;		// 1.3: 32 was too short for several of these lines (the last one with "Stack", a weak signal, big cable counts)
 	if (full) { app_title("Radio check"); gfx_round(CARD_X, 48, CARD_W, 262, 14, C_CARD, C_BG); }
+	// EA7JRS: the lines closer together (20 and 16 a line, 24 and 20 before): the last two, the codec and the settings,
+	// had run off the bottom of the screen as lines were added above them; and one more now, the last automatic transmission
 	// issue #74: the lines are gathered and the card's inside is drawn once (gfx_text_panel): no clear, no blink each second
 	gfx_item_t it[16]; char bf[16][64]; int ni = 0;	// (EA7JRS: 64, not 96: a line shows 35 characters at most, and 1.1 KB of stack was the deepest call there is)
 #define RC_ADD(f_, x_, y_, s_, c_) do { strncpy(bf[ni], s_, 63); bf[ni][63] = 0; it[ni] = (gfx_item_t){ f_, (int16_t)(x_), (int16_t)(y_), c_, bf[ni] }; ni++; } while (0)
@@ -3474,12 +3476,12 @@ static void radiochk_draw(int full)
 		static const char hx[] = "0123456789ABCDEF"; char *q = t + strlen(t);
 		q = put_s(q, "  ID "); for (int k = 12; k >= 0; k -= 4) *q++ = hx[(rf.chip_id >> k) & 15]; *q = 0;
 	}
-	RC_ADD(&f_small, 16, y, t, rf.section == '-' ? C_RED : C_TEXT); y += 24;
+	RC_ADD(&f_small, 16, y, t, rf.section == '-' ? C_RED : C_TEXT); y += 20;
 	p = put_s(t, "Signal "); p = put_s(p, rf.dbm < 0 ? "-" : ""); p = put_u(p, (uint32_t)(rf.dbm < 0 ? -rf.dbm : rf.dbm), 1, ' ');
 	p = put_s(p, "  quiet "); p = put_s(p, rf.quiet < 0 ? "-" : ""); p = put_u(p, (uint32_t)(rf.quiet < 0 ? -rf.quiet : rf.quiet), 1, ' ');	// 1.1.3
 	p = put_s(p, "  raw "); p = put_u(p, rf.rssi_raw, 1, ' ');
 	p = put_s(p, "  SNR "); put_u(p, (uint32_t)(rf.snr < 0 ? 0 : rf.snr), 1, ' ');	// EA7JRS: the chip's SNR reading (dB)
-	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
+	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 20;
 	static const char hx[] = "0123456789ABCDEF";
 	if (radio_tone() && !rv.am) {		// 1.2.1: a receive tone or code: the chip's status word, and of the looks with a
 		// carrier since the channel was tuned, how many had "found" (F) and the other station's "tail" (T)
@@ -3489,17 +3491,17 @@ static void radiochk_draw(int full)
 		p = put_s(p, " T"); p = put_u(p, rf.sub_tail, 1, ' '); *p = 0;
 	} else { p = put_s(t, "Noise "); p = put_u(p, rf.noise, 1, ' '); p = put_s(p, rf.open ? "  open" : "  closed"); }
 	{ int sm = radio_tone() && !rv.am;	// (the longer line in the small type)
-	  RC_FIT(sm ? &f_tiny : &f_small, sm ? 10 : 16, y + (sm ? 3 : 0), t, rf.open ? C_GREEN : C_TEXT, 214); y += 24; }
+	  RC_FIT(sm ? &f_tiny : &f_small, sm ? 10 : 16, y + (sm ? 3 : 0), t, rf.open ? C_GREEN : C_TEXT, 214); y += 20; }
 	uint32_t id = flash_id();
 	p = put_s(t, "Flash ");
 	for (int i = 20; i >= 0; i -= 4) *p++ = hx[(id >> i) & 15];
 	p = put_s(p, "  IDs "); p = put_u(p, iddb_count(), 1, ' ');	// the DMR ID database
 	*p = 0;
-	RC_ADD(&f_small, 16, y, t, id ? C_TEXT : C_RED); y += 24;
+	RC_ADD(&f_small, 16, y, t, id ? C_TEXT : C_RED); y += 20;
 	p = put_s(t, "Z"); p = put_u(p, (uint32_t)codeplug_found(), 1, ' ');
 	if (cal_page()) { static const char hx[] = "0123456789ABCDEF"; p = put_s(p, " Cal "); for (int i = 16; i >= 0; i -= 4) *p++ = hx[(cal_page() >> i) & 15]; p = put_s(p, " rx"); p = put_u(p, cal_rx_adjust(), 1, ' '); *p++ = '/'; put_u(p, cal_tx_center() + 384u, 1, ' '); }	// 1.1.2: stored / old guess
 	else put_s(p, "  Cal: none");
-	RC_FIT(&f_small, 16, y, t, cal_page() ? C_TEXT : C_RED, 206); y += 24;
+	RC_FIT(&f_small, 16, y, t, cal_page() ? C_TEXT : C_RED, 206); y += 20;
 	if (radio_tone() && !rv.am && !rv.tx) {	// 1.2.1: with a receive tone or code, what the chip measures on the
 		// signal: the tone's frequency word (0x68, bit 15 = none) and the code word it reads (0x69 high, 0x6A low; bit 15 of 0x69 = none)
 		uint16_t v[3] = { rf_reg(0x68), rf_reg(0x69), rf_reg(0x6A) };
@@ -3513,7 +3515,7 @@ static void radiochk_draw(int full)
 		p = put_s(t, "PA L/M/H "); p = put_u(p, cal_drive(rf.hz, 0), 1, ' '); *p++ = '/'; p = put_u(p, cal_drive(rf.hz, 1), 1, ' '); *p++ = '/';
 		put_u(p, cal_drive(rf.hz, 2), 1, ' ');
 	}
-	RC_ADD(&f_tiny, 16, y + 2, t, C_TEXT); y += 20;
+	RC_ADD(&f_tiny, 16, y + 1, t, C_TEXT); y += 16;
 	p = put_s(t, "FM ");
 	p = put_s(p, fm_chip < 0 ? "-" : fm_chip ? "ok" : "none");
 	p = put_s(p, "  Cable "); p = put_u(p, port_rx_count(), 1, ' ');	// 1.1.1: bytes heard on the cable
@@ -3521,7 +3523,7 @@ static void radiochk_draw(int full)
 	if (port_errors()) { p = put_s(p, " err"); p = put_u(p, port_errors(), 1, ' '); }	// overruns, framing, breaks)
 	if (board_uart_div != 45) { p = put_s(p, " "); p = put_u(p, board_sys_mhz, 1, ' '); p = put_s(p, "/"); p = put_u(p, board_uart_div, 1, ' '); }	// the clock / divisor, when odd
 	*p = 0;
-	RC_FIT(&f_small, 16, y, t, fm_chip == 0 ? C_RED : board_uart_div != 45 || port_errors() ? C_ORANGE : C_TEXT, 206); y += 24;
+	RC_FIT(&f_small, 16, y, t, fm_chip == 0 ? C_RED : board_uart_div != 45 || port_errors() ? C_ORANGE : C_TEXT, 206); y += 20;
 	if (rv.mode == 2 && dsp_load) {		// EA7JRS: P25: the DSP time by part (demodulator, codes, vocoder)
 		p = put_s(t, "DSP "); p = put_u(p, dsp_load, 1, ' '); p = put_s(p, "%  dem "); p = put_u(p, p25_load[0], 1, ' ');
 		p = put_s(p, " fec "); p = put_u(p, p25_load[1], 1, ' '); p = put_s(p, " voc "); put_u(p, p25_load[2], 1, ' ');
@@ -3529,19 +3531,19 @@ static void radiochk_draw(int full)
 		p = put_s(t, "Battery ADC "); p = put_u(p, (uint32_t)(rv.battery_raw < 0 ? 0 : rv.battery_raw), 1, ' ');
 		p = put_s(p, "  DSP "); p = put_u(p, dsp_load, 1, ' '); put_s(p, "%  ");
 	}
-	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
+	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 20;
 	{ p = t;		// EA7JRS: scan ADC channels 0-7 live, to find which one an external key on the jack moves (press and watch)
 	  for (int ch = 0; ch < 8; ch++) { int v = -1; for (int i = 0; i < 10 && v < 0; i++) { v = adc_poll(ch); if (v < 0) delay_ms(2); }
 		if (ch) *p++ = ' '; *p++ = (char)('0' + ch); *p++ = ':'; if (v >= 0) p = put_u(p, (uint32_t)v, 1, ' '); else *p++ = '-'; *p = 0; } }
-	RC_FIT(&f_tiny, 10, y + 2, t, C_TEXT, 214); y += 20;
+	RC_FIT(&f_tiny, 10, y + 1, t, C_TEXT, 214); y += 16;
 	p = put_s(t, "PTT line (raw/masked) ");	// EA7JRS: PIN_PTT live -- press the accessory PTT and watch the first digit
 	p = put_u(p, keys_ptt_raw() ? 1 : 0, 1, ' '); *p++ = '/'; p = put_u(p, keys_ptt() ? 1 : 0, 1, ' '); *p = 0;
-	RC_ADD(&f_small, 16, y, t, keys_ptt_raw() ? C_GREEN : C_TEXT); y += 24;
+	RC_ADD(&f_small, 16, y, t, keys_ptt_raw() ? C_GREEN : C_TEXT); y += 20;
 	p = put_s(t, "Freq "); p = put_freq(p, rf.hz, 4); p = put_s(p, "  no-lock "); p = put_u(p, rf.pll_fail, 1, ' ');
 	if (voice_gaps()) { p = put_s(p, "  gaps "); p = put_u(p, voice_gaps(), 1, ' '); p = put_s(p, "/"); p = put_u(p, (uint32_t)voice_margin_ms(), 1, ' '); put_s(p, "ms"); }	// EA7JRS: digital voice gaps, the start margin
-	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 24;
+	RC_FIT(&f_small, 16, y, t, C_TEXT, 206); y += 20;
 	{ char ct[80]; p = put_s(ct, "Codec: "); strncpy(p, codec_status(), 50); p[50] = 0;
-	  RC_FIT(&f_tiny, 16, y + 2, ct, codec_ready() ? C_GREEN : C_ORANGE, 206); }
+	  RC_FIT(&f_tiny, 16, y, ct, codec_ready() ? C_GREEN : C_ORANGE, 206); }
 	uint32_t ns; int st = settings_state(&ns);
 	p = put_s(t, "Settings: ");
 	if (crash_log.magic == CRASH_MAGIC && crash_log.count) {	// 1.1: the last crash, for a report
@@ -3559,8 +3561,18 @@ static void radiochk_draw(int full)
 	// EA7JRS: the cold RAM (coldram.h): its painted spare is as it was, or something else writes in that region
 	if (!coldram_whole()) { p = t + strlen(t); put_s(p, "  COLD RAM HIT"); st = 0; }
 	else if (coldram_spare()) { p = t + strlen(t); put_s(p, "  Cold ok"); }
-	RC_FIT(&f_tiny, 16, y + 22, t, st == 0 ? C_RED : C_DIM, 206);
-	gfx_text_panel(10, 52, 204, y + 22 + f_tiny.h - 52, C_CARD, it, ni);
+	RC_FIT(&f_tiny, 16, y + 15, t, st == 0 ? C_RED : C_DIM, 206);
+	{	// EA7JRS: the last transmission the radio made by itself (radio.c): only APRS should; anything else is named here
+		uint32_t ahz, ago; int an; const char *aw = radio_auto_tx_last(&ahz, &ago, &an);
+		p = put_s(t, "Auto TX: "); (void)an;
+		if (!aw) put_s(p, "none since power on");
+		else {
+			p = put_s(p, aw); p = put_s(p, " "); p = put_freq(p, ahz, 3); p = put_s(p, " ");
+			if (ago < 120) { p = put_u(p, ago, 1, ' '); put_s(p, "s"); } else { p = put_u(p, ago / 60, 1, ' '); put_s(p, "m"); }
+		}
+		RC_FIT(&f_tiny, 10, y + 30, t, !aw ? C_DIM : !memcmp(aw, "APRS", 4) ? C_GREEN : C_ORANGE, 214);
+	}
+	gfx_text_panel(10, 52, 204, y + 30 + f_tiny.h - 52, C_CARD, it, ni);
 #undef RC_ADD
 #undef RC_FIT
 }
@@ -4514,6 +4526,7 @@ static void app_key(int k)
 
 // Settings come in groups: the first page lists them, OK opens one
 #define GRP_IDS (-2)	// EA7JRS: a group that opens the personal / User-ID fields (Contacts id_only) instead of standard rows
+#define GRP_APRS (-3)	// EA7JRS: the APRS group opens the whole APRS setup list (aprs_ui.inc): every APRS setting in one place, here
 static const char *const grp_name[] = {
 	"Channel", "FM", "CW", "DMR & digital", "C4FM", "APRS", "GPS", "Pager", "User / ID", "Images",	// EA7JRS: CW and C4FM each their own group
 	"Display & sound", "Lock & power", "Scan & more", "Keys", "Zones & region", "About",
@@ -4535,9 +4548,9 @@ static const int16_t grp_rows[][22] = {	// EA7JRS 2.1.7: int16_t now -- with SET
 	{ SET_CTCSSM, SET_DCSM, SET_ROGER, SET_ROGLVL, SET_MIC, SET_FMRXG, SET_SMUTE, SET_SCRAMBLE, SET_FMNRW, SET_ADSP, SET_DSPAGC, SET_NB, SET_FMMONO, SET_FMBASS, SET_FMSEEK, SET_FMTA, SET_MDC, SET_DTMFLEAD, -1 },
 #endif
 	{ SET_CWKEY, SET_CWKEYER, SET_CWWPM, SET_CWPADDLE, SET_CWWEIGHT, SET_CWACS, SET_CWHANG, SET_CWSIDE, SET_CWPRAC, SET_CWFLT, SET_CWPITCH, SET_CWOFFSET, SET_EXTKEY, -1 },	// EA7JRS: CW group (SET_CWKEY opens the memory keyer)
-	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, -1 },
+	{ SET_CC, SET_TS, SET_TG, SET_TRUNK, SET_ROAM, SET_ROAMLVL, SET_ROAMT, SET_PERMIT, SET_MICD, SET_DLEVEL, SET_DRXG, SET_DECODE, SET_CALLCH, SET_SHAREPOS, SET_DREPLY, SET_TXTFMT, -1 },
 	{ SET_DGRX, SET_YSFVW, -1 },	// EA7JRS: C4FM (System Fusion) — out of DMR & digital
-	{ SET_APRSMODEM, SET_APRSF, SET_APATH, SET_APRSPOP, SET_TXTFMT, SET_KISSF, -1 },
+	{ GRP_APRS, -1 },	// EA7JRS: (Modem, APRS, APRS path, APRS heard and KISS on are rows of that list; Text format, a DMR setting, went to DMR & digital)
 	{ SET_GPS, SET_GPSSYS, SET_GPSDYN, SET_NMEATK, SET_NMEAWP, SET_AISALM, -1 },
 	{ SET_PAGERMODE, SET_PAGEALERT, SET_MSGPOP, SET_DECODE, -1 },
 	{ GRP_IDS, -1 },	// EA7JRS: User / ID opens the personal fields (Contacts id_only), with Send alias; not standard rows
@@ -4690,6 +4703,7 @@ static void settings_key(int k)
 	else if (set_grp < 0) {
 		if (k != K_OK) return;
 		if (grp_rows[set_i][0] == GRP_IDS) { id_only_want = 1; open_app(A_CONTACTS); return; }	// EA7JRS: User / ID -> personal fields
+		if (grp_rows[set_i][0] == GRP_APRS) { aprs_set_want = 1; open_app(A_APRS); return; }	// EA7JRS: APRS -> the whole APRS setup list
 		if (grp_rows[set_i][0] < 0) { screen = S_ABOUT; ui_redraw(); return; }	// About
 		set_grp_i = set_top; set_grp = set_i; set_i = set_top = 0; settings_draw(); return;
 	} else if (k == K_P2 || k == K_P1 || k == K_OK || k == K_HASH) {
@@ -4780,6 +4794,9 @@ void ui_init(void)
 }
 
 void ui_refresh(void) { if (screen == S_HOME) home_draw(); else ui_redraw(); }
+// EA7JRS: a frame going out by itself (radio.c auto_tx_show), or just ended: the status bar's TX on every screen, and
+// the home screen's card when it is the one showing. Nothing else is redrawn: an app keeps what it had on the screen
+void ui_tx_mark(void) { status_bar(); if (screen == S_HOME && !toast_ms) home_draw(); }
 // EA7JRS: CAT (MD): the VFO's mode as Settings > Mode sets it (0 FM, 9 SSB, 10 AM); 0 if not on the VFO
 int ui_cat_mode(int v) { if (!radio_is_vfo() || v < 0 || v > 11) return 0; if (settings[SET_MODE].v != v) { settings[SET_MODE].v = (uint8_t)v; settings_apply(SET_MODE); } return 1; }
 void ui_redraw(void)
