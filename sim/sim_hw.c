@@ -178,7 +178,7 @@ uint8_t cal_sub_level(int dcs) { return (uint8_t)(dcs ? 0x2A : 0x42); }
 void c7_tone(uint32_t hz) {}
 void c7_tone_freq(uint32_t hz) {}
 void c7_afsk_route(int on) { sim_tx_mic = !on; }	// EA7JRS: APRS AFSK through the playback path, the microphone off
-int rf_tx_is_wide(void) { return 1; } void rf_tx_dev_pct(int pct) { (void)pct; } void voice_tx_begin(void) {} void voice_tx_put(int16_t v) { (void)v; } void voice_tx_end(void) {}
+int rf_tx_is_wide(void) { return 1; } void voice_tx_begin(void) {} void voice_tx_put(int16_t v) { (void)v; } void voice_tx_end(void) {}
 // the channel area (1.1) is kept in memory, so editing channels works in the simulators
 static unsigned char sim_ch[0x30000]; static int sim_ch_init;
 unsigned char *sim_ch_mem(void) { return sim_ch; }

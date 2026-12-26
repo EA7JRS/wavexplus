@@ -745,12 +745,6 @@ const char *rf_tx_why(uint32_t hz)
 	return "TX synthesizer did not lock\nTry again (Radio check counts it)";
 }
 
-// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the FD6818's FM deviation word (0x40: b11:0 the deviation, the calibrated
-// value) as this transmission set it, and a share of it for APRS AFSK in narrow FM: there the radio's limiter holds the
-// tones near 2.2 kHz (measured by Manuel, RSPdx-R2 and GPSDO, 2026-12-26), short of the 2.5 kHz a 12.5 kHz channel
-// takes. With the tones under the limiter, the deviation word lifts them whole. 100 puts the calibrated word back
-static uint16_t tx_reg40;
-void rf_tx_dev_pct(int pct) { if (!txing || section == '-' || !tx_reg40) return; uint32_t d = (uint32_t)(tx_reg40 & 0x0FFFu) * (uint32_t)pct / 100u; if (d > 0x0FFFu) d = 0x0FFFu; fd_wr(0x40, (uint16_t)((tx_reg40 & 0xF000u) | d)); }
 static uint8_t tx_is_wide;		// EA7JRS: this transmission is FM wide (aprs.c: the AFSK level for the width)
 int rf_tx_is_wide(void) { return tx_is_wide; }
 int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value)
@@ -786,7 +780,6 @@ int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value)
 	r24 = fd_rd(0x24);			// the tone decoder's input: cleared for TX, back at RX
 	fd_wr(0x24, 0x0000);
 	if (cal_valid()) fd_wr(0x40, (uint16_t)((section == 'B' ? 0x3480 : 0x3400) + cal_reg40(hz)));
-	tx_reg40 = cal_valid() ? (uint16_t)((section == 'B' ? 0x3480 : 0x3400) + cal_reg40(hz)) : section == 'A' ? 0x34EA : 0x34F0;	// EA7JRS (rf_tx_dev_pct)
 	c7_tx_tone(0, 0);			// 1.2.1: nothing from the HR_C7000 under it
 	c7_fm_tx(wide);
 	pin_out(PIN_AUDIO_SEL, 1);		// the mic to the analog FM path

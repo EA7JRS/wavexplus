@@ -41,7 +41,6 @@ void voice_tx_put(int16_t v) { if (afsk_n < (int)(sizeof afsk_buf / 2)) afsk_buf
 void voice_tx_end(void) { afsk_open = 0; }
 void c7_afsk_route(int on) { afsk_route = on; }
 static int tx_wide_now = 1; int rf_tx_is_wide(void) { return tx_wide_now; }
-static int dev_now = 100, dev_max = 100; void rf_tx_dev_pct(int pct) { dev_now = pct; if (pct > dev_max) dev_max = pct; }
 void ui_toast(const char *s) { (void)s; }
 uint32_t board_ticks(void) { return 0; }
 void wd_feed(void) {}
@@ -435,8 +434,7 @@ int main(void)
 		}
 		aprs_cfg.fec = FEC_AX25;
 		// narrow (Settings > Width): its own level, and it decodes too
-		tx_wide_now = 0; afsk_n = 0; dev_max = 100; aprs_send_raw(fr, n); tx_wide_now = 1;
-		CHECK(dev_max == 106 && dev_now == 100, "narrow deviation lift %d, back to %d", dev_max, dev_now);
+		tx_wide_now = 0; afsk_n = 0; aprs_send_raw(fr, n); tx_wide_now = 1;
 		{ int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
 		  CHECK(pk >= 47 && pk <= 49, "AFSK narrow peak %d, not the level 48", pk); }
 		afsk_rx_n = 0; afsk_init(afsk_rx);
