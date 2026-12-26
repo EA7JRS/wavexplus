@@ -12,9 +12,15 @@
 // It waits for a quiet channel, only sends from the home screen or the Morse app, and any key stops it.
 // A fourth mode is ARTS (further down). 1.5: kept in saved.x[41..42] (x[4..8] are the P25 scan systems): x[41] the
 // mode (2 bits), interval (3) and text (3); x[42] the dashes (2), the fox (3) and the ARTS interval (2) (ui.c xbits).
+// EA7JRS (2.1.23): choosing a mode does not start it. The Mode row only picks; * asks "Start ...?" and OK starts it
+// (x[42] bit 7, kept through a power cycle), * again stops it, and changing the mode stops it too. While it runs the
+// status bar says so (BCN, FOX or ARTS, in orange). Before, two presses of a side key on the Mode row left the radio
+// transmitting by itself every minute with nothing on the home screen to tell.
 // Included by ui.c.
 
-#define CWB_MODE  ((int)xbits(41, 0, 2))	// 0 off, 1 beacon, 2 fox, 3 ARTS
+#define CWB_MODE  ((int)xbits(41, 0, 2))	// 0 off, 1 beacon, 2 fox, 3 ARTS: the one picked
+#define CWB_RUN   ((int)xbits(42, 7, 1))	// EA7JRS: it was started (*, confirmed): only then does it send by itself
+#define CWB_ON    (CWB_RUN ? CWB_MODE : 0)	// the mode that is running, 0 none
 #define CWB_EVERY ((int)xbits(41, 2, 3))	// index into cwb_min
 #define CWB_TEXT  ((int)xbits(41, 5, 3))	// 0..4 the texts below, 5 the one typed in the Morse app
 #define CWB_DASH  ((int)xbits(42, 0, 2))	// 0 none, 2 high + low, 3 high + mid + low
@@ -22,7 +28,8 @@
 static const uint8_t cwb_min[8] = { 1, 2, 3, 5, 10, 15, 30, 60 };
 static const char *const cwb_preset[5] = { "VVV DE {CALL} {LOC}", "DE {CALL}/B {LOC} V{VBAT}", "CQ CQ DE {CALL} {CALL} K", "TEST DE {CALL}", "QRZ DE {CALL} K" };
 static const char *const cwb_fox[6] = { "MO", "MOE", "MOI", "MOS", "MOH", "MO5" };
-static uint8_t cwb_row, cwb_last_min = 255;
+static int cwb_running(void) { return CWB_ON; }
+static uint8_t cwb_row, cwb_last_min = 255, cwb_ask;	// cwb_ask: "Start ...?" is on the screen
 static uint32_t cwb_since = 0xFFFFFFFFu, cwb_quiet, cwb_el;
 static const char *cwb_note = "";
 static const char *line1(const char *s) { static char b[48]; int i = 0; while (s[i] && s[i] != '\n' && i < 47) { b[i] = s[i]; i++; } b[i] = 0; return b; }	// (EA7JRS: a reason's first line, for one-line notes)
@@ -161,9 +168,9 @@ static void arts_tick(uint32_t ms, int here)
 static void cwb_tick(uint32_t ms)
 {
 	if (rv.rx || rv.tx) cwb_quiet = 0; else if (cwb_quiet < 60000) cwb_quiet += ms;
-	{ static uint8_t told; if (!told && screen == S_HOME) { told = 1; if (CWB_MODE) toast(CWB_MODE == 3 ? "ARTS is on (Morse app)" : CWB_MODE == 2 ? "Fox is on (Morse app)" : "CW beacon is on (Morse app)"); } }	// 1.5: it sends by itself
-	if (CWB_MODE == 3) { arts_tick(ms, screen == S_HOME || (screen == S_APP && app_id == A_MORSE)); return; }
-	if (!CWB_MODE) { cwb_since = 0xFFFFFFFFu; return; }
+	{ static uint8_t told; if (!told && screen == S_HOME) { told = 1; if (CWB_ON) toast(CWB_ON == 3 ? "ARTS is on (Morse app)" : CWB_ON == 2 ? "Fox is on (Morse app)" : "CW beacon is on (Morse app)"); } }	// 1.5: it sends by itself
+	if (CWB_ON == 3) { arts_tick(ms, screen == S_HOME || (screen == S_APP && app_id == A_MORSE)); return; }
+	if (!CWB_ON) { cwb_since = 0xFFFFFFFFu; return; }	// (EA7JRS: picked but not started: nothing by itself)
 	uint32_t every = (uint32_t)cwb_min[CWB_EVERY & 7] * 60000u;
 	if (cwb_since == 0xFFFFFFFFu) cwb_since = every > 10000 ? every - 10000 : 0;	// the first one 10 s after it is turned on
 	else if (cwb_since < every) cwb_since += ms;
@@ -189,7 +196,8 @@ static void cwb_draw(int full)
 		gfx_round(CARD_X, 52, CARD_W, 104, 14, C_CARD, C_BG);
 		gfx_round(CARD_X, 162, CARD_W, 84, 14, C_CARD, C_BG);
 		gfx_text_c(&f_tiny, SAFE_W / 2, 254, "Up Dn: row   OK P1 P2: change", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 270, "#: send now   any key stops it", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 270, "*: start / stop   #: send once", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 286, "any key stops a transmission", C_DIM, C_BG);
 	}
 	int fox = CWB_MODE == 2, arts = CWB_MODE == 3;
 	for (int i = 0; i < 5; i++) {
@@ -205,10 +213,19 @@ static void cwb_draw(int full)
 		else if (i == 2) { if (fox) put_s(p, "--"); else if (CWB_TEXT < 5) { p = put_s(p, "Text "); *put_u(p, (uint32_t)CWB_TEXT + 1, 1, ' ') = 0; } else { p = put_s(p, "Memory "); *put_u(p, (uint32_t)mo_sel + 1, 1, ' ') = 0; } }	// EA7JRS: the CW keyer memory
 		else if (i == 3) { p = put_u(p, (uint32_t)mo_wpm, 1, ' '); put_s(p, " wpm"); }
 		else put_s(p, fox ? "--" : CWB_DASH == 2 ? "High Low" : CWB_DASH == 3 ? "High Mid Low" : "Off");
-		gfx_text_r(&f_small, 204, y, t, SEL_TX(i == 0 && CWB_MODE ? C_GREEN : C_TEXT, sel), bg);
+		gfx_text_r(&f_small, 204, y, t, SEL_TX(i == 0 && CWB_ON ? C_GREEN : C_TEXT, sel), bg);	// (green: running)
 	}
 	// what goes out, and when
 	gfx_fill(12, 166, 198, 76, C_CARD);
+	if (cwb_ask) {		// EA7JRS: the question before it starts sending by itself
+		p = put_s(t, "Start "); p = put_s(p, CWB_MODE == 1 ? "the beacon" : fox ? "the fox" : "ARTS"); put_s(p, "?");
+		gfx_text(&f_med, 16, 166, t, C_ORANGE, C_CARD);
+		gfx_text(&f_small, 16, 190, "The radio will transmit", C_TEXT, C_CARD);
+		gfx_text(&f_small, 16, 206, "by itself on this channel", C_TEXT, C_CARD);
+		gfx_text(&f_tiny, 16, 226, "OK: start    any other key: no", C_DIM, C_CARD);
+		return;
+	}
+	if (arts && !CWB_RUN) { gfx_text(&f_small, 16, 170, arts_dcs() ? "ARTS, both radios on this DCS" : "Set a DCS code first", arts_dcs() ? C_YELLOW : C_ORANGE, C_CARD); gfx_text(&f_small, 16, 208, "Not started    *: start", C_TEXT, C_CARD); return; }
 	if (arts) {
 		uint16_t d = radio_tx_tone();
 		gfx_text(&f_med, 16, 170, arts_in ? "IN RANGE" : "OUT OF RANGE", arts_in ? C_GREEN : C_ORANGE, C_CARD);
@@ -235,6 +252,7 @@ static void cwb_draw(int full)
 	p = t;
 	if (!saved.call[0]) put_s(p, "Set your callsign first");
 	else if (!CWB_MODE) put_s(p, cwb_note[0] ? cwb_note : "Off");
+	else if (!CWB_RUN) put_s(p, "Not started    *: start");
 	else if (fox && CWB_FOX) { p = put_s(p, "Minutes "); p = put_u(p, (uint32_t)CWB_FOX - 1, 1, ' '); p = put_s(p, ", "); p = put_u(p, (uint32_t)CWB_FOX + 4, 1, ' '); p = put_s(p, ", "); p = put_u(p, (uint32_t)CWB_FOX + 9, 1, ' '); put_s(p, " ..."); }
 	else {
 		uint32_t every = (uint32_t)cwb_min[CWB_EVERY & 7] * 60000u, left = cwb_since == 0xFFFFFFFFu ? 10 : cwb_since >= every ? 0 : (every - cwb_since) / 1000u;
@@ -244,15 +262,31 @@ static void cwb_draw(int full)
 	gfx_text(&f_small, 16, 208, t, CWB_MODE ? C_TEXT : C_DIM, C_CARD);
 	if (cwb_note[0] && CWB_MODE) gfx_text(&f_tiny, 16, 228, cwb_note, C_DIM, C_CARD);
 }
+static void cwb_run(int on) { xbits_set(42, 7, 1, (uint32_t)(on != 0)); cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; settings_dirty(); status_bar(); }
 static void cwb_key_in(int k)
 {
+	if (cwb_ask) {		// EA7JRS: "Start ...?": OK starts it, anything else leaves it stopped
+		cwb_ask = 0;
+		if (k == K_OK) { cwb_run(1); cwb_note = ""; }
+		cwb_draw(1);
+		return;
+	}
+	if (k == K_STAR) {	// EA7JRS: start (asked first) or stop what sends by itself
+		if (CWB_RUN) { cwb_run(0); cwb_note = "Stopped"; }
+		else if (!CWB_MODE) cwb_note = "Pick a mode first";
+		else if (!saved.call[0]) cwb_note = "Set your callsign first";
+		else cwb_ask = 1;
+		cwb_draw(1);
+		return;
+	}
 	if (k == K_UP) { if (cwb_row) cwb_row--; else { mo_page = 0; morse_draw(1); return; } }
 	else if (k == K_DOWN) { if (cwb_row < 4) cwb_row++; }
-	else if (k == K_HASH && CWB_MODE == 3) { if (arts_dcs()) { arts_poll_ms = 0; arts_poll(); } cwb_draw(1); return; }
+	else if (k == K_HASH && CWB_ON == 3) { if (arts_dcs()) { arts_poll_ms = 0; arts_poll(); } cwb_draw(1); return; }
+	else if (k == K_HASH && CWB_MODE == 3) { cwb_note = ""; cwb_draw(1); return; }	// (ARTS not started: nothing to poll)
 	else if (k == K_HASH) { cwb_note = ""; cwb_send(); cwb_since = 0; cwb_draw(1); return; }
 	else if (k == K_OK || k == K_P1 || k == K_P2) {
 		int d = k == K_P1 ? -1 : 1, fox = CWB_MODE == 2;
-		if (cwb_row == 0) { xbits_set(41, 0, 2, (CWB_MODE + 4 + d) % 4); cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; cwb_note = ""; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; }
+		if (cwb_row == 0) { xbits_set(42, 7, 1, 0); xbits_set(41, 0, 2, (CWB_MODE + 4 + d) % 4);	/* (EA7JRS: another mode: stopped until started again) */ cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; cwb_note = ""; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; }
 		else if (CWB_MODE == 3) { if (cwb_row == 1) xbits_set(42, 5, 2, (ARTS_EVERY % 3 + 3 + d) % 3); }
 		else if (cwb_row == 1 && fox && k == K_OK) xbits_set(42, 2, 3, (CWB_FOX + 1) % 6);	// OK: the fox; P1 P2: MO's minutes
 		else if (cwb_row == 1) { xbits_set(41, 2, 3, ((CWB_EVERY & 7) + 8 + d) % 8); cwb_since = 0xFFFFFFFFu; }

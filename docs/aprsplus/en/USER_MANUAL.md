@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.22 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.23 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.1.22 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.23 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [APRS guide](APRS_GUIDE.md) · [Index](../README.md)
 
@@ -439,7 +439,7 @@ Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own ti
 
 <img src="../img/tone.png" width="200" alt="Tone"> <img src="../img/morse_beacon.png" width="200" alt="CW beacon">
 
-**CW beacon, fox and ARTS** (CW keyer, Down): Up/Down a row, OK/P1/P2 change, `#` send now; any key stops it.
+**CW beacon, fox and ARTS** (CW keyer, Down): Up/Down a row, OK/P1/P2 change. The *Mode* row only **picks** the mode: the radio sends nothing by itself until it is **started with `*`** and *Start ...?* is answered with OK. `*` again stops it, and so does changing the mode. While it runs, the status bar shows **BCN**, **FOX** or **ARTS** in orange on every screen, and it is kept through a power cycle. `#` sends once; any key stops a transmission.
 
 - **Beacon**: a text every 1-60 minutes with `{CALL}`, `{LOC}` (6-character locator) and `{VBAT}`; dashes at stepped power if chosen. `VVV DE <call> <locator>` is what the APRS LoRa+ tracker and Rotor box read.
 - **Fox** (ARDF): MOE, MOI, MOS, MOH or MO5 in its minute of five; MO homing.

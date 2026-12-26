@@ -163,6 +163,7 @@ test: sim
 	./build/sstv_test
 	sh tests/autooffs_test.sh
 	sh tests/cw_test.sh
+	sh tests/cwb_test.sh
 	sh tests/dual_test.sh
 	sh tests/dgid_test.sh
 	sh tests/dstar_refl_test.sh
