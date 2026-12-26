@@ -168,6 +168,7 @@ void c7_mod_bias(uint8_t c, uint16_t m) {}
 void c7_tx_tone(int t, uint16_t v) {}
 void c7_fm_tx(int w) {}
 void c7_fm_idle(void) {}
+void c7_fm_quiet(int on) { (void)on; }
 int c7_dcs_tail(void) { return 0; }
 int rf_tx_tail(void) { return 0; }
 void rf_sub_peek(void) {}

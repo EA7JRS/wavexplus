@@ -798,6 +798,7 @@ int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value)
 	cw_tx = (uint8_t)cw; cw_down = 0;
 	if (cw_tx) {				// EA7JRS: CW: no audio, the key up (rf_cw_key)
 		fd_wr(0x50, 0xBB18); DAC_B = 0;
+		c7_fm_quiet(1);			// EA7JRS: and nothing from the HR_C7000 either (the sidetone went out on the carrier)
 		txing = 1; tx_since = millis();
 		return 1;
 	}
@@ -819,7 +820,7 @@ int rf_tx_tail(void)
 void rf_tx_off(void)
 {
 	if (!txing) return;
-	if (cw_tx) { if (cw_down) cw_edge(0); cw_tx = 0; cw_down = 0; }	// (EA7JRS: CW: the drive is already down)
+	if (cw_tx) { if (cw_down) cw_edge(0); cw_tx = 0; cw_down = 0; c7_fm_quiet(0); }	// (EA7JRS: CW: the drive is already down; the HR_C7000's deviation back)
 	else ramp(tx_drive, 0, 50, 200);	// 10 ms down
 	delay_us(300);
 	pa_safe();

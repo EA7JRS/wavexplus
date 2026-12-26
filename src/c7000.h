@@ -7,6 +7,7 @@ void c7_mod_bias(uint8_t tx_center, uint16_t modcal);
 void c7_tx_tone(int type, uint16_t value);	// 0 none, 1 CTCSS (0.1 Hz), 2 DCS, 3 DCS inverted (octal code)
 void c7_fm_tx(int wide);			// FM PTT on: the mic (or a tone) on the carrier
 void c7_fm_idle(void);
+void c7_fm_quiet(int on);	// EA7JRS: CW: the HR_C7000 puts nothing on the carrier (no sidetone on the air)
 int c7_dcs_tail(void);
 void c7_tone(uint32_t hz);			// a tone instead of the mic, 0 = off
 void c7_tone_level(uint8_t l);		// 1.5: the next tones' deviation, 0xFF full (0: full)
