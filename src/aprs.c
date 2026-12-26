@@ -289,12 +289,15 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the tones as 8 kHz samples, phase continuous, through the playback path
 // into the modulator (voice.c voice_tx_*, c7000.c c7_afsk_route). The HR_C7000's tone generator, used until now, tops
 // out near 1.5 kHz deviation (RadioFoundry, modem-hrc7000.md 8.3); Manuel measured 0.8 to 1.35 kHz on the air with an
-// RSPdx-R2 and a GPSDO (2026-12-26), against the 3 kHz APRS wants. Here the level sets it: RadioFoundry measured 435 for
-// 3.1 kHz peak on its DM-32 at 25 kHz (boards/dm32 amp_per_level); on Manuel's radio 300, 435 and 600 all went out at
-// 4.53 kHz to the hertz, and 80 still 4.43 kHz: the FD6818's FM limiter (the voice's) holds it there, its harmonics
-// filtered off. Far lower levels, to stay under it A bit is 6 2/3 samples: 20 thirds, kept exact
+// RSPdx-R2 and a GPSDO (2026-12-26), against the 3 kHz APRS wants. RadioFoundry set it by the samples' level (435 for
+// 3.1 kHz on its DM-32); on Manuel's radio every level from 12 to 600 went out at 4.4-4.5 kHz: the FD6818 levels its
+// audio input. So the level is a comfortable 200, and the deviation is a share of the FD6818's calibrated deviation word
+// while the tones play (rf_tx_dev_pct). A bit is 6 2/3 samples: 20 thirds, kept exact
 #ifndef AFSK_AMP
-#define AFSK_AMP 24
+#define AFSK_AMP 200
+#endif
+#ifndef AFSK_PCT
+#define AFSK_PCT 66		// of the calibrated deviation: about 3 kHz from the 4.5 kHz the FD6818 levels it to
 #endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,
@@ -302,7 +305,7 @@ static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	25329, 25832, 26319, 26790, 27245, 27683, 28105, 28510, 28898, 29268, 29621, 29956, 30273, 30571, 30852, 31113, 31356,
 	31580, 31785, 31971, 32137, 32285, 32412, 32521, 32609, 32678, 32728, 32757 };
 static int32_t sin256(uint32_t i) { uint32_t j = i & 63; int32_t v = (i & 64) ? (j ? sin_q[64 - j] : 32767) : sin_q[j]; return i & 128 ? -v : v; }
-static uint32_t afsk_ph, afsk_third; static int afsk_amp, bits_out;
+static uint32_t afsk_ph, afsk_third; static int afsk_amp, afsk_pct, bits_out;
 static void tone_bit(int tone, void *ctx)
 {
 	(void)ctx;
@@ -321,17 +324,19 @@ int aprs_send_raw(const uint8_t *f, int len)
 	uint8_t *c = (uint8_t *)f;		// (the frames are ours, or KISS's buffer)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
-	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = AFSK_AMP;
+	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = AFSK_AMP; afsk_pct = AFSK_PCT;
 #ifdef AFSK_LEVEL_TEST
-	{ static const int16_t lv[3] = { 12, 24, 40 }; static uint8_t k; static char t[24];	// test build: each send the next level
-	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
-	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
+	{ static const uint8_t pc[3] = { 55, 66, 80 }; static uint8_t k; static char t[24];	// test build: each send the next share
+	  afsk_pct = pc[k % 3]; char *p = t; for (const char *w = "AFSK dev "; *w;) *p++ = *w++;
+	  *p++ = (char)('0' + afsk_pct / 10); *p++ = (char)('0' + afsk_pct % 10); *p++ = '%'; *p = 0; k++; ui_toast(t); }
 #endif
 	c7_afsk_route(1);	// EA7JRS: the microphone off (codec mute, DMR path); the tones through the playback path
+	rf_tx_dev_pct(afsk_pct);	// the FD6818 levels its input: the deviation set here (about 3 kHz)
 	voice_tx_begin();
 	ax25_tx_stream(c, len, aprs_tx_fec(), lead, tone_bit, 0);
 	for (int i = 0; i < 40; i++) voice_tx_put(0);	// 5 ms after the last flag
 	voice_tx_end();
+	rf_tx_dev_pct(100);
 	c7_afsk_route(0);
 	return 1;
 }
