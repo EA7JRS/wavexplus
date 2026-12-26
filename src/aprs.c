@@ -298,6 +298,9 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #ifndef AFSK_AMP
 #define AFSK_AMP 35
 #endif
+#ifndef AFSK_PCT_N		// EA7JRS: narrow: the FD6818's deviation word lifted this much while the tones play
+#define AFSK_PCT_N 125
+#endif
 #ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB). Narrow
 				// gives half the wide deviation: 26 / 30 / 34 -> 1.09 / 1.27 / 1.45 kHz peak (W1, 20:58), and its
 				// limiter holds it near 2.2 kHz: 48 / 56 / 64 -> 2.02 / 2.17 / 2.21 (W2, 21:05; 3rd harmonic -68 dBc
@@ -310,7 +313,7 @@ static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	25329, 25832, 26319, 26790, 27245, 27683, 28105, 28510, 28898, 29268, 29621, 29956, 30273, 30571, 30852, 31113, 31356,
 	31580, 31785, 31971, 32137, 32285, 32412, 32521, 32609, 32678, 32728, 32757 };
 static int32_t sin256(uint32_t i) { uint32_t j = i & 63; int32_t v = (i & 64) ? (j ? sin_q[64 - j] : 32767) : sin_q[j]; return i & 128 ? -v : v; }
-static uint32_t afsk_ph, afsk_third; static int afsk_amp, bits_out;
+static uint32_t afsk_ph, afsk_third; static int afsk_amp, afsk_pct, bits_out;
 static void tone_bit(int tone, void *ctx)
 {
 	(void)ctx;
@@ -329,17 +332,19 @@ int aprs_send_raw(const uint8_t *f, int len)
 	uint8_t *c = (uint8_t *)f;		// (the frames are ours, or KISS's buffer)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
-	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N;
+	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N; afsk_pct = rf_tx_is_wide() ? 100 : AFSK_PCT_N;
 #ifdef AFSK_LEVEL_TEST
-	if (!rf_tx_is_wide()) { static const int16_t lv[3] = { 48, 56, 64 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next level
-	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
-	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
+	if (!rf_tx_is_wide()) { static const uint8_t pc[3] = { 115, 125, 135 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next lift
+	  afsk_pct = pc[k % 3]; char *p = t; for (const char *w = "AFSK dev "; *w;) *p++ = *w++;
+	  *p++ = (char)('0' + afsk_pct / 100); *p++ = (char)('0' + afsk_pct / 10 % 10); *p++ = (char)('0' + afsk_pct % 10); *p++ = '%'; *p = 0; k++; ui_toast(t); }
 #endif
 	c7_afsk_route(1);	// EA7JRS: the microphone off (codec mute, DMR path); the tones through the playback path
+	if (afsk_pct != 100) rf_tx_dev_pct(afsk_pct);	// narrow: the deviation word lifted (the tones stay under the limiter)
 	voice_tx_begin();
 	ax25_tx_stream(c, len, aprs_tx_fec(), lead, tone_bit, 0);
 	for (int i = 0; i < 40; i++) voice_tx_put(0);	// 5 ms after the last flag
 	voice_tx_end();
+	if (afsk_pct != 100) rf_tx_dev_pct(100);
 	c7_afsk_route(0);
 	return 1;
 }

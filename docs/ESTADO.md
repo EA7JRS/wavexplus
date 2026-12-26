@@ -196,7 +196,9 @@ Pantalla dedicada:
   (picos 2,85 kHz, medido), estrecho `AFSK_AMP_N`: W1 (20:58) 26 / 30 / 34 → picos 1,09 / 1,27 / 1,45 kHz (la mitad que en ancho),
   6 de 6 tramas; W2 (21:05) 48 / 56 / 64 → 2,02 / 2,17 / 2,21 kHz: el limitador en estrecho
   deja ~2,2 kHz (3.er armónico −68 dBc con 48, −59 con 64); 8 de 8 tramas. **Estrecho: nivel 48, 2,0 kHz de pico**
-  (2,5 kHz no se alcanza sin recortar).
+  (2,5 kHz no se alcanza sin recortar). W3 (21:13 estrecho, 21:14 ancho): 1,97 / 2,85 kHz, limpio, 6 de 6 en cada
+  uno. Mejora pedida por Manuel: en estrecho, la palabra de desviación del FD6818 (0x40) subida mientras suenan los
+  tonos (`rf_tx_dev_pct`, `AFSK_PCT_N` 125 de partida), con el nivel 48 bajo el limitador; W4 prueba 115 / 125 / 135 %.
   `aprs_core_test`: estrecho a su nivel y decodificado. Ojo: la recepción en estrecho puede leer peor estaciones
   que emitan muy anchas; mirar el contador AX.25.
 - **CW: la portadora limpia (PR #195, en la 2.1.28; Manuel, 2026-12-26, con grabaciones I/Q).** El tono local
