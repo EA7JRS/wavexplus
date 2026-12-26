@@ -128,6 +128,13 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **IL2P emitido en el nivel 1, «max FEC» (2.1.25, rama `feat/il2p-fec-max`; en
+  PR, sin probar en la radio).** Cambio común al ecosistema, primero en
+  `aprs-core` (su PR 12): `il2p.c` e `il2p.h` son los de allí
+  (`IL2P_TX_MAXFEC` 1: 16 bytes de control por bloque, como Dire Wolf de
+  fábrica). La lectura ya admitía los dos niveles. `tests/aprs_test.c`, columna
+  IL2P con ruido 0,7 y 0,8: de 25 y 1 a 38 y 13 de 40. Caben 249 bytes de carga
+  (antes 269). Programa +16 bytes. Tracker (PR 34) e iGate (PR 11), igual.
 - **Arreglo de bits de AX.25 solo donde el demodulador dudó (2.1.24, rama
   `fix/aprs-arreglo-bits-dudosos`, PR #183; sin probar en la radio).** Viene del
   demodulador de señal débil de la RT-880G (`afsk12`). `ax25.c`: `ax25_rx_bitq`
