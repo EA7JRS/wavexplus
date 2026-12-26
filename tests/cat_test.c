@@ -17,6 +17,8 @@ void radio_set_tone(uint16_t t) { tone_tx = t; }
 void radio_set_rtone(uint16_t t) { tone_rx = t; }
 int radio_ptt(int d) { if (d && rv.tx_hz > 146000000 && rv.tx_hz < 430000000) return 0; ptt = d; rv.tx = (uint8_t)d; return 1; }
 void ui_refresh(void) { refresh++; }
+uint32_t radio_tx_hz(void) { return rv.tx_hz; }
+static const char *auto_note; void radio_auto_tx_note(const char *w, uint32_t hz) { (void)hz; auto_note = w; }	// EA7JRS: Radio check is told (radio.c)
 int ui_cat_mode(int v) { mode_now = v; rv.mode = v == 9 ? 9 : 0; rv.am = v == 10; return 1; }
 uint32_t rf_rx_max(void) { return 740000000u; }
 #include "cat.inc"

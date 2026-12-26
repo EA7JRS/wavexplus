@@ -23,6 +23,17 @@
 
 extern uint32_t __data_start, __data_end, __data_load, __bss_start, __bss_end, __noinit_end;
 extern uint32_t __modem_bss_start, __modem_bss_end, __modem_top;
+// EA7JRS: the LED red while the radio sends a frame by itself (radio.c auto_tx_show): the loop below, which sets the
+// LED, is held meanwhile. Not with Settings > LED Off
+static int led_g_on, led_r_on;
+void led_show_tx(int on)
+{
+	extern int ui_led_mode(void);
+	if (on && ui_led_mode() == LED_OFF) return;
+	if (on && led_g_on) { led_g_on = 0; pin_out(PIN_LED_GREEN, 0); }
+	if ((on != 0) != led_r_on) { led_r_on = on != 0; pin_out(PIN_LED_RED, led_r_on); }
+}
+
 int main(void);
 
 void reset_c(void)
@@ -172,13 +183,12 @@ int main(void)
 			// a short green blink every 5 s while the screen is dim, so you can see the radio is on (GitHub #24). With "All"
 			// (led.h) also emergencies, a muted signal, something unread, a scan and a low battery
 			extern int ui_led_mode(void); extern int ui_led_flags(void);
-			static int g_on, r_on;
 			int f = ui_led_flags(), g, r;
 			led_in_t in = { (uint8_t)ui_led_mode(), rv.tx, rv.rx, rv.blocked, (uint8_t)(f & 1), (uint8_t)((f >> 1) & 1), (uint8_t)radio_scanning(),
 				(uint8_t)(rv.battery_mv && rv.battery < 15), (uint8_t)lit };
 			led_step(&in, dt, &g, &r);
-			if (r != r_on) { r_on = r; pin_out(PIN_LED_RED, r); }
-			if (g != g_on) { g_on = g; pin_out(PIN_LED_GREEN, g); }
+			if (r != led_r_on) { led_r_on = r; pin_out(PIN_LED_RED, r); }
+			if (g != led_g_on) { led_g_on = g; pin_out(PIN_LED_GREEN, g); }
 		}
 		{ extern int ui_fm_radio_on(void);		// EA7JRS (issue #44): broadcast FM plays through the RDA5807, not the main
 			// receiver, so rv.rx stays 0 while you listen; count it as activity so Auto off does not power the radio down mid-song

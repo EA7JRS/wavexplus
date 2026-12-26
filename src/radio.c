@@ -1855,7 +1855,7 @@ static void text_send_now(void)		// the queued text packet(s) on the physical la
 {
 	uint32_t hz = radio_tx_hz();
 	phy_data_burst();	// text bursts go where FM may
-	if (phy_tx_begin(hz, power_now(), wxtext_dev(), 0x5F, wxtext_chunk, 0)) { text_tx = 1; txing = 1; rv.tx = 1; changed = 1; }
+	if (phy_tx_begin(hz, power_now(), wxtext_dev(), 0x5F, wxtext_chunk, 0)) { text_tx = 1; txing = 1; rv.tx = 1; changed = 1; radio_auto_tx_note("WaveX text", hz); }
 	else { wxtext_refused(); why = rf_tx_why(radio_tx_hz()); changed = 1; }
 }
 
@@ -2174,6 +2174,7 @@ int radio_share_position(void)
 	uint32_t tg = call_dst ? call_dst : ch_tg();
 	if (!tg) return 0;
 	if (!dmr_send_position(radio_tx_hz(), power_now(), tg, saved.dmr_id, gps.lat_e5, gps.lon_e5)) return 0;
+	radio_auto_tx_note("DMR position", radio_tx_hz());
 	sms_tx = 4; txing = 1; rv.tx = 1; changed = 1;
 	return 1;
 }
@@ -2184,6 +2185,24 @@ const char *radio_beacon_last(uint32_t *try_s, uint32_t *ok_s, int *by_dmr)
 	*try_s = beacon_try_ms == 0xFFFFFFFFu ? 0xFFFFFFFFu : beacon_try_ms / 1000; *ok_s = beacon_ok_ms == 0xFFFFFFFFu ? 0xFFFFFFFFu : beacon_ok_ms / 1000;
 	*by_dmr = beacon_dmr; return beacon_last;
 }
+// EA7JRS: a frame the radio sends by itself in one go (an APRS beacon, an ack, a digipeated frame, KISS from the PC):
+// the main loop is held while it is on the air, so nothing showed it: no red LED, no TX on the screen (Manuel, on the
+// radio). The LED and the screen are put on here, on the frequency it goes out on, and taken off after
+void led_show_tx(int on);	// (main.c)
+void ui_tx_mark(void);		// (ui.c: the status bar, and the home screen if it is the one showing)
+static uint32_t show_was_hz;
+static void auto_tx_show(int kind, uint32_t hz)
+{
+	if (kind) { show_was_hz = rv.tx_hz; rv.tx_hz = hz; rv.tx = 1; rv.auto_tx = (uint8_t)kind; }
+	else { rv.tx = 0; rv.auto_tx = 0; rv.tx_hz = show_was_hz; changed = 1; }
+	led_show_tx(kind != 0);
+	ui_tx_mark();
+}
+// EA7JRS: the last transmission the radio made by itself, for Tools > Radio check: what it was, where and how long ago.
+// Only APRS should send by itself; anything else that does leaves its name here
+static const char *auto_what; static uint32_t auto_hz, auto_ms; static uint16_t auto_n;
+void radio_auto_tx_note(const char *what, uint32_t hz) { auto_what = what; auto_hz = hz; auto_ms = 0; if (auto_n < 999) auto_n++; }
+const char *radio_auto_tx_last(uint32_t *hz, uint32_t *ago_s, int *n) { *hz = auto_hz; *ago_s = auto_ms / 1000; *n = auto_n; return auto_what; }
 static const char *beacon_go(void);
 const char *radio_beacon(void)
 {
@@ -2201,6 +2220,7 @@ static const char *beacon_go(void)
 		if (!saved.dmr_id) return "Set your DMR ID (Contacts)";
 		int32_t bla, blo; aprs_my_pos(&bla, &blo);
 		if (!dmr_send_position(radio_tx_hz(), power_now(), 310999, saved.dmr_id, bla, blo)) return "Can't send now";
+		radio_auto_tx_note("APRS by DMR", radio_tx_hz());
 		sms_tx = 2; txing = 1; rv.tx = 1; changed = 1;
 		return "Position sent over DMR";
 	}
@@ -2209,14 +2229,18 @@ static const char *beacon_go(void)
 	if (aprs_fsk) {			// EA7JRS: FSK 4800: the beacon as a frame, through the physical layer
 		static uint8_t bf[160]; int n = aprs_beacon_send_frame(bf, sizeof bf);
 		if (!n) return "Can't make the beacon";
-		return radio_aprs_raw(bf, n) ? "Beacon sent (FSK 4800)" : txing ? "Transmitting" : radio_tx_why();
+		if (!radio_aprs_raw(bf, n)) return txing ? "Transmitting" : radio_tx_why();
+		radio_auto_tx_note("APRS beacon", fsk_hz);
+		return "Beacon sent (FSK 4800)";
 	}
 	if (!radio_duty_ok() || !plan_ok(aprs_freq, BP_DATA, 0)) return radio_tx_why();	// 1.5 (PR #86); EA7JRS: the band plan
 	if (!rf_tx_on(aprs_freq, 1, power, 0, 0)) return rf_tx_why(aprs_freq);	// (EA7JRS: the reason, bug 38)
+	auto_tx_show(1, aprs_freq); radio_auto_tx_note("APRS beacon", aprs_freq);
 	delay_ms(150);
 	aprs_beacon_now();		// APRS+: the format, symbol, comment and FEC from the APRS app's Setup
 	delay_ms(30);
 	rf_tx_off();
+	auto_tx_show(0, 0);
 	tune();
 	return "Beacon sent";
 }
@@ -2340,10 +2364,12 @@ int radio_kiss_raw(const uint8_t *f, int n)
 	if (vfo ? vfo_ssb || vfo_am || vfo_cw : !zone_chan(zone, idx)->tx || zone_chan(zone, idx)->am) return 0;
 	if (!radio_duty_ok() || !plan_ok(hz, BP_DATA, 1)) return 0;
 	if (!rf_tx_on(hz, radio_wide(), power_now(), 0, 0)) return 0;
+	auto_tx_show(2, hz); radio_auto_tx_note("KISS (PC)", hz);
 	delay_ms(150);
 	int ok = aprs_send_raw(f, n);
 	delay_ms(30);
 	rf_tx_off();
+	auto_tx_show(0, 0);
 	tune();
 	return ok;
 }
@@ -2358,16 +2384,19 @@ int radio_aprs_raw(const uint8_t *f, int n)	// a frame on the APRS frequency: KI
 		tap_stop();
 		phy_data_burst();
 		if (!phy_tx_begin(fsk_hz, power, FSK48_DEV, 0x5F, fsk48_chunk, 0)) { why = rf_tx_why(fsk_hz); tune(); return 0; }
-		text_tx = 1; txing = 1; rv.tx = 1; changed = 1;	// (ends in radio_tick, as a WaveX text burst)
+		text_tx = 1; txing = 1; rv.tx = 1; rv.auto_tx = 1; changed = 1;	// (ends in radio_tick, as a WaveX text burst)
+		radio_auto_tx_note("APRS frame", fsk_hz);
 		return 1;
 	}
 	if (txing || digital_now() || aprs_ch_busy(aprs_freq)) return 0;
 	if (!radio_duty_ok() || !plan_ok(aprs_freq, BP_DATA, 1)) return 0;	// 1.5 (PR #86); EA7JRS: the band plan
 	if (!rf_tx_on(aprs_freq, 1, power, 0, 0)) return 0;
+	auto_tx_show(1, aprs_freq); radio_auto_tx_note("APRS frame", aprs_freq);
 	delay_ms(150);
 	int ok = aprs_send_raw(f, n);
 	delay_ms(30);
 	rf_tx_off();
+	auto_tx_show(0, 0);
 	tune();
 	return ok;
 }
@@ -2431,7 +2460,7 @@ static void dv_tick(uint32_t ms)
 	}
 	if (txing || !port_dv_waiting() || digital_now() != 8 || rf.open || scanning || dv_hold) return;
 	dstartx_mute = 1; dstartx_data = port_dv_get;
-	if (radio_ptt(1)) { dv_auto = 1; dv_idle = 0; }
+	if (radio_ptt(1)) { dv_auto = 1; dv_idle = 0; radio_auto_tx_note("D-STAR (PC)", radio_tx_hz()); }
 	else { dstartx_mute = 0; dstartx_data = 0; dv_hold = 5000; }	// can't (no callsign, out of band...): again in 5 s
 }
 // ---- dual watch (EA7JRS: rewritten for bug 25 and point 31): while the side in use is quiet, a 60 ms look at B
@@ -2504,6 +2533,7 @@ void radio_tick(uint32_t ms)
 	if (beacon_try_ms < 0xF0000000u) beacon_try_ms += ms;
 	if (rf.open && rf.hz == aprs_rf()) { if (aprs_sq_ms < 60000) aprs_sq_ms = (uint16_t)(aprs_sq_ms + ms); } else aprs_sq_ms = 0;	// EA7JRS (aprs_ch_busy)
 	if (beacon_ok_ms < 0xF0000000u) beacon_ok_ms += ms;
+	if (auto_ms < 0xF0000000u) auto_ms += ms;
 	if (dtmf_ms) { if (dtmf_ms <= ms) { dtmf_ms = 0; c7_dtmf(0, 0); } else dtmf_ms -= ms; }
 #ifdef WAVEX_VOX	// 1.5: VOX is out of the build for now (radio_set_analog gets level 0); the rework below is kept for a later one
 	// VOX (FM): the microphone's level read every 10 ms while it is on (1.5: channel 1 of the ADC, as the factory
@@ -2578,7 +2608,7 @@ void radio_tick(uint32_t ms)
 	if (text_tx) {				// a WaveX text packet on the physical layer
 		phy_poll();
 		static uint32_t tt; tt += ms;
-		if (!phy_busy() || tt > 6000) { if (phy_busy()) phy_abort(); tt = 0; text_tx = 0; txing = 0; rv.tx = 0; changed = 1; tune(); }
+		if (!phy_busy() || tt > 6000) { if (phy_busy()) phy_abort(); tt = 0; text_tx = 0; txing = 0; rv.tx = 0; rv.auto_tx = 0; changed = 1; tune(); }
 		return;
 	}
 	if (p25_tx) {				// P25 transmit: encode, build units, the physical layer sends them
