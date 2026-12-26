@@ -258,6 +258,39 @@
     <pre id="log"></pre>
   </div>
 </main>
+<script id="codeccore">
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Manuel - EA7JRS
+// The codec slot (src/codec.c), as this page writes it at 0x030E8000. The code is written ready to run
+// where it lies in the flash (0x030E8080): its three words that hold addresses of its own are moved there, and the
+// header says so (the run address). A firmware from before reads the same header, copies the code to RAM and moves
+// those words on by (RAM window - run address), as it always did: it works with either slot. Nothing here touches
+// the page: tools/test_codecslot.mjs runs it.
+const CodecCore = {
+  CODE_LEN: 0x14600, TABLE_LEN: 0x2F78, WAS: 0x16CDC, RELOCS: [0x1AD4, 0x1AD8, 0x2E8C], SLOT: 0x030E8000, HEAD: 0x80,
+  ENTRIES: [0x0000, 0x0260, 0x00B4, 0x0084, 0x0314, 0x02E4, 0x1BF8],	// decode, encode, dec init/set, enc init/set, FEC init
+  // code: the codec as WAVE-X+ knows it (its own words for 0x16CDC); tables; the build's name. The slot, or null
+  slot(code, tables, name, tableRam) {
+    if (!code || !tables || code.length !== this.CODE_LEN || tables.length !== this.TABLE_LEN) return null;
+    const run = this.SLOT + this.HEAD, out = new Uint8Array(this.HEAD + this.CODE_LEN + this.TABLE_LEN).fill(0xFF), v = new DataView(out.buffer);
+    out.set(code, this.HEAD); out.set(tables, this.HEAD + this.CODE_LEN);
+    for (const o of this.RELOCS) v.setUint32(this.HEAD + o, (v.getUint32(this.HEAD + o, true) + run - this.WAS) >>> 0, true);
+    "WXCODEC1".split("").forEach((c, k) => out[k] = c.charCodeAt(0));
+    const words = [this.CODE_LEN, this.TABLE_LEN, run, tableRam, this.RELOCS.length, ...this.RELOCS, 0, 0, 0, 0, 0, ...this.ENTRIES];
+    words.forEach((w, k) => v.setUint32(8 + 4 * k, w >>> 0, true));
+    String(name).slice(0, 15).split("").forEach((c, k) => out[8 + 4 * words.length + k] = c.charCodeAt(0));	// the 16-byte build tag
+    return out;
+  },
+  // what a firmware that runs the codec from RAM ends up with there (codec.c: the copy, then its words moved on)
+  inRam(slot, window) {
+    const v = new DataView(slot.buffer, slot.byteOffset), len = v.getUint32(8, true), run = v.getUint32(16, true), n = v.getUint32(24, true);
+    const ram = slot.slice(this.HEAD, this.HEAD + len), r = new DataView(ram.buffer);
+    for (let k = 0; k < n; k++) { const o = v.getUint32(28 + 4 * k, true); r.setUint32(o, (r.getUint32(o, true) + window - run) >>> 0, true); }
+    return ram;
+  }
+};
+if (typeof module !== "undefined") module.exports = CodecCore;
+</script>
 <script id="symcore">
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Manuel - EA7JRS
@@ -582,7 +615,7 @@ const CODEC = { codeSha: "cd0820a18df0b53bf011907a02d5b649bfbccf030c3d0432f4e363
     [0x90D6E000, [0x6200,0x620C,0x6218]] ],
   builds: { cd0820a1: "DM32 NRF 049", "8d7f57eb": "DM32 NRFB 050", cf275cd0: "DM32 L01 048", "355ca906": "DM32 047/049", cd44ff0a: "DM32 047",
     "9720ec0c": "DM32 046", "6b1c46cb": "DM32 037-040", cc17ee0b: "DM32 032" } };	// by the SHA-256 of the code as found
-const CODE_LEN = 0x14600, TABLE_LEN = 0x2F78, RUN = 0x16CDC, RELOCS = [0x1AD4, 0x1AD8, 0x2E8C], SLOT_AT = 0xDC000;
+const CODE_LEN = CodecCore.CODE_LEN, TABLE_LEN = CodecCore.TABLE_LEN, SLOT_AT = 0xDC000;
 let codecSlot = null;
 async function carve(b) {
   const find = (h, from) => { for (let i = from; i + h.length <= b.length; i++) { if (b[i] !== h[0]) continue; let k = 1; while (k < h.length && b[i + k] === h[k]) k++; if (k === h.length) return i; } return -1; };
@@ -595,13 +628,7 @@ async function carve(b) {
     for (const [v, at] of CODEC.groups) { const d = (v - dv.getUint32(at[0], true)) >>> 0; for (const o of at) dv.setUint32(o, (dv.getUint32(o, true) + d) >>> 0, true); }
     if (await sha256(code) !== CODEC.codeSha) continue;
     const name = CODEC.builds[was] || "DM32 " + was;
-    const slot = new Uint8Array(0x80 + CODE_LEN + TABLE_LEN).fill(0xFF), sv = new DataView(slot.buffer);
-    "WXCODEC1".split("").forEach((c, k) => slot[k] = c.charCodeAt(0));
-    const words = [CODE_LEN, TABLE_LEN, RUN, CODEC.tableRam, RELOCS.length, ...RELOCS, 0, 0, 0, 0, 0,
-                   0x0000, 0x0260, 0x00B4, 0x0084, 0x0314, 0x02E4, 0x1BF8];	// decode, encode, dec init/set, enc init/set, FEC init
-    words.forEach((w, k) => sv.setUint32(8 + 4 * k, w, true));
-    name.slice(0, 15).split("").forEach((c, k) => slot[8 + 4 * words.length + k] = c.charCodeAt(0));	// the slot's 16-byte build tag
-    slot.set(code, 0x80); slot.set(tables, 0x80 + CODE_LEN);
+    const slot = CodecCore.slot(code, tables, name, CODEC.tableRam);	// (EA7JRS: written to run where it lies in the flash)
     return { slot, name: name.replace(/^DM32 /, "Baofeng ") };
   }
   return null;

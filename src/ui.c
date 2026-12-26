@@ -3404,8 +3404,63 @@ static int dcs_decode(uint32_t w, int own, int *inv)
 	return 0;
 }
 // ---- tools > radio check: what the chips report, for photos ----
+// EA7JRS (phase 4 of the flash and RAM study): Radio check > OK: the codec run from RAM and where it lies in the
+// flash, side by side (codec_measure): the time a frame takes, whether both give the same, and whether the code and
+// the tables are still as the installer wrote them. # puts the voice on the flash copy until the radio is switched off
+static uint8_t rc_codec; static codec_meas_t rc_meas;
+static char *put_tenths(char *p, unsigned v) { p = put_u(p, v / 10, 1, ' '); *p++ = '.'; p = put_u(p, v % 10, 1, '0'); return p; }
+static void rc_codec_draw(int full)
+{
+	char t[64], *p; const codec_meas_t *m = &rc_meas;
+	if (full) {
+		app_title("Codec test");
+		gfx_round(CARD_X, 52, CARD_W, 188, 14, C_CARD, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 248, "OK: measure again", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 264, "#: voice from flash / from RAM", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 280, "Back: Radio check", C_DIM, C_BG);
+	}
+	gfx_fill(12, 56, 198, 180, C_CARD);
+	int y = 58;
+	gfx_text(&f_small, 16, y, "ms a frame", C_DIM, C_CARD);
+	gfx_text_r(&f_small, 160, y, "mean", C_DIM, C_CARD); gfx_text_r(&f_small, 204, y, "worst", C_DIM, C_CARD); y += 20;
+	for (int k = 0; k < 4; k++) {		// RAM decode, RAM encode, flash decode, flash encode
+		const uint16_t *v = (k < 2 ? m->ram : m->flash) + (k & 1) * 2; int have = m->done && (k < 2 || m->inplace);
+		p = put_s(t, k < 2 ? "RAM " : "Flash "); put_s(p, k & 1 ? "enc" : "dec");
+		gfx_text(&f_small, 16, y, t, C_TEXT, C_CARD);
+		if (have) { *put_tenths(t, v[0]) = 0; gfx_text_r(&f_small, 160, y, t, C_TEXT, C_CARD);
+			*put_tenths(t, v[1]) = 0; gfx_text_r(&f_small, 204, y, t, v[1] >= 180 ? C_RED : v[1] >= 120 ? C_ORANGE : C_GREEN, C_CARD); }	// (a frame is 20 ms)
+		else gfx_text_r(&f_small, 204, y, "--", C_DIM, C_CARD);
+		y += 18;
+	}
+	y += 4;
+	if (!m->done) { gfx_text(&f_small, 16, y, "No codec: nothing to measure", C_ORANGE, C_CARD); return; }
+	if (!m->inplace) { gfx_text(&f_tiny, 16, y, "Flash: the slot is the old kind.", C_ORANGE, C_CARD);
+		gfx_text(&f_tiny, 16, y + 12, "Install again with your Baofeng file", C_ORANGE, C_CARD); }
+	else {
+		gfx_text(&f_small, 16, y + 2, "Same sound and bits", C_TEXT, C_CARD);
+		gfx_text_r(&f_small, 204, y + 2, m->same ? "yes" : "NO", m->same ? C_GREEN : C_RED, C_CARD);
+	}
+	y += 24;
+	gfx_text(&f_small, 16, y, "Code as written", C_TEXT, C_CARD);
+	if (m->code_diff) { p = put_s(t, "NO "); *put_u(p, m->code_diff, 1, ' ') = 0; } else put_s(t, "yes");
+	gfx_text_r(&f_small, 204, y, t, m->code_diff ? C_RED : C_GREEN, C_CARD); y += 18;
+	gfx_text(&f_small, 16, y, "Tables as written", C_TEXT, C_CARD);
+	if (m->table_diff) { p = put_s(t, "NO "); *put_u(p, m->table_diff, 1, ' ') = 0; } else put_s(t, "yes");
+	gfx_text_r(&f_small, 204, y, t, m->table_diff ? C_RED : C_GREEN, C_CARD); y += 22;
+	gfx_text(&f_small, 16, y, "Voice runs from", C_TEXT, C_CARD);
+	gfx_text_r(&f_small, 204, y, codec_on_flash() ? "FLASH" : "RAM", codec_on_flash() ? C_ORANGE : C_TEXT, C_CARD);
+}
+static void rc_codec_key(int k)
+{
+	if (k == K_OK) { toast("Measuring..."); codec_measure(&rc_meas); toast_ms = 0; rc_codec_draw(1); }
+	else if (k == K_HASH) {
+		if (!codec_inplace()) toast("Install with your Baofeng file");
+		else { codec_use_flash(!codec_on_flash()); rc_codec_draw(0); }
+	}
+}
 static void radiochk_draw(int full)
 {
+	if (rc_codec) { rc_codec_draw(full); return; }
 	char t[96], *p;		// 1.3: 32 was too short for several of these lines (the last one with "Stack", a weak signal, big cable counts)
 	if (full) { app_title("Radio check"); gfx_round(CARD_X, 48, CARD_W, 262, 14, C_CARD, C_BG); }
 	// issue #74: the lines are gathered and the card's inside is drawn once (gfx_text_panel): no clear, no blink each second
@@ -3837,6 +3892,7 @@ static void app_draw(void)
 static void open_app(int id)
 {
 	fm_from_key = 0; fm_list = 0; msg_from = 0;	// (EA7JRS: MESSAGES' apps set it again after)
+	rc_codec = 0;	// (EA7JRS: Radio check opens on its own page)
 	if (screen == S_APP && app_id == A_GW && id != A_GW) gw_leave();
 	if (screen == S_APP && app_id == A_SSDV && id != A_SSDV) ssdv_leave();
 	if (screen == S_APP && app_id == A_SAR && id != A_SAR) sar_leave();	// (EA7JRS)
@@ -3986,6 +4042,7 @@ static void app_key(int k)
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
 		if (app_id == A_CHATS) { if (chats_back()) return; open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == A_CHATS) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == app_id) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
+		if (app_id == A_RADIOCHK && rc_codec) { rc_codec = 0; radiochk_draw(1); return; }	// EA7JRS: the codec page: back to Radio check
 		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT || app_id == A_SIGNALS) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }	// EA7JRS: Signals back to Tools
 		if (app_id == A_MORSE) { if (!morse_back()) { screen = S_SETTINGS; set_grp = 2; set_i = set_top = 0; settings_draw(); } return; }	// EA7JRS: back to Settings > CW (group 2), where the keyer lives
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
@@ -4003,7 +4060,10 @@ static void app_key(int k)
 	}
 	switch (app_id) {
 	case A_RADIOCHK:
-		if (k == K_OK && codec_ready()) { toast("Testing codec..."); codec_selftest(); toast_ms = 0; radiochk_draw(1); }
+		if (rc_codec) { rc_codec_key(k); return; }	// EA7JRS: the codec's page
+		if (k == K_OK && codec_ready()) {	// EA7JRS: one decode and one encode as before, then RAM against flash
+			toast("Testing codec..."); codec_selftest(); codec_measure(&rc_meas); toast_ms = 0; rc_codec = 1; radiochk_draw(1);
+		}
 		else if (k == K_1) {		// EA7JRS: read the mic-line ADC (channel 1) for an external CW key/paddle on the jack
 			int v = -1;			// a key to ground on the mic line moves this; tells us its up/down (dit/dah) levels
 			for (int i = 0; i < 40 && v < 0; i++) { v = adc_poll(1); if (v < 0) delay_ms(2); }
@@ -5518,7 +5578,7 @@ void ui_tick(uint32_t ms)
 				seen_n = wxt.n;
 			}
 		}
-		if (screen == S_APP && app_id == A_RADIOCHK) radiochk_draw(0);
+		if (screen == S_APP && app_id == A_RADIOCHK && !rc_codec) radiochk_draw(0);	// (EA7JRS: the codec page has nothing that moves)
 		if (screen == S_APP && app_id == A_SAT && !(toast_card && toast_ms)) sats_refresh();	// (EA7JRS: not over the card of a station heard, through the satellite or not)
 		else if (sat_tuned) sat_bg_tick();
 		p25_track();

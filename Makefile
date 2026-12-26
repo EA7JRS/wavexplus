@@ -186,6 +186,7 @@ test: sim
 	gcc -O1 -Wall -Wextra -Isrc -o build/symdb_test tests/symdb_test.c src/symdb.c
 	./build/symdb_test build/aprs_syms.bin
 	node tools/test_syms.mjs build/aprs_syms.bin
+	node tools/test_codecslot.mjs
 	sh tests/symbols_test.sh
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/p25p2_test tests/p25p2_test.c src/p25p2/*.c src/p25p2r.c src/ambe.c src/golay_soft.c src/conceal.c -lm
 	./build/p25p2_test

@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-La **2.1.24** está en la rama `fix/aprs-arreglo-bits-dudosos` (PR #183, rehecho sobre la 2.1.23 por indicación de Manuel: «si adelante como 2.1.24»; sin fusionar). Versión en `main`: **2.1.23** (PR #184, fusionado el 2026-12-26 tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.24** (PR #183, el arreglo de bits de AX.25, rehecho sobre la 2.1.23 y fusionado el 2026-12-26; release v2.1.24 publicada por Manuel; **el arreglo de bits sigue sin probar en la radio**). La 2.1.23 (PR #184, la baliza CW con arranque por `*`, probada por Manuel: «ok pasa») no tuvo release propia: `main` quedó un rato con `version.h` en 2.1.22 y se corrigió con el PR #185, que entró con el #183 (`tests/version_test.sh` lo vigila desde entonces; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -80,12 +80,38 @@ Pantalla dedicada:
   definición exacta de H-CPM), rampa de potencia y espectro de una ráfaga; el
   micrófono estaba abierto (unos 80 Hz de ruido). Siguen las otras barreras de
   P25 fase 2 en emisión: ráfagas alineadas con la red y una red donde probar.
-- **Pendiente del estudio de flash y RAM (Manuel, 2026-12-25: «recuerda la fase que
-  queda pendiente»): la fase 4**, el códec AMBE ejecutado desde la flash (81,5 KB
-  de RAM; hipótesis). Propuesta: 4a, solo medir (firmware de prueba que lo ejecuta
-  desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
-  reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
-  Las fases 0 a 3 están hechas y probadas en la radio.
+- **Fase 4a del estudio de flash y RAM: el códec AMBE ejecutado donde está en la
+  flash, solo medir (rama `opt/fase4a-codec-flash`, firmware de prueba
+  `2.1.24-F4A`; Manuel, 2026-12-26: «si fase 4»; sin probar en la radio).**
+  Análisis del códec del fichero de Baofeng (01.048, desensamblado en el PC):
+  - De sus 83 456 bytes, desde las siete entradas que llama `codec.c` se alcanzan
+    71,5 KB de código (156 funciones); 11,6 KB son código de Baofeng que WAVE-X+
+    nunca llama (entre otros, el que toca RAM de Baofeng en 0x33C9C y 0x4A798).
+  - Todo es relativo a sí mismo salvo tres palabras con direcciones propias
+    (`RELOCS`); de ellas solo una (0x2E8C, la dirección de una función que se
+    guarda en el estado y se llama con `jsr`) está en lo que se usa. No hay
+    `jmp`, `jsri` ni tablas de saltos, y ninguna instrucción escribe en el
+    propio código. Las tablas (RAM del módem, 0x18000EB0) solo se leen, hasta
+    donde llega el análisis estático.
+  - Baofeng lo ejecuta desde RAM (0x16CDC): no se sabe si por velocidad. Es lo
+    que hay que medir.
+  Hecho: el instalador escribe el hueco con el código ya reubicado para su
+  dirección de flash (0x030E8080; `CodecCore` en `flasher-template.html`,
+  `tools/test_codecslot.mjs`, 10 comprobaciones); la cabecera lo dice en la
+  dirección de ejecución, y un firmware anterior, que copia a RAM y suma
+  (ventana − dirección de ejecución), obtiene los mismos bytes de siempre
+  (comprobado con el códec real). `codec.c`: `base` (RAM o flash),
+  `codec_inplace`, `codec_use_flash` (la voz desde la flash hasta apagar) y
+  `codec_measure`. *Radio check* > OK abre **Codec test**: milisegundos por
+  trama (media y peor) de decodificar y codificar desde RAM y desde flash, si
+  dan el mismo sonido y los mismos bits, y si el código y las tablas siguen
+  como se escribieron; `#` pasa la voz a la flash. La ventana de RAM sigue
+  reservada: nada cambia si no se pulsa `#`.
+  **Lo que tiene que decir la radio:** los tiempos (una trama son 20 ms), «Same
+  sound and bits», y una llamada DMR escuchada y emitida con la voz desde la
+  flash. Si sale bien, **fase 4b**: quitar la ventana (81,5 KB de RAM), con el
+  hueco nuevo obligatorio. Posible después: quitar del hueco los 11,6 KB que no
+  se usan y dejar las tablas en la flash (12 KB de RAM del módem).
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,
