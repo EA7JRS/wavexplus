@@ -111,7 +111,10 @@ Pantalla dedicada:
   **Medido (F4F, 19:14, niveles 300 y 435):** las dos tramas decodifican, a ~4,5 kHz de pico las dos y sin
   recorte (3.er armónico a −40 dB): demasiada desviación. F4F otra vez (19:18, tres balizas, 300 / 435 / 600): las seis tramas a 4,53 kHz exactos: el camino limita
   ahí (el recorte queda oculto por el filtro de emisión). F4G (19:30): 80 → 4,43 kHz, 130 y 200 → 4,53 kHz: con 80 ya limita (el limitador de emisión FM del FD6818,
-  el de la voz). F4H: 12 / 24 / 40.
+  el de la voz). F4H (19:43): 12 → 0,79 kHz, 24 → 1,63, 40 → 2,76: lineal, 69 Hz por paso; el limitador de FM del FD6818
+  (el de la voz) deja 80 y más en 4,4-4,5 kHz (las grabaciones de 19:30 y 19:36 eran aún de la F4G). **Nivel 44:
+  ~3,0 kHz.** (Un intento intermedio, escalar la palabra de desviación del FD6818, se deshizo: partía de una
+  conclusión equivocada.)
   MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
