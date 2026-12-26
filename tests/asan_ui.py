@@ -17,6 +17,12 @@ def build():
     mk = open(os.path.join(TOP, 'Makefile')).read()
     m = re.search(r'-o build/sim (.*)', mk)
     srcs = m.group(1).split()
+    # EA7JRS: make variables in the line ($(TETRA_SRC)) as make expands them
+    out = []
+    for w in srcs:
+        v = re.fullmatch(r'\$\((\w+)\)', w)
+        out += subprocess.run(['make', '-s', '--no-print-directory', 'print-' + v.group(1)], cwd=TOP, capture_output=True, text=True).stdout.split() if v else [w]
+    srcs = out
     cmd = ['gcc'] + EXTRA + ['-O1', '-g', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined', '-fno-omit-frame-pointer', '-w', '-o', SIM] + srcs
     subprocess.run(cmd, cwd=TOP, check=True)
 

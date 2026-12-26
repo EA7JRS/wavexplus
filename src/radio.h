@@ -262,7 +262,10 @@ int radio_repeaters_web(void);		// repeaters loaded from the website (count), 0:
 int radio_repeaters_rec(void);		// EA7JRS: its record size, 32 or 48 bytes
 void radio_tx_kind(int kind, int automatic);	// EA7JRS: the next radio_ptt's kind (bandplan.h BP_*) and if the radio sends it by itself; 0: exempt (EAI)
 // EA7JRS (TETRA phase 1): Radio check > Wide tap: the discriminator at 32 kHz, counted (radio.c)
-typedef struct { uint32_t hz, samples, rate, lost, lost0, rms, peak, hf, secs; uint8_t running, why; } radio_wtap_t;	// why: 1 RF section B, 2 the audio clock
+typedef struct { uint32_t hz, samples, rate, lost, lost0, rms, peak, hf, secs; uint8_t running, why;
+	// EA7JRS (TETRA phase 2): what the TETRA receiver makes of it
+	uint8_t lock, quality, cell, cc, air_enc, enc, playing, voice, load; uint16_t mcc, mnc, la; uint32_t main_hz, ssi, party, good, bad; } radio_wtap_t;
+extern uint16_t radio_tetra_scale;	// counts/kHz of the 32 kHz tap	// why: 1 RF section B, 2 the audio clock
 extern radio_wtap_t radio_wtap;
 void radio_wide_test(int on);
 void radio_b406(int on);		// EA7JRS: Distress beacons: 406 MHz beacons from the tap (b406.c)

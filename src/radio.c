@@ -22,6 +22,8 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "chans.h"
 #include "c7000.h"
 #include "voice.h"
+#include "fsk4.h"
+#include "tetra/tetra_rx.h"
 #include "adsp.h"
 #include "p25tx.h"
 #include "phy.h"
@@ -396,6 +398,8 @@ static int tonefind_on;			// the Tone app is listening for a CTCSS tone or DCS c
 // about 3 kHz (where the 8 kHz tap has nothing). Nothing is decoded and nothing is played
 static int wtap_on;
 radio_wtap_t radio_wtap;
+static tetra_rx_t *tr;			// (TETRA phase 2) the receiver, while the page runs
+static void tetra_open(uint32_t hz);
 static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat discriminator audio (tap 13)
 static int dsc_on;			// EA7JRS: Marine DSC: channel 70 calls from the flat audio (tap 14)
 static int pager_on;			// the Pager app is open: POCSAG from the flat discriminator audio (tap 10)
@@ -729,7 +733,7 @@ uint8_t p25_load[3];		// EA7JRS: P25's share, demodulator / codes / vocoder (%)
 static int tap_mode;
 static int t3_on, nxt_on, roam_on, hot_on;
 static void tune(void);		// a software-demodulated mode is on (2 NXDN)
-static void tap_stop(void) { trunk_on = 0; trunk_voice = 0; nxt_on = 0; if (trunk_p2) { p25p2r_close(); trunk_p2 = 0; } if (tap_mode) { if (tap_mode == 16) { c7_wide(0); rf_wide_tap(0); radio_wtap.running = 0; } c7_tap(0); rf_dmr(0, 0); voice_stop(); tap_mode = 0; dsp_load = 0; } }
+static void tap_stop(void) { trunk_on = 0; trunk_voice = 0; nxt_on = 0; if (trunk_p2) { p25p2r_close(); trunk_p2 = 0; } if (tap_mode) { if (tap_mode == 16) { c7_wide(0); rf_wide_tap(0); radio_wtap.running = 0; if (tr) { tr = 0; voice_stop(); } } c7_tap(0); rf_dmr(0, 0); voice_stop(); tap_mode = 0; dsp_load = 0; } }
 // P25 trunking (receive): the control channel is the VFO frequency when trunking starts; a grant that passes the
 // filter takes the receiver to its voice channel, and the end of the call (or 1.5 s of nothing) brings it back
 static uint32_t t3_tscc;
@@ -1004,7 +1008,7 @@ static void tune(void)
 		radio_wtap.hz = hz;
 		if (!rf_wide_tap(1)) radio_wtap.why = 1;		// section B (or no RF section)
 		else if (!c7_wide(1)) { rf_wide_tap(0); radio_wtap.why = 2; }	// the audio clock not as expected
-		else radio_wtap.running = 1;
+		else { radio_wtap.running = 1; tetra_open(hz); }
 		radio_wtap.lost0 = c7_tap_lost;
 		tap_mode = 16;
 		rf.hz = hz;
@@ -1889,6 +1893,39 @@ static void wtap_second(uint32_t ms)	// once a second: the rate, the halves lost
 	radio_wtap.secs++;
 	wt_e2 = wt_d2 = 0; wt_peak = 0; wt_n = 0; wt_ms = 0;
 }
+// EA7JRS (TETRA phase 2): M17Forge's TETRA receiver (src/tetra) on the 32 kHz tap, from Radio check's Wide tap page.
+// Its state (7.7 KB) lives in fsk4.c's ring, free while no 4FSK mode runs. The tap's scale and equalizer as M17Forge
+// measured them on a classic-section DM-32UV (boards/dm32/radio_dm32.c, MIT, The RadioFoundry Authors): the inverse of
+// the path to 9 kHz, upside down, 1200 counts/kHz after it. The voice needs ETSI's tables (the installer puts them in)
+static const int16_t tetra_eq[16] = { 691, -2510, 4512, -4832, 2921, 3821, -13069, 17, 3362, -3634, 3119, -1440, 297, 285, -305, 128 };
+static uint32_t tr_ms; static int16_t tr_pcm[160]; static int tr_pcm_n;
+uint16_t radio_tetra_scale = 1200;	// counts/kHz, Radio check can move it
+static void tetra_tune(void *ctx, uint32_t hz) { (void)ctx; if (rf_retune_hz(hz)) { radio_wtap.hz = hz; rf.hz = hz; } }	// a call on another carrier
+static void tetra_pcm(void *ctx, const int16_t pcm[TETRA_PCM_SAMPLES])	// 240 samples a call; voice_out takes 160
+{
+	(void)ctx;
+	for (int i = 0; i < TETRA_PCM_SAMPLES; i++) { tr_pcm[tr_pcm_n++] = pcm[i]; if (tr_pcm_n == 160) { if (voice_room()) voice_out(tr_pcm); tr_pcm_n = 0; } }
+}
+static void tetra_open(uint32_t hz)
+{
+	uint32_t n; void *w = fsk4_borrow(&n);
+	if (n < sizeof(tetra_rx_t)) { tr = 0; return; }
+	tr = (tetra_rx_t *)w; tr_ms = 0; tr_pcm_n = 0;
+	if (!tetra_rx_open(tr, 32000, radio_tetra_scale, tetra_eq, 16, tetra_tune, 0)) { tr = 0; return; }
+	tetra_rx_roam(tr, false);		// stays on the frequency it was given (calls on other carriers are still followed)
+	radio_wtap.voice = tetra_rx_voice(tr, tetra_tables_room(), tetra_pcm, 0);
+	if (radio_wtap.voice) voice_init();
+	tetra_rx_start(tr, hz, 0);
+}
+static void tetra_view_now(void)
+{
+	if (!tr) return;
+	tetra_view_t v; tetra_rx_view(tr, &v);
+	radio_wtap.lock = tetra_rx_locked(tr); radio_wtap.quality = v.quality; radio_wtap.cell = v.cell;
+	radio_wtap.mcc = v.mcc; radio_wtap.mnc = v.mnc; radio_wtap.la = v.la; radio_wtap.cc = v.cc; radio_wtap.main_hz = v.main_hz;
+	radio_wtap.air_enc = v.air_enc; radio_wtap.ssi = v.ssi; radio_wtap.party = v.party; radio_wtap.enc = v.enc; radio_wtap.playing = v.playing;
+	radio_wtap.good = tr->dl.crc_good; radio_wtap.bad = tr->dl.crc_bad;
+}
 void radio_wide_test(int on) { on = on != 0; if (on != wtap_on) { wtap_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS (TETRA phase 1)
 void radio_b406(int on) { on = on != 0; if (on != b406_on) { b406_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS
 void radio_dsc(int on) { on = on != 0; if (on != dsc_on) { dsc_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS
@@ -2696,8 +2733,14 @@ void radio_tick(uint32_t ms)
 		// 1.4: every half the interrupt took (after a long pass several wait), up to four a pass
 		if (tap_mode == 16) {		// EA7JRS: the 32 kHz tap, every half waiting (4 every 32 ms), counted
 			int k;
-			while ((k = c7_audio_half(buf)) > 0) wtap_count(buf, k);
+			uint32_t t1 = board_ticks();
+			while ((k = c7_audio_half(buf)) > 0) { wtap_count(buf, k); if (tr) tetra_rx_samples(tr, buf, (uint16_t)k); }
+			if (tr) { tr_ms += ms; tetra_rx_tick(tr, tr_ms, (int16_t)rf_level()); }
+			busy += board_ticks() - t1; span_ms += ms;
+			if (span_ms >= 1000) { radio_wtap.load = (uint8_t)(busy / (84000u * span_ms / 100u)); busy = 0; span_ms = 0; }
+			if (radio_wtap.voice) voice_idle_check();
 			wtap_second(ms);
+			tetra_view_now();
 			return;
 		}
 		int n = c7_audio_half(buf);

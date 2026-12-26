@@ -215,6 +215,7 @@ static int vor_key(void)		// the key now: each symbol of sim_vor (1 on, 0 off) l
 }
 // EA7JRS (TETRA phase 1): the 32 kHz tap -- a half of noise and a 6 kHz tone every other call (one a radio tick)
 int sim_wtap; volatile uint32_t c7_tap_lost;
+void *fsk4_borrow(uint32_t *bytes) { static long long ring[2048]; *bytes = sizeof ring; return ring; }	// EA7JRS: as fsk4.c's 16 KB ring
 int c7_wide(int on) { sim_wtap = on; return 1; } int c7_wide_on(void) { return sim_wtap; }
 int rf_wide_tap(int on) { (void)on; return 1; }
 int c7_audio_half(int16_t *o)

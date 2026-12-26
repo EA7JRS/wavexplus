@@ -3488,37 +3488,49 @@ static void rc_wide_draw(int full)
 {
 	const radio_wtap_t *w = &radio_wtap; char t[48], *p;
 	if (full) {
-		app_title("Wide tap 32k");
-		gfx_round(CARD_X, 52, CARD_W, 202, 14, C_CARD, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 262, "On the frequency the radio is on", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 276, "Nothing decoded, nothing played", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 290, "Back: Radio check (all as before)", C_DIM, C_BG);
+		app_title("TETRA test");
+		gfx_round(CARD_X, 52, CARD_W, 222, 14, C_CARD, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 280, "*  #: tap scale   (32 kHz tap)", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 294, "Back: Radio check (all as before)", C_DIM, C_BG);
 	}
-	gfx_fill(12, 56, 198, 194, C_CARD);
+	gfx_fill(12, 56, 198, 214, C_CARD);
 	int y = 58;
-	p = put_s(t, "Freq "); p = put_u(p, w->hz / 1000000u, 1, ' '); *p++ = '.'; *put_u(p, w->hz / 1000u % 1000u, 3, '0') = 0;
-	gfx_text(&f_small, 16, y, t, C_TEXT, C_CARD); y += 20;
-	gfx_text(&f_small, 16, y, "Tap", C_TEXT, C_CARD);
-	gfx_text_r(&f_small, 204, y, w->running ? "32 kHz ON" : w->why == 1 ? "No: RF section B" : w->why == 2 ? "No: audio clock" : "starting...",
-		   w->running ? C_GREEN : w->why ? C_RED : C_DIM, C_CARD); y += 20;
-	static const char *const nm[5] = { "Samples a sec", "Halves lost", "Level rms", "Peak", "HF ratio" };
-	uint32_t v[5] = { w->rate, w->lost, w->rms, w->peak, w->hf };
-	for (int k = 0; k < 5; k++) {
-		gfx_text(&f_small, 16, y, nm[k], C_TEXT, C_CARD);
-		if (!w->secs) gfx_text_r(&f_small, 204, y, "--", C_DIM, C_CARD);
-		else {
-			*put_u(t, v[k], 1, ' ') = 0;
-			color_t c = C_TEXT;
-			if (k == 0) c = v[0] > 30000u && v[0] < 34000u ? C_GREEN : C_ORANGE;	// 32000 wanted
-			if (k == 1) c = v[1] ? C_ORANGE : C_GREEN;
-			if (k == 3) c = v[3] >= 32000u ? C_RED : C_TEXT;			// clipping
-			gfx_text_r(&f_small, 204, y, t, c, C_CARD);
-		}
-		y += 20;
+	p = put_u(t, w->hz / 1000000u, 1, ' '); *p++ = '.'; p = put_u(p, w->hz / 100u % 10000u, 4, '0'); *p = 0;
+	gfx_text(&f_small, 16, y, t, C_TEXT, C_CARD);
+	gfx_text_r(&f_small, 204, y, w->running ? "32k ON" : w->why == 1 ? "No: section B" : w->why == 2 ? "No: clock" : "...",
+		   w->running ? C_GREEN : w->why ? C_RED : C_DIM, C_CARD); y += 18;
+	if (w->secs) {
+		p = put_u(t, w->rate, 1, ' '); p = put_s(p, "/s  lost "); p = put_u(p, w->lost, 1, ' ');
+		p = put_s(p, "  HF "); *put_u(p, w->hf, 1, ' ') = 0;
+		gfx_text(&f_tiny, 16, y, t, w->rate > 30000u && w->rate < 34000u && !w->lost ? C_GREEN : C_ORANGE, C_CARD);
+		p = put_s(t, "rms "); p = put_u(p, w->rms, 1, ' '); p = put_s(p, "  peak "); p = put_u(p, w->peak, 1, ' ');
+		p = put_s(p, "  CPU "); p = put_u(p, w->load, 1, ' '); *p++ = '%'; *p = 0;
+		gfx_text(&f_tiny, 16, y + 13, t, w->peak >= 32000u ? C_RED : C_DIM, C_CARD);
 	}
-	p = put_s(t, "Seconds "); put_u(p, w->secs, 1, ' ');
-	gfx_text(&f_tiny, 16, y + 2, t, C_DIM, C_CARD);
-	gfx_text(&f_tiny, 16, y + 16, "HF ratio: <30 narrow, 100+ wide", C_DIM, C_CARD);
+	y += 30;
+	gfx_text(&f_small, 16, y, "TETRA", C_TEXT, C_CARD);
+	p = put_s(t, w->lock ? "lock  " : "no lock  ");
+	if (w->quality <= 100) { p = put_u(p, w->quality, 1, ' '); *p++ = '%'; } *p = 0;
+	gfx_text_r(&f_small, 204, y, t, w->lock ? (w->quality >= 80 && w->quality <= 100 ? C_GREEN : C_ORANGE) : C_DIM, C_CARD); y += 18;
+	if (w->cell) {
+		p = put_s(t, "MCC "); p = put_u(p, w->mcc, 1, ' '); p = put_s(p, "  MNC "); p = put_u(p, w->mnc, 1, ' ');
+		p = put_s(p, "  CC "); *put_u(p, w->cc, 1, ' ') = 0;
+		gfx_text(&f_small, 16, y, t, C_CYAN, C_CARD); y += 18;
+		p = put_s(t, "LA "); p = put_u(p, w->la, 1, ' ');
+		if (w->main_hz) { p = put_s(p, "  main "); p = put_u(p, w->main_hz / 1000000u, 1, ' '); *p++ = '.'; p = put_u(p, w->main_hz / 100u % 10000u, 4, '0'); }
+		*p = 0; gfx_text(&f_tiny, 16, y, t, C_TEXT, C_CARD);
+		gfx_text_r(&f_tiny, 204, y, w->air_enc ? "air: TEA" : "air: clear", w->air_enc ? C_ORANGE : C_GREEN, C_CARD); y += 16;
+	} else { gfx_text(&f_tiny, 16, y, "No cell yet", C_DIM, C_CARD); y += 34; }
+	if (w->ssi) {
+		p = put_s(t, "Call "); p = put_u(p, w->ssi, 1, ' ');
+		if (w->party) { p = put_s(p, " from "); p = put_u(p, w->party, 1, ' '); } *p = 0;
+		gfx_text(&f_small, 16, y, t, w->enc ? C_ORANGE : w->playing ? C_GREEN : C_TEXT, C_CARD);
+	} else gfx_text(&f_small, 16, y, "No call", C_DIM, C_CARD);
+	y += 20;
+	p = put_s(t, "Blocks "); p = put_u(p, w->good, 1, ' '); *p++ = '/'; p = put_u(p, w->bad, 1, ' ');
+	p = put_s(p, "  scale "); *put_u(p, radio_tetra_scale, 1, ' ') = 0;
+	gfx_text(&f_tiny, 16, y, t, C_DIM, C_CARD); y += 13;
+	gfx_text(&f_tiny, 16, y, w->voice ? "Voice: tables in" : "Voice: no ETSI tables (installer)", w->voice ? C_GREEN : C_ORANGE, C_CARD);
 }
 
 static void radiochk_draw(int full)
@@ -4137,7 +4149,10 @@ static void app_key(int k)
 	}
 	switch (app_id) {
 	case A_RADIOCHK:
-		if (rc_codec == 2) return;	// EA7JRS: the wide tap's page: only Back
+		if (rc_codec == 2) {	// EA7JRS: the TETRA test page: * # move the tap's scale 5 % (the receiver starts again)
+			if (k == K_STAR || k == K_HASH) { int sc = radio_tetra_scale; sc += (k == K_HASH ? 1 : -1) * (sc / 20); if (sc < 400) sc = 400; if (sc > 4000) sc = 4000; radio_tetra_scale = (uint16_t)sc; radio_wide_test(0); radio_wide_test(1); radiochk_draw(1); }
+			return;
+		}
 		if (rc_codec) { rc_codec_key(k); return; }	// EA7JRS: the codec's page
 		if (k == K_OK && codec_ready()) {	// EA7JRS: one decode and one encode as before, then RAM against flash
 			toast("Testing codec..."); codec_selftest(); codec_measure(&rc_meas); toast_ms = 0; rc_codec = 1; radiochk_draw(1);
