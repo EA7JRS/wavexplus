@@ -460,6 +460,14 @@ La documentación oficial de certificación y los planes de banda se encuentran 
 
 | Documento | Español | English |
 |---|---|---|
+| **Manual de usuario** | [MANUAL_USUARIO.md](docs/es/MANUAL_USUARIO.md) | [USER_MANUAL.md](docs/en/USER_MANUAL.md) |
+| **Guía de APRS** | [GUIA_APRS.md](docs/es/GUIA_APRS.md) | [APRS_GUIDE.md](docs/en/APRS_GUIDE.md) |
+| **Funciones en detalle** | [FUNCIONES.md](docs/es/FUNCIONES.md) | [FUNCTIONS.md](docs/en/FUNCTIONS.md) |
+| **Especificaciones** | [ESPECIFICACIONES.md](docs/es/ESPECIFICACIONES.md) | [SPECIFICATIONS.md](docs/en/SPECIFICATIONS.md) |
+| **Pruebas de emisión con grabaciones I/Q (2026-12-26)** | [PRUEBAS_IQ_2026-12-26.md](docs/es/PRUEBAS_IQ_2026-12-26.md) | [IQ_TESTS_2026-12-26.md](docs/en/IQ_TESTS_2026-12-26.md) |
+| **Sensibilidad frente a otros firmwares** (estimación y método) | [SENSIBILIDAD.md](docs/es/SENSIBILIDAD.md) | [SENSITIVITY.md](docs/en/SENSITIVITY.md) |
+| **Estudio para liberar flash y RAM** | [ESTUDIO_MEMORIA.md](docs/es/ESTUDIO_MEMORIA.md) | [MEMORY_STUDY.md](docs/en/MEMORY_STUDY.md) |
+| **Notas de la versión** | [RELEASE_NOTES.md](docs/RELEASE_NOTES.md) | [RELEASE_NOTES.md](docs/RELEASE_NOTES.md) |
 | **Tabla TX/RX de Frecuencias y Modos DM-32UV** | [Markdown](docs/es/TABLA_TXRX_MODOS_DM32.md) · [PDF](docs/es/tabla_txrx_modos_dm32_es.pdf) | [Markdown](docs/en/TXRX_FREQUENCIES_MODES_DM32.md) · [PDF](docs/en/txrx_frequencies_modes_dm32_en.pdf) |
 | **Interoperabilidad WAVE-X+ ↔ APRS-LoRa-Plus** | [Markdown](docs/es/INTEROPERABILIDAD_APRS_LORA_PLUS.md) · [PDF](docs/es/interoperabilidad_wavex_aprsloraplus_es.pdf) | [Markdown](docs/en/INTEROPERABILITY_APRS_LORA_PLUS.md) · [PDF](docs/en/interoperability_wavex_aprsloraplus_en.pdf) |
 | **Tarjeta QR / ICE, Banda Aérea 8,33 kHz e Idiomas** | [Markdown](docs/es/TARJETA_QR_ICE_E_IDIOMAS.md) | [Markdown](docs/en/QR_ICE_CARD_AND_LANGUAGES.md) |

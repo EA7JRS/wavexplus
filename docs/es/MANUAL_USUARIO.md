@@ -154,6 +154,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 2. *Settings > APRS* (la lista *APRS setup*): **Modem** en *AFSK 1200* y **AFSK 1200** en la frecuencia de tu país (144.800 en Europa, 144.390 en Norteamérica).
 3. **Beacon**: viene en *Off*; pon *Smart* o un ritmo fijo.
 4. Para enviar una a mano: **P2** en la lista, o una tecla con **APRS beacon** en *Settings > Keys* desde la pantalla principal.
+5. **Ancho**: APRS emite y escucha con el *Settings > Width* del VFO (desde la 2.1.29). En la Región 1 de la IARU, 144.800 es un canal de 12,5 kHz: deja *Width* en estrecho (baliza con 1,65–2,0 kHz de desviación de pico, medido); en ancho sale con ~2,85 kHz.
 
 **En la lista**
 
@@ -391,16 +392,13 @@ En los canales dúplex la radio escucha la frecuencia de la estación costera y,
 
 ## 14. Meteorología
 
-<img src="../img/weather.png" width="200" alt="Meteorología">
+<img src="../img/weather.png" width="200" alt="Zona de avisos">
 
-App WEATHER, P1/P2 cambian de página:
+Desde la 2.1.10 la meteorología ya no es una app de la rejilla. *Settings > Scan & more > **Weather alert*** (On) vigila los canales meteorológicos NOAA en segundo plano: cada 5 segundos la radio comprueba el canal NOAA más fuerte en busca del tono de alerta de 1050 Hz y de una cabecera SAME, y un aviso abre la pantalla de alerta por sí solo, encima de lo que haya en pantalla.
 
-- **NOAA**: siete canales con un S-metro cada uno, el más fuerte primero; OK escucha.
-- **Alerts**: cabeceras SAME decodificadas (qué, cuándo, cuánto dura, dónde, quién).
-- **APRS**: estaciones meteorológicas oídas, la más cercana primero (funciona en cualquier país).
-- **Area**: hasta cuatro códigos de condado SAME; con alguno puesto, solo suenan sus avisos. Un código acabado en 000 (036000) vale para todo el estado; un mensaje enviado para 000000 vale para cualquier zona. Un código de evento nuevo que la radio no conoce se muestra por su tipo (*XYW: New Warning*, Watch, Emergency, Statement) y suena igual.
-
-*Settings > Scan & more > **Weather alert*** escucha el tono de alerta.
+- **Zona de avisos** (*Weather alert* > OK): hasta cuatro códigos de condado SAME; con alguno puesto, solo suenan sus avisos. Un código acabado en 000 (036000) vale para todo el estado; un mensaje enviado para 000000 vale para cualquier zona. Un código de evento nuevo que la radio no conoce se muestra por su tipo (*XYW: New Warning*, Watch, Emergency, Statement) y suena igual. 0-9 teclea, `*` borra, `#` lo vacía todo.
+- **Escuchar los canales NOAA**: NOAA 1 a 7 están en la zona WaveX (zona 0) de canales, o se sintonizan en el VFO (162,400–162,550 MHz).
+- **Estaciones meteorológicas APRS**: en la app APRS, tecla `3` (filtro) hasta *APRS weather*, la más cercana primero (funciona en cualquier país).
 
 ## 15. SSTV e imágenes SSDV
 

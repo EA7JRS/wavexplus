@@ -152,6 +152,7 @@ OK, then SETUP (gear). Up/Down pick a row, OK/P2 next value, P1 previous, Back l
 2. *Settings > APRS* (the *APRS setup* list): **Modem** on *AFSK 1200* and **AFSK 1200** on your country's frequency (144.800 in Europe, 144.390 in North America).
 3. **Beacon** comes *Off*: put *Smart* or a fixed rate.
 4. To send one by hand: **P2** in the list, or a key with **APRS beacon** in *Settings > Keys* from the home screen.
+5. **Width**: APRS sends and listens with the VFO's *Settings > Width* (since 2.1.29). In IARU Region 1, 144.800 is a 12.5 kHz channel: leave *Width* on narrow (beacon at 1.65–2.0 kHz peak deviation, measured); wide sends ~2.85 kHz.
 
 **In the list**
 
@@ -389,16 +390,13 @@ On duplex channels the radio listens on the coast station's frequency and, where
 
 ## 14. Weather
 
-<img src="../img/weather.png" width="200" alt="Weather">
+<img src="../img/weather.png" width="200" alt="Alert area">
 
-WEATHER app, P1/P2 change page:
+Since 2.1.10 Weather is no longer an app on the grid. *Settings > Scan & more > **Weather alert*** (On) guards the NOAA weather channels in the background: every 5 seconds the radio samples the strongest NOAA channel for the 1050 Hz alert tone and a SAME header, and an alert opens the alert screen by itself, over whatever is on screen.
 
-- **NOAA**: seven channels with an S-meter each, the strongest first; OK listens.
-- **Alerts**: SAME headers decoded (what, when, how long, where, who).
-- **APRS**: weather stations heard, nearest first (works anywhere).
-- **Area**: up to four SAME county codes; with any set, only alerts for them sound. A code ending 000 (036000) is the whole state; a message sent for 000000 is every area. A new event code the radio does not know is shown by its kind (*XYW: New Warning*, Watch, Emergency, Statement) and sounds all the same.
-
-Settings > Scan & more > **Weather alert** listens for the alert tone.
+- **Alert area** (*Weather alert* > OK): up to four SAME county codes; with any set, only alerts for them sound. A code ending 000 (036000) is the whole state; a message sent for 000000 is every area. A new event code the radio does not know is shown by its kind (*XYW: New Warning*, Watch, Emergency, Statement) and sounds all the same. 0-9 type, `*` deletes, `#` clears.
+- **NOAA channels to listen to**: NOAA 1 to 7 are in the WaveX zone (zone 0) of channels, or tune them on the VFO (162.400–162.550 MHz).
+- **APRS weather stations**: in the APRS app, key `3` (filter) until *APRS weather*, nearest first (works anywhere).
 
 ## 15. SSTV and SSDV images
 

@@ -17,6 +17,7 @@ Each function says whether it is **in WaveX 1.5** (it began here and WaveX took 
 Stations heard (16 kept) with distance and bearing, your own beacons, messages, map and Setup. Transmits on Settings > APRS > **AFSK 1200** (144.390, 144.800, 145.175, 144.575, 144.640, 144.930, 145.570, 145.525, 145.825 ISS, 144.660 Japan, 144.620 South Korea, or **Custom**: any frequency of 144-148 MHz typed in kHz, such as India's 144.630; the row then shows it) with the path of **APRS path** (WIDE1,2 / WIDE2-1 / WIDE2-2 / WIDE1-1 / none; 145.825 always goes with `ARISS,WIDE2-1`).
 
 - Decoding: Mic-E, compressed and plain positions, objects, items, messages with ack, status, telemetry, weather; FX.25 and IL2P besides plain AX.25.
+- Modulator (2.1.28, 2.1.29): the tones are made as sound (8 kHz, a sine table) and go through the HR_C7000's playback path to the modulator, with the microphone muted (`voice_tx_*` in `src/voice.c`, `c7_afsk_route` in `src/c7000.c`); before, the modem's tone generator gave only 0.8-1.35 kHz. The level follows the VFO's *Settings > Width*: wide ~2.85 kHz peak, narrow 1.65-2.0 kHz (measured by EA7JRS with an RSPdx-R2 and a GPSDO). `src/aprs.c`.
 - Demodulator: three slicers in parallel (flat; each tone against its own level, as Dire Wolf; the audio high-passed at 1 kHz, the idea of RadioFoundry's second path). On the WA8LMF CD track 2 (de-emphasis), 520 frames before, 946 now. The audio is brought to one level first (2.1.22), so quiet audio no longer costs frames. An AX.25 frame with a bad CRC is put right only in the bits the demodulator was unsure of (one tone or two; 2.1.24): more frames in noise and hardly a wrong one. `src/afsk.c`, `src/ax25.c`, `src/fx25.c`, `src/il2p.c`.
 - Setup: beacon on/off, smart beaconing profile, format (plain / compressed / Mic-E), FEC (AX.25, FX.25, IL2P), symbol picked from a grid, emergency (Mic-E Emergency every minute, OK twice).
 - Map with the stations and the 406 MHz beacons heard (the coastline was taken out of this fork for flash).
@@ -239,7 +240,7 @@ The radio cannot hear AIS (GMSK 9600 on 161.975 / 162.025 MHz needs a flat discr
 
 ### 6.4 Weather — in WaveX 1.5
 
-Weather app, four pages (P1/P2): **NOAA** (seven channels with an S-meter each, the strongest first), **Alerts** (SAME headers decoded: what, issued, for how long, where, by whom), **APRS** (weather stations heard, nearest first, anywhere in the world), **Area** (up to four SAME county codes; with any set, only those alerts sound). `src/weather.inc`, `src/same.c`.
+Since WAVE-X+ 2.1.10 there is no Weather app on the grid: *Settings > Scan & more > Weather alert* guards the seven NOAA channels in the background (every 5 s the strongest is sampled for the 1050 Hz tone and a SAME header, `src/radio.c`) and an alert opens the alert screen by itself (`src/wx11.inc`). What is left of the app is the **Alert area** editor (up to four SAME county codes; with any set, only those alerts sound), from *Weather alert* > OK (`src/weather.inc`, `src/same.c`). APRS weather stations: the APRS list's *APRS weather* filter.
 
 ### 6.5 SSTV and SSDV
 
@@ -287,6 +288,8 @@ Weather app, four pages (P1/P2): **NOAA** (seven channels with an S-meter each, 
 - M17 voice no longer overruns the stack (Codec 2 arrays moved to the idle AMBE state).
 - 2 KB more RAM: DCS names as a table in flash.
 - SSTV, SSDV, Distress beacons and DSC keep the radio in FM while open (issue #88).
+- **Program flash read four bits at a time** (2.1.28): the Baofeng loader leaves it at one bit and the clock divided by 4; at power-on the flash is checked to read the same both ways and goes fast (code out of the cache 3-9 times faster; the voice codec from flash: decode 12.9 → 4.3 ms, encode 74 → 20 ms a frame). Slow again before any restart; SK2 held at power-on keeps it slow; *Tools > Radio check > OK* (*Codec test*) shows it and `*` changes it. `src/xip.c`.
+- **CW with a clean carrier** (2.1.28): while sending CW the HR_C7000 puts nothing on the carrier (deviation, PTT and modulation amplitudes at zero): the sidetone bands went from 15-22 dB under the carrier to the radio's own noise (−40 to −51 dBc). `c7_fm_quiet` in `src/c7000.c`.
 
 ---
 
@@ -322,7 +325,7 @@ Everything in this table has been checked on the PC only (tests and simulator).
 | D-STAR | automatic | Ends at the call's end and hears a signal the other way up (from WaveX 1.6) |
 | Digital voice | automatic | Mic +12 dB with a limiter on DMR, NXDN and C4FM (from WaveX 1.7); on top of Mic TX |
 | KISS on the channel | Settings > Cable | Does not key receive-only, AM, SSB or CW |
-| SAME alerts | Weather app | A whole-state code (SS000), 000000 for every area, new event codes by their kind |
+| SAME alerts | Settings > Weather alert | A whole-state code (SS000), 000000 for every area, new event codes by their kind |
 
 Everything in this table is checked on the PC only (tests and simulator).
 
