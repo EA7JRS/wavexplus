@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.28: APRS guide (use, how it works and settings)
+# WAVE-X+ 2.1.29: APRS guide (use, how it works and settings)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -108,6 +108,7 @@ If an iGate takes it, it shows on aprs.fi too.
 | Modem | AFSK 1200 | *AFSK 1200*, the usual APRS; *FSK 4800*, for APRS LoRa+ trackers; *Off* |
 | AFSK 1200 | by region | the frequency; *Custom* to type it. On 145.825 (ISS) the path is `ARISS,WIDE2-1` |
 | FSK 4800 | 432.500 (R1) | the one for FSK 4800 |
+| (Width) | VFO's | APRS sends and listens with the VFO's *Settings > Width*: narrow (12.5 kHz, ~2 kHz peak) as 144.800 asks in IARU Region 1, or wide (~2.85 kHz peak) |
 | Path | WIDE1,2 | the path. WIDE2-1 where there is a lot of traffic |
 | Own paths | – | four of your own, then chosen in *Path* |
 

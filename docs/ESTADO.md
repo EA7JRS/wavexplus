@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.28** (la flash rápida #193 con la fase 4a #187 dentro, CW limpio #195 y APRS 1200 a ~3 kHz #196, fusionados el 2026-12-26 tras probarlos Manuel en la radio con grabaciones I/Q; antes, el paso de Aero #194 había entrado en `main` sin subir el número). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
+Versión en `main`: **2.1.29** (APRS al ancho del VFO, PR #198, fusionado el 2026-12-26 tras probarlo Manuel en la radio con grabaciones I/Q: «si fusiona»; antes, la 2.1.28: flash rápida #193 con la fase 4a #187, CW limpio #195 y APRS 1200 #196). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -188,7 +188,7 @@ Pantalla dedicada:
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
-- **APRS 1200 al ancho del VFO (rama `fix/aprs-ancho-vfo`; firmware de prueba `2.1.28-W1`; Manuel, 2026-12-26: «si»;
+- **APRS 1200 al ancho del VFO (PR #198, en la 2.1.29; rama `fix/aprs-ancho-vfo`; firmware de prueba `2.1.28-W1`; Manuel, 2026-12-26: «si»;
   sin probar en la radio).** La baliza y las tramas APRS se emitían siempre en FM ancho (`rf_tx_on(aprs_freq, 1, …)`,
   desde WaveX) y la app APRS pasaba la recepción a ancho: con el squelch ajustado en estrecho entraba ruido, y en
   144,800 (IARU R1, canal de 12,5 kHz) la RSGB pide estrecho y 2,5 kHz de pico. Ahora emisión y recepción siguen
