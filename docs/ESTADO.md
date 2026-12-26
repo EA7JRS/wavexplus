@@ -188,6 +188,14 @@ Pantalla dedicada:
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
+- **APRS 1200 al ancho del VFO (rama `fix/aprs-ancho-vfo`; firmware de prueba `2.1.28-W1`; Manuel, 2026-12-26: «si»;
+  sin probar en la radio).** La baliza y las tramas APRS se emitían siempre en FM ancho (`rf_tx_on(aprs_freq, 1, …)`,
+  desde WaveX) y la app APRS pasaba la recepción a ancho: con el squelch ajustado en estrecho entraba ruido, y en
+  144,800 (IARU R1, canal de 12,5 kHz) la RSGB pide estrecho y 2,5 kHz de pico. Ahora emisión y recepción siguen
+  *Settings > Width* (`vfo_wide`), y el nivel del AFSK va por el ancho de la emisión (`rf_tx_is_wide`): ancho 35
+  (picos 2,85 kHz, medido), estrecho `AFSK_AMP_N` 30 de partida; la prueba cambia 26 / 30 / 34 en estrecho.
+  `aprs_core_test`: estrecho a su nivel y decodificado. Ojo: la recepción en estrecho puede leer peor estaciones
+  que emitan muy anchas; mirar el contador AX.25.
 - **CW: la portadora limpia (PR #195, en la 2.1.28; Manuel, 2026-12-26, con grabaciones I/Q).** El tono local
   (pitch 750 y luego 500) salía en la emisión como bandas a ±pitch y ±3·pitch a 15-22 dB de la portadora, aunque el
   audio de emisión del FD6818 estaba silenciado: suena por la reproducción del HR_C7000, que llega al modulador

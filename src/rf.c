@@ -745,9 +745,12 @@ const char *rf_tx_why(uint32_t hz)
 	return "TX synthesizer did not lock\nTry again (Radio check counts it)";
 }
 
+static uint8_t tx_is_wide;		// EA7JRS: this transmission is FM wide (aprs.c: the AFSK level for the width)
+int rf_tx_is_wide(void) { return tx_is_wide; }
 int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value)
 {
 	int cw = cw_next; cw_next = 0;		// (EA7JRS: for this transmission only, whatever happens below)
+	tx_is_wide = (uint8_t)(wide != 0);	// EA7JRS (rf_tx_is_wide)
 	if (section == '-' || txing) return 0;
 	if (!tx_policy_ok(hz, 0)) return 0;
 	if (!tx_hw_ok(hz)) return 0;

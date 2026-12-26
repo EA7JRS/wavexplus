@@ -298,6 +298,9 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #ifndef AFSK_AMP
 #define AFSK_AMP 35
 #endif
+#ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB)
+#define AFSK_AMP_N 30
+#endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,
 	14732, 15446, 16151, 16846, 17530, 18204, 18868, 19519, 20159, 20787, 21403, 22005, 22594, 23170, 23731, 24279, 24811,
@@ -323,9 +326,9 @@ int aprs_send_raw(const uint8_t *f, int len)
 	uint8_t *c = (uint8_t *)f;		// (the frames are ours, or KISS's buffer)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
-	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = AFSK_AMP;
+	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N;
 #ifdef AFSK_LEVEL_TEST
-	{ static const int16_t lv[3] = { 38, 44, 50 }; static uint8_t k; static char t[24];	// test build: each send the next level
+	if (!rf_tx_is_wide()) { static const int16_t lv[3] = { 26, 30, 34 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next level
 	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
 	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
 #endif

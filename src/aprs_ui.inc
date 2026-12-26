@@ -1080,9 +1080,11 @@ static void aprs_open(void)
 		radio_vfo(radio_aprs_hz());
 		if (settings[SET_MODE].v != 0 && aprs_pm < 0) { aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
 	}
-	if (!radio_aprs_off() && !radio_aprs_fsk()) {	// EA7JRS: AFSK 1200 needs FM Wide (25 kHz) even when already on the APRS frequency
+	// EA7JRS (Manuel, 2026-12-26): AFSK 1200 in FM at the width of Settings > Width, receiving and sending (it was forced
+	// to Wide). 144.800 in IARU Region 1 is a 12.5 kHz channel: narrow, 2.5 kHz peak (RSGB); with Wide forced, the
+	// squelch set for narrow let the noise in, and the beacons went out wide
+	if (!radio_aprs_off() && !radio_aprs_fsk()) {
 		if (settings[SET_MODE].v != 0) { if (aprs_pm < 0) aprs_pm = settings[SET_MODE].v; aprs_vfo_mode(0); }
-		if (!settings[SET_BW].v) { if (aprs_pbw < 0) aprs_pbw = settings[SET_BW].v; settings[SET_BW].v = 1; *slot(SET_BW) = 1; radio_set_wide(1); }
 	}
 	radio_decoders(DEC_APRS);
 	aprs_list_set();

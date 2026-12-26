@@ -58,6 +58,7 @@ int rf_transmitting(void);
 void rf_vox_listen(int on);		// 1.1.3: the mic to the codec while the receiver is quiet (VOX)
 int rf_mic_level(void);			// 1.1.3: the FD6818's mic amplitude while transmitting FM, else -1
 void rf_tx_mic(int on);			// EA7JRS: mute (0) / restore (1) the FD6818 TX mic audio, for tone/data TX (APRS AFSK)
+int rf_tx_is_wide(void);	// EA7JRS: the transmission going out is FM wide
 uint16_t rf_tx_drive(void);
 void rf_dmr(int on, uint32_t rx_hz);		// the FD6818 in its DMR set-up on rx_hz, or back to FM
 void rf_dmr_tx_setup(uint32_t tx_hz, int power);

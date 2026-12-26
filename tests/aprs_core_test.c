@@ -40,6 +40,7 @@ void voice_tx_begin(void) { afsk_open = 1; }
 void voice_tx_put(int16_t v) { if (afsk_n < (int)(sizeof afsk_buf / 2)) afsk_buf[afsk_n++] = v; }
 void voice_tx_end(void) { afsk_open = 0; }
 void c7_afsk_route(int on) { afsk_route = on; }
+static int tx_wide_now = 1; int rf_tx_is_wide(void) { return tx_wide_now; }
 void ui_toast(const char *s) { (void)s; }
 uint32_t board_ticks(void) { return 0; }
 void wd_feed(void) {}
@@ -432,6 +433,14 @@ int main(void)
 			CHECK(afsk_rx_n == 1 && afsk_rx_len == n && !memcmp(afsk_rx_f, fr, (size_t)n), "AFSK (FEC %d) not decoded back: %d frames", fecs[k], afsk_rx_n);
 		}
 		aprs_cfg.fec = FEC_AX25;
+		// narrow (Settings > Width): its own level, and it decodes too
+		tx_wide_now = 0; afsk_n = 0; aprs_send_raw(fr, n); tx_wide_now = 1;
+		{ int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
+		  CHECK(pk >= 29 && pk <= 31, "AFSK narrow peak %d, not the level 30", pk); }
+		afsk_rx_n = 0; afsk_init(afsk_rx);
+		{ static int16_t sc[200000]; for (int i = 0; i < afsk_n; i++) sc[i] = (int16_t)(afsk_buf[i] * 100);
+		  int16_t z[400] = { 0 }; afsk_samples(z, 400); afsk_samples(sc, afsk_n); afsk_samples(z, 400); }
+		CHECK(afsk_rx_n == 1 && afsk_rx_len == n, "AFSK narrow not decoded back: %d frames", afsk_rx_n);
 	}
 	printf("%d checks, %d failed\n", checks, fails);
 	return fails != 0;
