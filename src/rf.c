@@ -614,12 +614,6 @@ static uint32_t tx_since;		// 1.5 (PR #86): when this transmission began (millis
 void radio_duty_add(uint32_t ms);
 static uint16_t tx_drive, r24;
 static uint32_t tx_hz;
-// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the FD6818's FM deviation word (0x40: b11:0 the deviation, the calibrated
-// value) as this transmission set it, and a share of it for APRS AFSK. Manuel measured the AFSK through the playback
-// path at 4.4-4.5 kHz whatever its level, 12 to 600 (RSPdx-R2 and GPSDO, 2026-12-26): the FD6818 levels its audio
-// input, so the deviation is set here instead. 100 puts the calibrated word back
-static uint16_t tx_reg40;
-void rf_tx_dev_pct(int pct) { if (!txing || section == '-' || !tx_reg40) return; fd_wr(0x40, (uint16_t)((tx_reg40 & 0xF000u) | ((uint32_t)(tx_reg40 & 0x0FFFu) * (uint32_t)pct / 100u))); }
 int rf_transmitting(void) { return txing; }
 void rf_vox_listen(int on)		// 1.1.3: see vox_route
 {
@@ -783,7 +777,6 @@ int rf_tx_on(uint32_t hz, int wide, int power, int tone, uint16_t value)
 	r24 = fd_rd(0x24);			// the tone decoder's input: cleared for TX, back at RX
 	fd_wr(0x24, 0x0000);
 	if (cal_valid()) fd_wr(0x40, (uint16_t)((section == 'B' ? 0x3480 : 0x3400) + cal_reg40(hz)));
-	tx_reg40 = cal_valid() ? (uint16_t)((section == 'B' ? 0x3480 : 0x3400) + cal_reg40(hz)) : section == 'A' ? 0x34EA : 0x34F0;	// EA7JRS (rf_tx_dev_pct)
 	c7_tx_tone(0, 0);			// 1.2.1: nothing from the HR_C7000 under it
 	c7_fm_tx(wide);
 	pin_out(PIN_AUDIO_SEL, 1);		// the mic to the analog FM path

@@ -40,7 +40,6 @@ void voice_tx_begin(void) { afsk_open = 1; }
 void voice_tx_put(int16_t v) { if (afsk_n < (int)(sizeof afsk_buf / 2)) afsk_buf[afsk_n++] = v; }
 void voice_tx_end(void) { afsk_open = 0; }
 void c7_afsk_route(int on) { afsk_route = on; }
-static int afsk_dev = 100; void rf_tx_dev_pct(int pct) { afsk_dev = pct; }
 void ui_toast(const char *s) { (void)s; }
 uint32_t board_ticks(void) { return 0; }
 void wd_feed(void) {}
@@ -423,12 +422,12 @@ int main(void)
 			afsk_n = 0; aprs_cfg.fec = (uint8_t)fecs[k];
 			int routed_before = afsk_route;
 			CHECK(aprs_send_raw(fr, n) == 1, "aprs_send_raw refused");
-			CHECK(routed_before == 0 && afsk_route == 0 && !afsk_open && afsk_dev == 100, "the AFSK route or the deviation not undone");
+			CHECK(routed_before == 0 && afsk_route == 0 && !afsk_open, "the AFSK route not undone");
 			int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
-			CHECK(pk >= 197 && pk <= 201, "AFSK peak %d, not the level 200", pk);
+			CHECK(pk >= 23 && pk <= 25, "AFSK peak %d, not the level 24", pk);
 			afsk_rx_n = 0; afsk_init(afsk_rx);
 			static int16_t sc[200000];
-			for (int i = 0; i < afsk_n; i++) sc[i] = (int16_t)(afsk_buf[i] * 20);	// (as received, louder)
+			for (int i = 0; i < afsk_n; i++) sc[i] = (int16_t)(afsk_buf[i] * 160);	// (as received, louder)
 			int16_t z[400] = { 0 }; afsk_samples(z, 400); afsk_samples(sc, afsk_n); afsk_samples(z, 400);
 			CHECK(afsk_rx_n == 1 && afsk_rx_len == n && !memcmp(afsk_rx_f, fr, (size_t)n), "AFSK (FEC %d) not decoded back: %d frames", fecs[k], afsk_rx_n);
 		}
