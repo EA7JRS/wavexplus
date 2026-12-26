@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.22)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.23)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,19 +19,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.22-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.22-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.23-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.23-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.22-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.23-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.22-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.23-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.23
+
+Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
+
+- **La baliza CW, el zorro y ARTS ya no arrancan solos al elegirlos.** En *CW keyer > Down*, la fila *Mode* solo elige el modo. Para que la radio empiece a emitir por su cuenta hay que pulsar `*` y confirmar con OK la pregunta *Start ...?*; `*` otra vez lo para, y cambiar de modo también. Antes bastaban dos pulsaciones de una tecla lateral en esa fila para dejar la radio emitiendo sola cada minuto.
+- **Aviso fijo mientras emite sola**: la barra de estado muestra **BCN**, **FOX** o **ARTS** en naranja, en todas las pantallas.
+- **Quien tuviera uno de esos modos activo lo encontrará parado** tras actualizar: se arranca de nuevo con `*`. `#` sigue enviando una vez.
 
 ## Novedades de la 2.1.22
 

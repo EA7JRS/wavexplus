@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.22** (PR #176 y #182, fusionados el 2026-12-26 por indicación de Manuel: «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+La **2.1.23** está en la rama `fix/cwb-arranque` (PR sin fusionar). Versión en `main`: **2.1.22** (PR #176 y #182, fusionados el 2026-12-26 por indicación de Manuel: «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,6 +57,28 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Baliza CW, zorro y ARTS: elegir no arranca (2.1.23, rama `fix/cwb-arranque`;
+  vista previa aprobada por Manuel el 2026-12-26; sin probar en la radio).** En
+  una grabación I/Q de Manuel salió «MO MO MO DE EA7JRS»: el zorro estaba activo
+  sin que él lo hubiera querido (en la fila *Mode*, OK / P1 / P2 cambian el modo
+  y arrancaba al instante, cada minuto de fábrica, sin nada en la pantalla de
+  inicio). Ahora `CWB_MODE` solo es el modo elegido y `CWB_RUN` (`saved.x[42]`
+  bit 7) dice si está en marcha: `*` pregunta «Start ...?» (`cwb_ask`) y OK lo
+  arranca; `*` lo para; cambiar de modo lo para; se conserva al apagar. La barra
+  de estado muestra BCN / FOX / ARTS en naranja (`cwb_running`, `status_bar`).
+  `#` sigue enviando una vez. Quien lo tuviera activo lo encuentra parado.
+- **Transmisión directa por `SIG_CENTER`: medida el 2026-12-26 con la grabación
+  I/Q de Manuel (firmware `2.1.21-TX1`, 434,000 MHz, RSPdx-R2 a 125 kS/s).** El
+  procesador modula la portadora escribiendo el nivel de continua del punto del
+  VCO (`SIG_CENTER` b23:16): 30,56 Hz por paso, lineal dentro de 12 Hz en ±96
+  pasos, mantiene la continua, flanco de 24 µs (límite de la medida), retardo
+  de 4 µs. El punto de la referencia (b31:24) no hace nada. Símbolos de 4
+  niveles: a 6000 por segundo, 5990 símbolos y 0 decisiones erróneas (error
+  123 Hz eficaces sobre 1956 Hz entre niveles); a 4800, 0 erróneas (54 Hz).
+  Margen ±128 pasos = ±3,9 kHz. Sin medir: VHF, pulsos suavizados (falta la
+  definición exacta de H-CPM), rampa de potencia y espectro de una ráfaga; el
+  micrófono estaba abierto (unos 80 Hz de ruido). Siguen las otras barreras de
+  P25 fase 2 en emisión: ráfagas alineadas con la red y una red donde probar.
 - **Pendiente del estudio de flash y RAM (Manuel, 2026-12-25: «recuerda la fase que
   queda pendiente»): la fase 4**, el códec AMBE ejecutado desde la flash (81,5 KB
   de RAM; hipótesis). Propuesta: 4a, solo medir (firmware de prueba que lo ejecuta
