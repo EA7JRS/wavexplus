@@ -109,7 +109,7 @@ Probada en la radio por EA7JRS (2026-12-25).
 Los gráficos, probados en la radio por EA7JRS (2026-12-25); los satélites, comprobados en el PC y aún sin probar en una radio.
 
 - **Satélites: solo los que la radio puede trabajar.** El instalador web ya no descarga grupos enteros de CelesTrak: ofrece una lista para marcar (hasta 10) con voz FM en 2 m / 70 cm (ISS, SO-50, AO-91, AO-123, SO-131…) y los digipetidores APRS de 145.825, tomada de la lista de satélites FM en servicio de AMSAT. Cada uno se escribe con sus frecuencias, su tono y una nota.
-- **APRS por satélite.** En *ISS APRS* (o *SONATE-2*, *NO-44*), OK sigue al satélite con su Doppler y el APRS pasa a ir por él: **P2** envía tu baliza con la ruta `ARISS,WIDE2-1` y lo que repite el satélite sale como estación oída. Al acabar el pase vuelve tu frecuencia de APRS. Ver la [guía de APRS](docs/aprsplus/es/GUIA_APRS.md).
+- **APRS por satélite.** En *ISS APRS* (o *SONATE-2*, *NO-44*), OK sigue al satélite con su Doppler y el APRS pasa a ir por él: **P2** envía tu baliza con la ruta `ARISS,WIDE2-1` y lo que repite el satélite sale como estación oída. Al acabar el pase vuelve tu frecuencia de APRS. Ver la [guía de APRS](docs/es/GUIA_APRS.md).
 - **35 KB más de flash libres.** Las fuentes y los iconos se guardan sin sus zonas vacías; la pantalla es idéntica. La flash libre pasa de 44 a 79 KB.
 
 ## Novedades de la 2.1.19
@@ -140,7 +140,7 @@ Comprobado en el PC (pruebas y simulador); sin probar aún en una radio.
 - **VOR cercanos en la app AIR.** *AIR > OK > Near VOR* muestra los 100 más cercanos, con distancia y rumbo desde tu GPS; OK sintoniza. Al confirmarse el ident Morse, la tarjeta pone el nombre, la distancia y el rumbo, o «not in the list» si no está en tu lista.
 - **Instalador de VOR** (`vor.html`, con un botón en el configurador web). Descarga la base de OurAirports, la filtra por países y por distancia a tu posición, y la envía a la radio: caben 1152. En España lleva 7 estaciones corregidas y 8 añadidas con el AIP de ENAIRE. La lista se conserva al actualizar el firmware. **Es para escuchar e identificar, no para navegar.**
 - **Baliza APRS con una tecla.** *Settings > Keys*: la acción **APRS beacon** se puede poner en SK1, SK2 y en las pulsaciones largas de SK1, SK2, P1 y P2. Envía una baliza desde la pantalla principal y vuelve a tu frecuencia.
-- **[Guía de APRS](docs/aprsplus/es/GUIA_APRS.md) nueva** ([English](docs/aprsplus/en/APRS_GUIDE.md)): uso, funcionamiento y las 48 filas de *APRS setup*.
+- **[Guía de APRS](docs/es/GUIA_APRS.md) nueva** ([English](docs/en/APRS_GUIDE.md)): uso, funcionamiento y las 48 filas de *APRS setup*.
 - **Arreglado:** al volver con *Back* desde las listas de AIR y Marine quedaban restos en pantalla, y en AIR cambiaba el rótulo sin cambiar la frecuencia.
 
 ## Novedades de la 2.1.15
@@ -398,7 +398,7 @@ Inspiradas en los manuales del Yaesu FT5D (C4FM / GM) y en su forma de operar co
 - **Pantalla de apps:** orden alfabético de serie (*Settings > Display & sound > App order*: A-Z o Classic). **COMPASS** (brújula y GO TO) y **WIRES-X** tienen icono propio; SCAN y CLOCK salen de la pantalla.
 - **Pantalla principal:** `#` alterna VFO y MR (canales memorizados); mantenida inicia el escaneo, y `#`, *Back* o el PTT lo paran. La línea del nombre indica **VFO-A / VFO-B**, el desplazamiento (`+` / `-`) y el subtono (T, TSQ, SQL, DCS).
 
-Notas completas: [`docs/aprsplus/RELEASE_NOTES.md`](docs/aprsplus/RELEASE_NOTES.md).
+Notas completas: [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md).
 
 ---
 
