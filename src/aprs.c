@@ -298,8 +298,9 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #ifndef AFSK_AMP
 #define AFSK_AMP 35
 #endif
-#ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB)
-#define AFSK_AMP_N 30
+#ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB). Narrow
+				// gives half the wide deviation: 26 / 30 / 34 -> 1.09 / 1.27 / 1.45 kHz peak (W1, 20:58)
+#define AFSK_AMP_N 56
 #endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,
@@ -328,7 +329,7 @@ int aprs_send_raw(const uint8_t *f, int len)
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
 	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N;
 #ifdef AFSK_LEVEL_TEST
-	if (!rf_tx_is_wide()) { static const int16_t lv[3] = { 26, 30, 34 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next level
+	if (!rf_tx_is_wide()) { static const int16_t lv[3] = { 48, 56, 64 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next level
 	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
 	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
 #endif

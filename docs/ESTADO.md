@@ -193,7 +193,8 @@ Pantalla dedicada:
   desde WaveX) y la app APRS pasaba la recepción a ancho: con el squelch ajustado en estrecho entraba ruido, y en
   144,800 (IARU R1, canal de 12,5 kHz) la RSGB pide estrecho y 2,5 kHz de pico. Ahora emisión y recepción siguen
   *Settings > Width* (`vfo_wide`), y el nivel del AFSK va por el ancho de la emisión (`rf_tx_is_wide`): ancho 35
-  (picos 2,85 kHz, medido), estrecho `AFSK_AMP_N` 30 de partida; la prueba cambia 26 / 30 / 34 en estrecho.
+  (picos 2,85 kHz, medido), estrecho `AFSK_AMP_N`: W1 (20:58) 26 / 30 / 34 → picos 1,09 / 1,27 / 1,45 kHz (la mitad que en ancho),
+  6 de 6 tramas; W2 prueba 48 / 56 / 64 (falta ver si el limitador en estrecho deja llegar a 2,5 kHz).
   `aprs_core_test`: estrecho a su nivel y decodificado. Ojo: la recepción en estrecho puede leer peor estaciones
   que emitan muy anchas; mirar el contador AX.25.
 - **CW: la portadora limpia (PR #195, en la 2.1.28; Manuel, 2026-12-26, con grabaciones I/Q).** El tono local
