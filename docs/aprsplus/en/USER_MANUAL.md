@@ -439,7 +439,7 @@ Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own ti
 
 <img src="../img/tone.png" width="200" alt="Tone"> <img src="../img/morse_beacon.png" width="200" alt="CW beacon">
 
-**CW beacon, fox and ARTS** (CW keyer, Down): Up/Down a row, OK/P1/P2 change. The *Mode* row only **picks** the mode: the radio sends nothing by itself until it is **started with `*`** and *Start ...?* is answered with OK. `*` again stops it, and so does changing the mode. While it runs, the status bar shows **BCN**, **FOX** or **ARTS** in orange on every screen, and it is kept through a power cycle. `#` sends once; any key stops a transmission.
+**CW beacon, fox and ARTS** (CW keyer, Down): Up/Down a row, OK/P1/P2 change. The *Mode* row only **picks** the mode: the radio sends nothing by itself until it is **started with `*`** and *Start ...?* is answered with OK. `*` again stops it, and so does changing the mode. While it runs, the status bar shows **BCN**, **FOX** or **ARTS** in orange. **It runs only with the Morse app open**: leaving the app stops it (and says so), and the radio always powers on with it stopped. `#` sends once; any key stops a transmission.
 
 - **Beacon**: a text every 1-60 minutes with `{CALL}`, `{LOC}` (6-character locator) and `{VBAT}`; dashes at stepped power if chosen. `VVV DE <call> <locator>` is what the APRS LoRa+ tracker and Rotor box read.
 - **Fox** (ARDF): MOE, MOI, MOS, MOH or MO5 in its minute of five; MO homing.
@@ -487,6 +487,8 @@ PTT is refused with a message that names the cause. It stays on screen; most are
 | Band plan: … | The mode does not fit the IARU segment | Move to a segment for that mode |
 | TX synthesizer did not lock / Try again | The synthesizer did not lock at key-up | Press PTT again; if it repeats, Tools > Radio check counts it |
 | Radio chip not locked | The RF section did not start | Turn the radio off and on |
+
+**Only APRS sends by itself.** When the radio sends an APRS frame (a beacon, an ack, a digipeated frame), the LED goes red and the home screen shows **TX APRS** with the frequency it goes out on; on the other screens the status bar's signal icon turns red. The last line of *Tools > Radio check* (**Auto TX**) names the last transmission the radio made without the PTT, where and how long ago: green if it was APRS, orange for anything else (CW beacon, fox, ARTS, the EAI emergency's signals, PTT or frames from the PC).
 
 Automatic transmissions (beacons, digipeater, CW beacon, fox, ARTS, hotspot) also wait while the last 6 minutes hold 3 minutes on the air (50 % duty cycle); PTT and emergencies never wait.
 

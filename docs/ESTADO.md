@@ -128,6 +128,36 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **Solo el APRS emite por su cuenta (rama `fix/solo-aprs-emite-solo`, sin número de
+  versión hasta fusionar; firmware de prueba `2.1.25-S1`; sin probar en la radio).**
+  Manuel, 2026-12-26: «siguen enviándose transmisiones no pedidas estando en VFO
+  FM» (Morse o tonos y portadora muda, sin BCN / FOX / ARTS en la barra), «el
+  APRS es primordial, otras balizas o transmisiones no», y eligió que la baliza
+  CW, el zorro y ARTS «no sobrevivan al apagado». Además: «cuando APRS transmite
+  no se ve ningún indicador de TX en el smeter o LED».
+  - `cwb.inc`: «en marcha» ya no se guarda (`cwb_started`, en RAM; `x[42]` bit 7
+    no se lee y se borra). Solo corre con la app Morse abierta: `cwb_tick` lo para
+    al salir, por el camino que sea, y lo dice.
+  - `radio.c` `auto_tx_show`: las tramas APRS (baliza, `radio_aprs_raw`) y KISS se
+    emiten con el bucle principal parado, y nada las mostraba. Ahora LED rojo
+    (`led_show_tx`, main.c) y pantalla (`ui_tx_mark`: barra de estado, e inicio
+    con «TX APRS» y la frecuencia por la que sale; `rv.auto_tx`).
+  - `radio_auto_tx_note` / `radio_auto_tx_last`: la última emisión sin PTT, con
+    nombre, frecuencia y antigüedad, en la última línea de *Radio check* («Auto
+    TX», verde si es APRS, naranja si no). La anotan: baliza y tramas APRS, APRS
+    por DMR, KISS, baliza CW, zorro, ARTS, EAI (SOS, pitido, micro abierto), texto
+    WaveX, datos D-STAR y PTT desde el PC. **Sirve para saber qué emitió** cuando
+    Manuel vuelva a ver una emisión no pedida: lo visto (Morse o tonos y
+    portadora muda sin aviso de baliza) encaja con las señales de una emergencia
+    EAI (hombre caído, trabajador solo o un mensaje `EAI`), sin confirmar.
+  - *Radio check*: sus dos últimas líneas (códec y ajustes) quedaban fuera de la
+    pantalla desde que se añadieron líneas encima; ahora van a 20 y 16 píxeles
+    por línea (antes 24 y 20) y caben, con la nueva.
+  - Simulador: `beacon`, `autotx`, `SIM_TXSHOT`. `tests/cwb_test.sh`: 18 casos.
+  - **Varias sesiones trabajan a la vez en este repositorio** (PR 186 y 188 son de
+    otras): antes de empezar cada trabajo, `git fetch --prune` y partir de
+    `origin/main`; el número de versión se pone al fusionar, no antes (el PR 188
+    ya se llama 2.1.26).
 - **IL2P emitido en el nivel 1, «max FEC» (2.1.25, rama `feat/il2p-fec-max`; en
   PR, sin probar en la radio).** Cambio común al ecosistema, primero en
   `aprs-core` (su PR 12): `il2p.c` e `il2p.h` son los de allí

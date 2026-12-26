@@ -42,6 +42,7 @@ typedef struct {
 	uint8_t b_cc, b_ts;		// and its DMR colour code and slot
 	uint32_t b_tg;			// and talk group
 	uint8_t day, month;		// EA7JRS: the local date (0: not known), for Recent
+	uint8_t auto_tx;		// EA7JRS: the transmission is one the radio makes by itself: 1 an APRS frame, 2 a KISS frame from the PC (the home screen says so)
 } radio_view_t;
 
 extern radio_view_t rv;

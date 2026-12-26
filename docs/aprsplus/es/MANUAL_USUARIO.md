@@ -441,7 +441,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 
 <img src="../img/tone.png" width="200" alt="Tono"> <img src="../img/morse_beacon.png" width="200" alt="Baliza CW">
 
-**Baliza CW, zorro y ARTS** (CW keyer, Down): Up/Down fila, OK/P1/P2 cambian. La fila *Mode* solo **elige** el modo: la radio no emite sola hasta que se **arranca con `*`** y se confirma con OK la pregunta *Start ...?*. `*` otra vez lo para, y cambiar de modo también. Mientras está en marcha, la barra de estado muestra **BCN**, **FOX** o **ARTS** en naranja en todas las pantallas, y se conserva al apagar. `#` envía una vez; cualquier tecla detiene una emisión.
+**Baliza CW, zorro y ARTS** (CW keyer, Down): Up/Down fila, OK/P1/P2 cambian. La fila *Mode* solo **elige** el modo: la radio no emite sola hasta que se **arranca con `*`** y se confirma con OK la pregunta *Start ...?*. `*` otra vez lo para, y cambiar de modo también. Mientras está en marcha, la barra de estado muestra **BCN**, **FOX** o **ARTS** en naranja. **Solo funciona con la app Morse abierta**: al salir de ella se para (y lo dice), y la radio se enciende siempre con ella parada. `#` envía una vez; cualquier tecla detiene una emisión.
 
 - **Baliza**: un texto cada 1-60 minutos con `{CALL}`, `{LOC}` (locator de 6 caracteres) y `{VBAT}`; rayas a potencia escalonada si se eligen. `VVV DE <indicativo> <locator>` es lo que leen el tracker y la caja del rotor APRS LoRa+.
 - **Zorro** (ARDF): MOE, MOI, MOS, MOH o MO5 en su minuto de cada cinco; MO de búsqueda final.
@@ -489,6 +489,8 @@ El PTT se rechaza con un mensaje que nombra la causa. Queda en pantalla; la mayo
 | Band plan: … | El modo no cabe en el segmento IARU | Muévete a un segmento de ese modo |
 | TX synthesizer did not lock / Try again | El sintetizador no enganchó al pulsar | Pulsa otra vez el PTT; si se repite, *Tools > Radio check* lo cuenta |
 | Radio chip not locked | La sección de RF no arrancó | Apaga y enciende la radio |
+
+**Solo el APRS emite por su cuenta.** Cuando la radio envía una trama APRS (baliza, acuse, trama repetida), el LED se pone en rojo y la pantalla de inicio muestra **TX APRS** con la frecuencia por la que sale; en las demás pantallas, el icono de señal de la barra de estado pasa a rojo. *Tools > Radio check* dice en su última línea (**Auto TX**) cuál fue la última emisión que la radio hizo sin el PTT, dónde y hace cuánto: en verde si fue APRS, en naranja cualquier otra (baliza CW, zorro, ARTS, señales de la emergencia EAI, PTT o tramas desde el PC).
 
 Las emisiones automáticas (balizas, digipeater, baliza CW, *fox*, ARTS, *hotspot*) además esperan mientras los últimos 6 minutos sumen 3 minutos en el aire (ciclo de trabajo del 50 %); el PTT y las emergencias nunca esperan.
 

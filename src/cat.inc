@@ -99,7 +99,7 @@ static void cat_cmd(void)
 		if (cat_n > 2) return;
 		int32_t d = rv.tx_hz ? (int32_t)rv.tx_hz - (int32_t)rv.hz : 0; *q++ = 'O'; *q++ = 'F'; q = cat_u(q, (uint32_t)(d < 0 ? -d : d), 9);
 	} else if (c0 == 'S' && c1 == 'M') { memcpy(q, "SM0", 3); q += 3; q = cat_u(q, (uint32_t)(rv.level > 12 ? 12 : rv.level) * 30 / 12, 4); }
-	else if (c0 == 'T' && c1 == 'X') { if (!radio_ptt(1)) { cat_out("?;"); return; } ui_refresh(); return; }
+	else if (c0 == 'T' && c1 == 'X') { if (!radio_ptt(1)) { cat_out("?;"); return; } radio_auto_tx_note("PTT (PC)", radio_tx_hz()); ui_refresh(); return; }
 	else if (c0 == 'R' && c1 == 'X') { radio_ptt(0); ui_refresh(); return; }
 	else if (c0 == 'I' && c1 == 'D') { memcpy(q, "ID019", 5); q += 5; }
 	else if (c0 == 'P' && c1 == 'S') { if (cat_n > 2) return; memcpy(q, "PS1", 3); q += 3; }

@@ -439,7 +439,7 @@ static void rig_line(tcb_t *c, char *l)
 	case 'm': case 'x': rig_mode(o); break;
 	case 'M': case 'X': { int m = rig_md(a); cat(o, m && cat_md(m) ? "RPRT 0\n" : "RPRT -1\n"); break; }
 	case 't': cat(o, rv.tx ? "1\n" : "0\n"); break;
-	case 'T': if (*a == '0') { radio_ptt(0); ui_refresh(); cat(o, "RPRT 0\n"); } else if (radio_ptt(1)) { ui_refresh(); cat(o, "RPRT 0\n"); } else cat(o, "RPRT -1\n"); break;
+	case 'T': if (*a == '0') { radio_ptt(0); ui_refresh(); cat(o, "RPRT 0\n"); } else if (radio_ptt(1)) { radio_auto_tx_note("PTT (PC)", radio_tx_hz()); ui_refresh(); cat(o, "RPRT 0\n"); } else cat(o, "RPRT -1\n"); break;
 	case 'v': cat(o, cat_vfo(-1) ? "VFOB\n" : "VFOA\n"); break;
 	case 'V': if (sstr(a, "VFOB") || sstr(a, "Sub")) cat_vfo(1); else if (sstr(a, "VFOA") || sstr(a, "Main")) cat_vfo(0); cat(o, "RPRT 0\n"); break;
 	case 's': cat(o, cat_split(-1) ? "1\nVFOB\n" : "0\nVFOA\n"); break;

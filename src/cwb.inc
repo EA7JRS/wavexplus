@@ -9,17 +9,21 @@
 //    "beaconDashes" and the IBP beacons do: whoever hears it knows the margin by how many dashes get through.
 //  - Fox: MOE, MOI, MOS, MOH or MO5 for its minute of every five (by the clock), ended with your callsign; MO is the
 //    homing beacon, sent every so many minutes.
-// It waits for a quiet channel, only sends from the home screen or the Morse app, and any key stops it.
+// It waits for a quiet channel, only sends with the Morse app open, and any key stops it.
 // A fourth mode is ARTS (further down). 1.5: kept in saved.x[41..42] (x[4..8] are the P25 scan systems): x[41] the
 // mode (2 bits), interval (3) and text (3); x[42] the dashes (2), the fox (3) and the ARTS interval (2) (ui.c xbits).
-// EA7JRS (2.1.23): choosing a mode does not start it. The Mode row only picks; * asks "Start ...?" and OK starts it
-// (x[42] bit 7, kept through a power cycle), * again stops it, and changing the mode stops it too. While it runs the
-// status bar says so (BCN, FOX or ARTS, in orange). Before, two presses of a side key on the Mode row left the radio
-// transmitting by itself every minute with nothing on the home screen to tell.
+// EA7JRS (2.1.23): choosing a mode does not start it. The Mode row only picks; * asks "Start ...?" and OK starts it,
+// * again stops it, and changing the mode stops it too. While it runs the status bar says so (BCN, FOX or ARTS, in
+// orange). Before, two presses of a side key on the Mode row left the radio transmitting by itself every minute with
+// nothing on the home screen to tell.
+// EA7JRS (Manuel, 26 December 2026: "APRS is what matters; other beacons or transmissions, no"): started is not kept
+// any more. The radio always powers on with it stopped, and it runs only while the Morse app is open: leaving the app
+// stops it. (x[42] bit 7, where 2.1.23 kept it through a power cycle, is not read.) Only APRS sends by itself.
 // Included by ui.c.
 
 #define CWB_MODE  ((int)xbits(41, 0, 2))	// 0 off, 1 beacon, 2 fox, 3 ARTS: the one picked
-#define CWB_RUN   ((int)xbits(42, 7, 1))	// EA7JRS: it was started (*, confirmed): only then does it send by itself
+static uint8_t cwb_started;	// EA7JRS: it was started (*, confirmed), in RAM only: off at power on
+#define CWB_RUN   ((int)cwb_started)	// only then does it send by itself
 #define CWB_ON    (CWB_RUN ? CWB_MODE : 0)	// the mode that is running, 0 none
 #define CWB_EVERY ((int)xbits(41, 2, 3))	// index into cwb_min
 #define CWB_TEXT  ((int)xbits(41, 5, 3))	// 0..4 the texts below, 5 the one typed in the Morse app
@@ -101,6 +105,7 @@ static void cwb_send(void)			// one beacon (or the fox's minute), now
 	if (!radio_ham_tx()) { cwb_note = cwb_noham(); return; }	// (a CW beacon: the amateur bands only)
 	radio_tx_kind(radio_cw() ? BP_CW : BP_TONE, cwb_auto);		// (EA7JRS: an FM tone, for the band plan)
 	if (!radio_duty_ok() || !radio_ptt(1)) { cwb_note = line1(radio_tx_why()); return; }	// (EA7JRS: the duty cycle)
+	if (cwb_auto) radio_auto_tx_note(fox ? "Fox" : "CW beacon", radio_tx_hz());	// (EA7JRS: Radio check says what sent by itself)
 	cwb_el = 0;
 	ok = cwb_wait(300);
 	if (fox && CWB_FOX) {				// its minute: the letters over and over, then who it is
@@ -142,6 +147,7 @@ static void arts_poll(void)
 	if (radio_cw()) { cwb_note = "ARTS needs FM (DCS), not Mode CW"; return; }	// (EA7JRS)
 	radio_tx_kind(BP_TONE, cwb_auto);
 	if (!radio_duty_ok() || !radio_ptt(1)) { cwb_note = line1(radio_tx_why()); return; }
+	if (cwb_auto) radio_auto_tx_note("ARTS", radio_tx_hz());
 	if (arts_id_ms >= 600000 && saved.call[0]) {	// who it is, every 10 minutes
 		char t[24]; arts_id_ms = 0;
 		cwb_expand(t, sizeof t, "DE {CALL}");
@@ -165,16 +171,19 @@ static void arts_tick(uint32_t ms, int here)
 	arts_poll_ms = 0;
 	cwb_auto = 1; arts_poll(); cwb_auto = 0;
 }
+static void cwb_run(int on);
 static void cwb_tick(uint32_t ms)
 {
 	if (rv.rx || rv.tx) cwb_quiet = 0; else if (cwb_quiet < 60000) cwb_quiet += ms;
-	{ static uint8_t told; if (!told && screen == S_HOME) { told = 1; if (CWB_ON) toast(CWB_ON == 3 ? "ARTS is on (Morse app)" : CWB_ON == 2 ? "Fox is on (Morse app)" : "CW beacon is on (Morse app)"); } }	// 1.5: it sends by itself
-	if (CWB_ON == 3) { arts_tick(ms, screen == S_HOME || (screen == S_APP && app_id == A_MORSE)); return; }
+	int here = screen == S_APP && app_id == A_MORSE;
+	// EA7JRS: only with the Morse app open. Left, by whatever way (Back, another app, an alert that takes the screen):
+	// stopped, and said so
+	if (CWB_ON && !here) { int was = CWB_ON; cwb_run(0); toast(was == 3 ? "ARTS stopped" : was == 2 ? "Fox stopped" : "CW beacon stopped"); return; }
+	if (CWB_ON == 3) { arts_tick(ms, here); return; }
 	if (!CWB_ON) { cwb_since = 0xFFFFFFFFu; return; }	// (EA7JRS: picked but not started: nothing by itself)
 	uint32_t every = (uint32_t)cwb_min[CWB_EVERY & 7] * 60000u;
 	if (cwb_since == 0xFFFFFFFFu) cwb_since = every > 10000 ? every - 10000 : 0;	// the first one 10 s after it is turned on
 	else if (cwb_since < every) cwb_since += ms;
-	int here = screen == S_HOME || (screen == S_APP && app_id == A_MORSE);
 	int due;
 	if (CWB_MODE == 2 && CWB_FOX) {		// its minute of every five, synced to :00 when clock has seconds
 		int sec_ok = !gps.tod_ok || gps.second <= 2;
@@ -262,7 +271,12 @@ static void cwb_draw(int full)
 	gfx_text(&f_small, 16, 208, t, CWB_MODE ? C_TEXT : C_DIM, C_CARD);
 	if (cwb_note[0] && CWB_MODE) gfx_text(&f_tiny, 16, 228, cwb_note, C_DIM, C_CARD);
 }
-static void cwb_run(int on) { xbits_set(42, 7, 1, (uint32_t)(on != 0)); cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; settings_dirty(); status_bar(); }
+static void cwb_run(int on)
+{
+	cwb_started = (uint8_t)(on != 0);
+	if (xbits(42, 7, 1)) { xbits_set(42, 7, 1, 0); settings_dirty(); }	// (what 2.1.23 kept: not read any more, cleared)
+	cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; status_bar();
+}
 static void cwb_key_in(int k)
 {
 	if (cwb_ask) {		// EA7JRS: "Start ...?": OK starts it, anything else leaves it stopped
@@ -286,7 +300,7 @@ static void cwb_key_in(int k)
 	else if (k == K_HASH) { cwb_note = ""; cwb_send(); cwb_since = 0; cwb_draw(1); return; }
 	else if (k == K_OK || k == K_P1 || k == K_P2) {
 		int d = k == K_P1 ? -1 : 1, fox = CWB_MODE == 2;
-		if (cwb_row == 0) { xbits_set(42, 7, 1, 0); xbits_set(41, 0, 2, (CWB_MODE + 4 + d) % 4);	/* (EA7JRS: another mode: stopped until started again) */ cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; cwb_note = ""; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; }
+		if (cwb_row == 0) { cwb_started = 0; xbits_set(41, 0, 2, (CWB_MODE + 4 + d) % 4);	/* (EA7JRS: another mode: stopped until started again) */ cwb_since = 0xFFFFFFFFu; cwb_last_min = 255; cwb_note = ""; arts_in = 0; arts_any = 0; arts_poll_ms = 0xFFFFFF; arts_id_ms = 600000; }
 		else if (CWB_MODE == 3) { if (cwb_row == 1) xbits_set(42, 5, 2, (ARTS_EVERY % 3 + 3 + d) % 3); }
 		else if (cwb_row == 1 && fox && k == K_OK) xbits_set(42, 2, 3, (CWB_FOX + 1) % 6);	// OK: the fox; P1 P2: MO's minutes
 		else if (cwb_row == 1) { xbits_set(41, 2, 3, ((CWB_EVERY & 7) + 8 + d) % 8); cwb_since = 0xFFFFFFFFu; }

@@ -67,6 +67,8 @@ static int key_of(const char *s)
 	return 0;
 }
 
+// EA7JRS: pictures: the screen as it is while the transmitter is up (SIM_TXSHOT=file: written when it goes down, once)
+void sim_txshot(void) { static int done; const char *n = getenv("SIM_TXSHOT"); if (!n || done) return; done = 1; FILE *f = fopen(n, "wb"); if (f) { fwrite(fb, sizeof fb, 1, f); fclose(f); } }
 int main(int argc, char **argv)
 {
 	disp_init();
@@ -254,6 +256,8 @@ int main(int argc, char **argv)
 				for (int ms = atoi(t + 4) * 1000; ms > 0; ms -= 10) { sim_vor_tick(); radio_tick(10); }
 				sim_vor = 0; ui_tick(400); ui_redraw(); printf("%s|", an_heard.cw_ident[0] ? an_heard.cw_ident : "-"); continue;
 			}
+			if (!strcmp(t, "beacon")) { const char *w = radio_beacon(); for (; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("|"); continue; }	// EA7JRS: tests: an APRS beacon now, and what it said
+			if (!strcmp(t, "autotx")) { uint32_t hz, ago; int n; const char *w = radio_auto_tx_last(&hz, &ago, &n); printf("%d:", n); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("@%u|", (unsigned)hz); continue; }	// EA7JRS: tests: the last transmission made by itself
 			if (!strcmp(t, "bcn")) { uint32_t a1, b1; int d; const char *w = radio_beacon_last(&a1, &b1, &d); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("|"); continue; }	// EA7JRS: tests: what the last beacon said
 			if (!strcmp(t, "txn")) { extern int sim_tx_count; extern uint32_t sim_tx_hz; printf("%d@%u|", sim_tx_count, (unsigned)sim_tx_hz); continue; }	// EA7JRS: tests: transmissions so far, the last one's frequency
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not
