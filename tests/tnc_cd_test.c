@@ -11,6 +11,8 @@
 // With the FIR smoothing of the tones' difference (afsk.c, 18 December 2026): 980, 940, 100, 99.
 // With the audio brought to one level first (afsk.c, 25 December 2026): 980, 939, 100, 99; and with the tracks at a
 // sixteenth of their level, 982 and 943 on tracks 1 and 2 (979 and 7 before).
+// With the bit fixer led by the demodulator's doubt (ax25.c, 26 December 2026): 985, 946, 100, 102 (986 and 944 at a
+// sixteenth of the level); with noise added to tracks 1 and 2, 15 166 good frames and 1 wrong (14 141 and 24 before).
 // Dire Wolf 1.8's atest, same 8 kHz files: 978, 927, 100, 99 (at 44.1 kHz: 1005 and 982 on tracks 1 and 2).
 #include <stdio.h>
 #include <stdlib.h>

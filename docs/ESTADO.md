@@ -105,6 +105,18 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **Arreglo de bits de AX.25 solo donde el demodulador dudó (2.1.23, rama
+  `fix/aprs-arreglo-bits-dudosos`; en PR, sin probar en la radio).** Viene del
+  demodulador de señal débil de la RT-880G (`afsk12`). `ax25.c`: `ax25_rx_bitq`
+  (el tono con su calidad, 0 a 255), cada trama guarda sus `AX25_WEAK` (24) bits
+  menos seguros y `fix_bits` solo prueba ahí: un tono dudoso (dos bits de datos
+  contiguos) o dos. Sin calidad (`ax25_rx_bit`) sigue como antes. `afsk.c` pasa
+  la distancia de cada tono al nivel de corte; `fsk48.c` pone `nofix` (en FSK el
+  arreglo no recuperaba nada y dejaba pasar falsas). CD de WA8LMF con ruido (24
+  pasadas): 14 141 buenas y 24 falsas → 15 166 y 1; limpio a 8 kHz: 985, 946,
+  100, 102 (antes 980, 939, 100, 99). Programa 760 444 bytes (+608), RAM +392,
+  flash libre 135,5 KB, margen de pila unos 17 400 bytes. Con K = 16 no hubo
+  ninguna falsa (14 838 buenas); con 32, 15 345 y 3.
 - **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
   #176; instalado y probado en la radio por Manuel el 2026-12-26).** Viene de pasar el CD de WA8LMF por el código de
   la RT-880G. `afsk.c`: `leveled()` lleva el audio a un nivel fijo antes de los

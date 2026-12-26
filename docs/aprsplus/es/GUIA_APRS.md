@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.22: guía de APRS (uso, funcionamiento y ajustes)
+# WAVE-X+ 2.1.23: guía de APRS (uso, funcionamiento y ajustes)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -139,7 +139,7 @@ App APRS > `9`. OK o P2: valor siguiente; P1: anterior; *Back*: guarda. En el or
 | Beacon | **Off** | el ritmo (apartado 3) |
 | Smart profile, SB custom | Standard | el perfil de *Smart* y los valores de *Custom* |
 | Format | Plain | *Plain*, *Compressed* (más corta) o *Mic-E* (la más corta) |
-| FEC | AX.25 | *AX.25* la lee todo el mundo; *FX.25* añade corrección y la siguen leyendo; *IL2P+CRC* solo la leen equipos IL2P |
+| FEC | AX.25 | *AX.25* la lee todo el mundo; *FX.25* añade corrección y la siguen leyendo; *IL2P+CRC* solo la leen equipos IL2P. Al recibir, una trama AX.25 con uno o dos tonos dudosos se arregla sola (a 1200) |
 | Symbol | según el SSID | tu dibujo en el mapa |
 | Altitude | On | envía la altitud |
 | DAO precision | On | más precisión en la posición |

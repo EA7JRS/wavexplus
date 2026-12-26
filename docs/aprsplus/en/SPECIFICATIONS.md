@@ -78,7 +78,7 @@
 
 | Test | Result |
 |---|---|
-| APRS, WA8LMF TNC Test CD at 8 kHz (`make tnccd`) | track 1: 980 frames; track 2 (de-emphasis): 939; track 3: 100; track 4: 99 (Dire Wolf 1.8 on the same files: 978, 927, 100, 99). With the audio at a sixteenth of its level: 982 and 943 on tracks 1 and 2 (979 and 7 before 2.1.22) |
+| APRS, WA8LMF TNC Test CD at 8 kHz (`make tnccd`) | track 1: 985 frames; track 2 (de-emphasis): 946; track 3: 100; track 4: 102 (980, 939, 100, 99 before 2.1.23; Dire Wolf 1.8 on the same files: 978, 927, 100, 99). With the audio at a sixteenth of its level: 986 and 944 on tracks 1 and 2 (979 and 7 before 2.1.22). With noise added to tracks 1 and 2 (24 runs): 15 166 good frames and 1 wrong (14 141 and 24 before 2.1.23) |
 | APRS AX.25 in noise (`tests/aprs_test.c`) | of 40 at noise 0.5 / 0.6: 37 / 25 (27 / 11 without putting bits right) |
 | P25 voice played (`tests/p25_air_test.c`) | C/N 9 dB: 79 → 96 %; 8 dB: 57 → 87 %; 6 dB: 38 → 75 % (integrate and dump) |
 | M17 at C/N 3 dB (`tests/dig_air_test.c`) | 67 % → 74-80 % of frames |
