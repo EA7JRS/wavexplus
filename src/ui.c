@@ -805,6 +805,7 @@ void mar_cockpit(int full);	// EA7JRS: the dedicated maritime home layout (marvf
 void air_cockpit(int full);	// EA7JRS: the dedicated aviation home layout (air.inc) -- approved mockup
 void mar_cockpit_star(void);	// EA7JRS: * on the maritime home cycles the VFO B watch
 void air_cockpit_star(void);	// EA7JRS: * on the aviation home selects the 8.33 / 25 kHz step
+static int cwb_running(void);		// (cwb.inc: 0, or 1 beacon, 2 fox, 3 ARTS started)
 static void status_bar(void)
 {
 	char t[80];
@@ -817,6 +818,8 @@ static void status_bar(void)
 	if (radio_vox_on()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, rv.vox ? C_RED : C_GREEN, "VOX" }; x += gfx_text_w(&f_tiny, "VOX") + 5; }
 #endif
 	if (key_lock) it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_ORANGE, x > 74 ? "LOCK" : "LOCKED" };
+	// EA7JRS: what sends by itself while it runs (the Morse app's second page): the CW beacon, the fox or ARTS
+	if (n < 3 && cwb_running()) { const char *b = cwb_running() == 1 ? "BCN" : cwb_running() == 2 ? "FOX" : "ARTS"; if (key_lock) x += gfx_text_w(&f_tiny, x > 74 ? "LOCK" : "LOCKED") + 5; it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_ORANGE, b }; x += gfx_text_w(&f_tiny, b) + 5; }
 	if (n < 3 && mar_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "MARINE" }; x += gfx_text_w(&f_tiny, "MARINE") + 5; }	// EA7JRS: the sea-walkie badge (short so the GPS/signal/battery icons are not overrun; mockup word is "MARITIME")
 	else if (n < 3 && air_in_mode()) { it[n++] = (gfx_item_t){ &f_tiny, x, 4, C_CYAN, "AIR" }; x += gfx_text_w(&f_tiny, "AIR") + 5; }	// EA7JRS: the cockpit badge (121.5 guarded), short so it is not cut (mockup word is "AVIATION")
 	gfx_text_panel(0, 0, SB_X, 22, C_BG, it, n);

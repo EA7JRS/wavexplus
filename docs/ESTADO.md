@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.22** (PR #176 y #182, fusionados el 2026-12-26 por indicación de Manuel: «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+La **2.1.24** está en la rama `fix/aprs-arreglo-bits-dudosos` (PR #183, rehecho sobre la 2.1.23 por indicación de Manuel: «si adelante como 2.1.24»; sin fusionar). Versión en `main`: **2.1.23** (PR #184, fusionado el 2026-12-26 tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -57,6 +57,29 @@ Pantalla dedicada:
   En la radio: AIR > OK > *Near VOR* (los 100 más cercanos) y, al confirmarse el
   ident, la tarjeta pone nombre, distancia y rumbo, o «not in the list». El
   orden se guarda en `port_sect`: nada de RAM propia. No es para navegar.
+- **Baliza CW, zorro y ARTS: elegir no arranca (2.1.23, PR #184, en `main`;
+  vista previa aprobada por Manuel el 2026-12-26; probado por él en la radio
+  con `2.1.23-T1`: «ok pasa»).** En
+  una grabación I/Q de Manuel salió «MO MO MO DE EA7JRS»: el zorro estaba activo
+  sin que él lo hubiera querido (en la fila *Mode*, OK / P1 / P2 cambian el modo
+  y arrancaba al instante, cada minuto de fábrica, sin nada en la pantalla de
+  inicio). Ahora `CWB_MODE` solo es el modo elegido y `CWB_RUN` (`saved.x[42]`
+  bit 7) dice si está en marcha: `*` pregunta «Start ...?» (`cwb_ask`) y OK lo
+  arranca; `*` lo para; cambiar de modo lo para; se conserva al apagar. La barra
+  de estado muestra BCN / FOX / ARTS en naranja (`cwb_running`, `status_bar`).
+  `#` sigue enviando una vez. Quien lo tuviera activo lo encuentra parado.
+- **Transmisión directa por `SIG_CENTER`: medida el 2026-12-26 con la grabación
+  I/Q de Manuel (firmware `2.1.21-TX1`, 434,000 MHz, RSPdx-R2 a 125 kS/s).** El
+  procesador modula la portadora escribiendo el nivel de continua del punto del
+  VCO (`SIG_CENTER` b23:16): 30,56 Hz por paso, lineal dentro de 12 Hz en ±96
+  pasos, mantiene la continua, flanco de 24 µs (límite de la medida), retardo
+  de 4 µs. El punto de la referencia (b31:24) no hace nada. Símbolos de 4
+  niveles: a 6000 por segundo, 5990 símbolos y 0 decisiones erróneas (error
+  123 Hz eficaces sobre 1956 Hz entre niveles); a 4800, 0 erróneas (54 Hz).
+  Margen ±128 pasos = ±3,9 kHz. Sin medir: VHF, pulsos suavizados (falta la
+  definición exacta de H-CPM), rampa de potencia y espectro de una ráfaga; el
+  micrófono estaba abierto (unos 80 Hz de ruido). Siguen las otras barreras de
+  P25 fase 2 en emisión: ráfagas alineadas con la red y una red donde probar.
 - **Pendiente del estudio de flash y RAM (Manuel, 2026-12-25: «recuerda la fase que
   queda pendiente»): la fase 4**, el códec AMBE ejecutado desde la flash (81,5 KB
   de RAM; hipótesis). Propuesta: 4a, solo medir (firmware de prueba que lo ejecuta
@@ -105,8 +128,8 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
-- **Arreglo de bits de AX.25 solo donde el demodulador dudó (2.1.23, rama
-  `fix/aprs-arreglo-bits-dudosos`; en PR, sin probar en la radio).** Viene del
+- **Arreglo de bits de AX.25 solo donde el demodulador dudó (2.1.24, rama
+  `fix/aprs-arreglo-bits-dudosos`, PR #183; sin probar en la radio).** Viene del
   demodulador de señal débil de la RT-880G (`afsk12`). `ax25.c`: `ax25_rx_bitq`
   (el tono con su calidad, 0 a 255), cada trama guarda sus `AX25_WEAK` (24) bits
   menos seguros y `fix_bits` solo prueba ahí: un tono dudoso (dos bits de datos
@@ -114,8 +137,8 @@ Pantalla dedicada:
   la distancia de cada tono al nivel de corte; `fsk48.c` pone `nofix` (en FSK el
   arreglo no recuperaba nada y dejaba pasar falsas). CD de WA8LMF con ruido (24
   pasadas): 14 141 buenas y 24 falsas → 15 166 y 1; limpio a 8 kHz: 985, 946,
-  100, 102 (antes 980, 939, 100, 99). Programa 760 444 bytes (+608), RAM +392,
-  flash libre 135,5 KB, margen de pila unos 17 400 bytes. Con K = 16 no hubo
+  100, 102 (antes 980, 939, 100, 99). Sobre la 2.1.23: programa 761 376 bytes (+588), RAM +396,
+  flash libre 134,6 KB, margen de pila 17 404 bytes. Con K = 16 no hubo
   ninguna falsa (14 838 buenas); con 32, 15 345 y 3.
 - **APRS 1200 a cualquier nivel de audio, minúsculas y GPS en crudo (2.1.22, PR
   #176; instalado y probado en la radio por Manuel el 2026-12-26).** Viene de pasar el CD de WA8LMF por el código de

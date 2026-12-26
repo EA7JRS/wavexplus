@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.23)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.24)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -19,27 +19,35 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.23-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.23-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.24-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.24-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.23-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.24-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.23-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.24-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
 
-## Novedades de la 2.1.23
+## Novedades de la 2.1.24
 
 Compilada y comprobada en el PC; **sin probar aún en la radio**.
 
 - **APRS a 1200 con señal floja: más tramas y casi ninguna falsa.** Cuando una trama llega con el CRC mal, la radio prueba a arreglar uno o dos bits. Hasta ahora probaba todos los bits de la trama, y de cada cien tramas arregladas así una salía equivocada (más errores de los que se pueden arreglar y un CRC que cuadra por azar). Ahora el demodulador dice de qué bits no estaba seguro y solo se prueban esos: uno, o dos. En el CD de pruebas de WA8LMF con ruido añadido (24 pasadas de las pistas 1 y 2): de 14 141 tramas buenas y 24 equivocadas a **15 166 buenas y 1 equivocada**. Con el CD tal cual: 985, 946, 100 y 102 tramas en las cuatro pistas (antes 980, 939, 100 y 99; Dire Wolf con los mismos archivos: 978, 927, 100 y 99).
 - **APRS FSK a 4800**: ya no se intenta arreglar bits. En FSK un bit mal en el aire son hasta seis en la trama, y el arreglo no recuperaba ninguna; solo dejaba pasar, alguna vez, una equivocada. FX.25 e IL2P siguen corrigiendo como antes.
 - Cuesta 0,6 KB de flash y 0,4 KB de RAM.
+
+## Novedades de la 2.1.23
+
+Probada en la radio por EA7JRS (firmware `2.1.23-T1`, 2026-12-26).
+
+- **La baliza CW, el zorro y ARTS ya no arrancan solos al elegirlos.** En *CW keyer > Down*, la fila *Mode* solo elige el modo. Para que la radio empiece a emitir por su cuenta hay que pulsar `*` y confirmar con OK la pregunta *Start ...?*; `*` otra vez lo para, y cambiar de modo también. Antes bastaban dos pulsaciones de una tecla lateral en esa fila para dejar la radio emitiendo sola cada minuto.
+- **Aviso fijo mientras emite sola**: la barra de estado muestra **BCN**, **FOX** o **ARTS** en naranja, en todas las pantallas.
+- **Quien tuviera uno de esos modos activo lo encontrará parado** tras actualizar: se arranca de nuevo con `*`. `#` sigue enviando una vez.
 
 ## Novedades de la 2.1.22
 

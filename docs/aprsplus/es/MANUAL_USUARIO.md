@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.23 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.24 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.1.23 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.24 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Guía de APRS](GUIA_APRS.md) · [Índice](../README.md)
 
@@ -441,7 +441,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 
 <img src="../img/tone.png" width="200" alt="Tono"> <img src="../img/morse_beacon.png" width="200" alt="Baliza CW">
 
-**Baliza CW, zorro y ARTS** (CW keyer, Down): Up/Down fila, OK/P1/P2 cambian, `#` envía ya; cualquier tecla la detiene.
+**Baliza CW, zorro y ARTS** (CW keyer, Down): Up/Down fila, OK/P1/P2 cambian. La fila *Mode* solo **elige** el modo: la radio no emite sola hasta que se **arranca con `*`** y se confirma con OK la pregunta *Start ...?*. `*` otra vez lo para, y cambiar de modo también. Mientras está en marcha, la barra de estado muestra **BCN**, **FOX** o **ARTS** en naranja en todas las pantallas, y se conserva al apagar. `#` envía una vez; cualquier tecla detiene una emisión.
 
 - **Baliza**: un texto cada 1-60 minutos con `{CALL}`, `{LOC}` (locator de 6 caracteres) y `{VBAT}`; rayas a potencia escalonada si se eligen. `VVV DE <indicativo> <locator>` es lo que leen el tracker y la caja del rotor APRS LoRa+.
 - **Zorro** (ARDF): MOE, MOI, MOS, MOH o MO5 en su minuto de cada cinco; MO de búsqueda final.
