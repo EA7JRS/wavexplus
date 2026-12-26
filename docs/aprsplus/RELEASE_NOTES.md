@@ -1,10 +1,30 @@
-# WAVE-X+ 2.1.27 · release notes · notas de la versión
+# WAVE-X+ 2.1.28 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.27.bin`, `wavexplus-dm32-2.1.27-baofeng.bin` and the installer `wavexplus-dm32-2.1.27-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.28.bin`, `wavexplus-dm32-2.1.28-baofeng.bin` and the installer `wavexplus-dm32-2.1.28-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.28
+
+**English**
+
+Tried on a radio by EA7JRS with I/Q recordings (SDRplay RSPdx-R2 locked to a Leo Bodnar LBE-1420 GPSDO, test firmwares `2.1.27-F4B` to `2.1.27-F4L`, 26 December 2026).
+
+- **A quicker radio: the program flash is read four bits at a time.** The Baofeng loader leaves it in its slowest mode (one bit, clock divided by 4) and WaveX never changed it. Now, at power-on, the flash is checked to read the same both ways and goes to the fast mode: quicker start and smoother menus, and code that is not in the cache runs 3 to 9 times faster (the voice codec from flash: decode 12.9 → 4.3 ms, encode 74 → 20 ms a frame). Before any restart it goes back to the slow mode, the only one the loader reads. Powering on with **SK2** held keeps it slow; *Tools > Radio check > OK* (*Codec test*) shows the mode and `*` changes it.
+- **CW: a clean carrier.** The sidetone got onto the transmission: bands at ±pitch and its harmonics only 15-22 dB under the carrier. Now, while sending CW, the modem puts nothing on the carrier (deviation, PTT and modulation amplitudes at zero) and those bands are down at the radio's own noise (−40 to −51 dBc); the sidetone is still heard.
+- **APRS 1200 at its proper deviation.** The AFSK beacons went out at only 0.8 to 1.35 kHz deviation, changing from one to the next: the modem's tone generator gives no more. Now the tones are made as sound and go through the playback path to the modulator, with the microphone muted: about 2.3 kHz on the tones and peaks under 3 kHz, clean (third harmonic −67 dBc), and they decode with the radio's own demodulator in AX.25, FX.25 and IL2P.
+- ***Tools > Radio check > OK* opens *Codec test***: it times the voice codec from RAM and from flash (for the next phase of the memory study) and shows the flash mode.
+
+**Español**
+
+Probada en la radio por EA7JRS con grabaciones I/Q (SDRplay RSPdx-R2 con GPSDO Leo Bodnar LBE-1420, firmwares de prueba `2.1.27-F4B` a `2.1.27-F4L`, 2026-12-26).
+
+- **La radio va más ágil: la flash de programa se lee de cuatro en cuatro bits.** El cargador de Baofeng la deja en su modo más lento (un bit, reloj dividido por 4) y WaveX nunca lo cambiaba. Ahora, al encender, se comprueba que la flash da lo mismo de las dos maneras y se pasa al modo rápido: arranque y menús más fluidos, y el código que no está en la caché va de 3 a 9 veces más rápido (el códec de voz desde flash: decodificar 12,9 → 4,3 ms, codificar 74 → 20 ms por trama). Antes de cualquier reinicio vuelve al modo lento, el único que entiende el cargador. Encender con **SK2** pulsado la deja en lento; *Tools > Radio check > OK* (*Codec test*) dice cómo está y `*` la cambia.
+- **CW: la portadora sale limpia.** El tono local se colaba en la emisión: bandas a ±pitch y sus armónicos a solo 15-22 dB de la portadora. Ahora, mientras se emite en CW, el módem no pone nada sobre la portadora (desviación, PTT y amplitudes de modulación a cero) y esas bandas quedan al nivel del ruido de la radio (−40 a −51 dBc); el tono local se sigue oyendo.
+- **APRS 1200 con su desviación.** Las balizas AFSK salían con solo 0,8 a 1,35 kHz de desviación, y cambiando de una a otra: el generador de tonos del módem no da más. Ahora los tonos se generan como sonido y van por el camino de reproducción al modulador, con el micrófono silenciado: unos 2,3 kHz en los tonos y picos por debajo de 3 kHz, limpios (tercer armónico a −67 dBc), y se decodifican con el decodificador de la propia radio en AX.25, FX.25 e IL2P.
+- ***Tools > Radio check > OK* abre *Codec test***: mide el códec de voz desde RAM y desde la flash (para la fase siguiente del estudio de memoria) y muestra el modo de la flash.
 
 ## 2.1.27
 

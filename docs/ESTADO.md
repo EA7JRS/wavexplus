@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.27** (PR #190 con el #189 dentro, fusionado el 2026-12-26 tras probarlo Manuel en la radio; el número se puso al fusionar). Ese mismo día entraron la 2.1.24 (PR #183, release publicada), la 2.1.25 (PR #186) y la 2.1.26 (PR #188), estas dos de otras sesiones, y el PR #191 (instalador, satélites). **Varias sesiones trabajan a la vez: `git fetch --prune` antes de cada trabajo y el número de versión, al fusionar.** La 2.1.23 (PR #184, fusionado tras probarlo Manuel: «ok pasa»; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.28** (la flash rápida #193 con la fase 4a #187 dentro, CW limpio #195 y APRS 1200 a ~3 kHz #196, fusionados el 2026-12-26 tras probarlos Manuel en la radio con grabaciones I/Q; antes, el paso de Aero #194 había entrado en `main` sin subir el número). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -128,8 +128,8 @@ Pantalla dedicada:
   tablas como se escribieron. O sea: el códec funciona donde está, pero
   codificar tarda 75 ms por cada trama de 20: **la fase 4b no se puede hacer
   con la flash como se lee hoy**.
-- **Fase 4a-2: la flash de programa leída de cuatro en cuatro bits (rama
-  `opt/fase4a2-flash-rapida`, sobre la de la 4a; firmware de prueba
+- **Fase 4a-2: la flash de programa leída de cuatro en cuatro bits (PR #193,
+  en la 2.1.28; rama `opt/fase4a2-flash-rapida`, sobre la de la 4a; firmware de prueba
   `2.1.27-F4B`; Manuel, 2026-12-26: «Si»; sin probar en la radio).** El cargador
   de Baofeng entrega la radio con la flash de programa leída de bit en bit y el
   reloj dividido por 4, y WaveX nunca lo cambió (los registros estaban en
@@ -188,7 +188,15 @@ Pantalla dedicada:
   desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
   reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
   Las fases 0 a 3 están hechas y probadas en la radio.
-- **APRS 1200: la desviación por el camino de sonido (rama `fix/aprs-afsk-desviacion`; firmware de prueba
+- **CW: la portadora limpia (PR #195, en la 2.1.28; Manuel, 2026-12-26, con grabaciones I/Q).** El tono local
+  (pitch 750 y luego 500) salía en la emisión como bandas a ±pitch y ±3·pitch a 15-22 dB de la portadora, aunque el
+  audio de emisión del FD6818 estaba silenciado: suena por la reproducción del HR_C7000, que llega al modulador
+  (RadioFoundry, `modem-hrc7000.md` 8.4). `c7_fm_quiet` (c7000.c), desde `rf_tx_on` en CW: desviación del HR_C7000 a
+  0 y su PTT a 0 (F4D: −35 dBc) y además las amplitudes de modulación de `RF_MOD_BIAS` b15:8 y b7:0 a 0, sin tocar
+  la polarización b25:16 (F4E: −40 a −51 dBc, al nivel del ruido de la radio); `rf_tx_off` lo devuelve todo. De paso
+  Manuel ajustó *Freq trim* a −0,2 ppm (portadora a −3 Hz en 144,025). Las bandas a −259 y +374 Hz (−35/−38 dBc)
+  son de la radio y no cambian.
+- **APRS 1200: la desviación por el camino de sonido (PR #196, en la 2.1.28; rama `fix/aprs-afsk-desviacion`; firmware de prueba
   `2.1.27-F4F`; Manuel, 2026-12-26: «si»; sin probar en la radio).** Medido por Manuel con el RSPdx-R2 y el GPSDO:
   las balizas AFSK salían con ±1,35 kHz (17:36) y ±0,8 kHz (18:51, desde la app con P2), lejos de los ~3 kHz de
   APRS, y cambiando de una a otra. El AFSK salía del generador de tonos del HR_C7000, cuyo campo de desviación
