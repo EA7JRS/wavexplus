@@ -552,3 +552,14 @@ Pantalla dedicada:
   Vodafone, Orange, Yoigo, Euskaltel, DIGI, R, Truphone). La pantalla muestra el operador si se conoce, si no el país.
 - Memorias de frecuencia TETRA persistentes (XP_TETMEM, 8 × u32). `radio_tetra_mem/_set`.
 - Sin probar en la radio con señal real. Si cambian las reglas de MNC/operadores, actualizar también aquí.
+
+## TETRA fase 5 — roaming por ubicación (rama tetra/f5-ubicacion, sobre la fase 4, firmware 2.1.29-T6)
+- `radio_tetra_here(&mcc)`: con el fix de GPS del radio (o la posición tecleada / de memoria, vía `aprs_has_pos`/
+  `aprs_my_pos`) devuelve el MCC del país donde estás, eligiendo la caja envolvente más pequeña que contiene el punto
+  (así un enclave gana al país que lo rodea). Tabla `src/tetra/mcc_box.inc` (220 países, cajas en centigrados int16),
+  generada en PC por `tools/gen_mcc_box.py` a partir de pbakondy/mcc-mnc-list (MCC→ISO), sandstrom/country-bounding-boxes
+  (ISO→caja) y mledoze/countries (estados pequeños por centroide+área). Los datos NO se suben al repo.
+- Pantalla TETRA (Main): línea «Here: <país> <MCC> <operador>» con la ubicación, y el MCC de la celda decodificada en
+  **verde** si coincide con tu país o **ámbar** si estás en roaming. Sin fix: «Here: no GPS fix».
+- El «roaming» de M17Forge (medir celdas vecinas que anuncia la red, `tetra_follow`) es otra cosa y ya estaba; esto es
+  añadido. Sin probar en la radio. +2,5 KB de flash; margen de pila sin cambios (16104).

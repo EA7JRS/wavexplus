@@ -402,6 +402,24 @@ radio_wtap_t radio_wtap;
 static tetra_rx_t *tr;			// (TETRA phase 2) the receiver, while the page runs
 // EA7JRS (TETRA phase 4): the operator for an MCC/MNC where known (Spain, 214: the private, utility, railway and
 // government networks that run TETRA/emcom, and the main brands; ITU Operational Bulletin). NULL: unknown, show country
+#include "tetra/mcc_box.inc"	// EA7JRS: MCC -> country box, for "roaming by location"
+// EA7JRS (TETRA phase 5): the MCC of the country where the radio is, from its GPS fix (or the typed / memory position).
+// The smallest box that holds the point wins, so an enclave beats the country around it. 0: no position or no match.
+int radio_tetra_here(uint16_t *mcc_out)
+{
+	int32_t la, lo; int best = -1; long barea = 0; unsigned i;
+	if (!aprs_has_pos()) return 0;
+	aprs_my_pos(&la, &lo);			// 1e-5 deg
+	int lac = (int)(la / 1000), loc = (int)(lo / 1000);	// centidegrees
+	for (i = 0; i < sizeof tet_box / sizeof tet_box[0]; i++) {
+		if (loc < tet_box[i].w || loc > tet_box[i].e || lac < tet_box[i].s || lac > tet_box[i].n) continue;
+		long a = (long)(tet_box[i].e - tet_box[i].w) * (tet_box[i].n - tet_box[i].s);
+		if (best < 0 || a < barea) { best = (int)i; barea = a; }
+	}
+	if (best < 0) return 0;
+	if (mcc_out) *mcc_out = tet_box[best].mcc;
+	return 1;
+}
 const char *radio_tetra_operator(uint16_t mcc, uint16_t mnc)
 {
 	if (mcc != 214) return 0;

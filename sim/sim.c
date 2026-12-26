@@ -282,6 +282,12 @@ int main(int argc, char **argv)
 				radio_tetra_key_save(228, 8889, 2, ck); int al = 0; uint8_t rk[10]; int ok = radio_tetra_key_get(228, 8889, &al, rk);
 				const char *radio_tetra_operator(uint16_t, uint16_t); printf("%d/%d/%02X/%s/%s|", ok, al, ok ? rk[0] : 0, radio_tetra_country(228), radio_tetra_operator(214, 51)); continue;
 			}
+			if (!strncmp(t, "tetrahere:", 10)) {	// EA7JRS: roaming by location — set a fix (lat_e5,lon_e5), print here-MCC and country
+				int radio_tetra_here(uint16_t *); const char *radio_tetra_country(uint16_t);
+				char *c = strchr(t + 10, ','); gps.lat_e5 = atoi(t + 10); gps.lon_e5 = c ? atoi(c + 1) : 0; gps.fix = 1;
+				uint16_t hm = 0; int h = radio_tetra_here(&hm);
+				printf("%d/%u/%s|", h, hm, h ? radio_tetra_country(hm) : "-"); continue;
+			}
 			if (!strcmp(t, "tetradbg")) { int tetra_dbg(uint32_t *, int *); uint32_t ss = 0; int al = 0; int sc = tetra_dbg(&ss, &al); printf("%d/%u/%d|", sc, (unsigned)ss, al); continue; }	// EA7JRS: screen/selGroup/cipher
 			if (!strcmp(t, "wtap")) { extern int sim_wtap; printf("%d/%d/%u|", sim_wtap, radio_wtap.running, (unsigned)(radio_wtap.rate / 1000u)); continue; }	// EA7JRS: tests: the 32 kHz tap on, its page running, kS/s
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not

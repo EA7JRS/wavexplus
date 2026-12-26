@@ -280,7 +280,8 @@ int radio_tetra_key_get(uint16_t mcc, uint16_t mnc, int *alg, uint8_t *ck);
 uint32_t radio_tetra_mem(int i);
 void radio_tetra_mem_set(int i, uint32_t hz);
 const char *radio_tetra_country(uint16_t mcc);	// 0 if unknown
-const char *radio_tetra_operator(uint16_t mcc, uint16_t mnc);	// the network's operator where known (Spain); 0 otherwise	// why: 1 RF section B, 2 the audio clock
+const char *radio_tetra_operator(uint16_t mcc, uint16_t mnc);	// the network's operator where known (Spain); 0 otherwise
+int radio_tetra_here(uint16_t *mcc_out);	// EA7JRS: the MCC of the country at the GPS fix (roaming by location); 0 if none	// why: 1 RF section B, 2 the audio clock
 extern radio_wtap_t radio_wtap;
 void radio_wide_test(int on);
 void radio_b406(int on);		// EA7JRS: Distress beacons: 406 MHz beacons from the tap (b406.c)

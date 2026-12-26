@@ -20,6 +20,7 @@ static void tetra_bar(int x, int y, int pct, color_t col)	// a 20-cell quality b
 static void tetra_main_draw(void)
 {
 	const radio_wtap_t *w = &radio_wtap; char t[48], *p;
+	uint16_t hmcc = 0; int here = radio_tetra_here(&hmcc);	// EA7JRS: roaming by location — the MCC where I am, from the GPS fix
 	app_title("TETRA");
 	if (!tetra_ok()) { gfx_round(CARD_X, 60, CARD_W, 60, 12, C_CARD, C_BG);
 		gfx_text_c(&f_small, SAFE_W / 2, 78, "Not on this radio", C_ORANGE, C_CARD);
@@ -27,7 +28,8 @@ static void tetra_main_draw(void)
 		gfx_text_c(&f_tiny, SAFE_W / 2, SAFE_H, "Back: leave", C_DIM, C_BG); return; }
 	gfx_round(CARD_X, 52, CARD_W, 120, 12, C_CARD, C_BG);
 	if (w->cell) {
-		p = put_s(t, "MCC "); put_u(p, w->mcc, 1, ' '); gfx_text(&f_small, 16, 60, t, C_CYAN, C_CARD);
+		p = put_s(t, "MCC "); put_u(p, w->mcc, 1, ' ');
+		gfx_text(&f_small, 16, 60, t, here ? (hmcc == w->mcc ? C_GREEN : C_ORANGE) : C_CYAN, C_CARD);	// EA7JRS: green = cell matches where I am, amber = roaming
 		p = put_s(t, "MNC "); put_u(p, w->mnc, 1, ' '); gfx_text(&f_small, 120, 60, t, C_CYAN, C_CARD);
 		p = put_s(t, "LA "); put_u(p, w->la, 1, ' '); gfx_text(&f_small, 16, 80, t, C_TEXT, C_CARD);
 		p = put_s(t, "CC "); put_u(p, w->cc, 1, ' '); gfx_text(&f_small, 86, 80, t, C_TEXT, C_CARD);
@@ -35,6 +37,12 @@ static void tetra_main_draw(void)
 		  if (co) gfx_text_r(&f_small, 204, 80, co, C_CYAN, C_CARD);
 		  else if (w->main_hz) { p = put_u(t, w->main_hz / 1000000u, 1, ' '); *p++ = '.'; put_u(p, w->main_hz / 100u % 10000u, 4, '0'); gfx_text_r(&f_small, 204, 80, t, C_TEXT, C_CARD); } }
 	} else gfx_text(&f_small, 16, 60, w->lock ? "Reading the network..." : "No cell yet", C_DIM, C_CARD);
+	if (here) {	// EA7JRS: where I am and the TETRA networks to expect there
+		const char *op = radio_tetra_operator(hmcc, w->mnc), *co = radio_tetra_country(hmcc);
+		p = put_s(t, "Here: "); if (co) { p = put_s(p, co); *p++ = ' '; } p = put_u(p, hmcc, 1, ' ');
+		if (op) { *p++ = ' '; p = put_s(p, op); } *p = 0;
+		gfx_text_c(&f_tiny, SAFE_W / 2, 92, t, C_DIM, C_CARD);
+	} else gfx_text_c(&f_tiny, SAFE_W / 2, 92, "Here: no GPS fix", C_DIM, C_CARD);
 	gfx_text(&f_tiny, 16, 104, "RX", C_DIM, C_CARD);
 	tetra_bar(44, 103, w->quality <= 100 ? w->quality : 0, w->quality > 80 ? C_GREEN : C_ORANGE);
 	if (w->quality <= 100) { p = put_u(t, w->quality, 1, ' '); *p++ = '%'; *p = 0; gfx_text_r(&f_tiny, 204, 104, t, C_GREEN, C_CARD); }
