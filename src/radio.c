@@ -391,6 +391,11 @@ static uint8_t no_tune;			// EA7JRS: the other side being set up: tune() and rem
 static uint32_t dual_ms;
 static uint32_t mar_rxo, mar_low_hz, tri_hz;	// EA7JRS (marine channels): the receive-only one tuned, the one held at 1 W, the second frequency watched
 static int tonefind_on;			// the Tone app is listening for a CTCSS tone or DCS code on the flat audio (tap 11)
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS), TETRA phase 1: Radio check's Wide tap page -- the tap at 32 kHz
+// (c7_wide, rf_wide_tap, tap 16), only counted: samples a second, halves lost, level, and how much of it is above
+// about 3 kHz (where the 8 kHz tap has nothing). Nothing is decoded and nothing is played
+static int wtap_on;
+radio_wtap_t radio_wtap;
 static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat discriminator audio (tap 13)
 static int dsc_on;			// EA7JRS: Marine DSC: channel 70 calls from the flat audio (tap 14)
 static int pager_on;			// the Pager app is open: POCSAG from the flat discriminator audio (tap 10)
@@ -724,7 +729,7 @@ uint8_t p25_load[3];		// EA7JRS: P25's share, demodulator / codes / vocoder (%)
 static int tap_mode;
 static int t3_on, nxt_on, roam_on, hot_on;
 static void tune(void);		// a software-demodulated mode is on (2 NXDN)
-static void tap_stop(void) { trunk_on = 0; trunk_voice = 0; nxt_on = 0; if (trunk_p2) { p25p2r_close(); trunk_p2 = 0; } if (tap_mode) { c7_tap(0); rf_dmr(0, 0); voice_stop(); tap_mode = 0; dsp_load = 0; } }
+static void tap_stop(void) { trunk_on = 0; trunk_voice = 0; nxt_on = 0; if (trunk_p2) { p25p2r_close(); trunk_p2 = 0; } if (tap_mode) { if (tap_mode == 16) { c7_wide(0); rf_wide_tap(0); radio_wtap.running = 0; } c7_tap(0); rf_dmr(0, 0); voice_stop(); tap_mode = 0; dsp_load = 0; } }
 // P25 trunking (receive): the control channel is the VFO frequency when trunking starts; a grant that passes the
 // filter takes the receiver to its voice channel, and the end of the call (or 1.5 s of nothing) brings it back
 static uint32_t t3_tscc;
@@ -990,6 +995,22 @@ static void tune(void)
 	// background did too (since 0.9.11), so with Settings > Text alerts on, an FM channel or the VFO played no voice
 	// on the home screen, while dual watch, scan, AM, the apps and broadcast FM still worked (GitHub #1 and #11).
 	// In the background the texts come from the normal FM audio now (pump, DEC_TEXT), and voice plays as always
+	if (wtap_on && !digital_now()) {	// EA7JRS: Radio check > Wide tap: the 32 kHz tap, counted
+		uint32_t hz = rx_now();
+		tap_stop();
+		rf_dmr(1, hz);
+		c7_tap(1);
+		memset(&radio_wtap, 0, sizeof radio_wtap);
+		radio_wtap.hz = hz;
+		if (!rf_wide_tap(1)) radio_wtap.why = 1;		// section B (or no RF section)
+		else if (!c7_wide(1)) { rf_wide_tap(0); radio_wtap.why = 2; }	// the audio clock not as expected
+		else radio_wtap.running = 1;
+		radio_wtap.lost0 = c7_tap_lost;
+		tap_mode = 16;
+		rf.hz = hz;
+		view();
+		return;
+	}
 	if (tonefind_on && !digital_now()) {	// the tone finder: the flat audio, where the tones still are
 		uint32_t hz = rx_now();
 		tap_stop();
@@ -1842,6 +1863,33 @@ void radio_tone_find(int on)		// listen for the tone (no voice meanwhile)
 	if (on) { rf_decode(0); tonefind_reset(); }
 	tune();
 }
+static int64_t wt_e2, wt_d2; static int32_t wt_peak; static uint32_t wt_n, wt_ms;
+static void wtap_count(const int16_t *b, int n)
+{
+	static int16_t last;
+	for (int i = 0; i < n; i++) {
+		int32_t v = b[i], d = v - last; last = b[i];
+		wt_e2 += (int64_t)v * v; wt_d2 += (int64_t)d * d;	// d: a first difference, the high end of the band raised
+		if (v < 0) v = -v;
+		if (v > wt_peak) wt_peak = v;
+	}
+	wt_n += (uint32_t)n; radio_wtap.samples += (uint32_t)n;
+}
+static uint32_t isqrt64(uint64_t x) { uint64_t r = 0, b = 1ull << 62; while (b > x) b >>= 2; while (b) { if (x >= r + b) { x -= r + b; r = (r >> 1) + b; } else r >>= 1; b >>= 2; } return (uint32_t)r; }
+static void wtap_second(uint32_t ms)	// once a second: the rate, the halves lost, the level and the share above ~3 kHz
+{
+	if ((wt_ms += ms) < 1000) return;
+	radio_wtap.rate = (uint32_t)((uint64_t)wt_n * 1000u / wt_ms);
+	radio_wtap.lost = c7_tap_lost - radio_wtap.lost0;
+	radio_wtap.rms = wt_n ? isqrt64((uint64_t)(wt_e2 / wt_n)) : 0;
+	radio_wtap.peak = (uint32_t)wt_peak;
+	// a white band to f gives d^2 / v^2 about 2 - 2 sinc(f): with the energy all under 3 kHz at 32 kHz, under 0.3;
+	// spread to 9-10 kHz, about 1 to 1.5. Shown x100
+	radio_wtap.hf = wt_e2 ? (uint32_t)((uint64_t)wt_d2 * 100u / (uint64_t)wt_e2) : 0;
+	radio_wtap.secs++;
+	wt_e2 = wt_d2 = 0; wt_peak = 0; wt_n = 0; wt_ms = 0;
+}
+void radio_wide_test(int on) { on = on != 0; if (on != wtap_on) { wtap_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS (TETRA phase 1)
 void radio_b406(int on) { on = on != 0; if (on != b406_on) { b406_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS
 void radio_dsc(int on) { on = on != 0; if (on != dsc_on) { dsc_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS
 void radio_ssdv(int baud) { if (baud != ssdv_baud) { ssdv_baud = baud; if (baud) rf_decode(0); tune(); } }	// 0 off; 4800 / 2400 (EA7JRS)
@@ -2646,6 +2694,12 @@ void radio_tick(uint32_t ms)
 		uint32_t t0 = board_ticks();
 		if (trunk_p2 && !(tap_mode == 3 && trunk_on && trunk_voice)) { p25p2r_close(); trunk_p2 = 0; p25_rx_reset(); }	// EA7JRS: off the Phase 2 slot, however it was left
 		// 1.4: every half the interrupt took (after a long pass several wait), up to four a pass
+		if (tap_mode == 16) {		// EA7JRS: the 32 kHz tap, every half waiting (4 every 32 ms), counted
+			int k;
+			while ((k = c7_audio_half(buf)) > 0) wtap_count(buf, k);
+			wtap_second(ms);
+			return;
+		}
 		int n = c7_audio_half(buf);
 		for (int more = 0; n && more < 3; more++) {
 			if (tap_mode == 3) { if (trunk_p2) p25p2r_samples(buf, n); else p25_samples(buf, n); } else if (tap_mode == 6) ysf_samples(buf, n);

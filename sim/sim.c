@@ -260,6 +260,7 @@ int main(int argc, char **argv)
 			if (!strcmp(t, "autotx")) { uint32_t hz, ago; int n; const char *w = radio_auto_tx_last(&hz, &ago, &n); printf("%d:", n); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("@%u|", (unsigned)hz); continue; }	// EA7JRS: tests: the last transmission made by itself
 			if (!strcmp(t, "bcn")) { uint32_t a1, b1; int d; const char *w = radio_beacon_last(&a1, &b1, &d); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("|"); continue; }	// EA7JRS: tests: what the last beacon said
 			if (!strcmp(t, "txn")) { extern int sim_tx_count; extern uint32_t sim_tx_hz; printf("%d@%u|", sim_tx_count, (unsigned)sim_tx_hz); continue; }	// EA7JRS: tests: transmissions so far, the last one's frequency
+			if (!strcmp(t, "wtap")) { extern int sim_wtap; printf("%d/%d/%u|", sim_wtap, radio_wtap.running, (unsigned)(radio_wtap.rate / 1000u)); continue; }	// EA7JRS: tests: the 32 kHz tap on, its page running, kS/s
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not
 			if (!strncmp(t, "vox:", 4)) {	// 1.5: tests: the mic level VOX reads (ADC channel 1), vox:<level>:<ms>, 10 ms ticks
 				extern int sim_mic_adc; sim_mic_adc = atoi(t + 4); const char *c = strchr(t + 4, ':');

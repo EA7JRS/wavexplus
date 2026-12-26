@@ -65,6 +65,7 @@ static void codec(uint8_t r, uint8_t v) { CODEC(r) = v; }
 
 void c7_init(uint8_t tx_center)
 {
+	c7_wide(0);		// EA7JRS (TETRA phase 1): a soft restart keeps the audio clock: left at 32 kHz, back to 8 kHz first
 	C7(FM_BANDWIDTH) = 0x5F;
 	C7(FM_DEV_COEF) = 0x33500;
 	// The audio codec, as the stock DM32_NRF_049 firmware starts it: read-modify-write on the reset values, the AGC
@@ -298,6 +299,27 @@ int c7_audio_half(int16_t *out)	// the next 256 samples (8 kHz) the pump took, o
 	return 256;
 }
 void c7_audio_flush(void) { uint32_t p = irq_off(); tap_r = tap_w; irq_restore(p); }	// old audio dropped (a new frequency or mode)
+
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS), TETRA phase 1: the tap at 32 kHz instead of 8 kHz -- the same copy of the
+// discriminator (c7_tap), with the audio clock's divider (0x1C b26:16) four times as fast: 0x600 is 8 kHz, 0x180 is 32 kHz,
+// and a half of 256 samples comes every 8 ms instead of 32. Register facts as M17Forge documents them (docs/spec/
+// modem-hrc7000.md 10.5, read there from lyra XE1POC's TETRA build); written here from that description. Refused
+// (0) unless the divider reads 0x600, so nothing else is changed by mistake. The divider survives a soft restart:
+// c7_init puts 0x600 back first, as M17Forge does
+#define AUDIO_DIV	0x01C
+#define DIV_MASK	(0x7FFu << 16)
+#define DIV_8K		(0x600u << 16)
+#define DIV_32K		(0x180u << 16)
+int c7_wide(int on)
+{
+	uint32_t d = C7(AUDIO_DIV);
+	if (!on) { if ((d & DIV_MASK) == DIV_32K) C7(AUDIO_DIV) = (d & ~DIV_MASK) | DIV_8K; c7_audio_flush(); return 1; }
+	if ((d & DIV_MASK) != DIV_8K) return 0;
+	C7(AUDIO_DIV) = (d & ~DIV_MASK) | DIV_32K;
+	c7_audio_flush();
+	return 1;
+}
+int c7_wide_on(void) { return (C7(AUDIO_DIV) & DIV_MASK) == DIV_32K; }
 
 // ---- DMR: the modem's layer-2 set-up (once), entering and leaving DMR ----
 void c7_dmr_init(void)

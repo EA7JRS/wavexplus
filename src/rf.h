@@ -61,6 +61,7 @@ void rf_tx_mic(int on);			// EA7JRS: mute (0) / restore (1) the FD6818 TX mic au
 int rf_tx_is_wide(void);	// EA7JRS: the transmission going out is FM wide
 uint16_t rf_tx_drive(void);
 void rf_dmr(int on, uint32_t rx_hz);		// the FD6818 in its DMR set-up on rx_hz, or back to FM
+int rf_wide_tap(int on);			// EA7JRS (TETRA phase 1): the widest filters for the 32 kHz tap (section A, in DMR set-up); 0 if not
 void rf_dmr_tx_setup(uint32_t tx_hz, int power);
 void rf_dmr_b_reset(void);
 void rf_dmr_b_set(int af_stock, int afc_on);	// 1.3: the newer RF section's DMR receive set-up (audio output, frequency control)

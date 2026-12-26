@@ -3482,8 +3482,48 @@ static void rc_codec_key(int k)
 		rc_codec_draw(0);
 	}
 }
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS), TETRA phase 1: Radio check > 9, the discriminator at 32 kHz (radio.c
+// radio_wide_test): it runs while the page is open, on the frequency the radio is on, and goes back when it closes
+static void rc_wide_draw(int full)
+{
+	const radio_wtap_t *w = &radio_wtap; char t[48], *p;
+	if (full) {
+		app_title("Wide tap 32k");
+		gfx_round(CARD_X, 52, CARD_W, 202, 14, C_CARD, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 262, "On the frequency the radio is on", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 276, "Nothing decoded, nothing played", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 290, "Back: Radio check (all as before)", C_DIM, C_BG);
+	}
+	gfx_fill(12, 56, 198, 194, C_CARD);
+	int y = 58;
+	p = put_s(t, "Freq "); p = put_u(p, w->hz / 1000000u, 1, ' '); *p++ = '.'; *put_u(p, w->hz / 1000u % 1000u, 3, '0') = 0;
+	gfx_text(&f_small, 16, y, t, C_TEXT, C_CARD); y += 20;
+	gfx_text(&f_small, 16, y, "Tap", C_TEXT, C_CARD);
+	gfx_text_r(&f_small, 204, y, w->running ? "32 kHz ON" : w->why == 1 ? "No: RF section B" : w->why == 2 ? "No: audio clock" : "starting...",
+		   w->running ? C_GREEN : w->why ? C_RED : C_DIM, C_CARD); y += 20;
+	static const char *const nm[5] = { "Samples a sec", "Halves lost", "Level rms", "Peak", "HF ratio" };
+	uint32_t v[5] = { w->rate, w->lost, w->rms, w->peak, w->hf };
+	for (int k = 0; k < 5; k++) {
+		gfx_text(&f_small, 16, y, nm[k], C_TEXT, C_CARD);
+		if (!w->secs) gfx_text_r(&f_small, 204, y, "--", C_DIM, C_CARD);
+		else {
+			*put_u(t, v[k], 1, ' ') = 0;
+			color_t c = C_TEXT;
+			if (k == 0) c = v[0] > 30000u && v[0] < 34000u ? C_GREEN : C_ORANGE;	// 32000 wanted
+			if (k == 1) c = v[1] ? C_ORANGE : C_GREEN;
+			if (k == 3) c = v[3] >= 32000u ? C_RED : C_TEXT;			// clipping
+			gfx_text_r(&f_small, 204, y, t, c, C_CARD);
+		}
+		y += 20;
+	}
+	p = put_s(t, "Seconds "); put_u(p, w->secs, 1, ' ');
+	gfx_text(&f_tiny, 16, y + 2, t, C_DIM, C_CARD);
+	gfx_text(&f_tiny, 16, y + 16, "HF ratio: <30 narrow, 100+ wide", C_DIM, C_CARD);
+}
+
 static void radiochk_draw(int full)
 {
+	if (rc_codec == 2) { rc_wide_draw(full); return; }
 	if (rc_codec) { rc_codec_draw(full); return; }
 	char t[96], *p;		// 1.3: 32 was too short for several of these lines (the last one with "Stack", a weak signal, big cable counts)
 	if (full) { app_title("Radio check"); gfx_round(CARD_X, 48, CARD_W, 262, 14, C_CARD, C_BG); }
@@ -4013,6 +4053,7 @@ static void app_leave(void)
 	if (app_id == A_HUNT || app_id == A_SAR) rf_atten(0);	// attenuator off on leaving Hunt or SAR
 	if (app_id == A_HUNT) scope_stop();
 	if (app_id == A_TEXT) radio_text_listen(0);
+	if (app_id == A_RADIOCHK) radio_wide_test(0);	// EA7JRS (TETRA phase 1)
 	screen = S_APPS; apps_draw();
 }
 #include "bands.inc"
@@ -4078,7 +4119,7 @@ static void app_key(int k)
 		if (app_id == A_DMRCHK || app_id == A_P25) { group_back(app_id); return; }	// EA7JRS: back to DV
 		if (app_id == A_CHATS) { if (chats_back()) return; open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == A_CHATS) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == app_id) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
-		if (app_id == A_RADIOCHK && rc_codec) { rc_codec = 0; radiochk_draw(1); return; }	// EA7JRS: the codec page: back to Radio check
+		if (app_id == A_RADIOCHK && rc_codec) { if (rc_codec == 2) radio_wide_test(0); rc_codec = 0; radiochk_draw(1); return; }	// EA7JRS: the codec page: back to Radio check
 		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT || app_id == A_SIGNALS) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }	// EA7JRS: Signals back to Tools
 		if (app_id == A_MORSE) { if (!morse_back()) { screen = S_SETTINGS; set_grp = 2; set_i = set_top = 0; settings_draw(); } return; }	// EA7JRS: back to Settings > CW (group 2), where the keyer lives
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
@@ -4096,10 +4137,12 @@ static void app_key(int k)
 	}
 	switch (app_id) {
 	case A_RADIOCHK:
+		if (rc_codec == 2) return;	// EA7JRS: the wide tap's page: only Back
 		if (rc_codec) { rc_codec_key(k); return; }	// EA7JRS: the codec's page
 		if (k == K_OK && codec_ready()) {	// EA7JRS: one decode and one encode as before, then RAM against flash
 			toast("Testing codec..."); codec_selftest(); codec_measure(&rc_meas); toast_ms = 0; rc_codec = 1; radiochk_draw(1);
 		}
+		else if (k == K_9) { rc_codec = 2; radio_wide_test(1); radiochk_draw(1); }	// EA7JRS (TETRA phase 1): the 32 kHz tap
 		else if (k == K_1) {		// EA7JRS: read the mic-line ADC (channel 1) for an external CW key/paddle on the jack
 			int v = -1;			// a key to ground on the mic line moves this; tells us its up/down (dit/dah) levels
 			for (int i = 0; i < 40 && v < 0; i++) { v = adc_poll(1); if (v < 0) delay_ms(2); }
@@ -5619,7 +5662,8 @@ void ui_tick(uint32_t ms)
 				seen_n = wxt.n;
 			}
 		}
-		if (screen == S_APP && app_id == A_RADIOCHK && !rc_codec) radiochk_draw(0);	// (EA7JRS: the codec page has nothing that moves)
+		if (!(screen == S_APP && app_id == A_RADIOCHK && rc_codec == 2)) { if (rc_codec == 2) rc_codec = 0; radio_wide_test(0); }	// EA7JRS: the 32 kHz tap only while its page is on screen, however it was left
+		if (screen == S_APP && app_id == A_RADIOCHK && rc_codec != 1) radiochk_draw(0);	// (EA7JRS: the codec page has nothing that moves)
 		if (screen == S_APP && app_id == A_SAT && !(toast_card && toast_ms)) sats_refresh();	// (EA7JRS: not over the card of a station heard, through the satellite or not)
 		else if (sat_tuned) sat_bg_tick();
 		p25_track();

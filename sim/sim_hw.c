@@ -213,8 +213,19 @@ static int vor_key(void)		// the key now: each symbol of sim_vor (1 on, 0 off) l
 	if ((ms += 10) >= 170) { ms = 0; s++; }
 	return k;
 }
+// EA7JRS (TETRA phase 1): the 32 kHz tap -- a half of noise and a 6 kHz tone every other call (one a radio tick)
+int sim_wtap; volatile uint32_t c7_tap_lost;
+int c7_wide(int on) { sim_wtap = on; return 1; } int c7_wide_on(void) { return sim_wtap; }
+int rf_wide_tap(int on) { (void)on; return 1; }
 int c7_audio_half(int16_t *o)
 {
+	if (sim_wtap) {
+		static int odd; static unsigned r = 7, ph;
+		if ((odd ^= 1) == 0) return 0;
+		for (int i = 0; i < 256; i++) { r = r * 1103515245u + 12345u; ph += 6000u * 65536u / 32000u;
+			o[i] = (int16_t)(((int)(r >> 16 & 0x7FFF) - 16384) / 8 + ((ph >> 15) & 1 ? 3000 : -3000)); }
+		return 256;
+	}
 	if (!sim_vor || !vor_ready) return 0;
 	vor_ready = 0;
 	static double a = 0, b = 1; static unsigned r = 1;	// an oscillator by rotation: cos and sin of 2 pi 1020 / 8000

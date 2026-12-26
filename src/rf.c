@@ -901,6 +901,19 @@ void rf_dmr(int on, uint32_t rx_hz)	// DMR receive on rx_hz (on), or back to FM 
 	rf.section = section;
 }
 
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS), TETRA phase 1: the FD6818's widest receive filters for the 32 kHz tap
+// (c7_wide), on the DMR set-up (rf_dmr): 0x43 with 0x7E20 ORed into the DMR word, 0x47 = 0x6140 (FM with bits 14:13,
+// the discriminator's wide output), as M17Forge documents them for the classic section (modem-hrc7000.md 10.5,
+// hardware-dm32.md). Section B folds the largest phase steps there (M17Forge takes a mixer branch instead): not yet,
+// refused (0). Off: the DMR words back
+int rf_wide_tap(int on)
+{
+	if (section != 'A' || !dmr_mode || txing) return 0;
+	fd_wr(0x43, on ? (uint16_t)(0x4048 | 0x7E20) : 0x4048);
+	fd_wr(0x47, on ? 0x6140 : 0x0140);
+	return 1;
+}
+
 // 1.1.2: section B's full receive sequence (0x37, idle, 0x0200, receive) at the start and end of each DMR transmission,
 // as RadioFoundry sets the state at every key-up; the bursts in between switch straight. Without it B went deaf to
 // DMR after transmitting, and after a long over stopped transmitting until restarted
