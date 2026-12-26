@@ -109,7 +109,8 @@ Pantalla dedicada:
   otra vez con el demodulador de la radio en AX.25, FX.25 e IL2P, y la ruta del micrófono se deshace. El
   firmware de prueba (compilado con `-DAFSK_LEVEL_TEST`) cambia de nivel en cada envío y lo dice en un aviso.
   **Medido (F4F, 19:14, niveles 300 y 435):** las dos tramas decodifican, a ~4,5 kHz de pico las dos y sin
-  recorte (3.er armónico a −40 dB): demasiada desviación. F4G: nivel 200 y prueba con 150 / 200 / 250.
+  recorte (3.er armónico a −40 dB): demasiada desviación. F4F otra vez (19:18, tres balizas, 300 / 435 / 600): las seis tramas a 4,53 kHz exactos: el camino limita
+  ahí (el recorte queda oculto por el filtro de emisión). F4G: prueba con 80 / 130 / 200.
   MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
