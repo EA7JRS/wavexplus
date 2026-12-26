@@ -299,7 +299,8 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #define AFSK_AMP 35
 #endif
 #ifndef AFSK_PCT_N		// EA7JRS: narrow: the FD6818's deviation word lifted this much while the tones play. Not
-				// linear, and steep: 100 / 115 / 125 / 135 % -> 2.0 / 3.5 / 5.0 / 7.0 kHz peak, clean (W4, 21:28)
+				// linear, and steep: 100 / 115 / 125 / 135 % -> 2.0 / 3.5 / 5.0 / 7.0 kHz peak, clean (W4, 21:28); 103 / 106 /
+				// 109 % -> 2.24 / 2.53 / 2.82 kHz (W5, 21:41). So 106: 2.5 kHz peak, third harmonic -68 dBc
 #define AFSK_PCT_N 106
 #endif
 #ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB). Narrow
