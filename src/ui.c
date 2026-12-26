@@ -68,7 +68,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: AIR's nearest VORs (air.inc) */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: AIR's nearest VORs (air.inc) */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_TETRA, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -1529,7 +1529,8 @@ static const app_t apps[] = {
 	{ "COMPASS", IC_COMPASS, C_RED, A_COMPASS },
 	{ "WIRES-X", IC_ROOMS, C_ORANGE, A_WIRESX },
 	{ "PMR GMRS", IC_RADIO, C_GREEN, A_SVC },
-	{ "AIR", IC_PLANE, C_CYAN, A_AIR },		// EA7JRS: the air band, to listen (air.inc)	// EA7JRS: the PMR446, FRS and GMRS channels (svc.inc)	// EA7JRS: WIRES-X, out of DV, on the app screen	// EA7JRS: the compass and GO TO, out of the GPS app
+	{ "AIR", IC_PLANE, C_CYAN, A_AIR },		// EA7JRS: the air band, to listen (air.inc)
+	{ "TETRA", IC_P25, C_CYAN, A_TETRA },		// EA7JRS: TETRA receive (tetra_ui.inc), section A	// EA7JRS: the PMR446, FRS and GMRS channels (svc.inc)	// EA7JRS: WIRES-X, out of DV, on the app screen	// EA7JRS: the compass and GO TO, out of the GPS app
 };
 static const app_t dock[] = {
 	{ "CALL", IC_PHONE, C_GREEN, A_CALL }, { "TEXT", IC_CHAT, C_PURPLE, A_TEXT }, { "RADIO", IC_RADIO, C_BLUE, A_NONE },
@@ -3799,6 +3800,7 @@ static void dmrchk_key(int k)
 }
 
 static void band_step_key(int dir); static void bands_open(void); static void marvfo_open(void); static int marvfo_back(void); int mar_in_mode(void); int mar_home_back(void); void mar_cancel_exit(void); static void svc_open(void); static void svc_key(int k); static void air_open(void); static void air_key(int k); int air_home_back(void); void air_cancel_exit(void); static int air_list_back(void); static void prcvr_draw(void); static void prcvr_open(void); static void prcvr_key(int k); static void prcvr_next(void);	// EA7JRS: Preset receivers
+static void tetra_draw(void); static void tetra_open(void); static void tetra_leave(void); static void tetra_app_key(int k); static int tetra_back(void);	// EA7JRS: TETRA
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
@@ -3947,6 +3949,7 @@ static void app_draw(void)
 	case A_DVMODE: dvmode_draw(); return;
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
 	case A_DSC: if (!dsc_moved) dsc_open(); else dsc_draw(); return;
+	case A_TETRA: tetra_draw(); return;
 	case A_NET: net_draw(1); return;
 	case A_KEYTEST: keytest_draw(); return;
 	case A_CHANNELS: channels_draw(); return;
@@ -4005,6 +4008,7 @@ static void open_app(int id)
 	if (id == A_CONTACTS) { id_edit = 0; id_only = id_only_want; id_only_want = 0; cview = CV_TG; list_set(id_only ? C_IDROWS : 1 + (int)cont_tg_total(), 0, contact_row); }	// EA7JRS: personal (Settings) or the talkgroups / DMR IDs (grid)
 	if (id == A_CHATS) chats_open();	// EA7JRS
 	if (id == A_PRCVR) prcvr_open();	// EA7JRS
+	if (id == A_TETRA) tetra_open();	// EA7JRS: start the 32 kHz tap and the TETRA receiver
 	if (id == A_SAT) { if (!(sat_tuned && sat_view >= 0 && sat_view < NSATS)) { sat_view = -1; sat_stop_track(); lst_row = 0; sats_open(0); } }
 	if (id == A_RECENT) { list_set(recent_n, 0, recent_row); lst_small = 1; }
 	if (id == A_FIND) find_open();
@@ -4066,12 +4070,14 @@ static void app_leave(void)
 	if (app_id == A_HUNT) scope_stop();
 	if (app_id == A_TEXT) radio_text_listen(0);
 	if (app_id == A_RADIOCHK) radio_wide_test(0);	// EA7JRS (TETRA phase 1)
+	if (app_id == A_TETRA) tetra_leave();	// EA7JRS
 	screen = S_APPS; apps_draw();
 }
 #include "bands.inc"
 #include "marvfo.inc"
 #include "svc.inc"		// EA7JRS: PMR446, FRS and GMRS channels
 #include "air.inc"		// EA7JRS: the air band, to listen
+#include "tetra_ui.inc"		// EA7JRS: TETRA receive
 #include "calls.inc"
 
 static void app_key(int k)
@@ -4139,6 +4145,7 @@ static void app_key(int k)
 		if (app_id == A_GW) { if (!gw_back()) group_back(A_GW); return; }
 		if (app_id == A_SSDV || app_id == A_SSTV) { open_app(A_IMAGES); return; }	// EA7JRS: back to Images
 		if (app_id == A_SAR) { if (sar_back()) return; open_app(A_MARINE); return; }	// EA7JRS: back to Marine
+		if (app_id == A_TETRA) { if (tetra_back()) return; app_leave(); return; }	// EA7JRS
 		if (app_id == A_DSC) { if (dsc_back()) return; open_app(A_MARINE); return; }
 		if (app_id == A_MARVFO) { if (marvfo_back()) return; open_app(A_MARINE); return; }	// EA7JRS: the list returns to the maritime home; otherwise to Marine
 		if (app_id == A_VOR) { air_list_open(AIR_NEAR); return; }	// EA7JRS
@@ -4230,6 +4237,7 @@ static void app_key(int k)
 	case A_SSDV: ssdv_key(k); return;
 	case A_SAR: sar_key(k); return;
 	case A_DSC: dsc_key(k); return;
+	case A_TETRA: tetra_app_key(k); return;
 	case A_NET: net_key(k); return;
 	case A_FIND: find_key(k); return;
 	case A_FCOUNT: if (k == K_OK && fc_last) { int was = vfo_clean(); rf_counter(0); radio_vfo(fc_last * 10u); screen = S_HOME; home_draw(); vfo_clean_note(was); } return;
@@ -5678,7 +5686,8 @@ void ui_tick(uint32_t ms)
 			}
 		}
 		if (!(screen == S_APP && app_id == A_RADIOCHK && rc_codec == 2)) { if (rc_codec == 2) rc_codec = 0; radio_wide_test(0); }	// EA7JRS: the 32 kHz tap only while its page is on screen, however it was left
-		if (screen == S_APP && app_id == A_RADIOCHK && rc_codec != 1) radiochk_draw(0);	// (EA7JRS: the codec page has nothing that moves)
+		if (screen == S_APP && app_id == A_RADIOCHK && rc_codec != 1) radiochk_draw(0);
+		if (screen == S_APP && app_id == A_TETRA && tv == TV_MAIN) tetra_draw();	// EA7JRS: the live network/call	// (EA7JRS: the codec page has nothing that moves)
 		if (screen == S_APP && app_id == A_SAT && !(toast_card && toast_ms)) sats_refresh();	// (EA7JRS: not over the card of a station heard, through the satellite or not)
 		else if (sat_tuned) sat_bg_tick();
 		p25_track();

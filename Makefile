@@ -198,6 +198,7 @@ test: sim
 	node tools/test_sats.mjs
 	sh tests/sataprs_test.sh
 	sh tests/widetap_test.sh
+	sh tests/tetra_app_test.sh
 	# EA7JRS (TETRA phase 2): M17Forge's TETRA receive (src/tetra) with its own host tests (tests/tetra)
 	for t in tetraTest tetraTeaTest tetraFollowTest tetraRxTest tetraVoiceTest tetraDmoTest tetraScanTest; do \
 	  gcc -O2 -w -Isrc -Itests/tetra -o build/$$t tests/tetra/$$t.c $(TETRA_SRC) -lm || exit 1; \

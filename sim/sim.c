@@ -18,6 +18,7 @@
 #include "../src/analog.h"
 #include "../src/same.h"
 #include "../src/radio.h"
+#include "../src/tetra/tetra_rx.h"
 #include "../src/chans.h"
 #include "../src/settings.h"
 #include "../src/p25.h"
@@ -260,6 +261,21 @@ int main(int argc, char **argv)
 			if (!strcmp(t, "autotx")) { uint32_t hz, ago; int n; const char *w = radio_auto_tx_last(&hz, &ago, &n); printf("%d:", n); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("@%u|", (unsigned)hz); continue; }	// EA7JRS: tests: the last transmission made by itself
 			if (!strcmp(t, "bcn")) { uint32_t a1, b1; int d; const char *w = radio_beacon_last(&a1, &b1, &d); for (w = w ? w : "none"; *w; w++) putchar(*w == ' ' ? '_' : *w); printf("|"); continue; }	// EA7JRS: tests: what the last beacon said
 			if (!strcmp(t, "txn")) { extern int sim_tx_count; extern uint32_t sim_tx_hz; printf("%d@%u|", sim_tx_count, (unsigned)sim_tx_hz); continue; }	// EA7JRS: tests: transmissions so far, the last one's frequency
+			if (!strcmp(t, "tetrademo")) {	// EA7JRS: pictures/tests: a TETRA network and a call, as the receiver would show
+				extern const tetra_heard_t *radio_tetra_demo_groups; extern int radio_tetra_demo_n;
+				static tetra_heard_t g[5] = {
+					{ .ssi = 100601, .mark = true, .heard = true, .party = 100701 },
+					{ .ssi = 100701, .mark = true, .heard = true },
+					{ .ssi = 100245, .heard = true },
+					{ .ssi = 100890, .heard = true, .enc = true },
+					{ .ssi = 100112, .before = true } };
+				radio_tetra_demo_groups = g; radio_tetra_demo_n = 5;
+				radio_wtap.hz = 393912500; radio_wtap.running = 1; radio_wtap.lock = 1; radio_wtap.quality = 93;
+				radio_wtap.cell = 1; radio_wtap.mcc = 228; radio_wtap.mnc = 8889; radio_wtap.la = 1; radio_wtap.cc = 1;
+				radio_wtap.main_hz = 426700000; radio_wtap.air_enc = 0; radio_wtap.ssi = 100601; radio_wtap.party = 100701;
+				radio_wtap.playing = 1; radio_wtap.good = 1935; radio_wtap.bad = 103; radio_wtap.filter = 0; continue;
+			}
+			if (!strcmp(t, "tetradbg")) { int tetra_dbg(uint32_t *, int *); uint32_t ss = 0; int al = 0; int sc = tetra_dbg(&ss, &al); printf("%d/%u/%d|", sc, (unsigned)ss, al); continue; }	// EA7JRS: screen/selGroup/cipher
 			if (!strcmp(t, "wtap")) { extern int sim_wtap; printf("%d/%d/%u|", sim_wtap, radio_wtap.running, (unsigned)(radio_wtap.rate / 1000u)); continue; }	// EA7JRS: tests: the 32 kHz tap on, its page running, kS/s
 			if (!strcmp(t, "txst")) { printf("%d|", rv.tx); continue; }	// 1.5: tests: transmitting (1) or not
 			if (!strncmp(t, "vox:", 4)) {	// 1.5: tests: the mic level VOX reads (ADC channel 1), vox:<level>:<ms>, 10 ms ticks

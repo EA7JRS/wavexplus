@@ -399,6 +399,7 @@ static int tonefind_on;			// the Tone app is listening for a CTCSS tone or DCS c
 static int wtap_on;
 radio_wtap_t radio_wtap;
 static tetra_rx_t *tr;			// (TETRA phase 2) the receiver, while the page runs
+extern const tetra_heard_t *radio_tetra_demo_groups; extern int radio_tetra_demo_n;	// sim demo (defined below)
 static void tetra_open(uint32_t hz);
 static int b406_on;			// EA7JRS: Distress beacons: 406 MHz beacons from the flat discriminator audio (tap 13)
 static int dsc_on;			// EA7JRS: Marine DSC: channel 70 calls from the flat audio (tap 14)
@@ -1919,13 +1920,25 @@ static void tetra_open(uint32_t hz)
 }
 static void tetra_view_now(void)
 {
+	if (radio_tetra_demo_groups) return;	// sim: the demo fills radio_wtap itself
 	if (!tr) return;
 	tetra_view_t v; tetra_rx_view(tr, &v);
 	radio_wtap.lock = tetra_rx_locked(tr); radio_wtap.quality = v.quality; radio_wtap.cell = v.cell;
 	radio_wtap.mcc = v.mcc; radio_wtap.mnc = v.mnc; radio_wtap.la = v.la; radio_wtap.cc = v.cc; radio_wtap.main_hz = v.main_hz;
 	radio_wtap.air_enc = v.air_enc; radio_wtap.ssi = v.ssi; radio_wtap.party = v.party; radio_wtap.enc = v.enc; radio_wtap.playing = v.playing;
 	radio_wtap.good = tr->dl.crc_good; radio_wtap.bad = tr->dl.crc_bad;
+	radio_wtap.filter = v.filter; radio_wtap.key = v.key; radio_wtap.key_bad = v.key_bad; radio_wtap.marks = v.marks;
 }
+// EA7JRS (TETRA phase 3): the app's window onto the receiver tr (running while the TETRA app or the test page is open)
+const tetra_heard_t *radio_tetra_demo_groups; int radio_tetra_demo_n;	// sim only (tetrademo); firmware leaves them 0
+int radio_tetra_running(void) { return tr != 0 || radio_tetra_demo_groups != 0; }
+int radio_tetra_group(int i, tetra_heard_t *g) { if (radio_tetra_demo_groups) { if (i < radio_tetra_demo_n) { *g = radio_tetra_demo_groups[i]; return 1; } return 0; } return tr ? tetra_rx_group(tr, (uint8_t)i, g) : 0; }
+void radio_tetra_mark(uint32_t ssi, int on) { if (tr) tetra_rx_mark(tr, ssi, on != 0); }
+void radio_tetra_filter(int on) { if (tr) tetra_rx_filter(tr, on != 0); radio_wtap.filter = (uint8_t)(on != 0); }
+void radio_tetra_private(int on) { if (tr) tetra_rx_private(tr, on != 0); }
+void radio_tetra_key(int alg, const uint8_t *ck) { if (tr) tetra_rx_key(tr, (tetra_tea_t)alg, ck); }	// ck NULL: none
+void radio_tetra_search(void) { if (tr && radio_wtap.hz) { tetra_rx_start(tr, radio_wtap.hz, tr_ms); } }	// look again from here
+void radio_tetra_tune(uint32_t hz) { if (tr && hz >= 300000000u && hz <= 470000000u) { if (rf_retune_hz(hz)) { radio_wtap.hz = hz; rf.hz = hz; } tetra_rx_start(tr, hz, tr_ms); } }
 void radio_wide_test(int on) { on = on != 0; if (on != wtap_on) { wtap_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS (TETRA phase 1)
 void radio_b406(int on) { on = on != 0; if (on != b406_on) { b406_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS
 void radio_dsc(int on) { on = on != 0; if (on != dsc_on) { dsc_on = on; if (on) rf_decode(0); tune(); } }	// EA7JRS

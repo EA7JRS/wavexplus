@@ -264,8 +264,17 @@ void radio_tx_kind(int kind, int automatic);	// EA7JRS: the next radio_ptt's kin
 // EA7JRS (TETRA phase 1): Radio check > Wide tap: the discriminator at 32 kHz, counted (radio.c)
 typedef struct { uint32_t hz, samples, rate, lost, lost0, rms, peak, hf, secs; uint8_t running, why;
 	// EA7JRS (TETRA phase 2): what the TETRA receiver makes of it
-	uint8_t lock, quality, cell, cc, air_enc, enc, playing, voice, load; uint16_t mcc, mnc, la; uint32_t main_hz, ssi, party, good, bad; } radio_wtap_t;
-extern uint16_t radio_tetra_scale;	// counts/kHz of the 32 kHz tap	// why: 1 RF section B, 2 the audio clock
+	uint8_t lock, quality, cell, cc, air_enc, enc, playing, voice, load; uint16_t mcc, mnc, la; uint32_t main_hz, ssi, party, good, bad; uint8_t filter, key, key_bad, marks; } radio_wtap_t;
+extern uint16_t radio_tetra_scale;	// counts/kHz of the 32 kHz tap
+#include "tetra/tetra_rx.h"
+int radio_tetra_running(void);
+int radio_tetra_group(int i, tetra_heard_t *g);
+void radio_tetra_mark(uint32_t ssi, int on);
+void radio_tetra_filter(int on);
+void radio_tetra_private(int on);
+void radio_tetra_key(int alg, const uint8_t *ck);	// alg 0 none, 1 TEA1, 2 TEA2, 3 TEA3; ck 10 bytes or NULL
+void radio_tetra_search(void);
+void radio_tetra_tune(uint32_t hz);	// why: 1 RF section B, 2 the audio clock
 extern radio_wtap_t radio_wtap;
 void radio_wide_test(int on);
 void radio_b406(int on);		// EA7JRS: Distress beacons: 406 MHz beacons from the tap (b406.c)
