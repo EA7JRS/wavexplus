@@ -107,8 +107,10 @@ Pantalla dedicada:
   audio del FD6818 sigue abierta, los tonos llegan por ella), `aprs.c` (generador; nivel `AFSK_AMP` 435, el que
   RadioFoundry midió en la DM-32 para 3,1 kHz de pico a 25 kHz). `aprs_core_test`: las muestras se decodifican
   otra vez con el demodulador de la radio en AX.25, FX.25 e IL2P, y la ruta del micrófono se deshace. El
-  firmware de prueba (compilado con `-DAFSK_LEVEL_TEST`) cambia de nivel en cada envío, 300 / 435 / 600, y lo
-  dice en un aviso: con las grabaciones se elige el que da ~3 kHz. MDC-1200 sigue con el generador de tonos.
+  firmware de prueba (compilado con `-DAFSK_LEVEL_TEST`) cambia de nivel en cada envío y lo dice en un aviso.
+  **Medido (F4F, 19:14, niveles 300 y 435):** las dos tramas decodifican, a ~4,5 kHz de pico las dos y sin
+  recorte (3.er armónico a −40 dB): demasiada desviación. F4G: nivel 200 y prueba con 150 / 200 / 250.
+  MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,
