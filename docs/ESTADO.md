@@ -10,7 +10,7 @@
 > framebuffer) con el **diseño aprobado fijado abajo** y corrige solo la
 > diferencia. Mantén este archivo al día.
 
-Versión en `main`: **2.1.24** (PR #183, el arreglo de bits de AX.25, rehecho sobre la 2.1.23 y fusionado el 2026-12-26; release v2.1.24 publicada por Manuel; **el arreglo de bits sigue sin probar en la radio**). La 2.1.23 (PR #184, la baliza CW con arranque por `*`, probada por Manuel: «ok pasa») no tuvo release propia: `main` quedó un rato con `version.h` en 2.1.22 y se corrigió con el PR #185, que entró con el #183 (`tests/version_test.sh` lo vigila desde entonces; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
+Versión en `main`: **2.1.26** (2.1.25: PR #186, IL2P en el nivel 1; 2.1.26: PR #188, ancho del filtro de CW; los dos de otras sesiones, fusionados el 2026-12-26). Antes, la **2.1.24** (PR #183, el arreglo de bits de AX.25, rehecho sobre la 2.1.23 y fusionado el 2026-12-26; release v2.1.24 publicada por Manuel; **el arreglo de bits sigue sin probar en la radio**). La 2.1.23 (PR #184, la baliza CW con arranque por `*`, probada por Manuel: «ok pasa») no tuvo release propia: `main` quedó un rato con `version.h` en 2.1.22 y se corrigió con el PR #185, que entró con el #183 (`tests/version_test.sh` lo vigila desde entonces; la 2.1.22: PR #176 y #182, «fusiona en 2.1.22»; de la 2.1.16 a la 2.1.21 las publicó Manuel). Idioma: español, respuestas breves.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 
@@ -154,6 +154,19 @@ Pantalla dedicada:
   RSPdx-R2 solo recibe); la banda real de la toma de 8 kHz; el sentido del
   discriminador (se supone el de P25 fase 1); la carga de procesador.
   **Siguiente:** firmware del experimento de modulación para la transmisión.
+- **Ancho del filtro de CW con todas las notas (2.1.26, rama
+  `fix/cw-filtro-ancho`; en PR, sin probar en la radio).** `cw_k` de `adsp.c`
+  regenerada por `tools/gen_cw_filters.py`: cada Q se calcula para que la
+  cascada mida el ancho del menú a −3 dB (antes Q = 450 / ancho, exacto solo a
+  700 Hz). `tests/adsp_test.c` mide las 90 combinaciones: 0,4 % como mucho.
+  Visto al revisar la RT-880G (su PR 27).
+- **IL2P emitido en el nivel 1, «max FEC» (2.1.25, rama `feat/il2p-fec-max`; en
+  PR, sin probar en la radio).** Cambio común al ecosistema, primero en
+  `aprs-core` (su PR 12): `il2p.c` e `il2p.h` son los de allí
+  (`IL2P_TX_MAXFEC` 1: 16 bytes de control por bloque, como Dire Wolf de
+  fábrica). La lectura ya admitía los dos niveles. `tests/aprs_test.c`, columna
+  IL2P con ruido 0,7 y 0,8: de 25 y 1 a 38 y 13 de 40. Caben 249 bytes de carga
+  (antes 269). Programa +16 bytes. Tracker (PR 34) e iGate (PR 11), igual.
 - **Arreglo de bits de AX.25 solo donde el demodulador dudó (2.1.24, rama
   `fix/aprs-arreglo-bits-dudosos`, PR #183; sin probar en la radio).** Viene del
   demodulador de señal débil de la RT-880G (`afsk12`). `ax25.c`: `ax25_rx_bitq`
