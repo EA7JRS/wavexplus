@@ -147,13 +147,17 @@ void c7_fm_tx(int wide)
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): CW (A1A) with nothing on the carrier. Measured by Manuel with an RSPdx-R2
 // and a GPSDO (2026-12-26): the keyed carrier came out frequency-modulated by the CW sidetone (bands at +-748 Hz and
 // +-2244 Hz with the pitch at 750, 15-18 dB under the carrier), although the FD6818's TX audio was muted: the sidetone
-// plays through the HR_C7000, whose FM transmit path was left running. In CW its deviation goes to 0 and its PTT off
-// (as the DCS tail leaves it, carrier on); rf_tx_off puts the deviation back
-static uint32_t quiet_dev, quiet_on;
+// plays through the HR_C7000, whose playback reaches the modulator (RadioFoundry, modem-hrc7000.md 8.4). In CW its
+// deviation goes to 0 and its PTT off (as the DCS tail leaves it, carrier on): measured, the bands fell 13-22 dB, to
+// -35 dBc. And the two modulation amplitudes, to the VCO (RF_MOD_BIAS b15:8) and to the reference (b7:0), go to 0 too:
+// nothing is left to move the carrier, whose frequency is the bias (b25:16), kept. rf_tx_off puts it all back
+static uint32_t quiet_dev, quiet_bias, quiet_on;
 void c7_fm_quiet(int on)
 {
-	if (on && !quiet_on) { quiet_dev = C7(FM_DEV_COEF); quiet_on = 1; C7(FM_DEV_COEF) = 0; C7(FM_PTT) = 0; }
-	else if (!on && quiet_on) { quiet_on = 0; C7(FM_DEV_COEF) = quiet_dev; }
+	if (on && !quiet_on) {
+		quiet_dev = C7(FM_DEV_COEF); quiet_bias = C7(RF_MOD_BIAS); quiet_on = 1;
+		C7(FM_DEV_COEF) = 0; C7(FM_PTT) = 0; C7(RF_MOD_BIAS) = quiet_bias & ~0xFFFFu;
+	} else if (!on && quiet_on) { quiet_on = 0; C7(FM_DEV_COEF) = quiet_dev; C7(RF_MOD_BIAS) = quiet_bias; }
 }
 
 int c7_dcs_tail(void)		// DCS: the 134.4 Hz turn-off tail; the caller keeps the carrier ~150 ms
