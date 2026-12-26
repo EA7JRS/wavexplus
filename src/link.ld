@@ -19,6 +19,12 @@ SECTIONS {
 		*(.rodata .rodata.*)
 		. = ALIGN(4);
 	} > FLASH
+	/* EA7JRS: the vector table (aligned to 1 KB, board.c) first in the RAM, where it needs no padding in front of it
+	 * whatever the data's size (it was the first of .bss, after up to 1 KB of nothing). Not cleared at start-up:
+	 * board_init writes all of it before it points the CPU there */
+	.vectors (NOLOAD) : {
+		*(.vectors)
+	} > RAM
 	.data : {
 		__data_start = .;
 		*(SORT_BY_ALIGNMENT(.data) SORT_BY_ALIGNMENT(.data.*))

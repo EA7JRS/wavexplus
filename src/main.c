@@ -20,6 +20,7 @@
 #include "track.h"
 #include "boot.h"
 #include "coldram.h"
+#include "xip.h"
 
 extern uint32_t __data_start, __data_end, __data_load, __bss_start, __bss_end, __noinit_end;
 extern uint32_t __modem_bss_start, __modem_bss_end, __modem_top;
@@ -90,6 +91,10 @@ int main(void)
 	board_init();
 	dbg_puts("\nWAVE-X+ " WAVEXPLUS_VERSION "\n");
 	disp_init();
+	// EA7JRS (phase 4a-2): the program flash read four bits at a time (xip.h), unless SK2 is held at power-on, the last
+	// start ended in a crash or did not last 10 s, or the fast reads do not give what the slow ones gave
+	xip_boot(keys_scan() == K_SK2);
+	dbg_puts(xip_state()->fast ? "Flash: fast\n" : "Flash: slow\n");
 	int own_pic = boot_screen();	// your own picture, if the PC page put one in
 	if (!own_pic) boot_logo();	// else the WaveX one
 	settings_load();	// the saved settings (data flash): before ui_init, which applies them

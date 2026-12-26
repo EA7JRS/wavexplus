@@ -225,9 +225,35 @@ int c7_audio_half(int16_t *o)
 }
 uint32_t board_ticks(void) { return 0; }
 uint32_t millis(void) { return 0; }	// 1.3.1 (ui_pc_note: the PC notes are drawn on the radio only)
-int sim_codec; int codec_ready(void) { return sim_codec; }
+#include "../src/codec.h"
+int sim_codec; int codec_ready(void) { return sim_codec || getenv("SIM_CODECTEST"); }	// (EA7JRS: SIM_CODECTEST: a codec for Radio check's page)
 const char *codec_status(void) { return "no codec (sim)"; }
 int codec_selftest(void) { return 0; }
+// EA7JRS: the codec's page (Radio check > OK), with figures made up for the picture: SIM_CODECTEST=2 an old slot
+int codec_inplace(void) { const char *e = getenv("SIM_CODECTEST"); return codec_ready() && !(e && e[0] == '2'); }
+static int sim_codec_flash; int codec_on_flash(void) { return sim_codec_flash; }
+void codec_use_flash(int on) { sim_codec_flash = on && codec_inplace(); }
+void codec_measure(codec_meas_t *m)
+{
+	memset(m, 0, sizeof *m); if (!codec_ready()) return;
+	m->done = 1; m->inplace = (uint8_t)codec_inplace(); m->same = 1;
+	m->ram[0] = 31; m->ram[1] = 34; m->ram[2] = 62; m->ram[3] = 66;
+	m->flash[0] = 36; m->flash[1] = 40; m->flash[2] = 71; m->flash[3] = 77;
+}
+// EA7JRS: how the program flash is read (xip.h), made up for the picture: SIM_XIP=1..5 one of the slow reasons
+#include "../src/xip.h"
+static xip_t sim_xip = { 1, XIP_FAST, 1, 1, 0, 4, 0x05, 0x0300002D }; static int sim_xip_set;
+const xip_t *xip_state(void)
+{
+	if (!sim_xip_set) { const char *e = getenv("SIM_XIP"); sim_xip_set = 1; if (e && e[0] >= '1' && e[0] <= '5') { sim_xip.fast = 0; sim_xip.why = (uint8_t)(e[0] - '0'); } }
+	return &sim_xip;
+}
+int xip_set(int fast)
+{
+	const char *e = getenv("SIM_XIP");
+	if (fast && e && e[0] == '2') { sim_xip.fast = 0; sim_xip.why = XIP_FAILED; return 0; }
+	sim_xip_set = 1; sim_xip.fast = fast != 0; sim_xip.why = fast ? XIP_FAST : XIP_ASKED; return 1;
+}
 #include "../src/dmr.h"
 dmr_call_t dmr_call; dmr_stats_t dmr_stats;
 // Tools > DMR check: with SIM_DMRCHK set, a made-up over (for pictures of the screen; the modem isn't simulated)
