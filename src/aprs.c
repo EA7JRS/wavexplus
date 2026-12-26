@@ -292,10 +292,11 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 // RSPdx-R2 and a GPSDO (2026-12-26), against the 3 kHz APRS wants. Here the level sets it: RadioFoundry measured 435 for
 // 3.1 kHz peak on its DM-32 at 25 kHz (boards/dm32 amp_per_level); on Manuel's radio (RSPdx-R2 and GPSDO, F4H, 19:43):
 // 12 -> 0.79 kHz, 24 -> 1.63, 40 -> 2.76, linear (69 Hz a step), and the FD6818's FM limiter (the voice's) holds
-// 80 and up at 4.4-4.5 kHz. 44 went out at 3.5 kHz (F4J, 19:55); Manuel: 3 kHz or less, so 37. A bit is 6 2/3
+// 80 and up at 4.4-4.5 kHz. 44 went out at 3.5 kHz (F4J, 19:55); Manuel: 3 kHz or less. 37: tones 2.5 kHz,
+// peaks 3.1-3.2 (F4K, 20:05); so 35, peaks about 3.0. A bit is 6 2/3
 // samples: 20 thirds
 #ifndef AFSK_AMP
-#define AFSK_AMP 37
+#define AFSK_AMP 35
 #endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,

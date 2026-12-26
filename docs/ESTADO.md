@@ -113,7 +113,8 @@ Pantalla dedicada:
   ahí (el recorte queda oculto por el filtro de emisión). F4G (19:30): 80 → 4,43 kHz, 130 y 200 → 4,53 kHz: con 80 ya limita (el limitador de emisión FM del FD6818,
   el de la voz). F4H (19:43): 12 → 0,79 kHz, 24 → 1,63, 40 → 2,76: lineal, 69 Hz por paso; el limitador de FM del FD6818
   (el de la voz) deja 80 y más en 4,4-4,5 kHz (las grabaciones de 19:30 y 19:36 eran aún de la F4G). Nivel 44: F4J (19:55, mic gain 0) salió a 3,5 kHz de
-  pico, limpio (3.er armónico −68 dBc), 6 de 6 tramas. Manuel: «3 o menos» → **nivel 37**. (Un intento intermedio, escalar la palabra de desviación del FD6818, se deshizo: partía de una
+  pico, limpio (3.er armónico −68 dBc), 6 de 6 tramas. Manuel: «3 o menos» → nivel 37: F4K (20:05) tonos
+  2,5 kHz, picos 3,1-3,2 kHz, 6 de 6 tramas. **Nivel 35** (picos ~3,0 kHz; Manuel: «si»). (Un intento intermedio, escalar la palabra de desviación del FD6818, se deshizo: partía de una
   conclusión equivocada.)
   MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y

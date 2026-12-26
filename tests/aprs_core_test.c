@@ -424,7 +424,7 @@ int main(void)
 			CHECK(aprs_send_raw(fr, n) == 1, "aprs_send_raw refused");
 			CHECK(routed_before == 0 && afsk_route == 0 && !afsk_open, "the AFSK route not undone");
 			int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
-			CHECK(pk >= 36 && pk <= 38, "AFSK peak %d, not the level 37", pk);
+			CHECK(pk >= 34 && pk <= 36, "AFSK peak %d, not the level 35", pk);
 			afsk_rx_n = 0; afsk_init(afsk_rx);
 			static int16_t sc[200000];
 			for (int i = 0; i < afsk_n; i++) sc[i] = (int16_t)(afsk_buf[i] * 100);	// (as received, louder)
