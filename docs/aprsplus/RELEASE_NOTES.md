@@ -1,10 +1,32 @@
-# WAVE-X+ 2.1.26 · release notes · notas de la versión
+# WAVE-X+ 2.1.27 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.26.bin`, `wavexplus-dm32-2.1.26-baofeng.bin` and the installer `wavexplus-dm32-2.1.26-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.27.bin`, `wavexplus-dm32-2.1.27-baofeng.bin` and the installer `wavexplus-dm32-2.1.27-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.27
+
+**English**
+
+Tried on a radio by EA7JRS (firmware `2.1.25-S2`, 26 December 2026), but for the name a transmission that is not APRS leaves in *Auto TX*.
+
+- **Only APRS sends by itself.** The CW beacon, the fox and ARTS no longer live through a power cycle: the radio always powers on with them stopped, and they send only with the Morse app open; leaving the app stops them, and says so. Starting with `*` and the question is as before.
+- **APRS frames show as they go out.** The beacon, the acks and the digipeated frames went out with nothing lit. Now the LED goes red and the home screen shows **TX APRS** with the frequency it goes out on; on the other screens the status bar's signal icon turns red.
+- ***Tools > Radio check* names what sent by itself.** Its last line, **Auto TX**, names the last transmission made without the PTT, where and how long ago: green if it was APRS, orange for anything else (CW beacon, fox, ARTS, the EAI emergency's signals, PTT or frames from the PC). And its last two lines (codec and settings), which had run off the bottom of the screen, fit again.
+- **The APRS settings are in *Settings > APRS*.** The group opens the whole list (it had 6 rows, the rest were in the app). Back saves and returns to Settings, and the radio does not change frequency on the way in. *KISS on* is the list's last row; *Text format*, a DMR setting, moved to *DMR & digital*. In the APRS app, key `9` no longer opens the list: it says where it is.
+- **Installer, satellites**: no more `satellites: AMSAT: Failed to fetch`. SO-131, with no orbit published, is not ticked to start, and AMSAT's bulletin is read from a daily copy.
+
+**Español**
+
+Probada en la radio por EA7JRS (firmware `2.1.25-S2`, 2026-12-26), salvo el nombre que deja en *Auto TX* una emisión que no sea APRS.
+
+- **Solo el APRS emite por su cuenta.** La baliza CW, el zorro y ARTS ya no sobreviven al apagado: la radio se enciende siempre con ellos parados y solo emiten con la app Morse abierta; al salir de ella se paran y lo dicen. El arranque con `*` y confirmación sigue igual.
+- **Las tramas APRS se ven al emitirse.** La baliza, los acuses y las tramas repetidas salían sin encender nada. Ahora el LED se pone en rojo y la pantalla de inicio muestra **TX APRS** con la frecuencia por la que sale; en las demás pantallas, el icono de señal de la barra de estado pasa a rojo.
+- ***Tools > Radio check* dice qué emitió sola.** Su última línea, **Auto TX**, nombra la última emisión hecha sin el PTT, dónde y hace cuánto: en verde si fue APRS, en naranja cualquier otra (baliza CW, zorro, ARTS, señales de la emergencia EAI, PTT o tramas desde el PC). Y sus dos últimas líneas (códec y ajustes), que quedaban fuera de la pantalla, ya caben.
+- **Los ajustes de APRS están en *Settings > APRS*.** El grupo abre la lista completa (antes solo tenía 6 filas y el resto estaba en la app). *Back* guarda y vuelve a *Settings*, y al entrar por ahí la radio no cambia de frecuencia. *KISS on* es la última fila de la lista; *Text format*, que es de DMR, pasa a *DMR & digital*. En la app APRS, la tecla `9` ya no abre la lista: dice dónde está.
+- **Instalador, satélites**: ya no deja `satellites: AMSAT: Failed to fetch`. SO-131, que no tiene órbita publicada, no viene marcado, y el boletín de AMSAT se lee de una copia diaria.
 
 ## 2.1.26
 
