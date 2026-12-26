@@ -291,9 +291,10 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 // out near 1.5 kHz deviation (RadioFoundry, modem-hrc7000.md 8.3); Manuel measured 0.8 to 1.35 kHz on the air with an
 // RSPdx-R2 and a GPSDO (2026-12-26), against the 3 kHz APRS wants. Here the level sets it: RadioFoundry measured 435 for
 // 3.1 kHz peak on its DM-32 at 25 kHz (boards/dm32 amp_per_level); on Manuel's radio 300, 435 and 600 all went out at
-// 4.53 kHz to the hertz: the path limits there (its harmonics filtered off), so lower levels are tried. A bit is 6 2/3 samples: 20 thirds, kept exact
+// 4.53 kHz to the hertz, and 80 still 4.43 kHz: the FD6818's FM limiter (the voice's) holds it there, its harmonics
+// filtered off. Far lower levels, to stay under it A bit is 6 2/3 samples: 20 thirds, kept exact
 #ifndef AFSK_AMP
-#define AFSK_AMP 200
+#define AFSK_AMP 24
 #endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,
@@ -322,7 +323,7 @@ int aprs_send_raw(const uint8_t *f, int len)
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
 	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = AFSK_AMP;
 #ifdef AFSK_LEVEL_TEST
-	{ static const int16_t lv[3] = { 80, 130, 200 }; static uint8_t k; static char t[24];	// test build: each send the next level
+	{ static const int16_t lv[3] = { 12, 24, 40 }; static uint8_t k; static char t[24];	// test build: each send the next level
 	  afsk_amp = lv[k % 3]; char *p = t; for (const char *w = "AFSK level "; *w;) *p++ = *w++;
 	  int v = afsk_amp; *p++ = (char)('0' + v / 100); *p++ = (char)('0' + v / 10 % 10); *p++ = (char)('0' + v % 10); *p = 0; k++; ui_toast(t); }
 #endif
