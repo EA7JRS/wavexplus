@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.23: APRS guide (use, how it works and settings)
+# WAVE-X+ 2.1.24: APRS guide (use, how it works and settings)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -139,7 +139,7 @@ APRS app > `9`. OK or P2: next value; P1: back; *Back*: saves. In the menu's ord
 | Beacon | **Off** | the rate (section 3) |
 | Smart profile, SB custom | Standard | *Smart*'s profile and *Custom*'s values |
 | Format | Plain | *Plain*, *Compressed* (shorter) or *Mic-E* (the shortest) |
-| FEC | AX.25 | *AX.25*: everyone reads it; *FX.25* adds correction and they still read it; *IL2P+CRC*: IL2P stations only |
+| FEC | AX.25 | *AX.25*: everyone reads it; *FX.25* adds correction and they still read it; *IL2P+CRC*: IL2P stations only. On receive, an AX.25 frame with one or two unsure tones is put right by itself (at 1200) |
 | Symbol | by the SSID | your picture on the map |
 | Altitude | On | sends the altitude |
 | DAO precision | On | a finer position |
