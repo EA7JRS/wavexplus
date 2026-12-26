@@ -31,7 +31,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git curl xz-utils m4 bison autoconf automake libtool python3 openssl
+          sudo apt-get install -y build-essential git curl xz-utils m4 bison autoconf automake libtool python3 openssl clang lld
 
       - name: Cache C-SKY toolchain
         id: cache-tc
@@ -74,6 +74,8 @@ jobs:
           cp tools/repeaters.html dist/repeaters.html   # EA7JRS: the repeater installer, so the firmware installer can link to it on Pages
           cp tools/vor.html dist/vor.html   # EA7JRS: the VOR installer
           cp SIGNING_KEY.pub dist/SIGNING_KEY.pub
+          # EA7JRS: the web emulator (the same UI and radio code as the firmware, in WebAssembly) at .../wavexplus/try/
+          sh wasm/build.sh && mkdir -p dist/try && cp build/wavex-dm32.wasm local-demo/index.html dist/try/ || echo "web emulator not built"
 
       - name: Sign release artifacts (Ed25519)
         if: ${{ env.HAS_KEY == '1' }}

@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Manuel - EA7JRS
+# The manuals' screenshots (docs/img/), each from the simulator: name|environment|keys. tools/make_shots.sh renders
+# them. SATS / VOR are flash images the script builds first (the installer's satellites, the sample VOR list).
+home||gps t:3000
+apps||gps t:300 ok t:300
+boot||logo
+air||gps open:259 t:500
+pmr_gmrs||gps open:258 t:300
+aprs_list||gps mycall aprsdemo t:300 open:207 t:300
+aprs_card||gps mycall aprsdemo t:300 open:207 t:300 down down ok
+aprs_packet||gps mycall aprsdemo t:300 open:207 t:300 ok 2
+aprs_map||gps mycall aprsdemo t:300 open:207 t:300 0
+aprs_heard||gps mycall t:300 aprsdemo t:300
+aprs_beacon||gps mycall open:207 t:300 2
+aprs_key||gpsat:40.7128,-74.006 mycall vfo:145500000 setv:58,22 back t:300 back t:300 hold:p2 t:300
+aprs_setup||gps mycall back t:300 back t:300 t:500 hold:ok t:400 down down down down down ok t:400
+alert||gps mycall aprsemerg t:500
+ais_collision|SIM_POKE=v0=0,x175=3|gps aisdemo t:300
+ais_alert|SIM_POKE=v0=0,x175=3|gps aisdemo t:300 back t:300
+ais_card||gps aisdemo t:300 back t:300 open:207 t:300 down ok
+b406_list||gps open:247 b406demo t:3000 back t:300
+b406_card||gps open:247 b406demo t:3000 back t:300 ok
+dsc_alert||gps dscdemo t:300
+dsc_list||gps open:248 dscdemo t:2000 back t:300
+dsc_card||gps open:248 dscdemo t:2000 back t:300 ok
+marine_ch||gps open:250 t:300 ok
+dv_modes||gps open:251 t:300
+reflectors||gps open:245 t:300
+dsp_now||gps open:260 t:300
+gps||gps open:217 t:4000
+compass||gpsmove open:257 t:3000
+sat|SIM_FLASH=SATS|gpsat:36.53,-6.19 utc:261225013300 mycall open:208 t:20000
+sat_pass|SIM_FLASH=SATS|gpsat:36.53,-6.19 utc:261225013300 mycall open:208 t:20000 ok t:500
+sat_sky|SIM_FLASH=SATS|gpsat:36.53,-6.19 utc:261225013300 mycall open:208 t:20000 ok t:500 down t:500
+vor_near|SIM_VOR=VOR|gpsat:36.53,-6.19 open:259 t:300 ok t:300 down t:30 down t:30 down t:30 down t:30 ok t:300
+vor_ident|SIM_VOR=VOR|gpsat:36.53,-6.19 open:259 t:300 ok t:300 down t:30 down t:30 down t:30 ok t:400 vfo:113700000 vor:60
+ssdv||gps open:246 t:300
+weather||gps open:209 t:300
+tools||gps open:215 t:300
+tone||gps open:224 t:300
+morse_beacon||gps mycall open:225 t:400 down down down down t:300
