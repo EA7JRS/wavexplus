@@ -121,12 +121,26 @@ int ais_sentence(ais_asm_t *a, const char *s, ais_msg_t *m)
 	return ais_decode(a->buf, a->n, m);
 }
 
+// EA7JRS: does the message text contain this word (ASCII, case as sent — AIS text is upper case)?
+static int ais_text_has(const char *s, const char *w)
+{
+	for (; *s; s++) { const char *a = s, *b = w; while (*b && *a == *b) { a++; b++; } if (!*b) return 1; }
+	return 0;
+}
+
+// 1 an active AIS-SART / MOB / EPIRB-AIS, 2 one in test, 0 not one (or a MOB that has just cancelled). EN 300 338-6
+// (DSC class M, man overboard): the MOB device's safety text (Message 14) is "MOB ACTIVE" / "MOB TEST" / "MOB OFF" /
+// "MOB CANCEL"; OFF and CANCEL mean the alert is over (5.2.1.5), so they must not keep an active MOB alert up.
 int ais_sart(const ais_msg_t *m)
 {
 	uint32_t p = m->mmsi / 1000000u;		// 970xxyyyy SART, 972xxyyyy MOB, 974xxyyyy EPIRB-AIS
 	if (p != 970 && p != 972 && p != 974) return 0;
-	if (m->type <= 3 && m->navstat == 15) return 2;	// (M.1371: navigational status 14 active, 15 in test)
-	if (m->type == 14) for (const char *t = m->text; *t; t++) if (t[0] == 'T' && t[1] == 'E' && t[2] == 'S' && t[3] == 'T') return 2;	// "SART TEST"
+	if (m->type == 14) {				// the safety text says which
+		if (ais_text_has(m->text, "OFF") || ais_text_has(m->text, "CANCEL")) return 0;	// "MOB OFF" / "MOB CANCEL": over
+		if (ais_text_has(m->text, "TEST")) return 2;					// "MOB TEST" / "SART TEST"
+		return 1;									// "MOB ACTIVE" / "SART ACTIVE"
+	}
+	if (m->type <= 3 && m->navstat == 15) return 2;	// Message 1/2/3: navigational status 14 = active, 15 = in test (A.3)
 	return 1;
 }
 

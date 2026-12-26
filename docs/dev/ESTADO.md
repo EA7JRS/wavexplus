@@ -537,3 +537,11 @@ Pantalla dedicada:
    compara el render real con la imagen aprobada fijada aquí y corrige la
    diferencia.
 3. Actualiza este archivo cuando algo pase de EN CURSO a HECHO y APROBADO.
+
+## DSC/AIS clase M — hombre al agua (rama dsc-ais-mob-clase-m)
+- EN 300 338-6 (DSC clase M, dispositivos MOB). Somos receptor, no baliza MOB: lo útil es reconocer sus señales.
+- DSC: la naturaleza 110 «Man overboard» ya se nombra (`dsc_nature_name`) y se alarma (`dsc_alarm`): sin cambios.
+- AIS: `ais_sart` ya marca MMSI 972 = MOB activo y navstat 15 = test. Arreglado: el texto de seguridad (Message 14)
+  «MOB OFF» / «MOB CANCEL» (EN 300 338-6 §5.2.1.5) significa que la alerta terminó; antes, al no contener «TEST», se
+  tomaba como activo y mantenía la alerta MOB. Ahora OFF/CANCEL → 0 (no activo), TEST → 2, ACTIVE → 1. 3 pruebas nuevas
+  en ais_test (28/28). Sin estado por MMSI: una ráfaga activa posterior en la misma secuencia final podría re-alzarla.

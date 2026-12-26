@@ -34,7 +34,11 @@ int main(void)
 	CHECK(one("!AIVDM,1,1,,A,>>OrM1Plt:1@E=@,2*5E", &m) && !strcmp(m.text, "MOB TEST") && ais_sart(&m) == 2, "type 14 MOB test");
 	CHECK(one("!AIVDM,1,1,,A,1>M;`h>P00wS=>PDr8`00?v00000,0*59", &m) && m.navstat == 14 && ais_sart(&m) == 1 && m.lat_e5 == 3654000, "SART position, status 14");
 	m.navstat = 15; CHECK(ais_sart(&m) == 2, "status 15: in test");
-	m.mmsi = 224555666; CHECK(ais_sart(&m) == 0, "a ship is no SART");
+	// EA7JRS: EN 300 338-6 class M MOB — "MOB OFF"/"MOB CANCEL" (Message 14) means the alert is over, not active
+	m.type = 14; m.mmsi = 972123456; strcpy(m.text, "MOB ACTIVE"); CHECK(ais_sart(&m) == 1, "MOB active text");
+	strcpy(m.text, "MOB OFF"); CHECK(ais_sart(&m) == 0, "MOB OFF: cancelled");
+	strcpy(m.text, "MOB CANCEL"); CHECK(ais_sart(&m) == 0, "MOB CANCEL: cancelled");
+	m.mmsi = 224555666; m.type = 1; CHECK(ais_sart(&m) == 0, "a ship is no SART");
 	CHECK(!one("$GPRMC,083023.000,A,3631.9000,N,00617.0000,W,0.0,,111226,,,A", &m), "not AIS");
 	CHECK(one("!AIVDO,1,1,,,B52K>;h00Fc>jpUlNV@ikwpUoP06,0*", &m) && m.mmsi == 338087471, "VDO (own ship), no channel");
 	// closest point of approach: own 10 kn north, a ship 2 nm ahead 10 kn south: CPA 0 in 6 minutes
