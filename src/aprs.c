@@ -299,8 +299,10 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #define AFSK_AMP 35
 #endif
 #ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB). Narrow
-				// gives half the wide deviation: 26 / 30 / 34 -> 1.09 / 1.27 / 1.45 kHz peak (W1, 20:58)
-#define AFSK_AMP_N 56
+				// gives half the wide deviation: 26 / 30 / 34 -> 1.09 / 1.27 / 1.45 kHz peak (W1, 20:58), and its
+				// limiter holds it near 2.2 kHz: 48 / 56 / 64 -> 2.02 / 2.17 / 2.21 (W2, 21:05; 3rd harmonic -68 dBc
+				// at 48, -59 at 64). So 48: 2.0 kHz peak, clean; 2.5 kHz can't be reached without clipping
+#define AFSK_AMP_N 48
 #endif
 static const int16_t sin_q[64] = {	// a quarter wave, 256 steps a turn, x32767
 	0, 804, 1608, 2410, 3212, 4011, 4808, 5602, 6393, 7179, 7962, 8739, 9512, 10278, 11039, 11793, 12539, 13279, 14010,

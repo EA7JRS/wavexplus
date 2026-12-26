@@ -436,7 +436,7 @@ int main(void)
 		// narrow (Settings > Width): its own level, and it decodes too
 		tx_wide_now = 0; afsk_n = 0; aprs_send_raw(fr, n); tx_wide_now = 1;
 		{ int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
-		  CHECK(pk >= 55 && pk <= 57, "AFSK narrow peak %d, not the level 56", pk); }
+		  CHECK(pk >= 47 && pk <= 49, "AFSK narrow peak %d, not the level 48", pk); }
 		afsk_rx_n = 0; afsk_init(afsk_rx);
 		{ static int16_t sc[200000]; for (int i = 0; i < afsk_n; i++) sc[i] = (int16_t)(afsk_buf[i] * 60);
 		  int16_t z[400] = { 0 }; afsk_samples(z, 400); afsk_samples(sc, afsk_n); afsk_samples(z, 400); }
