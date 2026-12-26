@@ -182,6 +182,33 @@ Pantalla dedicada:
   codificar desde flash ocupa la trama entera (20 ms de 20) y no vale. La fase
   4b entera (quitar la ventana) sigue sin poder hacerse así. Falta el uso
   normal de Manuel con la flash rápida antes de fusionarla.
+- **Pendiente del estudio de flash y RAM (Manuel, 2026-12-25: «recuerda la fase que
+  queda pendiente»): la fase 4**, el códec AMBE ejecutado desde la flash (81,5 KB
+  de RAM; hipótesis). Propuesta: 4a, solo medir (firmware de prueba que lo ejecuta
+  desde la flash con la ventana de RAM aún reservada); 4b, liberar la RAM, obliga a
+  reinstalar con el fichero de Baofeng. Sin empezar: va después de P25 fase 2.
+  Las fases 0 a 3 están hechas y probadas en la radio.
+- **APRS 1200: la desviación por el camino de sonido (rama `fix/aprs-afsk-desviacion`; firmware de prueba
+  `2.1.27-F4F`; Manuel, 2026-12-26: «si»; sin probar en la radio).** Medido por Manuel con el RSPdx-R2 y el GPSDO:
+  las balizas AFSK salían con ±1,35 kHz (17:36) y ±0,8 kHz (18:51, desde la app con P2), lejos de los ~3 kHz de
+  APRS, y cambiando de una a otra. El AFSK salía del generador de tonos del HR_C7000, cuyo campo de desviación
+  está al máximo (0xFF) y no pasa de ~1,5 kHz (RadioFoundry, `modem-hrc7000.md` 8.3). Ahora los tonos son
+  muestras de 8 kHz, fase continua, por el camino de reproducción (la FIFO de avisos), que en emisión FM llega al
+  modulador: `voice.c` `voice_tx_begin/put/end` (sin el amplificador del altavoz), `c7000.c` `c7_afsk_route`
+  (micrófono del códec silenciado y micrófono a la vía DMR, como `afsk_tx_route` de RadioFoundry; la entrada de
+  audio del FD6818 sigue abierta, los tonos llegan por ella), `aprs.c` (generador; nivel `AFSK_AMP` 435, el que
+  RadioFoundry midió en la DM-32 para 3,1 kHz de pico a 25 kHz). `aprs_core_test`: las muestras se decodifican
+  otra vez con el demodulador de la radio en AX.25, FX.25 e IL2P, y la ruta del micrófono se deshace. El
+  firmware de prueba (compilado con `-DAFSK_LEVEL_TEST`) cambia de nivel en cada envío y lo dice en un aviso.
+  **Medido (F4F, 19:14, niveles 300 y 435):** las dos tramas decodifican, a ~4,5 kHz de pico las dos y sin
+  recorte (3.er armónico a −40 dB): demasiada desviación. F4F otra vez (19:18, tres balizas, 300 / 435 / 600): las seis tramas a 4,53 kHz exactos: el camino limita
+  ahí (el recorte queda oculto por el filtro de emisión). F4G (19:30): 80 → 4,43 kHz, 130 y 200 → 4,53 kHz: con 80 ya limita (el limitador de emisión FM del FD6818,
+  el de la voz). F4H (19:43): 12 → 0,79 kHz, 24 → 1,63, 40 → 2,76: lineal, 69 Hz por paso; el limitador de FM del FD6818
+  (el de la voz) deja 80 y más en 4,4-4,5 kHz (las grabaciones de 19:30 y 19:36 eran aún de la F4G). Nivel 44: F4J (19:55, mic gain 0) salió a 3,5 kHz de
+  pico, limpio (3.er armónico −68 dBc), 6 de 6 tramas. Manuel: «3 o menos» → nivel 37: F4K (20:05) tonos
+  2,5 kHz, picos 3,1-3,2 kHz, 6 de 6 tramas. **Nivel 35** (picos ~3,0 kHz; Manuel: «si»). (Un intento intermedio, escalar la palabra de desviación del FD6818, se deshizo: partía de una
+  conclusión equivocada.)
+  MDC-1200 sigue con el generador de tonos.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,

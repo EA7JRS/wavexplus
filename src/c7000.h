@@ -14,6 +14,7 @@ void c7_tone_level(uint8_t l);		// 1.5: the next tones' deviation, 0xFF full (0:
 extern volatile uint16_t c7_mic_pk;		// 1.5 (#76): the loudest mic sample the digital modes took since it was read
 int c7_mic_peak(void);				// it, and from 0 again
 void c7_tone_freq(uint32_t hz);
+void c7_afsk_route(int on);	// EA7JRS: APRS AFSK from the playback path to the modulator, the microphone off
 void c7_fm_rx(int wide);
 void c7_play(int on);
 int c7_audio_half(int16_t *out);
