@@ -174,6 +174,12 @@ Pantalla dedicada:
     otras): antes de empezar cada trabajo, `git fetch --prune` y partir de
     `origin/main`; el número de versión se pone al fusionar, no antes (el PR 188
     ya se llama 2.1.26).
+- **Ancho del filtro de CW con todas las notas (2.1.26, rama
+  `fix/cw-filtro-ancho`; en PR, sin probar en la radio).** `cw_k` de `adsp.c`
+  regenerada por `tools/gen_cw_filters.py`: cada Q se calcula para que la
+  cascada mida el ancho del menú a −3 dB (antes Q = 450 / ancho, exacto solo a
+  700 Hz). `tests/adsp_test.c` mide las 90 combinaciones: 0,4 % como mucho.
+  Visto al revisar la RT-880G (su PR 27).
 - **IL2P emitido en el nivel 1, «max FEC» (2.1.25, rama `feat/il2p-fec-max`; en
   PR, sin probar en la radio).** Cambio común al ecosistema, primero en
   `aprs-core` (su PR 12): `il2p.c` e `il2p.h` son los de allí
