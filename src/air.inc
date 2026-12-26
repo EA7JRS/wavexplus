@@ -30,7 +30,12 @@ static int air_default833(void)
 	if (la != 0x7FFFFFFF && la >= 2700000 && la <= 3000000 && lo >= -1900000 && lo <= -1300000) return 0;
 	return 1;
 }
-static int air_step833(int i) { return air_833 && !air_ch[i].k25; }
+// EA7JRS (Manuel, 2026-12-26: "en la app aero no se alterna el tipo de paso"): the step goes by the frequency in use, not
+// by the category: the app opens on 121.5 MHz (a 25 kHz channel), and from there * never changed anything. 8.33 kHz steps
+// in the voice band, 117.975-137 MHz (from a 25 kHz channel such as 121.5 the next 8.33 channels are reached as well);
+// the NAV band below (VOR / ILS, 50 kHz apart) stays at 25 kHz
+static int air_com(uint32_t hz) { return hz >= 117975000u && hz <= 137000000u; }
+static int air_step833(uint32_t hz) { return air_833 && air_com(hz); }
 #define AIR_NAV 3		// "NAV VOR/ILS" in air_ch
 #define AIR_NEAR 4		// the list's row after it: the VORs from the web installer, by distance (vordb.c)
 static int air_of(int row) { return row < AIR_NEAR ? row : row == AIR_NEAR ? AIR_NAV : row - 1; }
@@ -43,7 +48,7 @@ static void air_draw(void)
 {
 	static const char *const f[] = { "1.7k", "2.5k", "3.0k", "Auto" };
 	char hint[48], *p = put_s(hint, "#:");
-	p = put_s(p, air_ch[air_of(lst_i)].k25 ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK:AIR");
+	p = put_s(p, !air_com(air_ch[air_of(lst_i)].hz) ? "25k fix" : air_833 ? "8.33k" : "25k"); p = put_s(p, "  *:"); p = put_s(p, f[air_flt & 3]); put_s(p, "  OK:AIR");
 	list_draw("Air band", hint);
 }
 // EA7JRS (Manuel, 2026-12-22): tune the selected air-band frequency and enter aviation mode on the home screen. Opening
@@ -54,7 +59,7 @@ static void air_enter(uint32_t hz, const char *name)
 	settings[SET_MODE].v = 10; *slot(SET_MODE) = 10;		// AM
 	radio_set_dmr(10, settings[SET_CC].v, settings[SET_TS].v + 1, TG_OF(settings[SET_TG].v));
 	settings[SET_AMFLT].v = air_flt; *slot(SET_AMFLT) = air_flt; settings_apply(SET_AMFLT);
-	settings[SET_STEP].v = air_step833(air_sel) ? 5 : 4; *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
+	settings[SET_STEP].v = air_step833(hz) ? 5 : 4; *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
 	settings_dirty();
 	radio_vfo(hz);
 	// EA7JRS: aviation mode -- keep 121.5 MHz guarded on VFO B, unless this very frequency already is 121.5
@@ -149,12 +154,14 @@ static int air_list_back(void) { if (air_in_mode()) { screen = S_HOME; home_draw
 // dropping the emergency guard (so a stray Back does not leave the pilot off guard).
 int air_in_mode(void) { return air_mode && rf_is_air(rv.hz); }
 // EA7JRS (Manuel): * on the aviation cockpit home selects the 8.33 / 25 kHz step (not A/B). The step only changes where
-// the band allows 8.33 (the COM band; NAV VOR/ILS stays 25 kHz), as air_step833 decides from the category in use.
+// the band allows 8.33 (the COM band; NAV VOR/ILS stays 25 kHz), as air_step833 decides from the frequency in use.
 void air_cockpit_star(void)
 {
+	if (!air_com(rv.hz)) { toast("NAV band: 25 kHz only"); return; }
 	air_833 ^= 1; air_user = 1;
-	settings[SET_STEP].v = (uint8_t)(air_step833(air_sel) ? 5 : 4); *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
-	toast(air_step833(air_sel) ? "Step 8.33 kHz" : "Step 25 kHz");
+	settings[SET_STEP].v = (uint8_t)(air_step833(rv.hz) ? 5 : 4); *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
+	settings_dirty();
+	toast(air_833 ? "Step 8.33 kHz" : "Step 25 kHz");
 	home_live();
 }
 void air_cancel_exit(void) { air_exit_ask = 0; }	// any other home key cancels a pending aviation exit
@@ -179,7 +186,8 @@ void air_cockpit(int full)
 	char top[32], *tp = put_s(top, "AM "); put_s(tp, air_ch[air_sel].name);
 	char fr[16]; put_freq(fr, rv.hz, 3);					// e.g. "118.000"
 	static const char *const flt[] = { "1.7k", "2.5k", "3.0k", "Auto" };
-	char sf[40], *sp = put_s(sf, air_step833(air_sel) ? "8.33k" : "25k"); sp = put_s(sp, "   *:"); sp = put_s(sp, flt[air_flt & 3]); put_s(sp, " filter");
+	// EA7JRS: * is the step here, not the filter; the step shown is the one the VFO really has
+	char sf[40], *sp = put_s(sf, settings[SET_STEP].v == 5 ? "*:8.33k" : "*:25k"); sp = put_s(sp, "   "); sp = put_s(sp, flt[air_flt & 3]); put_s(sp, " filter");
 	int fw = gfx_text_w(&f_freq, fr);
 	gfx_item_t a[4] = {
 		{ &f_small, 16, HOME_Y + 10, C_DIM, top },
