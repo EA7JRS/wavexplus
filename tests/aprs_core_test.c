@@ -436,7 +436,7 @@ int main(void)
 		aprs_cfg.fec = FEC_AX25;
 		// narrow (Settings > Width): its own level, and it decodes too
 		tx_wide_now = 0; afsk_n = 0; dev_max = 100; aprs_send_raw(fr, n); tx_wide_now = 1;
-		CHECK(dev_max == 125 && dev_now == 100, "narrow deviation lift %d, back to %d", dev_max, dev_now);
+		CHECK(dev_max == 106 && dev_now == 100, "narrow deviation lift %d, back to %d", dev_max, dev_now);
 		{ int pk = 0; for (int i = 0; i < afsk_n; i++) { int a = afsk_buf[i] < 0 ? -afsk_buf[i] : afsk_buf[i]; if (a > pk) pk = a; }
 		  CHECK(pk >= 47 && pk <= 49, "AFSK narrow peak %d, not the level 48", pk); }
 		afsk_rx_n = 0; afsk_init(afsk_rx);

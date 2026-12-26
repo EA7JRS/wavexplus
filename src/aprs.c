@@ -298,8 +298,9 @@ static int frame(uint8_t *f, int max, const char *dest, const char *info, int il
 #ifndef AFSK_AMP
 #define AFSK_AMP 35
 #endif
-#ifndef AFSK_PCT_N		// EA7JRS: narrow: the FD6818's deviation word lifted this much while the tones play
-#define AFSK_PCT_N 125
+#ifndef AFSK_PCT_N		// EA7JRS: narrow: the FD6818's deviation word lifted this much while the tones play. Not
+				// linear, and steep: 100 / 115 / 125 / 135 % -> 2.0 / 3.5 / 5.0 / 7.0 kHz peak, clean (W4, 21:28)
+#define AFSK_PCT_N 106
 #endif
 #ifndef AFSK_AMP_N		// EA7JRS: FM narrow (Settings > Width): 2.5 kHz peak at 144.800 (IARU Region 1, RSGB). Narrow
 				// gives half the wide deviation: 26 / 30 / 34 -> 1.09 / 1.27 / 1.45 kHz peak (W1, 20:58), and its
@@ -334,7 +335,7 @@ int aprs_send_raw(const uint8_t *f, int len)
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
 	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N; afsk_pct = rf_tx_is_wide() ? 100 : AFSK_PCT_N;
 #ifdef AFSK_LEVEL_TEST
-	if (!rf_tx_is_wide()) { static const uint8_t pc[3] = { 115, 125, 135 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next lift
+	if (!rf_tx_is_wide()) { static const uint8_t pc[3] = { 103, 106, 109 }; static uint8_t k; static char t[24];	// test build, narrow: each send the next lift
 	  afsk_pct = pc[k % 3]; char *p = t; for (const char *w = "AFSK dev "; *w;) *p++ = *w++;
 	  *p++ = (char)('0' + afsk_pct / 100); *p++ = (char)('0' + afsk_pct / 10 % 10); *p++ = (char)('0' + afsk_pct % 10); *p++ = '%'; *p = 0; k++; ui_toast(t); }
 #endif
