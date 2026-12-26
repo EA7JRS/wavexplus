@@ -3,6 +3,7 @@
 // WaveX DM-32 board start-up: power latch, watchdog, IO mux and pins, a timer for delays, the debug serial port.
 #include "hw.h"
 #include "board.h"
+#include "xip.h"
 #include "port.h"
 
 // Timer 1 (DesignWare): free running down from 0xFFFFFFFF at APB 84 MHz
@@ -223,7 +224,7 @@ void irq_restore(uint32_t p) { __asm__ volatile ("mtcr %0, psr" :: "r"(p) : "mem
 void irq_on(void) { __asm__ volatile ("psrset ee, ie" ::: "memory"); }
 
 // Traps: every exception lands here; the red LED says something went wrong
-static uint32_t vectors[256] __attribute__((aligned(1024)));
+static uint32_t vectors[256] __attribute__((aligned(1024), section(".vectors")));	// EA7JRS: first in the RAM (link.ld)
 // EA7JRS: whether the core runs the DSP (bit 0) and FPU (bit 1) instructions, tried once each (cpuprobe.S): with the
 // interrupts off, every exception vector points at a handler that notes the exception and steps over the instruction;
 // then the vectors are put back. Bits 8-15 / 16-23: the exception the DSP / FPU instruction raised (+1, 0: none)
@@ -283,6 +284,7 @@ void trap_c(void)
 	uint32_t psr, epc;
 	__asm__ volatile ("mfcr %0, psr" : "=r"(psr));
 	__asm__ volatile ("mfcr %0, epc" : "=r"(epc));
+	xip_safe();			// EA7JRS: whatever restart follows, the loader can read the flash (xip.h)
 	REG(0x140F000Cu) = 0;		// PA drive (DAC B) off
 	pin_out(PIN_UHF_PA, 0);
 	pin_out(PIN_VHF_PA, 0);
@@ -386,6 +388,7 @@ void backlight_hard_off(void) { bl_out(0); pin_out(PIN_KEY_LIGHT, 0); }
 void power_off(void)
 {
 	backlight_hard_off();
+	xip_safe();			// EA7JRS: should the chip restart instead of losing its power (xip.h)
 	pin_set(PIN_PWR_LATCH, 0);
 	for (;;) {}
 }

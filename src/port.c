@@ -9,6 +9,7 @@
 #include "version.h"
 #include "hw.h"
 #include "board.h"
+#include "xip.h"
 #include "settings.h"
 #include "flash.h"
 #include "track.h"
@@ -195,6 +196,7 @@ static void reply(uint8_t cmd, const uint8_t *p, int n)
 static void reboot(void)
 {
 	settings_flush();
+	xip_safe();	// EA7JRS: the flash as the loader reads it, before the restart (xip.h)
 	REG(WDT + 0x00) = WDT_KEY; REG(WDT + 0x10) = 0;
 	REG(WDT + 0x04) = (uint32_t)((((1ull << 35) - 24000u)) >> 32) & 7u;
 	REG(WDT + 0x08) = (uint32_t)((1ull << 35) - 24000u);

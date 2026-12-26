@@ -240,6 +240,20 @@ void codec_measure(codec_meas_t *m)
 	m->ram[0] = 31; m->ram[1] = 34; m->ram[2] = 62; m->ram[3] = 66;
 	m->flash[0] = 36; m->flash[1] = 40; m->flash[2] = 71; m->flash[3] = 77;
 }
+// EA7JRS: how the program flash is read (xip.h), made up for the picture: SIM_XIP=1..5 one of the slow reasons
+#include "../src/xip.h"
+static xip_t sim_xip = { 1, XIP_FAST, 1, 1, 0, 4, 0x05, 0x0300002D }; static int sim_xip_set;
+const xip_t *xip_state(void)
+{
+	if (!sim_xip_set) { const char *e = getenv("SIM_XIP"); sim_xip_set = 1; if (e && e[0] >= '1' && e[0] <= '5') { sim_xip.fast = 0; sim_xip.why = (uint8_t)(e[0] - '0'); } }
+	return &sim_xip;
+}
+int xip_set(int fast)
+{
+	const char *e = getenv("SIM_XIP");
+	if (fast && e && e[0] == '2') { sim_xip.fast = 0; sim_xip.why = XIP_FAILED; return 0; }
+	sim_xip_set = 1; sim_xip.fast = fast != 0; sim_xip.why = fast ? XIP_FAST : XIP_ASKED; return 1;
+}
 #include "../src/dmr.h"
 dmr_call_t dmr_call; dmr_stats_t dmr_stats;
 // Tools > DMR check: with SIM_DMRCHK set, a made-up over (for pictures of the screen; the modem isn't simulated)

@@ -46,6 +46,7 @@ const font_t *const ui_font_big = &f_big, *const ui_font_med = &f_med, *const ui
 #include "flex.h"
 #include "sats.h"
 #include "codec.h"
+#include "xip.h"
 #include "dmr.h"
 #include "iddb.h"
 #include "gps.h"
@@ -3409,17 +3410,35 @@ static int dcs_decode(uint32_t w, int own, int *inv)
 // the tables are still as the installer wrote them. # puts the voice on the flash copy until the radio is switched off
 static uint8_t rc_codec; static codec_meas_t rc_meas;
 static char *put_tenths(char *p, unsigned v) { p = put_u(p, v / 10, 1, ' '); *p++ = '.'; p = put_u(p, v % 10, 1, '0'); return p; }
+// EA7JRS (phase 4a-2): how the program flash is read (xip.h), and the registers as the loader left them: the
+// four-bit mode (q), the clock divider (d), the cache's control word (c) and its region (r)
+static void rc_xip_draw(int y)
+{
+	static const char *const why[] = { "FAST", "slow: SK2 held", "slow: check failed", "slow: quick restart", "slow: after a crash", "slow: by hand" };
+	static const char hx[] = "0123456789ABCDEF";
+	const xip_t *x = xip_state(); char t[48], *p;
+	gfx_text(&f_small, 16, y, "Flash", C_TEXT, C_CARD);
+	gfx_text_r(&f_small, 204, y, why[x->why < 6 ? x->why : 0], x->fast ? C_GREEN : x->why == XIP_FAILED ? C_RED : C_ORANGE, C_CARD);
+	p = put_s(t, "Loader: q");
+	if (x->quad0) for (int k = 28; k >= 0; k -= 4) *p++ = hx[(x->quad0 >> k) & 15]; else *p++ = '0';
+	p = put_s(p, " d"); p = put_u(p, x->div0 & 0xFF, 1, ' ');
+	p = put_s(p, " c"); *p++ = hx[(x->cache0 >> 4) & 15]; *p++ = hx[x->cache0 & 15];
+	p = put_s(p, " r"); for (int k = 28; k >= 0; k -= 4) *p++ = hx[(x->region0 >> k) & 15];
+	*p = 0;
+	gfx_text(&f_tiny, 16, y + 18, t, C_DIM, C_CARD);
+}
 static void rc_codec_draw(int full)
 {
 	char t[64], *p; const codec_meas_t *m = &rc_meas;
 	if (full) {
 		app_title("Codec test");
-		gfx_round(CARD_X, 52, CARD_W, 188, 14, C_CARD, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 248, "OK: measure again", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 264, "#: voice from flash / from RAM", C_DIM, C_BG);
-		gfx_text_c(&f_tiny, SAFE_W / 2, 280, "Back: Radio check", C_DIM, C_BG);
+		gfx_round(CARD_X, 52, CARD_W, 202, 14, C_CARD, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 258, "OK: measure again", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 271, "#: voice from flash / from RAM", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 284, "*: flash read fast / slow", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 297, "Back: Radio check", C_DIM, C_BG);
 	}
-	gfx_fill(12, 56, 198, 180, C_CARD);
+	gfx_fill(12, 56, 198, 194, C_CARD);
 	int y = 58;
 	gfx_text(&f_small, 16, y, "ms a frame", C_DIM, C_CARD);
 	gfx_text_r(&f_small, 160, y, "mean", C_DIM, C_CARD); gfx_text_r(&f_small, 204, y, "worst", C_DIM, C_CARD); y += 20;
@@ -3430,25 +3449,26 @@ static void rc_codec_draw(int full)
 		if (have) { *put_tenths(t, v[0]) = 0; gfx_text_r(&f_small, 160, y, t, C_TEXT, C_CARD);
 			*put_tenths(t, v[1]) = 0; gfx_text_r(&f_small, 204, y, t, v[1] >= 180 ? C_RED : v[1] >= 120 ? C_ORANGE : C_GREEN, C_CARD); }	// (a frame is 20 ms)
 		else gfx_text_r(&f_small, 204, y, "--", C_DIM, C_CARD);
-		y += 18;
+		y += 16;
 	}
 	y += 4;
-	if (!m->done) { gfx_text(&f_small, 16, y, "No codec: nothing to measure", C_ORANGE, C_CARD); return; }
+	if (!m->done) { gfx_text(&f_small, 16, y, "No codec: nothing to measure", C_ORANGE, C_CARD); rc_xip_draw(202); return; }
 	if (!m->inplace) { gfx_text(&f_tiny, 16, y, "Flash: the slot is the old kind.", C_ORANGE, C_CARD);
 		gfx_text(&f_tiny, 16, y + 12, "Install again with your Baofeng file", C_ORANGE, C_CARD); }
 	else {
 		gfx_text(&f_small, 16, y + 2, "Same sound and bits", C_TEXT, C_CARD);
 		gfx_text_r(&f_small, 204, y + 2, m->same ? "yes" : "NO", m->same ? C_GREEN : C_RED, C_CARD);
 	}
-	y += 24;
+	y += 20;
 	gfx_text(&f_small, 16, y, "Code as written", C_TEXT, C_CARD);
 	if (m->code_diff) { p = put_s(t, "NO "); *put_u(p, m->code_diff, 1, ' ') = 0; } else put_s(t, "yes");
 	gfx_text_r(&f_small, 204, y, t, m->code_diff ? C_RED : C_GREEN, C_CARD); y += 18;
 	gfx_text(&f_small, 16, y, "Tables as written", C_TEXT, C_CARD);
 	if (m->table_diff) { p = put_s(t, "NO "); *put_u(p, m->table_diff, 1, ' ') = 0; } else put_s(t, "yes");
-	gfx_text_r(&f_small, 204, y, t, m->table_diff ? C_RED : C_GREEN, C_CARD); y += 22;
+	gfx_text_r(&f_small, 204, y, t, m->table_diff ? C_RED : C_GREEN, C_CARD); y += 18;
 	gfx_text(&f_small, 16, y, "Voice runs from", C_TEXT, C_CARD);
 	gfx_text_r(&f_small, 204, y, codec_on_flash() ? "FLASH" : "RAM", codec_on_flash() ? C_ORANGE : C_TEXT, C_CARD);
+	rc_xip_draw(y + 18);
 }
 static void rc_codec_key(int k)
 {
@@ -3456,6 +3476,10 @@ static void rc_codec_key(int k)
 	else if (k == K_HASH) {
 		if (!codec_inplace()) toast("Install with your Baofeng file");
 		else { codec_use_flash(!codec_on_flash()); rc_codec_draw(0); }
+	}
+	else if (k == K_STAR) {		// EA7JRS: the flash read the other way; then OK measures it
+		if (!xip_set(!xip_state()->fast)) toast("Fast reads failed:\nstaying slow");
+		rc_codec_draw(0);
 	}
 }
 static void radiochk_draw(int full)

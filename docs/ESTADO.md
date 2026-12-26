@@ -122,6 +122,55 @@ Pantalla dedicada:
   flash. Si sale bien, **fase 4b**: quitar la ventana (81,5 KB de RAM), con el
   hueco nuevo obligatorio. Posible después: quitar del hueco los 11,6 KB que no
   se usan y dejar las tablas en la flash (12 KB de RAM del módem).
+  **Medido por Manuel en la radio (2026-12-26, `2.1.27-F4A`, dos veces, igual):**
+  desde RAM decodificar 3,8 / 4,2 ms (media / peor) y codificar 13,2 / 13,7;
+  desde flash 12,9 / 14,0 y 74,3 / 75,3. Mismo sonido y mismos bits, código y
+  tablas como se escribieron. O sea: el códec funciona donde está, pero
+  codificar tarda 75 ms por cada trama de 20: **la fase 4b no se puede hacer
+  con la flash como se lee hoy**.
+- **Fase 4a-2: la flash de programa leída de cuatro en cuatro bits (rama
+  `opt/fase4a2-flash-rapida`, sobre la de la 4a; firmware de prueba
+  `2.1.27-F4B`; Manuel, 2026-12-26: «Si»; sin probar en la radio).** El cargador
+  de Baofeng entrega la radio con la flash de programa leída de bit en bit y el
+  reloj dividido por 4, y WaveX nunca lo cambió (los registros estaban en
+  `hw.h` sin usar). M17Forge lo documenta para esta radio
+  (`docs/spec/hardware-dm32.md` 1.1 y 1.3, `gotchas.md` 2.7): cuatro bits y
+  divisor 2 traen el código que no está en la caché unas 6 veces más rápido
+  (11,5 KB seguidos: 2,9 ms → 0,48 ms). Los 5,6× del códec son fallos de caché
+  (sin caché serían unos 50×): **la caché ya la deja encendida el cargador**, o
+  eso se deduce; la pantalla nueva lo dice.
+  Hecho: `src/xip.c` / `xip.h`. Todo lo que toca el controlador corre desde RAM
+  (`.ramfunc`, 280 bytes), con las interrupciones cortadas y sin llamar a nada.
+  Al arrancar (`xip_boot`, tras `disp_init`): suma la flash (los primeros 64 KB
+  del programa y una palabra cada 4 KB del megabyte entero), cambia el modo,
+  apaga y vacía la caché, la suma dos veces más y compara; si no sale lo mismo
+  vuelve al modo lento. **La caché se deja siempre como la dejó el cargador**
+  (encendida o no): solo cambia cómo se lee la flash, así que las esperas
+  contadas de la pantalla y de los puertos serie no cambian. Se queda lenta si
+  se mantiene **SK2** al encender, si el arranque anterior acabó en un fallo o
+  no duró 10 s, o si la comprobación falla. Antes de cada reinicio vuelve al
+  modo lento (`xip_safe`): el reinicio del enlace con el PC (`port.c`), un
+  fallo (`trap_c`) y el apagado (`power_off`); el cargador y la ROM solo saben
+  leer la flash despacio y la radio se quedaría apagada hasta quitarle la
+  alimentación. **No cubierto:** un cuelgue que acabe en el reinicio del
+  vigilante (no se sabe si ese reinicio conserva el divisor; se sale apagando y
+  encendiendo). `tests/xip_test.sh` (7 comprobaciones en `make test` y una más, que las cinco funciones están en RAM, con el firmware compilado): nadie
+  más escribe esos registros, cada escritura está en una función de RAM, las
+  de RAM solo se llaman entre sí, y los tres reinicios pasan antes por
+  `xip_safe`. *Codec test*: línea **Flash** (FAST o por qué está lenta), los
+  registros como los dejó el cargador (`q` modo, `d` divisor, `c` y `r` la
+  caché) y `*` para cambiar de modo y volver a medir con OK.
+  De paso, la tabla de vectores (alineada a 1 KB) pasa a ser lo primero de la
+  RAM (`.vectors` en `link.ld`): era lo primero de `.bss` y delante quedaba
+  hasta 1 KB sin usar según el tamaño de `.data`. Con ello la fase cuesta 148
+  bytes de RAM (margen de pila 16 724) y 1,2 KB de flash.
+  **Lo que tiene que decir la radio:** que arranca y dice FAST; los tiempos del
+  códec desde flash en los dos modos (previsión, si la ganancia es la de
+  M17Forge: decodificar ~5 ms, codificar ~23 ms, o sea que **codificar desde
+  flash seguiría sin llegar** y la 4b quedaría en decodificar desde flash o en
+  nada); lo que dejó el cargador; y que todo lo demás sigue igual (FM, DMR,
+  APRS, GPS, teclas, enlace con el PC, apagar, reinicio desde el instalador).
+  Si va bien, la flash rápida vale por sí sola para todo el firmware.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,
