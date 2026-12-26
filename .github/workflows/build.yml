@@ -73,6 +73,7 @@ jobs:
           cp build/wavex-dm32-installer.html dist/index.html
           cp tools/repeaters.html dist/repeaters.html   # EA7JRS: the repeater installer, so the firmware installer can link to it on Pages
           cp tools/vor.html dist/vor.html   # EA7JRS: the VOR installer
+          cp tools/tetra_sck.html dist/tetra_sck.html   # EA7JRS: the TETRA SCK generator (offline, in the browser)
           cp SIGNING_KEY.pub dist/SIGNING_KEY.pub
           # EA7JRS: the web emulator (the same UI and radio code as the firmware, in WebAssembly) at .../wavexplus/try/
           sh wasm/build.sh && mkdir -p dist/try && cp build/wavex-dm32.wasm local-demo/index.html dist/try/ || echo "web emulator not built"
