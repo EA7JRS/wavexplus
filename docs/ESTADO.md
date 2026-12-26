@@ -92,7 +92,7 @@ Pantalla dedicada:
   P25 fase 2 en emisión: ráfagas alineadas con la red y una red donde probar.
 - **Fase 4a del estudio de flash y RAM: el códec AMBE ejecutado donde está en la
   flash, solo medir (rama `opt/fase4a-codec-flash`, firmware de prueba
-  `2.1.24-F4A`; Manuel, 2026-12-26: «si fase 4»; sin probar en la radio).**
+  `2.1.27-F4A`; Manuel, 2026-12-26: «si fase 4»; sin probar en la radio).**
   Análisis del códec del fichero de Baofeng (01.048, desensamblado en el PC):
   - De sus 83 456 bytes, desde las siete entradas que llama `codec.c` se alcanzan
     71,5 KB de código (156 funciones); 11,6 KB son código de Baofeng que WAVE-X+
