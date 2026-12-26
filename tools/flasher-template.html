@@ -100,7 +100,10 @@
       <span><b>__VERSION__</b> <span class="small">(__SIZE__ KB)</span><br>
       <span class="small">Receive and transmit, tones, scan, apps. For digital voice, also pick your Baofeng firmware file:</span>
       <br><input type="file" id="stock" accept=".bin,.zip" style="margin-top:8px">
-      <br><span class="small" id="stStock">The voice codec is taken from your own Baofeng file, here on your PC. It isn't part of WAVE-X+.</span></span></label>
+      <br><span class="small" id="stStock">The voice codec is taken from your own Baofeng file, here on your PC. It isn't part of WAVE-X+.</span>
+      <br><span class="small" style="margin-top:8px;display:block"><b>TETRA voice (optional).</b> To hear clear TETRA calls, also pick ETSI's speech archive (EN 300 395-2, <code>en_30039502v010303p0.zip</code>). It stays on your PC; its tables go into your image here. Read ETSI's terms before downloading.</span>
+      <input type="file" id="tetra" accept=".zip" style="margin-top:6px">
+      <br><span class="small" id="stTetra">Without it, TETRA shows calls but plays no voice.</span></span></label>
     <label class="choice"><input type="radio" name="what" value="file">
       <span><b>A firmware file</b><br><span class="small">Baofeng's own firmware to go back to stock (for example DM32_NRF_049_20251017.bin), or another WAVE-X+ build.</span>
       <br><input type="file" id="file" accept=".bin" style="margin-top:8px"></span></label>
@@ -661,6 +664,79 @@ $("stock").onchange = async () => {
   else { $("stStock").textContent = "No voice codec WAVE-X+ knows in that file. Use Baofeng's own DM-32 firmware file (or the .zip it comes in)."; $("stStock").style.color = "var(--orange)"; }
 };
 
+// ---- EA7JRS: TETRA voice. ETSI's speech codebooks (EN 300 395-2) are not in WAVE-X+ nor in any image it publishes;
+// the firmware keeps room for them (src/tetra/tetra_tables.c). This reads the numbers from the user's ETSI .zip and
+// writes them into the firmware image, on this computer. Ported from M17Forge's tetratables (GPL-3.0); verified against
+// its table vectors. The layout is tetra_tables_t's (src/tetra/tetra_acelp.h).
+const TT_MAGIC = 0x54545443, TT_VERSION = 1;
+const TT_TABLES = [["C-CODE/CLSP_334.TAB", "dico1_clsp", 768], ["C-CODE/CLSP_334.TAB", "dico2_clsp", 1536],
+  ["C-CODE/CLSP_334.TAB", "dico3_clsp", 2048], ["C-CODE/ENER_QUA.TAB", "t_qua_ener", 128]];
+const TT_BODY = 2 * TT_TABLES.reduce((a, t) => a + t[2], 0);		// 8960
+const TT_KNOWN = ["1fe18c4773c8ccb52ef23ca5b4a0b0841b38d54ddd5d9c7d86eb8b060f132f39",	// V1.3.1
+                  "06fa7611fc92d46a2c0fb173aa3e007dc80a0c3f03b94eb8ed181c9b7e5f3034"];	// V1.3.3
+let tetraBlock = null;			// the filled block, when the user has given the archive
+const TT_CRCT = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
+function ttCrc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = TT_CRCT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function ttLe32(v) { return Uint8Array.of(v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255); }
+function ttCat(...a) { let n = a.reduce((s, x) => s + x.length, 0), o = new Uint8Array(n), p = 0; for (const x of a) { o.set(x, p); p += x.length; } return o; }
+function ttParse(text, name, count) {	// the numbers of `static Word16 name[...] = { ... };`, literals or `a * b`
+  text = text.replace(/\/\*[\s\S]*?\*\//g, " ");
+  const m = new RegExp("\\b" + name + "\\s*\\[[^\\]]*\\]\\s*=\\s*\\{([\\s\\S]*?)\\}\\s*;").exec(text);
+  if (!m) throw new Error(name + " is not in the archive");
+  const out = m[1].split(",").map(e => e.trim()).filter(Boolean).map(e => { const p = /^(-?\d+)(?:\s*\*\s*(\d+))?$/.exec(e); if (!p) throw new Error(name + ": not a number"); return Number(p[1]) * Number(p[2] || 1); });
+  if (out.length !== count || Math.min(...out) < -32768 || Math.max(...out) > 32767) throw new Error(name + ": not " + count + " 16-bit numbers");
+  return out;
+}
+function ttBlock(map) {	// the four tables (int16 LE) into the block, with its header and CRC
+  const body = new Uint8Array(TT_BODY), dv = new DataView(body.buffer); let off = 0;
+  for (const [member, name, count] of TT_TABLES) { const txt = new TextDecoder("ascii").decode(map.get(member)); for (const v of ttParse(txt, name, count)) { dv.setInt16(off, v, true); off += 2; } }
+  return ttCat(ttLe32(TT_MAGIC), ttLe32(TT_VERSION), ttLe32(TT_BODY), ttLe32(ttCrc32(body)), body);
+}
+function ttRoom(image) {	// the image's one place for them: the header with all-FF body (empty) or a right CRC
+  const head = ttCat(ttLe32(TT_MAGIC), ttLe32(TT_VERSION), ttLe32(TT_BODY)); const found = [];
+  for (let at = 0; at + head.length <= image.length; at += 4) {
+    let ok = true; for (let i = 0; i < head.length; i++) if (image[at + i] !== head[i]) { ok = false; break; } if (!ok) continue;
+    const body = image.subarray(at + 16, at + 16 + TT_BODY); if (body.length !== TT_BODY) continue;
+    let allff = true; for (const b of body) if (b !== 0xFF) { allff = false; break; }
+    const crc = (image[at + 12] | image[at + 13] << 8 | image[at + 14] << 16 | image[at + 15] << 24) >>> 0;
+    if (allff || crc === ttCrc32(body)) found.push(at);
+  }
+  return found.length === 1 ? found[0] : -1;
+}
+function ttMerge(image, block) { const at = ttRoom(image); if (at < 0) throw new Error("the image has no room for TETRA tables"); const out = image.slice(); out.set(block, at); return out; }
+async function unzipMember(buf, re) {	// one member matching re, inflated (as unzipBin, any name)
+  const u = new Uint8Array(buf), dv = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  let e = -1; for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("not a zip");
+  let o = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+  for (let k = 0; k < n && o + 46 <= u.length && dv.getUint32(o, true) === 0x02014b50; k++) {
+    const method = dv.getUint16(o + 10, true), csize = dv.getUint32(o + 20, true), nlen = dv.getUint16(o + 28, true),
+          xlen = dv.getUint16(o + 30, true), clen = dv.getUint16(o + 32, true), at = dv.getUint32(o + 42, true);
+    const name = new TextDecoder().decode(u.subarray(o + 46, o + 46 + nlen)).replace(/\\/g, "/");
+    o += 46 + nlen + xlen + clen;
+    if (!re.test(name) || dv.getUint32(at, true) !== 0x04034b50) continue;
+    const start = at + 30 + dv.getUint16(at + 26, true) + dv.getUint16(at + 28, true), data = u.subarray(start, start + csize);
+    if (method === 0) return data.slice();
+    if (method === 8) return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  }
+  throw new Error("not in the archive");
+}
+$("tetra").onchange = async () => {
+  const f = $("tetra").files[0]; tetraBlock = null;
+  const st = $("stTetra"); if (!f) { st.textContent = "Without it, TETRA shows calls but plays no voice."; st.style.color = ""; return; }
+  try {
+    const raw = new Uint8Array(await f.arrayBuffer());
+    const sha = [...new Uint8Array(await crypto.subtle.digest("SHA-256", raw))].map(b => b.toString(16).padStart(2, "0")).join("");
+    const known = TT_KNOWN.includes(sha);
+    const map = new Map();
+    map.set("C-CODE/CLSP_334.TAB", await unzipMember(raw, /CLSP_334\.TAB$/i));
+    map.set("C-CODE/ENER_QUA.TAB", await unzipMember(raw, /ENER_QUA\.TAB$/i));
+    tetraBlock = ttBlock(map);
+    st.textContent = "TETRA speech tables read" + (known ? " (ETSI EN 300 395-2)." : " — note: not one of the archives this page knows, use with care.") + " Voice will work.";
+    st.style.color = known ? "var(--green)" : "var(--orange)";
+  } catch (err) { st.textContent = "Couldn't read the TETRA tables: " + err.message; st.style.color = "var(--orange)"; }
+};
+
 // ---- 1.2 (beta): installing without the keys, through the chip's serial boot ROM, as RadioFoundry's installer does.
 // The radio is switched on with the cable in: its boot ROM greets the PC for a moment, takes a small loader into RAM
 // and starts it, and the loader writes the program flash's application area (0xC000 up), every 4 KB sector checked by
@@ -1003,6 +1079,7 @@ async function run(sim) {
   const what = document.querySelector('input[name=what]:checked').value;
   let img, name;
   if (what === "wavex") { img = Uint8Array.from(atob(WAVEX.b64), c => c.charCodeAt(0)); name = "wavex-dm32-" + WAVEX.version + ".bin";
+    if (tetraBlock) { img = ttMerge(img, tetraBlock); log("with ETSI's TETRA speech tables (" + tetraBlock.length + " bytes)"); }	// EA7JRS
     if (await sha256(img) !== WAVEX.sha256) { status("This copy of the page is damaged. Download it again.", "bad"); return; }
     if (codecSlot) {	// the firmware, padding, then the codec slot at 0x030E8000
       const full = new Uint8Array(SLOT_AT + codecSlot.length).fill(0xFF);
