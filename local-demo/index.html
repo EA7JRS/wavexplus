@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WaveX DM-32 Local Demo</title>
+  <title>WAVE-X+ DM-32 emulator</title>
   <style>
     :root { color-scheme: light; font-family: "Trebuchet MS", sans-serif; color: #172a2c; background: #e8efeb; }
     * { box-sizing: border-box; }
@@ -139,7 +139,8 @@
     });
     window.addEventListener('keyup', event => { if (event.code === 'Space') transmit(false); });
     window.addEventListener('blur', () => transmit(false));
-    fetch('../build/wavex-dm32.wasm', { cache: 'no-store' })
+    // EA7JRS: next to the page on the website (try/), or ../build/ when served from a checkout (make demo)
+    fetch(location.pathname.includes('/local-demo/') ? '../build/wavex-dm32.wasm' : 'wavex-dm32.wasm', { cache: 'no-store' })
       .then(response => { if (!response.ok) throw new Error('HTTP ' + response.status); return response.arrayBuffer(); })
       .then(bytes => WebAssembly.instantiate(bytes, {}))
       .then(result => {
@@ -147,7 +148,7 @@
         radio.start();
         fixGps();
         setInterval(fixGps, 1000);
-        status.textContent = 'Local firmware running';
+        status.textContent = 'WAVE-X+ firmware running';
         status.classList.add('ready');
         message.hidden = true;
         requestAnimationFrame(draw);

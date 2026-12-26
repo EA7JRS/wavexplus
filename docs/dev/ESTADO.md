@@ -12,6 +12,7 @@
 
 Versión en `main`: **2.1.29** (APRS al ancho del VFO, PR #198, fusionado el 2026-12-26 tras probarlo Manuel en la radio con grabaciones I/Q: «si fusiona»; antes, la 2.1.28: flash rápida #193 con la fase 4a #187, CW limpio #195 y APRS 1200 #196). Varias sesiones trabajan a la vez: actualizar siempre la copia local antes de empezar.
 **Documentación reorganizada (2026-12-26, Manuel):** `docs/es/` y `docs/en/` (manuales, guías, funciones, especificaciones, pruebas I/Q, sensibilidad, estudio de memoria), `docs/RELEASE_NOTES.md`, `docs/img/` (capturas: `sh tools/make_shots.sh`, recetas en `tools/shots.txt`), `docs/dev/` (este archivo y `TEST_CHECKLIST.md`), `docs/upstream/` (guía y funciones de WaveX 1.5, sin capturas). La release usa ahora `--notes-file docs/RELEASE_NOTES.md`.
+**Simulador web (2026-12-26, Manuel: «y actualizar el simulador»):** `wasm/build.sh` no compilaba desde la 2.0.3 (lista de fuentes vieja, `getenv` de `sim_hw.c`); ahora usa la lista de `make sim`, `getenv` vacío en `wasm/inc/stdlib.h`, `sim_txshot` vacío en `wasm/web.c`. La CI lo compila (clang y lld) y lo publica en Pages en `try/` con `local-demo/index.html`. Comprobado en node (arranque, inicio y rejilla de apps); sin probar en un navegador.
 Núcleo: `make sim` (UI en host) y `make test`. No se crean repos ni tags/
 releases desde la sesión: eso lo hace Manuel.
 

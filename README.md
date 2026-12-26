@@ -3,6 +3,7 @@
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
 - **Instalador web con verificación Ed25519 (Chrome / Edge):** https://ea7jrs.github.io/wavexplus/
+- **Simulador en el navegador** (la misma interfaz y lógica de radio que el firmware, en WebAssembly; sin codeplug): https://ea7jrs.github.io/wavexplus/try/ · en local: `make demo`
 - **Descargas, binarios firmados y atestaciones (Releases):** https://github.com/EA7JRS/wavexplus/releases
 - **Integración continua:** compilación automática, pruebas de host (`make test`), firma digital **Ed25519**, atestación **Sigstore** y despliegue automático en GitHub Pages.
 

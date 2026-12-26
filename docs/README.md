@@ -4,6 +4,8 @@
 
 *Firmware WAVE-X+ 2.1.29 (derived from WaveX) for the Baofeng DM-32. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
+Try it in the browser · Pruébalo en el navegador: https://ea7jrs.github.io/wavexplus/try/ (the firmware's own UI and radio code in WebAssembly · la interfaz y la lógica de radio del firmware en WebAssembly).
+
 ## For users · Para usuarios
 
 | | English | Español |
