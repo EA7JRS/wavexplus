@@ -171,6 +171,17 @@ Pantalla dedicada:
   nada); lo que dejó el cargador; y que todo lo demás sigue igual (FM, DMR,
   APRS, GPS, teclas, enlace con el PC, apagar, reinicio desde el instalador).
   Si va bien, la flash rápida vale por sí sola para todo el firmware.
+  **Medido por Manuel en la radio (2026-12-26, `2.1.27-F4B`):** arranca y dice
+  FAST; el cargador deja `q0 d4 c05 r0300002D` (modo lento, divisor 4 y la
+  caché encendida con la misma configuración que pone M17Forge). Códec desde
+  flash, media / peor: en rápido decodificar 4,3 / 4,6 ms y codificar 20,0 /
+  20,4; en lento (`*`) 12,9 / 14,0 y 74,9 / 76,0. Desde RAM, 3,8 / 4,2 y 13,2 /
+  13,6 en los dos modos. Lo que cuesta no estar en la caché baja de 9,1 a 0,5
+  ms al decodificar y de 61,6 a 6,8 al codificar (más que los 6× previstos).
+  **Conclusión:** la flash rápida funciona; decodificar desde flash vale;
+  codificar desde flash ocupa la trama entera (20 ms de 20) y no vale. La fase
+  4b entera (quitar la ventana) sigue sin poder hacerse así. Falta el uso
+  normal de Manuel con la flash rápida antes de fusionarla.
 - **P25 fase 2 (TDMA): la recepción va en la 2.1.22 (PR #182); Manuel instaló y
   probó el firmware `2.1.21-P2` el 2026-12-26 (sin señal de fase 2: lo demás
   sigue igual). La transmisión, en experimento (rama `exp/p25p2-tx-probe`,
