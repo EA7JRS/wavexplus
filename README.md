@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.29)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.30)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -6,6 +6,8 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 - **Simulador en el navegador** (la misma interfaz y lógica de radio que el firmware, en WebAssembly; sin codeplug): https://ea7jrs.github.io/wavexplus/try/ · en local: `make demo`
 - **Descargas, binarios firmados y atestaciones (Releases):** https://github.com/EA7JRS/wavexplus/releases
 - **Integración continua:** compilación automática, pruebas de host (`make test`), firma digital **Ed25519**, atestación **Sigstore** y despliegue automático en GitHub Pages.
+
+> **Recordatorio — ajusta el ppm.** El DM-32UV no lleva TCXO: su cristal se desvía con la temperatura y de una radio a otra. Antes de usar los modos digitales y de banda estrecha (APRS, DMR, DSC, TETRA, satélites, VOR…), ajusta la corrección de frecuencia en *Settings > Freq trim* (pasos de 0,1 ppm, de −5,0 a +5,0; P1/P2 afinan las décimas). Un ppm mal puesto corre la frecuencia y empeora la recepción de estos modos.
 
 ---
 
@@ -20,19 +22,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.29-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.29-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.30-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.30-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.29-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.30-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.29-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.30-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.30
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio salvo donde se diga.
+
+- **Recepción de TETRA** (fases 1-5). Sobre la toma ancha a 32 kHz del HR_C7000 (fase 1, probada en la radio): núcleo de recepción del enlace descendente (red, llamadas, bloques), app TETRA con red/país/operador, descifrado por red con la SCK (guardada por MCC/MNC y auto-aplicada), país por el Boletín UIT-T E.212, operadores de España, memorias de frecuencia y **roaming por ubicación** (el MCG de la celda en verde si coincide con tu país, ámbar en roaming). La voz se activa cargando las tablas ETSI (EN 300 395-2) con el instalador web; no se distribuyen en la imagen.
+- **DSC / AIS Clase M — hombre al agua** (EN 300 338-6). Una alerta DSC de socorro con naturaleza «man overboard» (canal 70) se titula «DSC MAN OVERBOARD»; en el AIS que entra por NMEA, los textos «MOB OFF» / «MOB CANCEL» cierran la alerta.
+- **DSC de MF/HF** (1615/1785 Hz, 100 bd) en el módulo compartido, con autocentrado (AFC): para un receptor SSB/HF del ecosistema.
 
 ## Novedades de la 2.1.29
 

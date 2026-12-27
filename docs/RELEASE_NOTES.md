@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.29 · release notes · notas de la versión
+# WAVE-X+ 2.1.30 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.29.bin`, `wavexplus-dm32-2.1.29-baofeng.bin` and the installer `wavexplus-dm32-2.1.29-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.30.bin`, `wavexplus-dm32-2.1.30-baofeng.bin` and the installer `wavexplus-dm32-2.1.30-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.30
+
+**English**
+
+Built and checked on the PC (tests, simulator and I/Q recordings); not tried on a radio yet except where noted.
+
+- **TETRA receive** (phases 1-5). On the HR_C7000's 32 kHz wide tap (phase 1, tried on a radio): downlink core (network, calls, blocks), a TETRA app with network / country / operator, per-network decryption with the SCK (stored by MCC/MNC and applied automatically), country from the ITU-T E.212 bulletin, Spain's operators, frequency memories and **roaming by location** (the cell's MCC green when it matches your country, amber when roaming). Voice needs ETSI's tables (EN 300 395-2), loaded with the web installer; they are not shipped in the image.
+- **DSC / AIS class M — man overboard** (EN 300 338-6). A DSC distress alert with nature "man overboard" (channel 70) is titled "DSC MAN OVERBOARD"; on the AIS that comes in over NMEA, the safety texts "MOB OFF" / "MOB CANCEL" end the alert.
+- **MF / HF DSC** (1615 / 1785 Hz, 100 baud) in the shared module, with automatic frequency control (AFC), for an SSB / HF receiver in the ecosystem.
+
+**Español**
+
+Compilada y comprobada en el PC (pruebas, simulador y grabaciones I/Q); sin probar aún en la radio salvo donde se diga.
+
+- **Recepción de TETRA** (fases 1-5). Sobre la toma ancha a 32 kHz del HR_C7000 (fase 1, probada en la radio): núcleo del enlace descendente (red, llamadas, bloques), app TETRA con red / país / operador, descifrado por red con la SCK (guardada por MCC/MNC y auto-aplicada), país por el Boletín UIT-T E.212, operadores de España, memorias de frecuencia y **roaming por ubicación** (el MCC de la celda en verde si coincide con tu país, ámbar en roaming). La voz necesita las tablas de ETSI (EN 300 395-2), cargadas con el instalador web; no se distribuyen en la imagen.
+- **DSC / AIS Clase M — hombre al agua** (EN 300 338-6). Una alerta DSC de socorro con naturaleza «man overboard» (canal 70) se titula «DSC MAN OVERBOARD»; en el AIS que entra por NMEA, los textos «MOB OFF» / «MOB CANCEL» cierran la alerta.
+- **DSC de MF/HF** (1615 / 1785 Hz, 100 bd) en el módulo compartido, con autocentrado (AFC), para un receptor SSB/HF del ecosistema.
 
 ## 2.1.29
 
