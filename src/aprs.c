@@ -8,6 +8,7 @@
 extern void inbox_add(int type, const char *from, const char *text) __attribute__((weak));
 #include "dprs.h"
 #include "afsk.h"
+#include "afsk12.h"	// EA7JRS: the RT-880G's weak-signal AFSK 1200 decoder (12 kHz, seven slicers), shared and identical
 #include "port.h"
 #include "c7000.h"
 #include "voice.h"
@@ -758,12 +759,21 @@ static void on_frame(const uint8_t *f, int len, int kind, int fixed)
 	}
 }
 void aprs_fsk_frame(const uint8_t *f, int len, int kind, int fixed, void *ctx) { (void)ctx; on_frame(f, len, kind, fixed); }	// EA7JRS: FSK 4800 (fsk48.c)
+// EA7JRS: afsk12 delivers an AX.25 frame (its cb has no FEC kind — FX.25 / IL2P are handled inside it, as on the RT-880G)
+static void afsk12_cb(const uint8_t *f, int len, int fixed) { on_frame(f, len, RXK_AX25, fixed); }
+// keep the stats screen alive: the counts come from afsk12 now (its own breakdown; the total under AX.25)
+static void aprs_stats_sync(void)
+{
+	afsk_stats.frames[RXK_AX25] = afsk12_cuenta.tramas;
+	afsk_stats.fixed = afsk12_cuenta.por_confianza + afsk12_cuenta.por_fec;
+	afsk_stats.dupes = afsk12_cuenta.repetidas;
+}
 
 void aprs_init(void)
 {
 	cfg_load();
 	msgs_load();
-	afsk_init(on_frame);
+	afsk12_inicio(afsk12_cb);	// EA7JRS: the RT-880G decoder for 1200 RX (fed 8->12 kHz in aprs_samples); afsk.c keeps the stats struct
 	rnd_s ^= board_ticks();
 }
 static uint32_t emerg_left_ms;		// a timed emergency (EAI by message, man down): what is left
@@ -904,7 +914,29 @@ static void team_message(const char *from, const char *text)
 	aprs_msg_send(from, a);
 	changed = 1;
 }
-void aprs_samples(const int16_t *x, int n) { afsk_samples(x, n); }
+// EA7JRS: the APRS audio tap is 8 kHz; the afsk12 decoder (identical to the RT-880G's) runs at 12 kHz. Resample 8->12
+// (ratio 3:2, linear) and feed it. AFSK 1200 is all below 2.4 kHz, so 8 kHz holds it whole and the upsample loses nothing.
+static int16_t rs_prev; static uint32_t rs_frac;
+void aprs_samples(const int16_t *x, int n)
+{
+	int16_t out[512]; int m = 0;
+	const uint32_t step = (65536u * 2u) / 3u;	// 8/12 input samples per output, Q16
+	int16_t a = rs_prev;
+	for (int i = 0; i < n; i++) {
+		int16_t b = x[i];
+		while (rs_frac < 0x10000u) {
+			out[m++] = (int16_t)(((int32_t)a * (int32_t)(0x10000u - rs_frac) + (int32_t)b * (int32_t)rs_frac) >> 16);
+			if (m == 512) { afsk12_muestras(out, m); m = 0; }
+			rs_frac += step;
+		}
+		rs_frac -= 0x10000u;
+		a = b;
+	}
+	rs_prev = a;
+	if (m) afsk12_muestras(out, m);
+	afsk12_trabaja(n * 50);		// the deferred bit-flipping FEC, in chunks (~ 12 kHz samples * 33, as the RT-880G)
+	aprs_stats_sync();
+}
 static uint8_t inj_f[AX25_MAX];		// (aprs_inject and aprs_heard_tnc2: one buffer)
 void aprs_inject(const char *tnc2, int kind)	// the simulators and the web emulator: a frame as if heard
 {

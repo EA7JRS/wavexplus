@@ -39,7 +39,8 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "crypt.h"
 #include "aprs.h"
 #include "dprs.h"
-#include "afsk.h"		// 1.5: afsk_busy (a packet coming in)
+#include "afsk.h"
+#include "afsk12.h"		// EA7JRS: afsk12_ocupado (the new 1200 decoder)
 #include "fsk48.h"		// EA7JRS: APRS on FSK 4800 (the APRS LoRa+ trackers' FSK profile at 4.8 kbps)
 #include "pocsag.h"
 #include "same.h"
@@ -2234,7 +2235,7 @@ static void pump(uint32_t ms)
 	int dec_on = want != 0 && !scanning && (!dual || dual_aprs || nav);	// (EA7JRS: nav: the air app always has its guard on, and the ident was never decoded there)
 	static uint32_t no_carrier_ms;		// (a packet the decoder couldn't read is over when the carrier is)
 	if (rf.carrier) no_carrier_ms = 0; else if (no_carrier_ms < 60000) no_carrier_ms += ms;
-	aprs_rx_busy = (uint8_t)(dec_on && (want & DEC_APRS) && afsk_busy() && no_carrier_ms < 300);
+	aprs_rx_busy = (uint8_t)(dec_on && (want & DEC_APRS) && afsk12_ocupado() && no_carrier_ms < 300);
 	{					// off the speaker: a text's warble (1.2), a packet with Packet sound Off (1.5)
 		static int hushed;
 		int ht = (want & DEC_TEXT) && wxtext_hush(), h = ht || ((aprs_rx_busy || (dual_aprs && on_b)) && aprs_cfg.quiet);
