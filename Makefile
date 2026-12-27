@@ -121,6 +121,10 @@ test: sim
 	./build/rf_test
 	gcc -O1 -w -Isrc -o build/m17_loop tests/m17_loop.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm
 	./build/m17_loop
+	gcc -O1 -w -Isrc -o build/m17_packet_test tests/m17_packet_test.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm
+	./build/m17_packet_test
+	gcc -O1 -w -Isrc -o build/m17_packet_air_test tests/m17_packet_air_test.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm
+	./build/m17_packet_air_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/m17meta_test tests/m17meta_test.c src/m17meta.c src/m17.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm
 	./build/m17meta_test
 	gcc -O1 -w -Isrc -o build/chans_test tests/chans_test.c src/chans.c src/mini.c

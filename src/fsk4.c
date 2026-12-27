@@ -37,9 +37,14 @@ static int8_t decide(int32_t v, int32_t g, uint8_t *r)
 	*r = (uint8_t)((rs > 15 ? 15 : rs) << 4 | (rm > 15 ? 15 : rm));
 	return (int8_t)(v > 2 * g ? 3 : v > 0 ? 1 : v > -2 * g ? -1 : -3);
 }
-static int32_t s1, s2;			// the sync's sum and sum of squares
+static int32_t s1, s2;			// the main sync's sum and sum of squares
+static int32_t s1b, s2b;		// EA7JRS: cfg->sync_b's sums (the optional second primary sync)
+// EA7JRS: the sync being correlated and sliced now (the main sync, or sync_b once a lock began on it). corr/good/level
+// use these so the hunt can try either and tracking follows whichever locked. Both syncs are the same length (nsync).
+static const int8_t *a_sync; static int32_t a_s1, a_s2;
 uint32_t fsk4_syncs, fsk4_lost;
 int fsk4_next_ok;			// the frame being handed over was followed by a sync exactly where its length says (EA7JRS: 2 a weak one, sync_every)
+int fsk4_which;				// EA7JRS: 0 the main sync locked, 1 sync_b
 
 // 3x interpolator: 8 taps per phase, sinc at 4 kHz, Hann window, each phase's taps summing to 1 (Q14)
 static const int16_t ph[3][8] = {	// phase p: the point p/3 of a sample after hist[3]
@@ -56,7 +61,11 @@ void fsk4_start(const fsk4_cfg_t *cfg)
 	memset(hist, 0, sizeof hist);
 	s1 = s2 = 0;
 	for (int k = 0; k < c->nsync; k++) { s1 += c->sync[k]; s2 += c->sync[k] * c->sync[k]; }
+	s1b = s2b = 0; fsk4_which = 0; a_sync = c->sync; a_s1 = s1; a_s2 = s2;	// EA7JRS: the active sync starts as the main one
+	if (c->sync_b) for (int k = 0; k < c->nsync_b; k++) { s1b += c->sync_b[k]; s2b += c->sync_b[k] * c->sync_b[k]; }
 }
+// EA7JRS: point corr/good/level at the main sync (which 0) or sync_b (which 1); both are nsync symbols long
+static void set_active(int which) { fsk4_which = which; if (which) { a_sync = c->sync_b; a_s1 = s1b; a_s2 = s2b; } else { a_sync = c->sync; a_s1 = s1; a_s2 = s2; } }
 int fsk4_locked(void) { return state; }
 void fsk4_resync(void) { state = 0; }	// a shorter frame came: hunt for the next sync
 
@@ -122,7 +131,7 @@ static int32_t corr(uint32_t i, uint32_t *e16)
 	uint32_t e = 0;
 	for (int k = 0; k < n; k++) {
 		int32_t v = at(i0 + (uint32_t)(k * sps)) - m;
-		cc += v * c->sync[k];
+		cc += v * a_sync[k];
 		e += (uint32_t)(v * v) >> 4;
 	}
 	*e16 = e;
@@ -131,12 +140,17 @@ static int32_t corr(uint32_t i, uint32_t *e16)
 static int good(int32_t cc, uint32_t e16)	// normalized correlation squared > 0.72 (cc^2 > 0.72 e s2)
 {
 	if (!e16) return 0;
-	return (int64_t)cc * cc * 25 > (int64_t)e16 * 16 * 18 * s2;
+	return (int64_t)cc * cc * 25 > (int64_t)e16 * 16 * 18 * a_s2;
 }
 static int good_lock(int32_t cc, uint32_t e16)	// EA7JRS: where the sync must be: normalized correlation squared > 0.45
 {
 	if (!e16) return 0;
-	return (int64_t)cc * cc * 20 > (int64_t)e16 * 16 * 9 * s2;
+	return (int64_t)cc * cc * 20 > (int64_t)e16 * 16 * 9 * a_s2;
+}
+static int good_strict(int32_t cc, uint32_t e16)	// EA7JRS: normalized correlation squared > 0.9, for the second primary sync
+{
+	if (!e16) return 0;				// (sync_b and the main sync are not orthogonal: a strict bar keeps voice off it)
+	return (int64_t)cc * cc * 10 > (int64_t)e16 * 16 * 9 * a_s2;
 }
 static int32_t refine(int32_t a, int32_t b, int32_t m)	// the parabola's peak through (-1 a, 0 m, +1 b), in 1/256
 {
@@ -153,12 +167,12 @@ static void level(uint32_t base, int32_t bf, int32_t *dc_out, int32_t *g_out, in
 	int32_t y = 0; int64_t ys = 0;
 	for (int k = 0; k < n; k++) {
 		int32_t v = val(base + (uint32_t)(k * sps), bf);
-		y += v; ys += (int64_t)v * c->sync[k];
+		y += v; ys += (int64_t)v * a_sync[k];
 	}
-	int64_t den = (int64_t)n * s2 - (int64_t)s1 * s1;
-	int32_t g = (int32_t)(((int64_t)n * ys - (int64_t)s1 * y) / den);
+	int64_t den = (int64_t)n * a_s2 - (int64_t)a_s1 * a_s1;
+	int32_t g = (int32_t)(((int64_t)n * ys - (int64_t)a_s1 * y) / den);
 	if (!g) g = 1;
-	*dc_out = (int32_t)(((int64_t)y - (int64_t)g * s1) / n);
+	*dc_out = (int32_t)(((int64_t)y - (int64_t)g * a_s1) / n);
 	*pol_out = g < 0 ? -1 : 1;
 	*g_out = g < 0 ? -g : g;
 }
@@ -227,8 +241,13 @@ static void sample(int16_t v)
 	const int sps = c->sps;
 	if (state == 0) {
 		uint32_t e;
+		set_active(0);					// EA7JRS: try the main sync, then the optional second primary sync
 		int32_t cc = corr(i - 1, &e);			// a sample behind: the peak test sees both sides
-		if (!good(cc, e)) return;
+		if (!good(cc, e)) {
+			if (!c->sync_b) return;
+			set_active(1); cc = corr(i - 1, &e);
+			if (!good_strict(cc, e)) { set_active(0); return; }	// a stricter bar: sync_b isn't orthogonal to the main sync
+		}
 		uint32_t e1;
 		int32_t a = corr(i - 2, &e1), b = corr(i, &e1);
 		int32_t ac = cc < 0 ? -cc : cc, aa = a < 0 ? -a : a, ab = b < 0 ? -b : b;

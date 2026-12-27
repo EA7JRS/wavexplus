@@ -23,6 +23,9 @@ void m17_frame_lsf(uint8_t sym[192], const uint8_t lsf[30]);
 void m17_frame_stream(uint8_t sym[192], const uint8_t lsf[30], int lich_cnt, uint16_t fn, const uint8_t data[16]);
 int m17_decode_lsf(const int8_t *pld, uint8_t lsf[30]);	// pld: the 184 symbols after the sync; 1 CRC good
 int m17_decode_stream(const int8_t *pld, uint8_t lich[6], uint16_t *fn, uint8_t data[16]);	// bit 0: data, bit 1: LICH good
+void m17_frame_packet(uint8_t sym[192], const uint8_t frame[25], int eof, int fn);	// EA7JRS: a packet-mode frame (25 bytes + EOF/number)
+int m17_decode_packet(const int8_t *pld, uint8_t frame[25], int *eof, int *fn);	// EA7JRS: returns the Viterbi's bad-bit count (0 clean)
+uint16_t m17_crc(const uint8_t *p, int n);	// EA7JRS: the M17 CRC (poly 0x5935, init 0xFFFF), for packet assembly
 // receive
 void m17_start(void);
 void m17_samples(const int16_t *x, int n);
