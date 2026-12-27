@@ -39,14 +39,14 @@ gh attestation verify wavexplus-dm32-2.1.32-baofeng.bin --repo EA7JRS/wavexplus
 
 ## Novedades de la 2.1.32
 
-Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+Compilada y comprobada en el PC (pruebas y simulador). Verificado en la radio (EA7JRS): recepción APRS —una baliza a 350 km— y CW (TX y RX) con los trackers; las cifras de margen de señal débil son del PC.
 
 - **APRS a 1200 con señal débil: el decodificador de la RT-880G.** La recepción AFSK 1200 pasa a decodificar con siete decisores a la vez (cada uno corta a otra altura, para el audio con los tonos descompensados), confianza por bit y corrección de bits, el mismo módulo que la RT-880G. En pruebas con ruido lee bastantes más tramas donde antes se perdían: por ejemplo, de 58 a 164 de 200 en un nivel de ruido, y de 0 a 31 en otro más fuerte. Misma grafía y lógica APRS que el resto del ecosistema (tracker, iGate, app).
 - **APRS FSK 4800 (G3RUH) con señal débil.** La recepción FSK 4800 de los trackers APRS LoRa+ pasa del decisor único al mismo decodificador de tres decisores con confianza y corrección de la RT-880G. Lee la trama del tracker igual que antes y, con ruido, más tramas (p. ej., con Eb/N0 de 9 dB, de 4 a 14 de 50). La emisión FSK 4800 no cambia.
 
 ## Novedades de la 2.1.31
 
-Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+Compilada y comprobada en el PC (pruebas y simulador). El arreglo del squelch de AM (issue #212) está verificado en la radio (EA7JRS y un probador, 10/10 en banda aérea AM); el fin de llamada M17 por EOT y la recepción de paquetes M17 siguen sin probar en la radio.
 
 - **Squelch en AM: cierra al acabar la recepción** (corrige el issue #212). En AM (banda aérea y VFO) el silenciador ya no se queda abierto con estática tras una comunicación, ni el S-meter clavado en S9+20: al caer la portadora el canal cierra y el AGC vuelve a ganancia plena, sin tener que resintonizar.
 - **M17: fin de llamada por el burst EOT.** La recepción M17 termina al momento cuando el emisor cierra con el patrón EOT (555D) sin poner el bit de fin del número de trama, como hace MMDVMHost por hotspot o reflector; antes se arrastraba la última sílaba en el ruido hasta el tiempo de espera.
@@ -190,7 +190,7 @@ Conformidad APRS: el DM-32 se pone al día con el núcleo común `aprs-core`, pa
 
 ## Novedades de la 2.1.13
 
-Modos marítimo y aeronáutico, repetidores y satélites (comprobado en el PC con render del simulador; el decodificado real de un VOR débil se prueba en la radio).
+Modos marítimo y aeronáutico, repetidores y satélites (comprobado en el PC con render del simulador; el decodificado real de un VOR débil verificado en la radio (un VOR a 35 km, EA7JRS)).
 
 - **Modo marítimo (sea-walkie) y aeronáutico (cockpit): pantalla dedicada.** La pantalla principal de cada modo se dibuja ya como la vista previa aprobada: en marino, grupo · VFO · potencia arriba, el canal **CH NN** grande y centrado con su rol y frecuencia, panel **B WATCH** (guardia en VFO B) y el **S-meter nativo** de la radio; en aeronáutico, **AM + rol**, la frecuencia grande, el paso + filtro AM, el S-meter y el panel **VFO B GUARD 121.500**.
 - **La app Marine entra directa al walkie.** Ya no muestra un submenú: abre la vista de operación. Los decodificadores **DSC** (canal 70) y **406 MHz** corren de fondo y el socorro salta su tarjeta solo; el **AIS** va en la lista APRS; la **lista de canales** (grupos INT / USA / CAN) y la **selección de guardia** (CH 16 / DSC 70 / EPIRB 406 / AIS / tri) se alcanzan desde el walkie con **OK** y con la tecla **✱**.
