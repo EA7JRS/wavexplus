@@ -31,6 +31,8 @@ void c7_rf_mode_flip(void);
 void c7_rx_way(void);			// 1.3: RF_MODE's receive inversion by the RF driver's audio output (rf_dmr_b_af)
 void c7_dmr_leave(void);
 void c7_tap(int on);
+int c7_wide(int on);		// EA7JRS (TETRA phase 1): the tap at 32 kHz (1) or 8 kHz (0); 0 if refused
+int c7_wide_on(void);
 
 void c7_phy_begin(uint8_t tx_center, uint16_t modcal, uint16_t dev_hz, uint8_t idle);	// physical-layer transmit
 void c7_phy_end(void);

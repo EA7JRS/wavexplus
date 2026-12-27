@@ -29,6 +29,7 @@ Firmware: **Baofeng** (stock), **WaveX 1.5** (by uv32-wavex, which WAVE-X+ deriv
 | M17 | not received | hard decision | C/N 3 dB ≥ 70 % of frames; 4 dB 90 %; 6 dB 98.5 % | `tests/dig_air_test.c` |
 | APRS AFSK 1200 | not known to receive it in analog | a simple demodulator | 3 slicers in parallel and 1-2 bits put right: WA8LMF CD track 2 **946** frames (520 before; Dire Wolf 927 in the same test); at noise 0.5 / 0.6: 37 / 25 of 40 (27 / 11 without the bit fix) | `tests/aprs_test.c`, FUNCTIONS 1.1 and 5.2.3 |
 | APRS FSK 4800 | no | no | yes (APRS LoRa+ trackers), AX.25, FX.25 and IL2P | — |
+| TETRA (π/4-DQPSK, 18,000 symbols/s) | no | no | being built (2.1.29-T*: receive through the 32 kHz wide tap, M17Forge's core). The standard for a terminal: **−112 dBm static, −103 dBm dynamic** (TU50, 8 % MER on SCH/F) | ETSI EN 300 394-1 V3.2.0, tables 7.16 and A.2 |
 
 In short: in **FM and DMR** the three firmwares should hear the same, since the hardware does it. In the **digital modes the processor decodes** (D-STAR, C4FM, NXDN, M17, APRS) WAVE-X+ gets the signal out **1 to 3 dB lower** than a hard decision with the same noise, by the simulation; roughly 10-40 % more line-of-sight range. P25 is the same as WaveX 1.5. Baofeng's stock firmware does not receive those modes.
 
@@ -51,6 +52,7 @@ Caveats: the simulation uses white noise and models the radio's filters, not the
 4. **APRS 1200 / 4800**: 100 beacons a step; count those that show up (the `AX.25` counter in *Settings > APRS*).
 5. **Repeat with each firmware** (Baofeng, WaveX, WAVE-X+), same radio, same frequency and temperature, so the difference is the firmware alone.
 6. Measure on VHF (145 MHz) and UHF (435 MHz).
+7. **TETRA**: the standard's method is ETSI EN 300 394-1 (clause 9.3.1): test signal T1 at −103 dBm with TU50 fading or static, and the error rate at the test connector. Without a TETRA generator, the practical reference is the share of blocks right against the carrier's level through the attenuator.
 
 ### 3.3 Results sheet
 
@@ -66,3 +68,4 @@ Caveats: the simulation uses white noise and models the radio's filters, not the
 | M17 | | | | | | 90 % frames |
 | APRS 1200 | 144.800 | narrow | | | | 90 of 100 beacons |
 | APRS FSK 4800 | 432.500 | | | | | 90 of 100 beacons |
+| TETRA | 390–430 | 25 kHz | — | — | | blocks right (*Wide tap* / TETRA screen); ETSI reference −112 dBm static |

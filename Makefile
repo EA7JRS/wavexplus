@@ -14,8 +14,11 @@ CFLAGS  = $(EXTRA) -DC2_SCRATCH_EXTERNAL -mcpu=ck803s -Os -g -ffunction-sections
           -ffreestanding -fno-builtin -std=gnu11 -fno-jump-tables
 # EA7JRS: -fno-jump-tables: 2 KB less (a switch as compares; the signal path keeps its tables, below)
 LDFLAGS = -nostdlib -nostartfiles -Wl,--gc-sections -Wl,-Map=build/wavex-dm32.map -T src/link.ld
-SRC     = src/start.S src/irq.S src/cpuprobe.S src/mini.c src/main.c src/led.c src/boot.c src/board.c src/xip.c src/lcd.c src/keys.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/rf.c src/bcast.c src/rds.c src/radio.c src/ssdv.c src/rs8.c src/chans.c src/track.c src/flash.c src/cal.c src/c7000.c src/settings.c src/repeaters.c src/aprs.c src/afsk.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/codec.c src/ambe.c src/dmr.c src/voice.c src/fsk4.c src/nxdn.c src/p25.c src/p25p2r.c src/p25p2/p25p2_dem.c src/p25p2/p25p2_frm.c src/p25p2/p25p2_rx.c src/p25p2/p25p2_burst.c src/p25p2/p25p2_mac.c src/p25p2/p25p2_scramble.c src/p25p2/rs63.c src/p25p2/gf64.c src/p25fec.c src/p25tx.c src/phy.c src/nxdnfec.c src/nxdntx.c src/analog.c src/ysf.c src/ysftx.c src/conceal.c src/wxtext.c src/crypt.c src/iddb.c src/net.c src/port.c src/pcread.c src/hotspot.c src/rf/dmrFec.c src/rf/dmr_lc.c src/rf/dmrDataFrame.c src/t3.c src/m17.c src/m17meta.c src/dstar.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mbe/mbe2400.c src/mbe/mbe2400_frame.c src/mbe/mbe2400_tab.c src/mbe/mbe_dsp.c src/mbe/mbe_est.c src/mbe/mbe_q.c src/mbe/mbe_synth.c src/mbe/mbe_tab.c src/mbe/golay.c src/mbe/imbe_enc.c src/mbe/imbe_tab.c src/mbe/imbe_dec.c src/bandplan.c src/b406.c src/dsc.c src/ysf_gps.c src/dprs.c src/dmr_gps.c src/dlog.c src/dlog_watch.c src/nmea_gen.c src/ais.c src/golay_soft.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c
+SRC     = src/start.S src/irq.S src/cpuprobe.S src/mini.c src/main.c src/led.c src/boot.c src/board.c src/xip.c src/lcd.c src/keys.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/rf.c src/bcast.c src/rds.c src/radio.c src/ssdv.c src/rs8.c src/chans.c src/track.c src/flash.c src/cal.c src/c7000.c src/settings.c src/repeaters.c src/aprs.c src/afsk.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/codec.c src/ambe.c src/dmr.c src/voice.c src/fsk4.c src/nxdn.c src/p25.c src/p25p2r.c src/p25p2/p25p2_dem.c src/p25p2/p25p2_frm.c src/p25p2/p25p2_rx.c src/p25p2/p25p2_burst.c src/p25p2/p25p2_mac.c src/p25p2/p25p2_scramble.c src/p25p2/rs63.c src/p25p2/gf64.c src/p25fec.c src/p25tx.c src/phy.c src/nxdnfec.c src/nxdntx.c src/analog.c src/ysf.c src/ysftx.c src/conceal.c src/wxtext.c src/crypt.c src/iddb.c src/net.c src/port.c src/pcread.c src/hotspot.c src/rf/dmrFec.c src/rf/dmr_lc.c src/rf/dmrDataFrame.c src/t3.c src/m17.c src/m17meta.c src/dstar.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mbe/mbe2400.c src/mbe/mbe2400_frame.c src/mbe/mbe2400_tab.c src/mbe/mbe_dsp.c src/mbe/mbe_est.c src/mbe/mbe_q.c src/mbe/mbe_synth.c src/mbe/mbe_tab.c src/mbe/golay.c src/mbe/imbe_enc.c src/mbe/imbe_tab.c src/mbe/imbe_dec.c src/bandplan.c src/b406.c src/dsc.c src/ysf_gps.c src/dprs.c src/dmr_gps.c src/dlog.c src/dlog_watch.c src/nmea_gen.c src/ais.c src/golay_soft.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c $(TETRA_SRC)
 IMBE    = $(wildcard src/imbe/*.c)
+# EA7JRS: TETRA receive, from M17Forge (src/tetra/README.md)
+TETRA_SRC = src/tetra/tetra_fm.c src/tetra/tetra_iq.c src/tetra/tetra_code.c src/tetra/tetra_dl.c src/tetra/tetra_burst.c src/tetra/tetra_dmo.c src/tetra/tetra_tea.c src/tetra/tetra_follow.c src/tetra/tetra_rx.c src/tetra/tetra_scan.c src/tetra/tetra_mem.c src/tetra/tetra_speech.c src/tetra/tetra_acelp.c src/tetra/tetra_tables.c
+TETRA_FAST = $(filter-out src/tetra/tetra_tables.c,$(TETRA_SRC))
 # EA7JRS: the signal path built for speed (-O2) and the rest for size (-Os). The demodulators, the FEC and the
 # vocoders run all the time in the digital modes (Radio check's DSP %: half the CPU on P25), and the flash has room
 # (+12 KB). Loops are not turned into calls to mini.c's byte-at-a-time memset / memcpy
@@ -24,7 +27,8 @@ FAST    = src/fsk4.c src/golay_soft.c src/p25.c src/p25fec.c src/p25tx.c src/phy
           src/conceal.c src/m17.c src/dstar.c src/ysf.c src/ysftx.c src/afsk.c src/fsk48.c \
           src/analog.c src/gfx.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c \
           src/mbe/mbe2400.c src/mbe/mbe2400_frame.c src/mbe/mbe_dsp.c src/mbe/mbe_est.c src/mbe/mbe_q.c \
-          src/mbe/mbe_synth.c src/mbe/golay.c src/mbe/imbe_enc.c src/mbe/imbe_dec.c
+          src/mbe/mbe_synth.c src/mbe/golay.c src/mbe/imbe_enc.c src/mbe/imbe_dec.c \
+          $(TETRA_FAST)
 FASTOBJ = $(patsubst src/%.c,build/fast/%.o,$(FAST))
 
 all: build/wavex-dm32.bin build/wavex-dm32-baofeng.bin
@@ -54,7 +58,7 @@ build/wavex-dm32-baofeng.bin: build/wavex-dm32.bin
 	open('$@','wb').write(bytes(h)+open('$<','rb').read())"
 
 sim: | build
-	gcc $(EXTRA) -O1 -Wall -Wextra -Wno-unused-parameter -o build/sim sim/sim.c sim/sim_hw.c src/rds.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/radio.c src/ssdv.c src/rs8.c src/chans.c src/track.c src/settings.c src/repeaters.c src/aprs.c src/m17meta.c src/afsk.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/mini.c src/analog.c src/wxtext.c src/crypt.c src/t3.c src/boot.c src/iddb.c src/pcread.c src/bandplan.c src/b406.c src/dsc.c src/nmea_gen.c src/ais.c src/dprs.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c
+	gcc $(EXTRA) -O1 -Wall -Wextra -Wno-unused-parameter -o build/sim sim/sim.c sim/sim_hw.c src/rds.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/radio.c src/ssdv.c src/rs8.c src/chans.c src/track.c src/settings.c src/repeaters.c src/aprs.c src/m17meta.c src/afsk.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/mini.c src/analog.c src/wxtext.c src/crypt.c src/t3.c src/boot.c src/iddb.c src/pcread.c src/bandplan.c src/b406.c src/dsc.c src/nmea_gen.c src/ais.c src/dprs.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c $(TETRA_SRC)
 
 APRS_TEST = src/ax25.c src/fx25.c src/il2p.c src/afsk.c src/fsk48.c src/aprs_fmt.c
 # EA7JRS: the WA8LMF TNC Test CD through the APRS receiver (tests/tnc_cd_test.c says how to make its tracks)
@@ -193,6 +197,12 @@ test: sim
 	./build/p25p2_test
 	node tools/test_sats.mjs
 	sh tests/sataprs_test.sh
+	sh tests/widetap_test.sh
+	sh tests/tetra_app_test.sh
+	# EA7JRS (TETRA phase 2): M17Forge's TETRA receive (src/tetra) with its own host tests (tests/tetra)
+	for t in tetraTest tetraTeaTest tetraFollowTest tetraRxTest tetraVoiceTest tetraDmoTest tetraScanTest; do \
+	  gcc -O2 -w -Isrc -Itests/tetra -o build/$$t tests/tetra/$$t.c $(TETRA_SRC) -lm || exit 1; \
+	  ./build/$$t > build/$$t.log; r=$$?; tail -1 build/$$t.log; [ $$r = 0 ] || exit 1; done
 	gcc -O1 -w -DIMBE_SUM=0xe8b3a585u -DIMBE_AGAIN=0x775524d6u -Isrc -Isrc/imbe -o build/imbe_dec_test tests/imbe_dec_test.c src/imbe/*.c -lm
 	./build/imbe_dec_test
 	sh tests/nxdn_basics_test.sh
@@ -246,6 +256,10 @@ demo: wasm
 	@echo "Local demo: http://127.0.0.1:$(DEMO_PORT)/local-demo/"
 	python3 -u -m http.server $(DEMO_PORT) --bind 127.0.0.1
 
+# EA7JRS: TETRA receive on a recording (tests/tetra/tetra_file.c)
+tetrafile: | build
+	gcc -O2 -w -Isrc -o build/tetra_file tests/tetra/tetra_file.c $(TETRA_SRC) -lm
+
 build:
 	mkdir -p build
 
@@ -256,3 +270,7 @@ clean:
 # the whole interface under the sanitizers, in full (a few minutes); "make test" runs the short form
 asan:
 	python3 tests/asan_ui.py
+
+# EA7JRS: a variable as make sees it (tools/stack_depth.sh): make -s print-SRC
+print-%:
+	@echo $($*)

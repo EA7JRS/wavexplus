@@ -5,8 +5,8 @@
 # Each source compiled again with -fcallgraph-info=su into a temporary directory; tools/stack_depth.py adds it up.
 set -e
 d=$(mktemp -d)
-SRC=$(make -pn 2>/dev/null | grep "^SRC *=" | head -1 | sed 's/^SRC *= *//')
-FAST=$(make -pn 2>/dev/null | grep "^FAST *=" | head -1 | sed 's/^FAST *= *//')
+SRC=$(make -s --no-print-directory print-SRC)
+FAST=$(make -s --no-print-directory print-FAST)
 CF="-DC2_SCRATCH_EXTERNAL -mcpu=ck803s -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -std=gnu11 -w -Isrc -fcallgraph-info=su"
 for f in $SRC; do
 	case $f in *.S) continue;; esac

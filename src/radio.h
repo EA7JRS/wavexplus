@@ -261,6 +261,29 @@ void radio_ssdv(int baud);		// the SSDV app: FSK images from the flat audio at 4
 int radio_repeaters_web(void);		// repeaters loaded from the website (count), 0: WaveX's own list
 int radio_repeaters_rec(void);		// EA7JRS: its record size, 32 or 48 bytes
 void radio_tx_kind(int kind, int automatic);	// EA7JRS: the next radio_ptt's kind (bandplan.h BP_*) and if the radio sends it by itself; 0: exempt (EAI)
+// EA7JRS (TETRA phase 1): Radio check > Wide tap: the discriminator at 32 kHz, counted (radio.c)
+typedef struct { uint32_t hz, samples, rate, lost, lost0, rms, peak, hf, secs; uint8_t running, why;
+	// EA7JRS (TETRA phase 2): what the TETRA receiver makes of it
+	uint8_t lock, quality, cell, cc, air_enc, enc, playing, voice, load; uint16_t mcc, mnc, la; uint32_t main_hz, ssi, party, good, bad; uint8_t filter, key, key_bad, marks; } radio_wtap_t;
+extern uint16_t radio_tetra_scale;	// counts/kHz of the 32 kHz tap
+#include "tetra/tetra_rx.h"
+int radio_tetra_running(void);
+int radio_tetra_group(int i, tetra_heard_t *g);
+void radio_tetra_mark(uint32_t ssi, int on);
+void radio_tetra_filter(int on);
+void radio_tetra_private(int on);
+void radio_tetra_key(int alg, const uint8_t *ck);	// alg 0 none, 1 TEA1, 2 TEA2, 3 TEA3; ck 10 bytes or NULL
+void radio_tetra_search(void);
+void radio_tetra_tune(uint32_t hz);
+void radio_tetra_key_save(uint16_t mcc, uint16_t mnc, int alg, const uint8_t *ck);	// store per network (xplus) and apply
+int radio_tetra_key_get(uint16_t mcc, uint16_t mnc, int *alg, uint8_t *ck);
+uint32_t radio_tetra_mem(int i);
+void radio_tetra_mem_set(int i, uint32_t hz);
+const char *radio_tetra_country(uint16_t mcc);	// 0 if unknown
+const char *radio_tetra_operator(uint16_t mcc, uint16_t mnc);	// the network's operator where known (Spain); 0 otherwise
+int radio_tetra_here(uint16_t *mcc_out);	// EA7JRS: the MCC of the country at the GPS fix (roaming by location); 0 if none	// why: 1 RF section B, 2 the audio clock
+extern radio_wtap_t radio_wtap;
+void radio_wide_test(int on);
 void radio_b406(int on);		// EA7JRS: Distress beacons: 406 MHz beacons from the tap (b406.c)
 void radio_dsc(int on);			// EA7JRS: Marine DSC: channel 70 calls from the tap (dsc.c)
 int radio_tx_level(void);		// EA7JRS: the power level in use (0 Low, 1 Mid, 2 High): the channel's own, else the radio's

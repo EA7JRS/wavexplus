@@ -217,6 +217,7 @@
       <div class="row"><label>DMR IDs &mdash; country MCC <input id="dbCountry" placeholder="214 = Spain, blank = all" style="width:13em"></label><label>cap <input id="dbIdCap" type="number" value="50000" style="width:7em"></label><button id="dbIds" class="alt">Download &amp; write DMR IDs</button></div>
       <div class="row"><label>Repeaters</label><span class="small">loaded from your own RepeaterBook export (no hosted list &mdash; RepeaterBook data can't be re-hosted):</span><button id="dbRpt" class="alt">Open the repeater installer</button></div>
       <div class="row"><label>VOR list (AIR &gt; Near VOR)</label><span class="small">OurAirports, by country and distance:</span><button id="dbVor" class="alt">Open the VOR installer</button></div>
+      <div class="row"><label>TETRA key (SCK)</label><span class="small">generate an 80-bit key for a private amateur TETRA network, in your browser:</span><button id="dbSck" class="alt">Open the SCK generator</button></div>
       <div class="row"><label>Satellites</label><span class="small">only the ones this radio can work: FM voice on 2&nbsp;m / 70&nbsp;cm and the APRS digipeaters on 145.825 (AMSAT's live FM list). Tick up to <span id="satMax">10</span>:</span></div>
       <div id="satList" style="margin:4px 0 6px 0"></div>
       <div class="row"><button id="dbSat" class="alt">Download orbits &amp; write the ticked satellites</button><span class="small" id="satCount"></span></div>
@@ -1415,6 +1416,7 @@ $("dbIds").onclick = () => guard(async () => {
 // owner loads their own area with the repeater installer: export from RepeaterBook (personal use), written over USB.
 $("dbRpt").onclick = () => window.open("repeaters.html", "_blank");
 $("dbVor").onclick = () => window.open("vor.html", "_blank");	// EA7JRS
+$("dbSck").onclick = () => window.open("tetra_sck.html", "_blank");	// EA7JRS: TETRA SCK generator
 // EA7JRS: satellites. SatCore (above) holds the ones this radio can work and packs the ticked ones, with their
 // frequencies, into the radio's TLE sector ('U', one 4 KB sector). The orbits come from the APRS LoRa+ base (the same
 // file the Android app and the tracker use: CelesTrak elements by catalog number), then AMSAT's nasabare.txt (a copy

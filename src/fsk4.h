@@ -37,3 +37,4 @@ extern int fsk4_pol;
 extern int (*fsk4_pre)(const int8_t *sym, int n);
 extern int fsk4_pre_syms;
 const uint8_t *fsk4_rel_of(const int8_t *s);	// EA7JRS: each symbol's sureness (sign bit high nibble, size bit low)
+void *fsk4_borrow(uint32_t *bytes);	// EA7JRS (TETRA phase 2)

@@ -197,6 +197,18 @@ int main(void)
 			check(N("classic: 0x73 never written; audio the classic way"), last(n0, 0x73) == -1 && rf_dmr_b_af() == 1, logstr(n0));
 		}
 		quiet(); flags(0); polls(40);
+		// ---- EA7JRS (TETRA phase 1): the 32 kHz tap's filters on the DMR set-up: A widens 0x43 and 0x47 and puts the DMR
+		// words back; B is refused and nothing is written
+		n0 = nlog; rf_dmr(1, 441000000); int n1 = nlog, wt = rf_wide_tap(1);
+		if (sec) check(N("wide tap on B: refused, nothing written"), !wt && nlog == n1, logstr(n1));
+		else {
+			check(N("wide tap on A: 43=7E68, 47=6140"), wt && last(n1, 0x43) == 0x7E68 && last(n1, 0x47) == 0x6140, logstr(n1));
+			n1 = nlog; rf_wide_tap(0);
+			check(N("wide tap off: 43=4048, 47=0140"), last(n1, 0x43) == 0x4048 && last(n1, 0x47) == 0x0140, logstr(n1));
+		}
+		rf_dmr(0, 0); rf_tune_tone(146550000, 1, 0, 0);
+		check(N("wide tap: refused out of the DMR set-up"), rf_wide_tap(1) == 0, "");
+		quiet(); flags(0); polls(40);
 
 		// ---- transmit
 		rf_tune_tone(146550000, 1, 0, 0x13);

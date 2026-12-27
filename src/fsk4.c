@@ -11,7 +11,9 @@
 #include "mini.h"
 
 #define RING 8192			// 24 kHz samples: 340 ms
-static int16_t up[RING];
+static int16_t up[RING] __attribute__((aligned(8)));
+// EA7JRS (TETRA phase 2): the ring lent whole to a receiver that never runs beside the 4FSK modes (radio.c's TETRA test)
+void *fsk4_borrow(uint32_t *bytes) { *bytes = sizeof up; return up; }
 static uint32_t wr;			// samples written, free running
 static const fsk4_cfg_t *c;
 int fsk4_pol;			// 1.1.2 diag: the last sync's polarity (+1 / -1)
