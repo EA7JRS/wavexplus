@@ -209,6 +209,8 @@ test: sim
 	./build/b406_test -c
 	gcc -O2 -Wall -Wextra -Isrc -o build/dsc_test tests/dsc_test.c src/dsc.c -lm
 	./build/dsc_test
+	gcc -O2 -Wall -Wextra -DNAVTEX_TEST -Isrc -o build/navtex_test tests/navtex_test.c src/navtex.c -lm
+	./build/navtex_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/cat_test tests/cat_test.c
 	./build/cat_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/nmea_gen_test tests/nmea_gen_test.c src/nmea_gen.c

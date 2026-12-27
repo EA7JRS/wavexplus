@@ -537,3 +537,16 @@ Pantalla dedicada:
    compara el render real con la imagen aprobada fijada aquí y corrige la
    diferencia.
 3. Actualiza este archivo cuando algo pase de EN CURSO a HECHO y APROBADO.
+
+## NAVTEX / SITOR-B (CCIR 476) en el núcleo compartido (rama navtex-sitorb)
+- `src/navtex.c` + `navtex.h`: receptor NAVTEX (490/518/4209,5 kHz) para un receptor SSB/HF (SI4732 del [[rt880g]]).
+  Portado de `Navtex.kt` de la app (FEC y charset de fldigi, GPL-3). Reutiliza el **front-end correlador MF/HF de dsc.c**
+  (1615/1785 Hz, 100 bd): la misma física que el DSC de MF/HF; cambia el back-end (SITOR-B, words de 7 bits CCIR-476 con
+  diversidad alfa/rep, en vez de los 10 bits del DSC). Solo entero: no necesita el demodulador float de la app.
+- Charset CCIR-476 (35 códigos válidos, letras/cifras), `find_alpha`/`do_bytes`/`flip_smallest` (FEC), ensamblador
+  ZCZC B1B2B3B4 … NNNN con limpieza, lista de mensajes y corte a los 10 min. `navtex_reverse` para LSB.
+- **Validado**: vectores de `SelfTest.kt` (códigos, round-trip, interleave) y **un mensaje NAVTEX completo modulado a
+  100 bd (1615/1785) y leído entero** (ZCZC GA05 → estación G, asunto A, nº 5, «TARIFA NAVTEX…»), también con ruido.
+  8/8 en navtex_test (dentro de `make test`). Compila para el Cortex-M4 (3,3 KB). No va en el firmware del DM-32 (HF-only).
+- Pendiente: autocentrado (AFC) del par de tonos para tolerar el BFO (como en `Navtex.kt`), y el cableado en el RT-880G
+  (sincronizar.sh, activar al sintonizar el SI4732 en USB sobre una frecuencia NAVTEX; pantalla de lista de mensajes).
