@@ -39,11 +39,13 @@ static int8_t decide(int32_t v, int32_t g, uint8_t *r)
 }
 static int32_t s1, s2;			// the main sync's sum and sum of squares
 static int32_t s1b, s2b;		// EA7JRS: cfg->sync_b's sums (the optional second primary sync)
+static int32_t s2_eot;			// EA7JRS: cfg->sync2's DC-removed energy (the EOT alt sync, for good2)
 // EA7JRS: the sync being correlated and sliced now (the main sync, or sync_b once a lock began on it). corr/good/level
 // use these so the hunt can try either and tracking follows whichever locked. Both syncs are the same length (nsync).
 static const int8_t *a_sync; static int32_t a_s1, a_s2;
 uint32_t fsk4_syncs, fsk4_lost;
 int fsk4_next_ok;			// the frame being handed over was followed by a sync exactly where its length says (EA7JRS: 2 a weak one, sync_every)
+int fsk4_alt;				// EA7JRS: cfg->sync2 matched where the main sync did not (the frame handed over next)
 int fsk4_which;				// EA7JRS: 0 the main sync locked, 1 sync_b
 
 // 3x interpolator: 8 taps per phase, sinc at 4 kHz, Hann window, each phase's taps summing to 1 (Q14)
@@ -63,6 +65,12 @@ void fsk4_start(const fsk4_cfg_t *cfg)
 	for (int k = 0; k < c->nsync; k++) { s1 += c->sync[k]; s2 += c->sync[k] * c->sync[k]; }
 	s1b = s2b = 0; fsk4_which = 0; a_sync = c->sync; a_s1 = s1; a_s2 = s2;	// EA7JRS: the active sync starts as the main one
 	if (c->sync_b) for (int k = 0; k < c->nsync_b; k++) { s1b += c->sync_b[k]; s2b += c->sync_b[k] * c->sync_b[k]; }
+	s2_eot = 0; fsk4_alt = 0;		// EA7JRS: the optional EOT alt sync (sync2); corr2 takes the DC off, so its energy is DC-removed too
+	if (c->sync2) {
+		int32_t sb = 0;
+		for (int k = 0; k < c->nsync2; k++) { sb += c->sync2[k]; s2_eot += c->sync2[k] * c->sync2[k]; }
+		s2_eot -= sb * sb / c->nsync2;
+	}
 }
 // EA7JRS: point corr/good/level at the main sync (which 0) or sync_b (which 1); both are nsync symbols long
 static void set_active(int which) { fsk4_which = which; if (which) { a_sync = c->sync_b; a_s1 = s1b; a_s2 = s2b; } else { a_sync = c->sync; a_s1 = s1; a_s2 = s2; } }
@@ -151,6 +159,28 @@ static int good_strict(int32_t cc, uint32_t e16)	// EA7JRS: normalized correlati
 {
 	if (!e16) return 0;				// (sync_b and the main sync are not orthogonal: a strict bar keeps voice off it)
 	return (int64_t)cc * cc * 10 > (int64_t)e16 * 16 * 9 * a_s2;
+}
+// EA7JRS: the optional second sync (cfg->sync2), correlated the same way, DC removed. See corr()/good()
+static int32_t corr2(uint32_t i, uint32_t *e16)
+{
+	const int sps = c->sps, n = c->nsync2;
+	uint32_t i0 = i - (uint32_t)((n - 1) * sps);
+	int32_t sum = 0;
+	for (int k = 0; k < n; k++) sum += at(i0 + (uint32_t)(k * sps));
+	int32_t m = sum / n, cc = 0;
+	uint32_t e = 0;
+	for (int k = 0; k < n; k++) {
+		int32_t v = at(i0 + (uint32_t)(k * sps)) - m;
+		cc += v * c->sync2[k];
+		e += (uint32_t)(v * v) >> 4;
+	}
+	*e16 = e;
+	return cc;
+}
+static int good2(int32_t cc, uint32_t e16)	// normalized correlation squared > 0.72 against sync2's energy
+{
+	if (!e16) return 0;
+	return (int64_t)cc * cc * 25 > (int64_t)e16 * 16 * 18 * s2_eot;
 }
 static int32_t refine(int32_t a, int32_t b, int32_t m)	// the parabola's peak through (-1 a, 0 m, +1 b), in 1/256
 {
@@ -275,7 +305,7 @@ static void sample(int16_t v)
 	int every = c->sync_every > 1 ? c->sync_every : 1;	// (EA7JRS)
 	slot = (slot + 1) % every;
 	if (slot) {				// EA7JRS: no sync here (D-STAR's chunks between): the frame where it falls
-		fsk4_next_ok = 0;
+		fsk4_next_ok = 0; fsk4_alt = 0;
 		slice(want, sync_fr);
 		start_ok = 0;
 		sync_at = want;
@@ -301,6 +331,11 @@ static void sample(int16_t v)
 		nx = want + (uint32_t)d_best; nf = f;
 		if (f < 0) { nx--; nf = f + 256; }
 	}
+	// EA7JRS: flag when THIS frame's own sync (at sync_at, the frame about to be handed over) is the optional second
+	// sync, correlated independently of the main sync's slicer calibration. M17 uses it for the EOT burst (555D) that
+	// ends a stream even when the sender (MMDVMHost) left off the frame-number stop bit.
+	fsk4_alt = 0;
+	if (c->sync2) { uint32_t e; int32_t cc2 = corr2(sync_at + (sync_fr >= 128), &e); if (good2(cc2, e)) fsk4_alt = 1; }	// (named cc2: corr2 must write e before good2 reads it)
 	fsk4_next_ok = ok;
 	slice(nx, nf);
 	start_ok = ok;
