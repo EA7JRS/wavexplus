@@ -1,10 +1,26 @@
-# WAVE-X+ 2.1.31 · release notes · notas de la versión
+# WAVE-X+ 2.1.32 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.31.bin`, `wavexplus-dm32-2.1.31-baofeng.bin` and the installer `wavexplus-dm32-2.1.31-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.32.bin`, `wavexplus-dm32-2.1.32-baofeng.bin` and the installer `wavexplus-dm32-2.1.32-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
-> Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.31's AM squelch fix, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; lo nuevo de la 2.1.31 (squelch de AM, fin de llamada M17 por EOT y recepción de paquetes M17), lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+> Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's weak-signal APRS 1200 and FSK 4800 decoders, 2.1.31's AM squelch fix, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; lo nuevo de la 2.1.32 (decodificadores de APRS 1200 y FSK 4800 para señal débil), lo nuevo de la 2.1.31 (squelch de AM, fin de llamada M17 por EOT y recepción de paquetes M17), lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.32
+
+**English**
+
+Built and checked on the PC (tests and simulator); not tried on a radio yet.
+
+- **Weak-signal APRS 1200: the RT-880G decoder.** AFSK 1200 receive now decodes with seven slicers at once (each cutting at a different level, for audio with unbalanced tones), per-bit confidence and bit-flipping, the same module as the RT-880G. Under added noise it reads many more frames where they were lost before (e.g. 58 → 164 of 200 at one noise level, 0 → 31 at a stronger one). Same APRS spelling and logic as the rest of the ecosystem (tracker, iGate, app).
+- **Weak-signal APRS FSK 4800 (G3RUH).** The FSK 4800 receive of the APRS LoRa+ trackers moves from a single slicer to the same three-slicer, confidence-and-correction decoder from the RT-880G. It reads the tracker's frame as before and, with noise, more frames (e.g. at 9 dB Eb/N0, 4 → 14 of 50). FSK 4800 transmit is unchanged.
+
+**Español**
+
+Compilado y comprobado en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **APRS 1200 con señal débil: el decodificador de la RT-880G.** La recepción AFSK 1200 decodifica ahora con siete decisores a la vez (cada uno corta a otra altura, para el audio con los tonos descompensados), confianza por bit y corrección de bits, el mismo módulo que la RT-880G. Con ruido añadido lee bastantes más tramas donde antes se perdían (p. ej., de 58 a 164 de 200 en un nivel de ruido, y de 0 a 31 en otro más fuerte). Misma grafía y lógica APRS que el resto del ecosistema (tracker, iGate, app).
+- **APRS FSK 4800 (G3RUH) con señal débil.** La recepción FSK 4800 de los trackers APRS LoRa+ pasa del decisor único al mismo decodificador de tres decisores con confianza y corrección de la RT-880G. Lee la trama del tracker igual que antes y, con ruido, más tramas (p. ej., con Eb/N0 de 9 dB, de 4 a 14 de 50). La emisión FSK 4800 no cambia.
 
 ## 2.1.31
 

@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.31)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.32)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -23,19 +23,26 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.31-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.31-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.32-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.32-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.31-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.32-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.31-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.32-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.32
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **APRS a 1200 con señal débil: el decodificador de la RT-880G.** La recepción AFSK 1200 pasa a decodificar con siete decisores a la vez (cada uno corta a otra altura, para el audio con los tonos descompensados), confianza por bit y corrección de bits, el mismo módulo que la RT-880G. En pruebas con ruido lee bastantes más tramas donde antes se perdían: por ejemplo, de 58 a 164 de 200 en un nivel de ruido, y de 0 a 31 en otro más fuerte. Misma grafía y lógica APRS que el resto del ecosistema (tracker, iGate, app).
+- **APRS FSK 4800 (G3RUH) con señal débil.** La recepción FSK 4800 de los trackers APRS LoRa+ pasa del decisor único al mismo decodificador de tres decisores con confianza y corrección de la RT-880G. Lee la trama del tracker igual que antes y, con ruido, más tramas (p. ej., con Eb/N0 de 9 dB, de 4 a 14 de 50). La emisión FSK 4800 no cambia.
 
 ## Novedades de la 2.1.31
 

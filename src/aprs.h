@@ -170,6 +170,9 @@ int aprs_beacon_now(void);		// the position frame out (the transmitter is alread
 int aprs_beacon_send_frame(uint8_t *out, int max);	// EA7JRS: the beacon frame, counted as sent (FSK 4800 sends it)
 int aprs_tx_lead_ms(void);			// EA7JRS: the TX delay (KISS's, else Setup's)
 void aprs_fsk_frame(const uint8_t *f, int len, int kind, int fixed, void *ctx);	// EA7JRS: a frame heard on FSK 4800
+void aprs_fsk_rx_start(void);			// EA7JRS: start APRS FSK 4800 RX (g3ruh, the RT-880G decoder; 24 kHz tap)
+void aprs_fsk_samples(const int16_t *x, int n);	// EA7JRS: feed the FSK 4800 tap (24 kHz discriminator, 5 samples a bit)
+int aprs_fsk_busy(void);			// EA7JRS: an FSK 4800 packet is coming in
 const char *aprs_beacon_hold(uint32_t *next_s);	// 1.5: what holds the timed beacons (0 nothing) and the seconds to the next (0xFFFFFFFF none)
 int aprs_send_raw(const uint8_t *frame, int len);	// a frame (no FCS) as tones, in the FEC set (its C bits set
 							// in place, the AX.25 2.0 way); the caller keys
