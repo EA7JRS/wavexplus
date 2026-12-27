@@ -26,12 +26,14 @@ extern void inbox_add(int type, const char *from, const char *text) __attribute_
 m17_state_t m17;
 static const uint8_t P1[61] = { 1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1, 1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1, 1,0,1,1,1,0,1,1,1,0,1,1,1,0,1,1, 1,0,1,1,1,0,1,1,1,0,1,1 };
 static const uint8_t P2[12] = { 1,1,1,1,1,1,1,1,1,1,1,0 };
+static const uint8_t P3[8] = { 1,1,1,1,1,1,1,0 };	// EA7JRS: the packet puncture (M17 spec / libm17 puncture_pattern_3)
 static const uint8_t RAND[46] = { 0xD6, 0xB5, 0xE2, 0x30, 0x82, 0xFF, 0x84, 0x62, 0xBA, 0x4E, 0x96, 0x90, 0xD8, 0x98, 0xDD, 0x5D, 0x0C, 0xC8,
 	0x52, 0x43, 0x91, 0x1D, 0xF8, 0x6E, 0x68, 0x2F, 0x35, 0xDA, 0x14, 0xEA, 0xCD, 0x76, 0x19, 0x8D, 0xD5, 0x80, 0xD1, 0x33, 0x87, 0x13,
 	0x57, 0x18, 0x2D, 0x29, 0x78, 0xC3 };
 static const uint16_t GM[12] = { 0x8EB, 0x93E, 0xA97, 0xDC6, 0x367, 0x6CD, 0xD99, 0x3DA, 0x7B4, 0xF68, 0x63B, 0xC75 };
 #define SYNC_LSF 0x55F7
 #define SYNC_STR 0xFF5D
+#define SYNC_PKT 0x75FF		// EA7JRS: the packet-mode sync
 #define EOT 0x555D
 
 static int gb(const uint8_t *p, int i) { return (p[i >> 3] >> (7 - (i & 7))) & 1; }
@@ -225,9 +227,36 @@ int m17_decode_stream(const int8_t *pld, uint8_t lich[6], uint16_t *fn, uint8_t 
 	return r;
 }
 
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): M17 packet mode. A packet frame carries 25 content bytes and a 6-bit
+// metadata field (EOF + a 5-bit value: the frame number 0..31, or, on the last frame, the count of content bytes in
+// it). 206 type-1 bits -> K=5 convolution, punctured with P3 -> 368 type-3 bits, as the stream frame but its own
+// puncture and the packet sync (75FF). The whole packet (a protocol byte, the payload and a trailing M17 CRC) is
+// assembled across the frames by Controller/m17 live RX; here are the per-frame encode and decode (shared with tests).
+void m17_frame_packet(uint8_t sym[192], const uint8_t frame[25], int eof, int fn)
+{
+	uint8_t in[26], t3[368];
+	memcpy(in, frame, 25);
+	in[25] = (uint8_t)((eof ? 0x80 : 0) | ((fn & 0x1F) << 2));	// bit 7 = EOF, bits 6:2 = the 5-bit value; bits 1:0 flush
+	conv(t3, 368, in, 206, P3, 8);
+	sync_syms(sym, SYNC_PKT); to_air(sym, t3);
+}
+int m17_decode_packet(const int8_t *pld, uint8_t frame[25], int *eof, int *fn)
+{
+	uint8_t t3[368], out[26];
+	from_air(pld, t3);
+	memset(out, 0, sizeof out);
+	int bad = viterbi(out, 206, t3, w3, 368, P3, 8);
+	memcpy(frame, out, 25);
+	if (eof) *eof = out[25] >> 7;
+	if (fn) *fn = (out[25] >> 2) & 0x1F;
+	return bad;
+}
+
 // ---- receive ----
 static const int8_t str_sync[8] = { -3, -3, -3, -3, 3, 3, -3, 3 };	// FF5D: dibits 11 11 11 11 01 01 11 01
 static const int8_t eot_sync[8] = { 3, 3, 3, 3, 3, 3, -3, 3 };		// EA7JRS: 555D (the EOT burst): dibits 01 01 01 01 01 01 11 01
+static const int8_t pkt_sync[8] = { 3, -3, 3, 3, -3, -3, -3, -3 };	// EA7JRS: 75FF (packet mode): dibits 01 11 01 01 11 11 11 11
+static void pkt_reset(void);	// EA7JRS: defined with the packet-mode receiver below; pre() starts a packet on each LSF
 #include "dvmem.h"
 #define dec (*(struct codec2_hifi_dec *)dvmem)	// (EA7JRS: in the shared digital voice RAM, dvmem.h)
 _Static_assert(sizeof(struct codec2_hifi_dec) <= DVMEM_N, "dvmem");
@@ -280,19 +309,75 @@ static int pre(const int8_t *s, int n)
 	if (n != 192) return 0;
 	int run = 0; for (int i = 0; i < 191; i++) { run = s[i] * s[i + 1] == -9 ? run + 1 : 0; if (run >= 32) return 1; }	// (the preamble)
 	int bad = 0; for (int i = 0; i < 8; i++) bad += s[i] * lsf_sync[i] != 9;
-	if (bad > 2) return 0;
-	uint8_t l[30];
+	if (bad <= 2) {
+		uint8_t l[30];
+		soft_rel = fsk4_rel_of(s + 8);
+		int ok = m17_decode_lsf(s + 8, l);
+		soft_rel = 0;
+		if (ok) {
+			// EA7JRS: TYPE bit 0 — 1 a stream, 0 a packet. fsk4 hunts both the stream (which 0) and packet (which 1)
+			// syncs, which are not orthogonal, so a voice stream now and then locks on the packet sync. The LSF settles
+			// it: the sync we locked on must agree with the LSF's type, or this lock is false — drop it and hunt on
+			// (the real stream sync is found next). A voice stream keeps decoding by its LICH when the LSF is missed, so
+			// only a packet lock is required to show its LSF.
+			int is_stream = l[13] & 1;
+			if ((fsk4_which == 0) != (is_stream != 0)) return 1;
+			lsf_apply(l); m17.lsf_frames++;
+			fn_prev = 0x7FFF; fn_run = 2;	// (the next frame, number 0, then plays)
+			pkt_reset();			// a new LSF — start a fresh packet (harmless for a voice stream)
+			return 0;
+		}
+	}
+	return fsk4_which;	// no LSF here: a packet lock (which 1) is false and dropped; a stream lock carries on
+}
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): M17 packet-mode reception. fsk4 hunts the packet sync (75FF) as its
+// second primary sync, so a packet transmission locks where a voice one would not; fsk4_which says which locked. The
+// frames are assembled in order (the last one carries no number, only a byte count), the whole packet's M17 CRC is
+// checked, and an SMS (protocol byte 0x05) goes to the inbox under the sender's callsign.
+uint32_t m17_pkts;			// packets received with a good CRC
+static uint8_t pkt_buf[32 * 25];
+static int pkt_len, pkt_fn, pkt_on;
+static void pkt_reset(void) { pkt_len = 0; pkt_fn = 0; pkt_on = 1; }
+static void pkt_deliver(const uint8_t *p, int len)	// p[0] = protocol, then the payload (CRC already stripped)
+{
+	if (len < 2) return;
+	if (p[0] == 0x05) {			// SMS: UTF-8 text, usually NUL-terminated
+		char t[64]; int n = 0;
+		for (int i = 1; i < len && p[i] && n < (int)sizeof t - 1; i++) t[n++] = (char)p[i];
+		t[n] = 0;
+		if (n && inbox_add) inbox_add(IN_M17, m17.src, t);
+	}
+	// other protocols (APRS 0x02, raw 0x00, ...) are not surfaced yet
+}
+static void pkt_frame(const int8_t *s)
+{
+	uint8_t fr[25]; int eof = 0, fn = 0;
+	m17.frames++;
 	soft_rel = fsk4_rel_of(s + 8);
-	int ok = m17_decode_lsf(s + 8, l);
+	int bad = m17_decode_packet(s + 8, fr, &eof, &fn);
 	soft_rel = 0;
-	if (!ok) return 0;
-	lsf_apply(l); m17.lsf_frames++;
-	fn_prev = 0x7FFF; fn_run = 2;		// (the next frame, number 0, then plays)
-	return 0;
+	if (bad >= 40) { pkt_on = 0; return; }		// too many corrected bits: noise, not a packet frame
+	if (!pkt_on) return;
+	if (!eof) {					// a middle frame: its number must follow on
+		if (fn != pkt_fn || pkt_len + 25 > (int)sizeof pkt_buf) { pkt_on = 0; return; }
+		memcpy(pkt_buf + pkt_len, fr, 25); pkt_len += 25; pkt_fn++;
+		return;
+	}
+	int cnt = fn > 25 ? 25 : fn;			// the last frame: fn is the byte count in it (includes the CRC)
+	if (pkt_len + cnt > (int)sizeof pkt_buf) { pkt_on = 0; return; }
+	memcpy(pkt_buf + pkt_len, fr, cnt); pkt_len += cnt; pkt_on = 0;
+	if (pkt_len >= 4) {				// a protocol byte, at least one payload byte, and the 2-byte CRC
+		uint16_t c = m17_crc(pkt_buf, pkt_len - 2);
+		if (pkt_buf[pkt_len - 2] == (uint8_t)(c >> 8) && pkt_buf[pkt_len - 1] == (uint8_t)c) {
+			m17_pkts++; m17.active = 1; last_frame_t = board_ticks();
+			pkt_deliver(pkt_buf, pkt_len - 2);
+		}
+	}
 }
 static void frame(const int8_t *s, int n)
 {
 	uint8_t lich[6], data[16]; uint16_t fn;
+	if (fsk4_which) { pkt_frame(s); (void)n; return; }	// EA7JRS: a packet-sync frame
 	m17.frames++;
 	soft_rel = fsk4_rel_of(s + 8);		// (EA7JRS: soft decision)
 	int r = m17_decode_stream(s + 8, lich, &fn, data);
@@ -332,10 +417,11 @@ static void frame(const int8_t *s, int n)
 	if (fn & 0x8000) { m17.active = 0; have_last = 0; }	// the last frame of the stream (its stop bit)
 	(void)n;
 }
-static const fsk4_cfg_t cfg = { 5, str_sync, 8, 192, frame, 0, 0, 1, 0, 0, 0, 0, eot_sync, 8 };	// (EA7JRS: const, out of .data; sync2 = the EOT burst)
+static const fsk4_cfg_t cfg = { 5, str_sync, 8, 192, frame, 0, 0, 1, 0, 0, 0, 0, eot_sync, 8, pkt_sync, 8 };	// (EA7JRS: const, out of .data; sync2 = EOT, sync_b = packet)
 void m17_start(void)
 {
 	memset(&m17, 0, sizeof m17); meta_txt.have = meta_txt.want = meta_txt.done = 0; meta_txt.text[0] = 0; lich_have = 0; vq_h = vq_t = 0; fn_prev = 0x7FFF; fn_run = 0; have_last = 0; reps = 0;
+	pkt_len = 0; pkt_fn = 0; pkt_on = 0;	// EA7JRS: no packet until an LSF starts one
 	dec_take();
 	fsk4_start(&cfg);
 	fsk4_pre = pre; fsk4_pre_syms = 192;	// (EA7JRS: the LSF frame before the first stream frame)
