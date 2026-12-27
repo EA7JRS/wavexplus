@@ -575,3 +575,12 @@ Pantalla dedicada:
   **verde** si coincide con tu país o **ámbar** si estás en roaming. Sin fix: «Here: no GPS fix».
 - El «roaming» de M17Forge (medir celdas vecinas que anuncia la red, `tetra_follow`) es otra cosa y ya estaba; esto es
   añadido. Sin probar en la radio. +2,5 KB de flash; margen de pila sin cambios (16104).
+## DSC/AIS clase M — hombre al agua (rama dsc-ais-mob-clase-m)
+- EN 300 338-6 (DSC clase M, dispositivos MOB). Somos receptor, no baliza MOB: lo útil es reconocer sus señales.
+- DSC: la naturaleza 110 «Man overboard» ya se nombraba (`dsc_nature_name`) y alarmaba (`dsc_alarm`); ahora la ventana
+  de alerta de una alerta de socorro con esa naturaleza se titula «DSC MAN OVERBOARD» (antes siempre «DSC DISTRESS»),
+  como el «AIS MAN OVERBOARD» del lado AIS.
+- AIS: `ais_sart` ya marca MMSI 972 = MOB activo y navstat 15 = test. Arreglado: el texto de seguridad (Message 14)
+  «MOB OFF» / «MOB CANCEL» (EN 300 338-6 §5.2.1.5) significa que la alerta terminó; antes, al no contener «TEST», se
+  tomaba como activo y mantenía la alerta MOB. Ahora OFF/CANCEL → 0 (no activo), TEST → 2, ACTIVE → 1. 3 pruebas nuevas
+  en ais_test (28/28). Sin estado por MMSI: una ráfaga activa posterior en la misma secuencia final podría re-alzarla.

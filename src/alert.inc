@@ -158,7 +158,7 @@ static void alert_dsc(const dsc_call_t *c, int you)	// EA7JRS: a DSC distress al
 	a.col = c->fmt == DSC_FMT_DISTRESS || c->cat == DSC_CAT_DISTRESS ? 0 : c->cat == DSC_CAT_URGENCY ? 1 : 2;
 	char m[12], *p; dsc_mmsi(m, dsc_ship(c));
 	p = put_s(a.key, "DSC"); put_s(p, m);
-	put_s(a.title, c->fmt == DSC_FMT_DISTRESS ? "DSC DISTRESS" : c->cat == DSC_CAT_DISTRESS ? (c->tc1 == 110 ? "DSC DISTRESS ACK" : "DSC DISTRESS RELAY") : c->cat == DSC_CAT_URGENCY ? "DSC URGENCY" : "DSC CALL FOR YOU");
+	put_s(a.title, c->fmt == DSC_FMT_DISTRESS ? (c->nature == 110 ? "DSC MAN OVERBOARD" : "DSC DISTRESS") : c->cat == DSC_CAT_DISTRESS ? (c->tc1 == 110 ? "DSC DISTRESS ACK" : "DSC DISTRESS RELAY") : c->cat == DSC_CAT_URGENCY ? "DSC URGENCY" : "DSC CALL FOR YOU");	// EA7JRS: EN 300 338-6 class M — nature 110 = man overboard
 	p = put_s(a.who, "MMSI "); put_s(p, m);
 	dsc_what(a.l1, c, 1);
 	if (c->has_pos) { a.pos = 1; a.la = c->lat_e5; a.lo = c->lon_e5; p = put_coord(a.l2, c->lat_e5, 0); *p++ = ' '; put_coord(p, c->lon_e5, 1); }
