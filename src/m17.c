@@ -227,6 +227,7 @@ int m17_decode_stream(const int8_t *pld, uint8_t lich[6], uint16_t *fn, uint8_t 
 
 // ---- receive ----
 static const int8_t str_sync[8] = { -3, -3, -3, -3, 3, 3, -3, 3 };	// FF5D: dibits 11 11 11 11 01 01 11 01
+static const int8_t eot_sync[8] = { 3, 3, 3, 3, 3, 3, -3, 3 };		// EA7JRS: 555D (the EOT burst): dibits 01 01 01 01 01 01 11 01
 #include "dvmem.h"
 #define dec (*(struct codec2_hifi_dec *)dvmem)	// (EA7JRS: in the shared digital voice RAM, dvmem.h)
 _Static_assert(sizeof(struct codec2_hifi_dec) <= DVMEM_N, "dvmem");
@@ -241,6 +242,7 @@ static uint8_t vq[VQ2][16]; static volatile uint32_t vq_h, vq_t;
 // 1/4), up to three in a row; then a gap. vq_rep: 0 a frame as received, 1..3 a repeat
 static uint8_t vq_rep[VQ2], m17_last[16], have_last, reps; static uint16_t fn_exp;
 uint32_t m17_repeats;
+uint32_t m17_eots;	// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): streams ended by the EOT burst instead of the stop bit
 static void vq_push(const uint8_t *d, uint8_t rep)
 {
 	if (vq_h - vq_t >= VQ2) return;
@@ -298,6 +300,12 @@ static void frame(const int8_t *s, int n)
 	{ extern void m17_test_data(int r, const uint8_t *d); m17_test_data(r, data); }	// (tests/dig_air_test.c)
 #endif
 	soft_rel = 0;
+	// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): some senders (MMDVMHost through a hotspot / reflector) end a stream
+	// with the EOT burst (555D) and never set the frame-number's stop bit (0x8000). fsk4 flags that burst as this
+	// frame's own sync (fsk4_alt, its cfg.sync2 = eot_sync): end the call at once, whatever the burst decoded to
+	// (sliced with the voice sync's levels it is garbage), instead of drawing the last syllable out into the noise
+	// after it until the 400 ms timeout (the fault RadioFoundry / M17Forge document in core/m17/m17_engine.c).
+	if (m17.active && fsk4_alt) { m17.active = 0; have_last = 0; fn_run = 0; m17_eots++; return; }
 	if (r & 2) {
 		int cnt = lich[5] >> 5;
 		if (cnt < 6) { memcpy(lsf_rx + 5 * cnt, lich, 5); lich_have |= (uint8_t)(1 << cnt); m17.lich_ok++; }
@@ -321,10 +329,10 @@ static void frame(const int8_t *s, int n)
 	if (have_last) { unsigned gap = (unsigned)((fn - fn_exp) & 0x7FFF); if (gap >= 1 && gap <= 3) while (gap--) repeat_last(); }	// (EA7JRS: frames never seen)
 	vq_push(data, 0);
 	memcpy(m17_last, data, 16); have_last = 1; reps = 0; fn_exp = (uint16_t)((fn + 1) & 0x7FFF);
-	if (fn & 0x8000) { m17.active = 0; have_last = 0; }	// the last frame of the stream
+	if (fn & 0x8000) { m17.active = 0; have_last = 0; }	// the last frame of the stream (its stop bit)
 	(void)n;
 }
-static const fsk4_cfg_t cfg = { 5, str_sync, 8, 192, frame, 0, 0, 1, 0, 0 };	// (EA7JRS: const, out of .data)
+static const fsk4_cfg_t cfg = { 5, str_sync, 8, 192, frame, 0, 0, 1, 0, 0, 0, 0, eot_sync, 8 };	// (EA7JRS: const, out of .data; sync2 = the EOT burst)
 void m17_start(void)
 {
 	memset(&m17, 0, sizeof m17); meta_txt.have = meta_txt.want = meta_txt.done = 0; meta_txt.text[0] = 0; lich_have = 0; vq_h = vq_t = 0; fn_prev = 0x7FFF; fn_run = 0; have_last = 0; reps = 0;
