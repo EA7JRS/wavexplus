@@ -726,6 +726,12 @@ static void settings_restore(void)	// at power-on: the saved values (if any) to 
 		saved.x[254] = 2;
 	}
 	if (saved.x[254] < 3) saved.x[254] = 3;
+	// EA7JRS 2.1.32: the APRS path WIDE2-1 (WIDE2 only) moves once to WIDE1-1,WIDE2-1, so a fill-in WIDE1-1 digi also
+	// repeats the beacon; any other path the user chose (WIDE2-2, WIDE1-1, None, an own path) is left as it is (x[254] 4)
+	if (saved.x[254] < 4) {
+		if (saved.v[0] != 0xFF && settings[SET_APATH].v == 1) { settings[SET_APATH].v = 0; *slot(SET_APATH) = 0; settings_dirty(); }
+		saved.x[254] = 4;
+	}
 #ifndef WAVEX_VOX
 	// 1.5: VOX is out of this build: a level kept from 1.4.1 is cleared, so a later build with VOX starts it Off (a
 	// feature that transmits by itself starts Off)
