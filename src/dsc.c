@@ -303,6 +303,15 @@ static const int16_t sintab[64] = { 0,1606,3196,4756,6270,7723,9102,10393,11585,
 #define W0_HF 867046523u		// 1615 Hz (space)
 static int m_nw = NW_VHF; static int32_t m_spb = SPB_VHF;
 static uint32_t m_w1 = W1_VHF, m_w0 = W0_VHF;
+// EA7JRS: automatic frequency control for MF / HF (the SSB receiver's tuning puts the pair anywhere ±150 Hz of 1700 Hz).
+// A mixer at 1700 Hz, a boxcar and a cross-product discriminator measure the mean offset of the pair; the tones follow.
+#define WC_HF 912680550u		// 1700 Hz a sample, of 2^32
+static int afc_hf;			// 1 in MF / HF mode
+static uint32_t afc_lo;
+static int32_t afc_bi[16], afc_bq[16], afc_isum, afc_qsum, afc_pi, afc_pq; static int afc_bp;
+static int64_t afc_cross, afc_pow; static int32_t afc_cnt, afc_off;	// afc_off: current centre offset in Hz
+static uint32_t tone_w(int hz) { return (uint32_t)(((int64_t)hz << 32) / 8000); }
+static void afc_reset(void) { afc_lo = 0; afc_isum = afc_qsum = afc_pi = afc_pq = afc_bp = 0; afc_cross = afc_pow = afc_cnt = afc_off = 0; memset(afc_bi, 0, sizeof afc_bi); memset(afc_bq, 0, sizeof afc_bq); }
 static struct {
 	int32_t re1[NWMAX], im1[NWMAX], re0[NWMAX], im0[NWMAX], sr1, si1, sr0, si0, env1, env0, cc;
 	uint32_t ph1, ph0, bits, count;
@@ -324,8 +333,9 @@ void dsc_start(void)
 // 1200 baud). Resets the demodulator, so call it when the band changes, before feeding samples.
 void dsc_mode(int hf)
 {
-	if (hf) { m_nw = NW_HF; m_spb = SPB_HF; m_w1 = W1_HF; m_w0 = W0_HF; }
-	else { m_nw = NW_VHF; m_spb = SPB_VHF; m_w1 = W1_VHF; m_w0 = W0_VHF; }
+	if (hf) { m_nw = NW_HF; m_spb = SPB_HF; m_w1 = W1_HF; m_w0 = W0_HF; afc_hf = 1; }
+	else { m_nw = NW_VHF; m_spb = SPB_VHF; m_w1 = W1_VHF; m_w0 = W0_VHF; afc_hf = 0; }
+	afc_reset();
 	dsc_start();
 }
 static int pop32(uint32_t v) { int n = 0; while (v) { n += v & 1; v >>= 1; } return n; }
@@ -357,6 +367,24 @@ void dsc_samples(const int16_t *x, int n)
 	if (!ph_pat[0]) dsc_start();
 	for (int i = 0; i < n; i++) {
 		int32_t v = x[i];
+		if (afc_hf) {						// EA7JRS: measure the centre offset and pull the tones to it
+			int32_t ci = v * COS(afc_lo) >> 6, cq = -v * SIN(afc_lo) >> 6; afc_lo += WC_HF;
+			afc_isum += ci - afc_bi[afc_bp]; afc_qsum += cq - afc_bq[afc_bp];
+			afc_bi[afc_bp] = ci; afc_bq[afc_bp] = cq; if (++afc_bp == 16) afc_bp = 0;
+			int32_t I = afc_isum >> 4, Q = afc_qsum >> 4;
+			afc_cross += (int64_t)Q * afc_pi - (int64_t)I * afc_pq;	// imag(z[n]·conj(z[n-1])) ∝ frequency
+			afc_pow += (int64_t)I * I + (int64_t)Q * Q;
+			afc_pi = I; afc_pq = Q;
+			if (++afc_cnt >= 4000) {			// half a second
+				if (afc_pow > 40000) {
+					int32_t off = (int32_t)(afc_cross * 1273 / afc_pow);	// 8000 / 2π ≈ 1273
+					if (off > 150) off = 150; else if (off < -150) off = -150;
+					afc_off += d.got_sop ? (off - afc_off > 3 ? 3 : off - afc_off < -3 ? -3 : off - afc_off) : (off - afc_off);	// slow while decoding
+					m_w1 = tone_w(1785 + afc_off); m_w0 = tone_w(1615 + afc_off);
+				}
+				afc_cross = afc_pow = afc_cnt = 0;
+			}
+		}
 		int32_t a1 = v * COS(d.ph1) >> 6, b1 = -v * SIN(d.ph1) >> 6, a0 = v * COS(d.ph0) >> 6, b0 = -v * SIN(d.ph0) >> 6;
 		d.ph1 += m_w1; d.ph0 += m_w0;
 		d.sr1 += a1 - d.re1[d.pos]; d.si1 += b1 - d.im1[d.pos]; d.sr0 += a0 - d.re0[d.pos]; d.si0 += b0 - d.im0[d.pos];
