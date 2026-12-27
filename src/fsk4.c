@@ -38,8 +38,10 @@ static int8_t decide(int32_t v, int32_t g, uint8_t *r)
 	return (int8_t)(v > 2 * g ? 3 : v > 0 ? 1 : v > -2 * g ? -1 : -3);
 }
 static int32_t s1, s2;			// the sync's sum and sum of squares
+static int32_t s2b;			// EA7JRS: cfg->sync2's sum of squares (its energy, for good2)
 uint32_t fsk4_syncs, fsk4_lost;
 int fsk4_next_ok;			// the frame being handed over was followed by a sync exactly where its length says (EA7JRS: 2 a weak one, sync_every)
+int fsk4_alt;				// EA7JRS: cfg->sync2 matched where the main sync did not (the frame handed over next)
 
 // 3x interpolator: 8 taps per phase, sinc at 4 kHz, Hann window, each phase's taps summing to 1 (Q14)
 static const int16_t ph[3][8] = {	// phase p: the point p/3 of a sample after hist[3]
@@ -56,6 +58,12 @@ void fsk4_start(const fsk4_cfg_t *cfg)
 	memset(hist, 0, sizeof hist);
 	s1 = s2 = 0;
 	for (int k = 0; k < c->nsync; k++) { s1 += c->sync[k]; s2 += c->sync[k] * c->sync[k]; }
+	s2b = 0; fsk4_alt = 0;			// EA7JRS: the optional second sync (sync2); corr2 takes the DC off, so its
+	if (c->sync2) {				// energy here is DC-removed too (M17's EOT burst is nearly DC: a raw sum would over-penalise it)
+		int32_t sb = 0;
+		for (int k = 0; k < c->nsync2; k++) { sb += c->sync2[k]; s2b += c->sync2[k] * c->sync2[k]; }
+		s2b -= sb * sb / c->nsync2;
+	}
 }
 int fsk4_locked(void) { return state; }
 void fsk4_resync(void) { state = 0; }	// a shorter frame came: hunt for the next sync
@@ -137,6 +145,28 @@ static int good_lock(int32_t cc, uint32_t e16)	// EA7JRS: where the sync must be
 {
 	if (!e16) return 0;
 	return (int64_t)cc * cc * 20 > (int64_t)e16 * 16 * 9 * s2;
+}
+// EA7JRS: the optional second sync (cfg->sync2), correlated the same way, DC removed. See corr()/good()
+static int32_t corr2(uint32_t i, uint32_t *e16)
+{
+	const int sps = c->sps, n = c->nsync2;
+	uint32_t i0 = i - (uint32_t)((n - 1) * sps);
+	int32_t sum = 0;
+	for (int k = 0; k < n; k++) sum += at(i0 + (uint32_t)(k * sps));
+	int32_t m = sum / n, cc = 0;
+	uint32_t e = 0;
+	for (int k = 0; k < n; k++) {
+		int32_t v = at(i0 + (uint32_t)(k * sps)) - m;
+		cc += v * c->sync2[k];
+		e += (uint32_t)(v * v) >> 4;
+	}
+	*e16 = e;
+	return cc;
+}
+static int good2(int32_t cc, uint32_t e16)	// normalized correlation squared > 0.72 against sync2's energy
+{
+	if (!e16) return 0;
+	return (int64_t)cc * cc * 25 > (int64_t)e16 * 16 * 18 * s2b;
 }
 static int32_t refine(int32_t a, int32_t b, int32_t m)	// the parabola's peak through (-1 a, 0 m, +1 b), in 1/256
 {
@@ -256,7 +286,7 @@ static void sample(int16_t v)
 	int every = c->sync_every > 1 ? c->sync_every : 1;	// (EA7JRS)
 	slot = (slot + 1) % every;
 	if (slot) {				// EA7JRS: no sync here (D-STAR's chunks between): the frame where it falls
-		fsk4_next_ok = 0;
+		fsk4_next_ok = 0; fsk4_alt = 0;
 		slice(want, sync_fr);
 		start_ok = 0;
 		sync_at = want;
@@ -282,6 +312,11 @@ static void sample(int16_t v)
 		nx = want + (uint32_t)d_best; nf = f;
 		if (f < 0) { nx--; nf = f + 256; }
 	}
+	// EA7JRS: flag when THIS frame's own sync (at sync_at, the frame about to be handed over) is the optional second
+	// sync, correlated independently of the main sync's slicer calibration. M17 uses it for the EOT burst (555D) that
+	// ends a stream even when the sender (MMDVMHost) left off the frame-number stop bit.
+	fsk4_alt = 0;
+	if (c->sync2) { uint32_t e; int32_t cc2 = corr2(sync_at + (sync_fr >= 128), &e); if (good2(cc2, e)) fsk4_alt = 1; }	// (named cc2: corr2 must write e before good2 reads it)
 	fsk4_next_ok = ok;
 	slice(nx, nf);
 	start_ok = ok;

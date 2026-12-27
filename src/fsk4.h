@@ -22,6 +22,10 @@ typedef struct {
 	// frames between are taken where they fall, with no sync looked for; only a missing real sync counts as a miss, and
 	// there, where it must be, a weaker match is enough (0 or 1: a sync every frame, as before)
 	int sync_every;
+	// EA7JRS: an optional second sync, correlated only while tracking and only where the main sync was not found. When
+	// it matches there, fsk4_alt is set for the frame handed over next (M17: the EOT burst 555D that ends a stream a
+	// sender like MMDVMHost leaves without the stop bit). NULL (every other mode): off, nothing changes.
+	const int8_t *sync2; int nsync2;
 } fsk4_cfg_t;
 void fsk4_start(const fsk4_cfg_t *cfg);
 void fsk4_samples(const int16_t *x, int n);
@@ -29,6 +33,7 @@ int fsk4_locked(void);
 void fsk4_resync(void);
 extern uint32_t fsk4_syncs, fsk4_lost;
 extern int fsk4_next_ok;
+extern int fsk4_alt;	// EA7JRS: the frame being handed over was followed by the cfg's sync2, not its main sync (see sync2)
 extern int fsk4_pol;
 // EA7JRS: what came before the first sync of a lock: fsk4_pre_syms symbols, sliced back from it at its level and
 // timing, handed to fsk4_pre (D-STAR: its radio header and the first voice frame; M17: its LSF frame). Set after
