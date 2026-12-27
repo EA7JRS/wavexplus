@@ -7,7 +7,8 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 - **Descargas, binarios firmados y atestaciones (Releases):** https://github.com/EA7JRS/wavexplus/releases
 - **Integración continua:** compilación automática, pruebas de host (`make test`), firma digital **Ed25519**, atestación **Sigstore** y despliegue automático en GitHub Pages.
 
-> **Recordatorio — ajusta el ppm.** El DM-32UV no lleva TCXO: su cristal se desvía con la temperatura y de una radio a otra. Antes de usar los modos digitales y de banda estrecha (APRS, DMR, DSC, TETRA, satélites, VOR…), ajusta la corrección de frecuencia en *Settings > Freq trim* (pasos de 0,1 ppm, de −5,0 a +5,0; P1/P2 afinan las décimas). Un ppm mal puesto corre la frecuencia y empeora la recepción de estos modos.
+> [!CAUTION]
+> **Ajusta el ppm.** El DM-32UV no lleva TCXO: su cristal se desvía con la temperatura y de una radio a otra. Antes de usar los modos digitales y de banda estrecha (APRS, DMR, DSC, TETRA, satélites, VOR…), ajusta la corrección de frecuencia en *Settings > Freq trim* (pasos de 0,1 ppm, de −5,0 a +5,0; P1/P2 afinan las décimas). Un ppm mal puesto corre la frecuencia y empeora la recepción de estos modos.
 
 ---
 
