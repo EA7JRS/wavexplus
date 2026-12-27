@@ -1079,8 +1079,8 @@ async function run(sim) {
   const what = document.querySelector('input[name=what]:checked').value;
   let img, name;
   if (what === "wavex") { img = Uint8Array.from(atob(WAVEX.b64), c => c.charCodeAt(0)); name = "wavex-dm32-" + WAVEX.version + ".bin";
-    if (tetraBlock) { img = ttMerge(img, tetraBlock); log("with ETSI's TETRA speech tables (" + tetraBlock.length + " bytes)"); }	// EA7JRS
-    if (await sha256(img) !== WAVEX.sha256) { status("This copy of the page is damaged. Download it again.", "bad"); return; }
+    if (await sha256(img) !== WAVEX.sha256) { status("This copy of the page is damaged. Download it again.", "bad"); return; }	// EA7JRS: check the embedded firmware before changing it
+    if (tetraBlock) { img = ttMerge(img, tetraBlock); log("with ETSI's TETRA speech tables (" + tetraBlock.length + " bytes)"); }	// EA7JRS: the ETSI tables go in after the check
     if (codecSlot) {	// the firmware, padding, then the codec slot at 0x030E8000
       const full = new Uint8Array(SLOT_AT + codecSlot.length).fill(0xFF);
       full.set(img, 0); full.set(codecSlot, SLOT_AT); img = full;
