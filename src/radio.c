@@ -1114,7 +1114,7 @@ static void tune(void)
 		rf_dmr(1, hz);
 		c7_tap(1);
 		tap_mode = 15;
-		fsk48_rx_start(afsk_fec(), aprs_fsk_frame, 0);
+		aprs_fsk_rx_start();	// EA7JRS: g3ruh (RT-880G weak-signal decoder); fsk48.c keeps TX
 		rf.hz = hz;
 		view();
 		return;
@@ -2840,7 +2840,7 @@ void radio_tick(uint32_t ms)
 		for (int more = 0; n && more < 3; more++) {
 			if (tap_mode == 3) { if (trunk_p2) p25p2r_samples(buf, n); else p25_samples(buf, n); } else if (tap_mode == 6) ysf_samples(buf, n);
 			else if (tap_mode == 8) m17_samples(buf, n); else if (tap_mode == 9) dstar_samples(buf, n); else if (tap_mode == 10) pocsag_samples(buf, n);
-			else if (tap_mode == 11) tonefind_samples(buf, n); else if (tap_mode == 15) fsk48_samples(buf, n); else if (tap_mode == 12) ssdvrx_samples(buf, n); else if (tap_mode == 13) b406_samples(buf, n); else if (tap_mode == 14) dsc_samples(buf, n);
+			else if (tap_mode == 11) tonefind_samples(buf, n); else if (tap_mode == 15) aprs_fsk_samples(buf, n); else if (tap_mode == 12) ssdvrx_samples(buf, n); else if (tap_mode == 13) b406_samples(buf, n); else if (tap_mode == 14) dsc_samples(buf, n);
 			else if (tap_mode == 7) wxtext_samples(buf, n); else nxdn_samples(buf, n);
 			n = c7_audio_half(buf);
 		}
@@ -2884,7 +2884,7 @@ void radio_tick(uint32_t ms)
 			on = (uint8_t)((pager_mode != 2 && pocsag_busy()) || (pager_mode != 1 && flex_busy()));
 		}
 		else if (tap_mode == 11) { if (n) tonefind_samples(buf, n); on = 0; }	// the tone finder
-		else if (tap_mode == 15) { if (n) fsk48_samples(buf, n); on = (uint8_t)fsk48_busy(); aprs_rx_busy = on; }	// APRS FSK 4800 (EA7JRS)
+		else if (tap_mode == 15) { if (n) aprs_fsk_samples(buf, n); on = (uint8_t)aprs_fsk_busy(); aprs_rx_busy = on; }	// APRS FSK 4800 (EA7JRS)
 		else if (tap_mode == 12) { if (n) ssdvrx_samples(buf, n); on = 0; }	// SSDV (EA7JRS)
 		else if (tap_mode == 13) { if (n) b406_samples(buf, n); on = (uint8_t)b406_busy(); }	// 406 MHz beacons (EA7JRS)
 		else if (tap_mode == 14) { if (n) dsc_samples(buf, n); on = (uint8_t)dsc_busy(); }	// Marine DSC (EA7JRS)

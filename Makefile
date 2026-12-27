@@ -72,6 +72,9 @@ test: sim
 	# EA7JRS: APRS 1200 weak-signal, the ported RT-880G decoder (afsk12.c, 8->12 resampled) vs the old afsk.c, same noisy audio
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/afsk12_test tests/afsk12_test.c src/afsk.c src/afsk12.c src/ax25.c src/fx25.c src/il2p.c -lm
 	./build/afsk12_test
+	# EA7JRS: APRS FSK 4800 (G3RUH) weak-signal, the ported RT-880G decoder (g3ruh) vs the old fsk48.c, on the trackers' line
+	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/g3ruh_test tests/g3ruh_test.c src/fsk48.c src/afsk12.c src/ax25.c src/fx25.c src/il2p.c -lm
+	./build/g3ruh_test
 	# EA7JRS: APRS FSK 4800 (2FSK, the APRS LoRa+ trackers' G3RUH conventions) against generated signals and the trackers' encoder
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/fsk48_test tests/fsk48_test.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c -lm
 	./build/fsk48_test
