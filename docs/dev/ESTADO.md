@@ -537,3 +537,15 @@ Pantalla dedicada:
    compara el render real con la imagen aprobada fijada aquí y corrige la
    diferencia.
 3. Actualiza este archivo cuando algo pase de EN CURSO a HECHO y APROBADO.
+
+## DSC de MF/HF (100 bd, 1615/1785) en el módulo compartido (rama dsc-mfhf)
+- `src/dsc.c`: el mismo demodulador y todo el ensamblado DSC (fase, words de 10 bits, ECC) sirven para dos perfiles FSK;
+  solo cambian los dos tonos y la longitud de bit. `dsc_mode(hf)`: 0 = VHF canal 70 (1300/2100, 1200 bd, como siempre),
+  1 = MF/HF (1615/1785, 170 Hz, 100 bd). Arrays al tamaño máximo (NWMAX 80); por defecto VHF (el DM-32 no cambia nada).
+- **Validado con señal real**: g2 (grabación GMDSS de Manuel, DSC de MF/HF) decodifica una llamada real
+  «Individual · Safety · estación costera 002191000». Prueba sintética a 100 bd en dsc_test (32/32). C-SKY margen 15524.
+- **Para el [[rt880g]]**: el SI4732 recibe HF (DSC 4/6/8/12/16 MHz en rango SW; 2187,5 kHz y NAVTEX 518/490 al límite);
+  se sincroniza con `core/sincronizar.sh` y se activa `dsc_mode(1)` al sintonizar en USB una frecuencia DSC. El DM-32 es
+  VHF, así que no expone el modo HF (el código queda latente). Pendiente: autocentrado del par de tonos para tolerar el
+  BFO (g1/g3 tienen el audio a 835 y 2130 Hz por el receptor con que se grabaron; con sintonía estándar es 1615/1785).
+- **NAVTEX**: mismo front-end (100 bd, 1615/1785); back-end SITOR-B a portar de `Navtex.kt` de la app. Siguiente paso.
