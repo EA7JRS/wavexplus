@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.30)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.31)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -22,19 +22,27 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.30-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.30-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.31-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.31-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.30-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.31-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.30-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.31-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.31
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **Squelch en AM: cierra al acabar la recepción** (corrige el issue #212). En AM (banda aérea y VFO) el silenciador ya no se queda abierto con estática tras una comunicación, ni el S-meter clavado en S9+20: al caer la portadora el canal cierra y el AGC vuelve a ganancia plena, sin tener que resintonizar.
+- **M17: fin de llamada por el burst EOT.** La recepción M17 termina al momento cuando el emisor cierra con el patrón EOT (555D) sin poner el bit de fin del número de trama, como hace MMDVMHost por hotspot o reflector; antes se arrastraba la última sílaba en el ruido hasta el tiempo de espera.
+- **M17: recepción de modo paquete (SMS).** Además de la voz, WAVE-X+ recibe paquetes M17 (sincronismo 75FF): los mensajes de texto (SMS) entran en la bandeja de mensajes bajo el indicativo del emisor. De momento solo recepción.
 
 ## Novedades de la 2.1.30
 
