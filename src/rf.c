@@ -555,7 +555,12 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 	// one reading jumped, it opened and the tail held it, so A hissed at every level up to 7 or 8. Opening is the
 	// noise reading's job again, on both sections; holding still covers weak FM on A and multipath near a station
 	if (sq && !cur_am && open_now && quiet_db[qs] && dbm >= quiet_db[qs] + 6 + 2 * sq) want = 1;
-	if (sq && cur_am && !cur_ssb && open_now && dbm >= -105 + 2 * sq) want = 1;	// airband AM anti-chop hold
+	// EA7JRS (#212): the airband AM anti-chop hold, but only while the chip's noise reading still says a carrier is
+	// there. The AM AGC settles at a reduced gain on an empty channel (it drives 0x67 toward 142 and can't tell noise
+	// from signal), so dbm (level = 0x67 with the gain added back) reads a false strong signal with nothing on air.
+	// Without this gate that false level held the squelch open for good after a transmission (static, S-meter stuck at
+	// S9+20) until the user retuned; the noise reading rises at once when the carrier drops and lets it close.
+	if (sq && cur_am && !cur_ssb && open_now && dbm >= -105 + 2 * sq && noise < thr + 10) want = 1;
 	if (cur_ssb) {			// SSB has no carrier: by the signal level, held 0.5 s through the pauses in speech
 		want = !sq || dbm >= -118 + 3 * sq;
 		if (want || !open_now) sq_over = 0; else if (++sq_over < 25) want = 1;
@@ -575,7 +580,13 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 	}
 	sq_pk = (int16_t)(open_now && dbm < sq_pk - 3 ? sq_pk - 3 : dbm);
 	int open = want && (tone_ok || monitor) && !forced_mute;
-	if (open != open_now) { open_now = open; speaker(open); }
+	if (open != open_now) {
+		open_now = open; speaker(open);
+		// EA7JRS (#212): on closing an AM channel the carrier has gone, so return the AGC to full gain (as a retune
+		// does). The level then reads true (S0, not the AGC-inflated value) and the squelch can't re-hold on the empty
+		// channel; the next over ramps the gain back down through am_step, exactly as after a tune.
+		if (!open && cur_am && !cur_ssb) { am_i = AM_TOP; am_prev = 0; am_hold = 0; fd_wr(0x13, am_gain[AM_TOP].w); }
+	}
 	rf.open = (uint8_t)open;
 	rf.carrier = (uint8_t)(want != 0);
 	if (sub_c >= 0) {			// for Tools > Radio check: what the chip says about the tone or code
