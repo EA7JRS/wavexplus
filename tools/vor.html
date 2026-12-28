@@ -75,7 +75,7 @@
     </div>
     <div class="chips" id="chips"></div>
     <div class="scroll"><table id="tbl"></table></div>
-    <p class="note">Data: <a style="color:var(--cyan)" href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> (public domain). Spain: 15 stations corrected or added from ENAIRE's <a style="color:var(--cyan)" href="https://aip.enaire.es/AIP/" target="_blank" rel="noopener">AIP</a>, ENR 4.1. The list can have errors: it is to listen and identify, not to navigate.</p>
+    <p class="note">Data: <a style="color:var(--cyan)" href="https://ourairports.com/data/" target="_blank" rel="noopener">OurAirports</a> (public domain). Spain: all 87 VOR from ENAIRE's <a style="color:var(--cyan)" href="https://aip.enaire.es/AIP/" target="_blank" rel="noopener">AIP</a>, ENR 4.1. The list can have errors: it is to listen and identify, not to navigate.</p>
   </div>
 
   <div class="card">
@@ -99,26 +99,99 @@
 // ---- reading, choosing and packing (no browser objects here: tools/test_vor.mjs runs this part in Node) ----
 var VOR = (function () {
   var MAX = 1152;	// FLASH_VOR: nine 4 KB sectors of 32-byte records after the header's
-  // Spain against ENAIRE's AIP ENR 4.1 (AIRAC 10-11/26): wrong frequency or place in OurAirports, or not there. The
-  // other 67 agree. An ident here takes the place of OurAirports' own; the two in GONE are now BUR and VTZ
-  var FIX = [
-    { ident: 'VAB', name: 'Albacete', khz: 115800, lat: 38.94711, lon: -1.85931, cc: 'ES' },
-    { ident: 'VES', name: 'Asturias', khz: 112400, lat: 43.55706, lon: -6.00708, cc: 'ES' },
-    { ident: 'BLV', name: 'Bilbao', khz: 117650, lat: 43.30419, lon: -2.92533, cc: 'ES' },
-    { ident: 'VGE', name: 'Getafe', khz: 112050, lat: 40.28981, lon: -3.72622, cc: 'ES' },
-    { ident: 'LTE', name: 'Lanzarote Apt', khz: 114400, lat: 28.94819, lon: -13.60133, cc: 'ES' },
-    { ident: 'RES', name: 'Reus', khz: 116850, lat: 41.14381, lon: 1.16197, cc: 'ES' },
-    { ident: 'VJF', name: 'Vejer', khz: 117800, lat: 36.23933, lon: -5.9755, cc: 'ES' },
-    { ident: 'BUR', name: 'Burgos', khz: 111400, lat: 42.35497, lon: -3.61358, cc: 'ES' },
-    { ident: 'CTN', name: 'Castellon', khz: 117050, lat: 40.21881, lon: 0.08919, cc: 'ES' },
-    { ident: 'HUE', name: 'Huesca', khz: 114550, lat: 42.07336, lon: -0.31881, cc: 'ES' },
-    { ident: 'LLE', name: 'Ilerda', khz: 113600, lat: 41.72978, lon: 0.52739, cc: 'ES' },
-    { ident: 'AGP', name: 'Malaga Apt N', khz: 117150, lat: 36.68433, lon: -4.48733, cc: 'ES' },
-    { ident: 'MUR', name: 'Murcia', khz: 114850, lat: 37.80181, lon: -1.12094, cc: 'ES' },
-    { ident: 'LRO', name: 'Tenerife Rodeos', khz: 116200, lat: 28.48492, lon: -16.35156, cc: 'ES' },
-    { ident: 'VTZ', name: 'Torrejon', khz: 115100, lat: 40.47561, lon: -3.47203, cc: 'ES' },
+  // Spain: every VOR of ENAIRE's AIP, ENR 4.1 (in force 24-12-2026), in place of OurAirports' Spanish ones, which
+  // have wrong frequencies, places and stations long gone. The same table as the RT-880G's (tools/navaids/aip_es.txt
+  // of EA7JRS/RT-880G): change it there first. [ident, name, kHz, lat, lon]
+  var AIP = [
+    ['VAB', 'Albacete', 115800, 38.94711, -1.85931],
+    ['ATE', 'Alicante', 114650, 38.28617, -0.58667],
+    ['ALT', 'Altet', 113800, 38.26828, -0.57011],
+    ['AMR', 'Almeria', 114100, 36.83317, -2.25942],
+    ['VES', 'Asturias', 112400, 43.55706, -6.00708],
+    ['VBZ', 'Badajoz', 116800, 38.88986, -6.81578],
+    ['BGR', 'Bagur', 112200, 41.94769, 3.20886],
+    ['BLN', 'Bailen', 116200, 38.15256, -3.62472],
+    ['BAN', 'Barahona', 112800, 41.32356, -2.62978],
+    ['BRA', 'Barajas', 116450, 40.46914, -3.55753],
+    ['BCN', 'Barcelona', 116700, 41.30714, 2.10781],
+    ['BLV', 'Bilbao', 117650, 43.30419, -2.92533],
+    ['BTZ', 'Biarritz', 114150, 43.46667, -1.51028],
+    ['BUR', 'Burgos', 111400, 42.35497, -3.61358],
+    ['CCS', 'Caceres', 114200, 39.52450, -6.43472],
+    ['CMA', 'Calamocha', 116000, 40.86731, -1.29806],
+    ['CLE', 'Calella', 115350, 41.64003, 2.63469],
+    ['CLS', 'Calles', 117550, 39.70717, -0.98633],
+    ['CDP', 'Capdepera', 112900, 39.69769, 3.43436],
+    ['CJN', 'Castejon', 115600, 40.37197, -2.54461],
+    ['CTN', 'Castellon', 117050, 40.21881, 0.08919],
+    ['CNR', 'Colmenar Viejo', 117300, 40.64597, -3.73583],
+    ['CDB', 'Cordoba', 112400, 37.84717, -4.84814],
+    ['DKH', 'Dakhla', 115800, 23.74483, -15.91983],
+    ['DGO', 'Domingo', 112600, 42.45331, -2.88069],
+    ['GDV', 'Gran Canaria', 112900, 28.07708, -15.42900],
+    ['LPC', 'Gran Canaria Sur', 115000, 27.82853, -15.43225],
+    ['FTV', 'Fuerteventura', 114100, 28.43078, -13.86450],
+    ['PRA', 'El Prat', 114300, 41.28311, 2.08186],
+    ['GIR', 'Gerona', 114100, 41.93125, 2.77186],
+    ['VGE', 'Getafe', 112050, 40.28981, -3.72622],
+    ['GDA', 'Granada', 113400, 37.18317, -3.99092],
+    ['HIJ', 'Hinojosa Del Duque', 114700, 38.50814, -5.09969],
+    ['HUE', 'Huesca', 114550, 42.07336, -0.31881],
+    ['IBA', 'Ibiza', 117800, 38.86833, 1.36594],
+    ['LLE', 'Ilerda', 113600, 41.72978, 0.52739],
+    ['JRZ', 'Jerez', 113000, 36.81519, -6.02653],
+    ['LAY', 'La Ayoune', 112100, 27.14286, -13.21794],
+    ['LRA', 'La Coruna', 115100, 43.39617, -8.30681],
+    ['LGM', 'La Gomera', 116000, 28.02875, -17.21489],
+    ['LZR', 'Lanzarote', 115200, 29.16600, -13.51072],
+    ['LTE', 'Lanzarote Aeropuerto', 114400, 28.94819, -13.60133],
+    ['EON', 'Leon', 112000, 42.59378, -5.64614],
+    ['LPA', 'Logrono', 115450, 42.46053, -2.32692],
+    ['MLA', 'Maella', 112100, 41.12958, 0.16525],
+    ['MGA', 'Malaga', 112000, 36.81431, -4.36958],
+    ['AGP', 'Malaga Norte', 117150, 36.68433, -4.48733],
+    ['MLG', 'Malaga Sur', 113550, 36.67875, -4.50664],
+    ['MJV', 'Mallorca', 113300, 39.43519, 2.75831],
+    ['MAR', 'Martin', 112600, 37.05531, -4.93989],
+    ['MEL', 'Melilla', 114250, 35.28044, -2.95817],
+    ['MHN', 'Menorca', 112600, 39.86361, 4.21631],
+    ['MRN', 'Moron', 115500, 37.17506, -5.61889],
+    ['MUR', 'Murcia', 114850, 37.80181, -1.12094],
+    ['NVS', 'Navas Del Rey', 114950, 40.36867, -4.24942],
+    ['JOA', 'Palma', 117700, 39.56469, 2.74664],
+    ['PPN', 'Pamplona', 112300, 42.73375, -1.70200],
+    ['PAP', 'Pamplona Sur', 113550, 42.68839, -1.66078],
+    ['PDT', 'Perales De Tajuna', 116950, 40.25292, -3.34803],
+    ['POS', 'Pollensa', 116400, 39.92744, 3.11458],
+    ['RES', 'Reus', 116850, 41.14381, 1.16197],
+    ['RBO', 'Robledillo', 113950, 40.85386, -3.24664],
+    ['SLL', 'Sabadell', 112000, 41.51986, 2.10975],
+    ['BBI', 'Salamanca', 112200, 41.01669, -5.45683],
+    ['VSJ', 'San Javier', 113000, 37.77975, -0.81275],
+    ['SSN', 'San Sebastian', 117900, 43.31119, -1.83039],
+    ['SSY', 'S.S. Reyes', 117850, 40.54642, -3.57519],
+    ['SNR', 'Santander', 115300, 43.44978, -3.90242],
+    ['STG', 'Santiago', 116400, 42.92689, -8.42539],
+    ['SVL', 'Sevilla', 113700, 37.42761, -5.76222],
+    ['SIE', 'Somosierra', 115400, 41.15169, -3.60467],
+    ['NEA', 'Tabanera Del Cerrato', 116750, 42.02761, -4.10914],
+    ['LRO', 'Los Rodeos', 116200, 28.48492, -16.35156],
+    ['TFN', 'Tenerife N', 117700, 28.53683, -16.26878],
+    ['TFS', 'Tenerife S', 116400, 28.00244, -16.68792],
+    ['TLD', 'Toledo', 113200, 39.96947, -4.33739],
+    ['VTZ', 'Torrejon', 115100, 40.47561, -3.47203],
+    ['VLC', 'Valencia', 116100, 39.48564, -0.48306],
+    ['VJF', 'Vejer', 117800, 36.23933, -5.97550],
+    ['VGO', 'Vigo', 113600, 42.32131, -8.60164],
+    ['VLA', 'Villafranca', 113150, 41.34264, 1.54769],
+    ['VTB', 'Villatobas', 112700, 39.78075, -3.46403],
+    ['VRA', 'Vitoria', 116600, 42.73189, -2.86558],
+    ['VFD', 'Vit. Foronda', 112900, 42.88064, -2.72436],
+    ['YES', 'Yeste', 115200, 38.36078, -2.35278],
+    ['ZMR', 'Zamora', 117100, 41.53017, -5.63969],
+    ['ZAR', 'Zaragoza', 113000, 41.65789, -1.03086],
   ];
-  var GONE = { VIA: 1, VJZ: 1 };
+  var FIX = AIP.map(function (a) { return { ident: a[0], name: a[1], khz: a[2], lat: a[3], lon: a[4], cc: 'ES' }; });
   function csv(text) {
     text = text.replace(/^﻿/, '');
     var first = text.split(/\r?\n/, 1)[0];
@@ -158,12 +231,13 @@ var VOR = (function () {
   function read(text) {				// OurAirports' navaids.csv -> the VORs a receiver on 108-118 MHz can hear
     var rows = csv(text), h = rows[0] || [], c = {}; h.forEach(function (n, i) { c[n.trim()] = i; });
     if (!('ident' in c && 'type' in c && 'frequency_khz' in c && 'latitude_deg' in c && 'longitude_deg' in c && 'iso_country' in c)) throw new Error("This is not OurAirports' navaids.csv");
-    var fixed = {}; FIX.forEach(function (f) { fixed[f.ident] = 1; });
+    var fixed = {}; FIX.forEach(function (f) { fixed[f.ident] = f; });
     var out = [];
     for (var i = 1; i < rows.length; i++) {
       var r = rows[i], khz = +r[c.frequency_khz], lat = parseFloat(r[c.latitude_deg]), lon = parseFloat(r[c.longitude_deg]), id = String(r[c.ident] || '').trim().toUpperCase(), cc = r[c.iso_country];
       if (!/^VOR/.test(r[c.type]) || !(khz >= 108000 && khz < 118000) || !/^[A-Z0-9]{1,3}$/.test(id) || !(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) continue;
-      if (cc === 'ES' && (fixed[id] || GONE[id])) continue;
+      if (cc === 'ES') continue;
+      var f = fixed[id]; if (f && Math.hypot(lat - f.lat, lon - f.lon) < 1) continue;	// another country's, but also in the AIP
       out.push({ ident: id, name: ascii(r[c.name]), khz: khz, lat: lat, lon: lon, cc: cc });
     }
     if (!out.length) throw new Error('No VOR in this file');
