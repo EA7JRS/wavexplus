@@ -2257,7 +2257,7 @@ static void pump(uint32_t ms)
 	for (int k = 0; k < 4; k++) {		// 1.4: every half waiting (the interrupt takes them: c7000.c)
 	int n = c7_audio_half(buf);
 	if (!n) return;
-	if (want & DEC_APRS) aprs_samples(buf, n);
+	if (want & DEC_APRS) { aprs_samples(buf, n); if (aprs_cfg.voice_alert) tonefind_samples(buf, n); }	// EA7JRS: Voice Alert reads the CTCSS of what it hears
 	if (want & DEC_PAGER) { if (pager_mode != 2) pocsag_samples(buf, n); if (pager_mode != 1) flex_samples(buf, n); }
 	if (want & DEC_SSTV) sstv_samples(buf, n);
 	if ((want & DEC_AUDIO) && rf.open) net_audio(buf, n);	// only while the squelch is open

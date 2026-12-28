@@ -78,7 +78,7 @@ test: sim
 	# EA7JRS: APRS FSK 4800 (2FSK, the APRS LoRa+ trackers' G3RUH conventions) against generated signals and the trackers' encoder
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/fsk48_test tests/fsk48_test.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c -lm
 	./build/fsk48_test
-	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_core_test tests/aprs_core_test.c src/aprs.c src/ais.c src/dprs.c src/gps.c src/geo.c src/fmath.c $(APRS_TEST) -lm
+	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_core_test tests/aprs_core_test.c src/aprs.c src/ais.c src/dprs.c src/gps.c src/geo.c src/fmath.c src/region.c src/tonefind.c $(APRS_TEST) -lm
 	./build/aprs_core_test
 	# EA7JRS: the APRS vectors shared by the whole ecosystem (EA7JRS/aprs-core, vectors/aprs.tsv)
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/aprs_vectors_test tests/aprs_vectors_test.c src/aprs_fmt.c src/ax25.c src/fx25.c src/il2p.c -lm

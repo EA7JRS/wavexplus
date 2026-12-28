@@ -14,7 +14,7 @@
 
 // ---- the stations heard ----
 #define NSTATIONS 16
-enum { ST_MSG = 1, ST_OBJ = 2, ST_EMERG = 4, ST_WX = 8, ST_KILLED = 16, ST_DIGI = 32 };
+enum { ST_MSG = 1, ST_OBJ = 2, ST_EMERG = 4, ST_WX = 8, ST_KILLED = 16, ST_DIGI = 32, ST_RNG = 64, ST_VA = 128 };	// EA7JRS: RNG in range, VA heard with the Voice Alert tone
 typedef struct {
 	char call[10];		// the call, or an object's or item's name
 	char via[10];		// the digipeater it came through ("" heard direct)
@@ -128,6 +128,10 @@ typedef struct {
 	// EA7JRS: the FT5DE's two-tone CTCSS pager and DTMF memories (kept in this record too)
 	uint8_t pager[4];		// your code (RX) and the one you call (TX): two CTCSS tones each, 1..50 (05 47 to start)
 	char dtmf[10][17];		// DTMF memories 1..10
+	// EA7JRS: Voice Alert and the range ringer (FT5DE). A record from before them is taken over, these set to 0 (off)
+	uint8_t voice_alert;		// 1: the beacon carries the region's CTCSS, and stations heard with that tone are rung (simplex voice range)
+	uint8_t va_r3;			// Voice Alert Region-3 sub-tone: index into the CTCSS table (0 = 136.5 Hz, the R1 default); R1/R2 are fixed
+	uint8_t rng_km;			// range ringer: alert any station within this many km (0 = off); the group watch covers named calls
 	uint32_t seq, check;
 } aprs_cfg_t;
 // EA7JRS: kinds of packet for the notice, the sound and the station list (aprs_cfg.pop_on, ring_on, list_on)
@@ -140,6 +144,9 @@ int aprs_beacon_used_last(void);	// EA7JRS: 1 if the last send fell back to the 
 int aprs_kind_of(int type, int wx);	// EA7JRS: AP_* -> APK_*
 int aprs_heard_kind(void);		// EA7JRS: the kind of the last station heard (APK_*)
 int aprs_ring_new(void);		// EA7JRS: a sound wanted for a kind (APK_* + 1), 0 none
+int aprs_rng_event(char out[10]);	// EA7JRS: a station that just came within rng_km; 1 and its call (range ringer)
+int aprs_va_event(char out[10]);	// EA7JRS: a station just heard with the Voice Alert tone; 1 and its call (simplex voice range)
+uint16_t aprs_va_ctcss10(void);		// EA7JRS: the Voice Alert sub-tone of the current region, 0.1 Hz
 void aprs_sbc_step(int i, int dir);	// EA7JRS: SmartBeaconing Custom value i up / down
 int aprs_is_group(const char *to);	// EA7JRS: a group or bulletin (sent once, no ack)
 extern aprs_cfg_t aprs_cfg;

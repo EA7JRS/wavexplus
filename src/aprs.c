@@ -19,6 +19,8 @@ extern void inbox_add(int type, const char *from, const char *text) __attribute_
 #include "gps.h"
 #include "ais.h"
 #include "geo.h"
+#include "region.h"
+#include "tonefind.h"
 #include "settings.h"
 #include "flash.h"
 #include "mini.h"
@@ -126,7 +128,7 @@ _Static_assert(__builtin_offsetof(aprs_cfg_t, team) == 112, "1.4's record: 112 b
 // EA7JRS: an older record: its head (up to `head` bytes), then seq and check. Read into c (the rest zero)
 static int cfg_read_old(uint32_t addr, aprs_cfg_t *c, uint32_t head)
 {
-	uint8_t b[__builtin_offsetof(aprs_cfg_t, ext) + 8];
+	uint8_t b[sizeof(aprs_cfg_t)];
 	if (head + 8 > sizeof b || !flash_read(addr, b, head + 8)) return 0;
 	uint32_t h = 2166136261u, m, ck, sq;
 	for (uint32_t i = 0; i < head + 4; i++) h = (h ^ b[i]) * 16777619u;
@@ -138,6 +140,7 @@ static int cfg_read_old(uint32_t addr, aprs_cfg_t *c, uint32_t head)
 static int cfg_read(uint32_t addr, aprs_cfg_t *c)
 {
 	if (flash_read(addr, c, sizeof *c) && c->magic == CFG_MAGIC && c->check == cfg_sum(c)) return 1;
+	if (cfg_read_old(addr, c, __builtin_offsetof(aprs_cfg_t, voice_alert))) return 1;	// (EA7JRS: before Voice Alert / range ringer)
 	if (cfg_read_old(addr, c, __builtin_offsetof(aprs_cfg_t, ext))) return 1;	// (EA7JRS: before the FT5DE fields)
 	if (cfg_read_old(addr, c, __builtin_offsetof(aprs_cfg_t, eai_code))) return 1;	// (EA7JRS: a 1.5 record, no EAI code)
 	struct { uint8_t head[__builtin_offsetof(aprs_cfg_t, team)]; uint32_t seq, check; } o;
@@ -333,12 +336,16 @@ int aprs_send_raw(const uint8_t *f, int len)
 	ax25_normalize(c, len);			// the C bits the way IL2P rebuilds them, so its CRC matches
 	int lead = (tx_txd_ms ? tx_txd_ms : aprs_txd_ms[aprs_cfg.txd < N_TXD ? aprs_cfg.txd : 1]) * 3 / 20;	// flags (or 0x55 bytes): 8 bits at 1200 baud
 	bits_out = 0; afsk_ph = 0; afsk_third = 0; afsk_amp = rf_tx_is_wide() ? AFSK_AMP : AFSK_AMP_N;
+	// EA7JRS: Voice Alert carries the region's CTCSS so a station on Voice Alert squelch opens to us (simplex voice range)
+	uint16_t va = aprs_cfg.voice_alert ? aprs_va_ctcss10() : 0, tx0 = 0;
+	if (va) { tx0 = radio_tx_tone(); radio_set_tone(va); }
 	c7_afsk_route(1);	// EA7JRS: the microphone off (codec mute, DMR path); the tones through the playback path
 	voice_tx_begin();
 	ax25_tx_stream(c, len, aprs_tx_fec(), lead, tone_bit, 0);
 	for (int i = 0; i < 40; i++) voice_tx_put(0);	// 5 ms after the last flag
 	voice_tx_end();
 	c7_afsk_route(0);
+	if (va) radio_set_tone(tx0);
 	return 1;
 }
 
@@ -464,6 +471,19 @@ static void heard(const char *key) { heard_seq++; strcpy(heard_call, key); heard
 int aprs_heard_kind(void) { return heard_kind; }
 int aprs_ring_new(void) { int k = ring_kind; ring_kind = 0; return k; }	// EA7JRS: a sound for this kind (APK_* + 1), 0 none
 static void ring(int k) { if (k >= 0 && k < N_APK && (aprs_cfg.ring_on >> k & 1)) ring_kind = (uint8_t)(k + 1); }
+// EA7JRS: a station that just came within rng_km, or was just heard with the Voice Alert tone (for the app's notice)
+static char rng_call[10], va_call[10];
+int aprs_rng_event(char out[10]) { if (!rng_call[0]) return 0; strcpy(out, rng_call); rng_call[0] = 0; return 1; }
+int aprs_va_event(char out[10]) { if (!va_call[0]) return 0; strcpy(out, va_call); va_call[0] = 0; return 1; }
+// EA7JRS: the Voice Alert sub-tone (0.1 Hz) of the region we are in. Europe/R1 (and R3) 136.5 Hz, America/R2 100.0 Hz; in
+// R3 a chosen tone (va_r3 indexes the CTCSS table, 0 = 136.5). No fix: region 1. Same convention as the tracker and the app.
+uint16_t aprs_va_ctcss10(void)
+{
+	int r = gps.fix ? region_of(gps.lat_e5, gps.lon_e5) : 1;
+	if (r == 2) return 1000;
+	if (r == 3) return aprs_cfg.va_r3 && aprs_cfg.va_r3 <= 50 ? tonefind_ctcss[aprs_cfg.va_r3] : 1365;
+	return 1365;
+}
 int aprs_kind_of(int type, int wx)
 {
 	switch (type) {
@@ -551,6 +571,21 @@ static void st_update(const aprs_pkt_t *p, int kind)
 	if (p->type == AP_MICE && p->mice == MICE_EMERG) t = "Emergency";	// Mic-E status label, APRS 1.0.1 spelling (the on-air "EMERGENCY" comment keyword is separate)
 	if (t[0] && p->type != AP_MSG && p->type != AP_ACK && p->type != AP_REJ && p->type != AP_QUERY && p->type != AP_TELEM && p->type != AP_BULLETIN) {
 		strncpy(s->text, t, sizeof s->text - 1); s->text[sizeof s->text - 1] = 0;
+	}
+	// EA7JRS: range ringer (any station within rng_km) and Voice Alert (heard with the region's CTCSS). Not our own
+	// emergency path; one ring with its flag, cleared when it leaves range / is heard without the tone (so it rings again)
+	if (!(s->flags & ST_EMERG)) {
+		if (aprs_cfg.rng_km && gps.fix && s->lat_e5 != 0x7FFFFFFF) {
+			int in = geo_metres_e5(gps.lat_e5, gps.lon_e5, s->lat_e5, s->lon_e5) <= (uint32_t)aprs_cfg.rng_km * 1000u;
+			if (in && !(s->flags & ST_RNG)) { s->flags |= ST_RNG; strcpy(rng_call, s->call); }
+			else if (!in) s->flags &= (uint8_t)~ST_RNG;
+		}
+		if (aprs_cfg.voice_alert) {
+			uint16_t va = aprs_va_ctcss10();
+			int tone = tonefind.kind == 1 && tonefind.share >= 10 && tonefind.value + 20 >= va && tonefind.value <= va + 20;
+			if (tone && !(s->flags & ST_VA)) { s->flags |= ST_VA; strcpy(va_call, s->call); }
+			else if (!tone) s->flags &= (uint8_t)~ST_VA;
+		}
 	}
 	changed = 1;
 }

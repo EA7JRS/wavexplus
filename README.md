@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.33)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.34)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -23,19 +23,28 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.33-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.33-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.34-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.34-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.33-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.34-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.33-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.34-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.34
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio. Al estilo del menú APRS de los Yaesu (FT5D / FTM-400) y en paridad con la RT-880G.
+
+- **Voice Alert** (*APRS > Setup > Voice Alert*). La baliza sale con el subtono CTCSS de la región y la radio avisa (**VOICE ALERT**, cian) de las estaciones que oye con ese mismo tono: están en **alcance simplex de voz**. El subtono va por región IARU: **136,5 Hz** en la Región 1 (Europa, en 144,800 MHz), **100,0 Hz** en la Región 2 (América) y el que se elija en *Voice Alert tone* en la Región 3 (136,5 por defecto). En la 1 y la 2 es fijo. La CTCSS en TX (bajo el AFSK del códec) y la lectura del tono en RX (con el detector `tonefind`) quedan por comprobar en la radio.
+- **Timbre de proximidad** (*APRS > Setup > Range ringer*, 0 off … 100 km): avisa (**STATION IN RANGE**, verde) cuando cualquier estación entra en el radio elegido, una vez, y vuelve a avisar al reentrar. El aviso de favoritos lo da ya la vigilancia de grupo.
+- **Tarjeta emergente coloreada por clase**: la tarjeta de estación oída toma el color de la clase del paquete —posición en verde, objeto o ítem en ámbar, estación meteorológica en cian— y conserva el rojo de la emergencia; también lo pone en el encabezado.
+- Mismas normas, formatos y grafía APRS que el tracker, el iGate, la app Android y la RT-880G.
 
 ## Novedades de la 2.1.33
 

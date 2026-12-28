@@ -1,10 +1,30 @@
-# WAVE-X+ 2.1.33 · release notes · notas de la versión
+# WAVE-X+ 2.1.34 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.33.bin`, `wavexplus-dm32-2.1.33-baofeng.bin` and the installer `wavexplus-dm32-2.1.33-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.34.bin`, `wavexplus-dm32-2.1.34-baofeng.bin` and the installer `wavexplus-dm32-2.1.34-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.34
+
+**English**
+
+Built and checked on the PC (tests and simulator); not tried on a radio yet. In the style of the Yaesu APRS menu (FT5D / FTM-400) and matching the RT-880G.
+
+- **Voice Alert** (*APRS > Setup > Voice Alert*): the beacon carries the region's CTCSS and stations heard with that tone are rung (**VOICE ALERT**) — they are in simplex voice range. The sub-tone is by IARU region: 136.5 Hz in Region 1 (Europe, on 144.800 MHz), 100.0 Hz in Region 2 (America), a chosen tone in Region 3 (136.5 by default). The CTCSS on transmit (under the codec's AFSK) and reading the tone on receive (with the `tonefind` detector) are still to be checked on a radio.
+- **Range ringer** (*APRS > Setup > Range ringer*, 0 off … 100 km): rings (**STATION IN RANGE**) when any station comes within the distance you set, once, and again when it re-enters. The group watch rings named call signs.
+- **Heard card coloured by class**: the heard-station card takes the packet's class colour — a position green, an object or item amber, a weather station cyan — and keeps red for an emergency.
+- Same APRS rules, formats and spelling as the tracker, the iGate, the Android app and the RT-880G.
+
+**Español**
+
+Compilado y comprobado en el PC (pruebas y simulador); sin probar aún en la radio. Al estilo del menú APRS de los Yaesu (FT5D / FTM-400) y en paridad con la RT-880G.
+
+- **Voice Alert** (*APRS > Setup > Voice Alert*): la baliza sale con el subtono CTCSS de la región y la radio avisa (**VOICE ALERT**) de las estaciones oídas con ese tono: están en alcance simplex de voz. El subtono va por región IARU: 136,5 Hz en la Región 1 (Europa, en 144,800 MHz), 100,0 Hz en la Región 2 (América) y el que se elija en la Región 3 (136,5 por defecto). La CTCSS en TX (bajo el AFSK del códec) y la lectura del tono en RX (con el detector `tonefind`) quedan por comprobar en la radio.
+- **Timbre de proximidad** (*APRS > Setup > Range ringer*, 0 off … 100 km): avisa (**STATION IN RANGE**) cuando cualquier estación entra en el radio elegido, una vez, y de nuevo al reentrar. La vigilancia de grupo avisa de los favoritos.
+- **Tarjeta oída coloreada por clase**: la tarjeta de estación oída toma el color de la clase del paquete —posición verde, objeto o ítem ámbar, meteorología cian— y conserva el rojo de la emergencia.
+- Mismas normas, formatos y grafía APRS que el tracker, el iGate, la app Android y la RT-880G.
 
 ## 2.1.33
 
