@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.32 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.33 for the Baofeng DM-32: user manual
 
-*Firmware WAVE-X+ 2.1.32 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.33 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/MANUAL_USUARIO.md) · [Specifications](SPECIFICATIONS.md) · [Functions](FUNCTIONS.md) · [APRS guide](APRS_GUIDE.md) · [Index](../README.md)
 
@@ -432,6 +432,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | DTMF dialer | Up / Down: 10 memories (what you type in one is kept), OK sends |
 | Network | the radio on the computer's network |
 | Freq counter | strongest transmitter nearby |
+| **IBP beacons** | the NCDXF / IARU beacons with the GPS time: which beacon is on each frequency, distance and bearing, and how many of its four dashes (100 W to 100 mW) come through, from the signal level. Up / Down: beacon or band; `#`: follow a beacon or stay on a band; OK: GO TO the beacon followed; `*`: the grid of what was heard (`0` clears it) |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
 Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own tile.
