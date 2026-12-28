@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.32)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.33)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -23,19 +23,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.32-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.32-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.33-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.33-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.32-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.33-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.32-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.33-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.33
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **Balizas IBP (NCDXF / IARU)** en *Tools > Measure > IBP beacons*. Con la hora del GPS la radio sabe qué baliza de las 18 está en cada una de las cinco frecuencias (14.100, 18.110, 21.150, 24.930 y 28.200), con su distancia y rumbo, y escucha en CW. Por el nivel de la señal dice cuántas de las cuatro rayas (100 W, 10 W, 1 W y 100 mW) se han oído, sin decodificar el Morse. Dos formas: seguir una baliza por las bandas (`#`) o quedarse en una banda y oírlas pasar. `*` abre la rejilla de lo oído (18 × 5). Misma tabla y horario que la app APRS LoRa+ y la RT-880G.
 
 ## Novedades de la 2.1.32
 

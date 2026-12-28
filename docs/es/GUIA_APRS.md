@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.32: guía de APRS (uso, funcionamiento y ajustes)
+# WAVE-X+ 2.1.33: guía de APRS (uso, funcionamiento y ajustes)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 

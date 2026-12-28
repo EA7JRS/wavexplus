@@ -13,6 +13,7 @@
 #include "tonefind.h"
 #include "region.h"
 #include "b406.h"
+#include "ibp_meter.h"		// EA7JRS: Tools > IBP beacons
 #include "dsc.h"
 #include "bandplan.h"
 #include "same.h"
@@ -68,7 +69,7 @@ radio_view_t rv;
 enum { S_HOME, S_APPS, S_SETTINGS, S_ABOUT, S_APP, S_PIN, S_PC, S_ALERT };	// S_ALERT (EA7JRS): the alert window (alert.inc)	// S_PC (1.3.1): the PC at work over the cable
 enum { A_P25, A_SCOPE, A_SCAN, A_CONTACTS, A_ZONES, A_CHANNELS, A_RECENT, A_APRS, A_SAT, A_WEATHER, A_REPEAT,
        A_FM, A_PAGER, A_DUAL, A_CLOCK, A_TOOLS, A_TEXT, A_GPS, A_KEYTEST, A_RADIOCHK, A_SIGNALS, A_HUNT, A_GAME /* EA7JRS: the games are gone; its number kept */, A_RSSI, A_TONE, A_MORSE, A_CALL, A_REF, A_LIGHT, A_CB /* EA7JRS: the CB app is gone; its number kept */, A_CLONE, A_SMETER, A_WAYPT, A_DTMF, A_WIRESX, A_NET,
-       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: AIR's nearest VORs (air.inc) */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_TETRA, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
+       A_CHEDIT, A_FIND, A_VOR /* EA7JRS: AIR's nearest VORs (air.inc) */, A_FCOUNT, A_TRACKAPP, A_WXALERT, A_NUMENT, A_SSTV, A_DMRCHK, A_GW, A_SSDV, A_SAR, A_DSC, A_IMAGES, A_MARINE, A_DV, A_DVMODE, A_MSGS, A_INBOX, A_BANDS, A_MARVFO, A_COMPASS, A_SVC, A_AIR, A_DSPNOW, A_CHATS, A_PRCVR, A_TETRA, A_IBP, A_NONE };	// (EA7JRS: Images = SSTV + SSDV, Marine = DSC + beacons + AIS)	// A_GW: Reflectors (gw.inc, EA7JRS); A_SSDV: SSDV images (ssdv.inc, EA7JRS)
 static int set_grp = -1, set_grp_i;
 static int set_par = -1, set_par_i, set_par_top;	// 1.2.1: a page opened from a row of a group (CTCSS, DCS): where to go back to
 static int screen, app_i, set_i, set_top, app_id = A_NONE, tool_i, page_last = -1;
@@ -3812,6 +3813,7 @@ static void tetra_draw(void); static void tetra_open(void); static void tetra_le
 #include "ssdv.h"
 #include "ssdv.inc"		// APRS+: SSDV pictures in FSK (Copyright (C) 2026 Manuel - EA7JRS)
 #include "sar.inc"		// EA7JRS: Distress beacons, 406 MHz and 121.5 MHz homing
+#include "ibp.inc"		// EA7JRS: Tools > IBP beacons, the NCDXF / IARU beacons
 #include "dscapp.inc"		// EA7JRS: Marine DSC, channel 70
 static void cl_call_back(uint32_t id);	// (calls.inc)
 #include "alert.inc"
@@ -3954,6 +3956,7 @@ static void app_draw(void)
 	case A_DSPNOW: dsp_open(); return;
 	case A_DVMODE: dvmode_draw(); return;
 	case A_SAR: if (!sar_moved) sar_open(); else sar_draw(); return;
+	case A_IBP: ibp_open(); return;	// (EA7JRS)
 	case A_DSC: if (!dsc_moved) dsc_open(); else dsc_draw(); return;
 	case A_TETRA: tetra_draw(); return;
 	case A_NET: net_draw(1); return;
@@ -3993,6 +3996,7 @@ static void open_app(int id)
 	if (screen == S_APP && app_id == A_GW && id != A_GW) gw_leave();
 	if (screen == S_APP && app_id == A_SSDV && id != A_SSDV) ssdv_leave();
 	if (screen == S_APP && app_id == A_SAR && id != A_SAR) sar_leave();	// (EA7JRS)
+	if (screen == S_APP && app_id == A_IBP && id != A_IBP) ibp_leave();
 	if (screen == S_APP && app_id == A_DSC && id != A_DSC) dsc_leave();
 	if (screen == S_APP && app_id == A_SSTV && id != A_SSTV) { radio_decoders(0); radio_force_fm(0); sstv_restore(); }
 	if (id == A_SCOPE) id = A_HUNT;		// EA7JRS: the band scope app is gone; its place in the list opens Hunt
@@ -4070,6 +4074,7 @@ static void app_leave(void)
 	if (app_id == A_PAGER) pager_restore();	// 1.2
 	if (app_id == A_SSDV) ssdv_leave();	// APRS+ (EA7JRS)
 	if (app_id == A_SAR) sar_leave();
+	if (app_id == A_IBP) ibp_leave();
 	if (app_id == A_DSC) dsc_leave();
 	if (app_id == A_SAT) sat_leave();	// EA7JRS: stop Doppler tracking and restore the VFO (it was staying active in the background)
 	if (app_id == A_HUNT || app_id == A_SAR) rf_atten(0);	// attenuator off on leaving Hunt or SAR
@@ -4144,7 +4149,7 @@ static void app_key(int k)
 		if (app_id == A_CHATS) { if (chats_back()) return; open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == A_CHATS) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS
 		if (app_id == A_INBOX || (msg_from && (app_id == A_APRS || app_id == A_PAGER || app_id == A_TEXT))) { open_app(A_MSGS); for (int i = 0; i < group_n[3]; i++) if (group_rows[3][i].app == app_id) { list_set(group_n[3], i, group_row); group_draw(); } return; }	// EA7JRS: back to MESSAGES
 		if (app_id == A_RADIOCHK && rc_codec) { if (rc_codec == 2) radio_wide_test(0); rc_codec = 0; radiochk_draw(1); return; }	// EA7JRS: the codec page: back to Radio check
-		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT || app_id == A_SIGNALS) { if (app_id == A_TONE) tone_leave(0); open_app(A_TOOLS); return; }	// EA7JRS: Signals back to Tools
+		if (app_id == A_RADIOCHK || app_id == A_RSSI || app_id == A_TONE || app_id == A_DSPNOW || app_id == A_CLONE || app_id == A_WAYPT || app_id == A_SIGNALS || app_id == A_IBP) { if (app_id == A_TONE) tone_leave(0); if (app_id == A_IBP) ibp_leave(); open_app(A_TOOLS); return; }	// EA7JRS: Signals back to Tools
 		if (app_id == A_MORSE) { if (!morse_back()) { screen = S_SETTINGS; set_grp = 2; set_i = set_top = 0; settings_draw(); } return; }	// EA7JRS: back to Settings > CW (group 2), where the keyer lives
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
@@ -4198,6 +4203,7 @@ static void app_key(int k)
 		switch (tool_at(tool_i)) {
 		case T_DSP: open_app(A_DSPNOW); return;
 		case T_SIG: open_app(A_SIGNALS); return;	// EA7JRS
+		case T_IBP: open_app(A_IBP); return;	// EA7JRS
 		case T_GRAPH: open_app(A_RSSI); return;
 		case T_TONE: open_app(A_TONE); return;
 		case T_MORSE: open_app(A_MORSE); return;
@@ -4242,6 +4248,7 @@ static void app_key(int k)
 	case A_GW: gw_key(k); return;
 	case A_SSDV: ssdv_key(k); return;
 	case A_SAR: sar_key(k); return;
+	case A_IBP: ibp_key(k); return;
 	case A_DSC: dsc_key(k); return;
 	case A_TETRA: tetra_app_key(k); return;
 	case A_NET: net_key(k); return;
@@ -5617,6 +5624,7 @@ void ui_tick(uint32_t ms)
 		 sb_unread = led_unread != 0; sb_b = (uint8_t)b; status_icons(); }
 	  } }
 	{ static uint32_t sa; if ((sa += ms) >= 100) {		// EA7JRS: 406 MHz beacons; an alert is announced wherever you are
+		ibp_tick(sa);			// EA7JRS: IBP beacons, the level into its bin
 		int f = sar_tick(sa); sa = 0;
 		if (f >= 0 && b406_distress(&b406_list[f].m)) { led_emerg_rx = 1; alert_406(&b406_list[f].m); }
 		f = dsc_tick(100);			// and DSC calls on channel 70: distress and urgency announced

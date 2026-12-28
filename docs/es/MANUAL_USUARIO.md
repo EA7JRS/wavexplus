@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.32 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.33 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.1.32 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.33 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Guía de APRS](GUIA_APRS.md) · [Índice](../README.md)
 
@@ -434,6 +434,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
 | Network | la radio en la red del ordenador |
 | Freq counter | el transmisor más fuerte cercano |
+| **IBP beacons** | las balizas NCDXF / IARU con la hora del GPS: qué baliza está en cada frecuencia, distancia y rumbo, y cuántas de sus cuatro rayas (100 W a 100 mW) se oyen, por el nivel de la señal. Arriba / Abajo: baliza o banda; `#`: seguir una baliza o quedarse en una banda; OK: GO TO a la baliza seguida; `*`: rejilla de lo oído (`0` la borra) |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
 *Reflectors* y *DMR check* están en el icono **DV** (ver 11); *WIRES-X* tiene su propio icono.
