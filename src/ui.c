@@ -13,7 +13,7 @@
 #include "tonefind.h"
 #include "region.h"
 #include "b406.h"
-#include "ibp.h"		// EA7JRS: Tools > IBP beacons
+#include "ibp_meter.h"		// EA7JRS: Tools > IBP beacons
 #include "dsc.h"
 #include "bandplan.h"
 #include "same.h"
