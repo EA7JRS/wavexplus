@@ -4,12 +4,12 @@
 #include "ibp.h"
 
 const ibp_beacon_t ibp_beacons[IBP_N] = {
-	{ "4U1UN", "FN30as", "New York" },     { "VE8AT", "CP38gh", "Inuvik" },      { "W6WX", "CM97bd", "Mt. Umunhum" },
-	{ "KH6RS", "BL10ts", "Maui" },         { "ZL6B", "RE78tw", "Masterton" },    { "VK6RBP", "OF87av", "Rolystone" },
-	{ "JA2IGY", "PM84jk", "Mt. Asama" },   { "RR9O", "NO14kx", "Novosibirsk" },  { "VR2B", "OL72bg", "Hong Kong" },
-	{ "4S7B", "MJ96wv", "Colombo" },       { "ZS6DN", "KG33xi", "Pretoria" },    { "5Z4B", "KI88kv", "Kimathi" },
-	{ "4X6TU", "KM72jb", "Tel Aviv" },     { "OH2B", "KP20eh", "Lohja" },        { "CS3B", "IM12jt", "Madeira" },
-	{ "LU4AA", "GF05tj", "Buenos Aires" }, { "OA4B", "FH17mw", "Lima" },         { "YV5B", "FK60nd", "Caracas" },
+	{ "4U1UN", "FN30as" }, { "VE8AT", "CP38gh" }, { "W6WX", "CM97bd" },
+	{ "KH6RS", "BL10ts" }, { "ZL6B", "RE78tw" }, { "VK6RBP", "OF87av" },
+	{ "JA2IGY", "PM84jk" }, { "RR9O", "NO14kx" }, { "VR2B", "OL72bg" },
+	{ "4S7B", "MJ96wv" }, { "ZS6DN", "KG33xi" }, { "5Z4B", "KI88kv" },
+	{ "4X6TU", "KM72jb" }, { "OH2B", "KP20eh" }, { "CS3B", "IM12jt" },
+	{ "LU4AA", "GF05tj" }, { "OA4B", "FH17mw" }, { "YV5B", "FK60nd" },
 };
 const uint32_t ibp_hz[IBP_NB] = { 14100000u, 18110000u, 21150000u, 24930000u, 28200000u };
 const char *const ibp_band_name[IBP_NB] = { "20m", "17m", "15m", "12m", "10m" };

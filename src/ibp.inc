@@ -78,7 +78,7 @@ static void ibp_live(int full)
 		const color_t bg = k == cur ? C_CARD : C_BG;
 		p = put_s(t, ibp_band_name[k]); p = put_s(p, "  "); put_s(p, ibp_beacons[b].call);
 		gfx_text_box(&f_small, 0, y, SAFE_W, 18, 6, 0, t, k == cur ? C_TEXT : C_DIM, bg);
-		p = put_s(t, ibp_beacons[b].where); p = put_s(p, "  "); ibp_where(p, b);
+		p = put_s(t, ibp_where[b]); p = put_s(p, "  "); ibp_where(p, b);
 		gfx_text_box(&f_tiny, 0, y + 18, SAFE_W, 14, 6, 0, t, C_DIM, bg);
 	}
 	p = put_s(t, "left "); p = put_u(p, 10u - sod % 10u, 1, ' '); p = put_s(p, " s   ");

@@ -7,6 +7,8 @@
 #pragma once
 #include "ibp.h"
 
+extern const char *const ibp_where[IBP_N];      // where each beacon is (the full app shows it; the RT-880G, the locator)
+
 #define IBP_BINS 100            // 100 ms bins in a 10 s slot
 
 // One slot's levels: put a level (dB, any reference) for each 100 ms bin, then read

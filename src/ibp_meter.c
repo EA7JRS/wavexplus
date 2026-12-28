@@ -3,6 +3,12 @@
 // WAVE-X+: the IBP dash meter and the grid (ibp_meter.h)
 #include "ibp_meter.h"
 
+const char *const ibp_where[IBP_N] = {
+	"New York", "Inuvik", "Mt. Umunhum", "Maui", "Masterton", "Rolystone",
+	"Mt. Asama", "Novosibirsk", "Hong Kong", "Colombo", "Pretoria", "Kimathi",
+	"Tel Aviv", "Lohja", "Madeira", "Buenos Aires", "Lima", "Caracas",
+};
+
 void ibp_meter_clear(ibp_meter_t *m) { for (int i = 0; i < (int)sizeof m->got; i++) m->got[i] = 0; }
 void ibp_meter_put(ibp_meter_t *m, int bin, int level_db)
 {

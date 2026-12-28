@@ -12,7 +12,7 @@
 #define IBP_N    18             // beacons
 #define IBP_NB   5              // bands
 
-typedef struct { const char *call, *grid, *where; } ibp_beacon_t;
+typedef struct { const char *call, *grid; } ibp_beacon_t;
 extern const ibp_beacon_t ibp_beacons[IBP_N];   // in slot order, as www.ncdxf.org/beacon lists them
 extern const uint32_t ibp_hz[IBP_NB];           // 14100000 .. 28200000
 extern const char *const ibp_band_name[IBP_NB]; // "20m" .. "10m"
