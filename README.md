@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.34)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.35)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -23,19 +23,25 @@ Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transcept
 ```bash
 # 1) Verificar firma Ed25519 con OpenSSL y la clave pública del repositorio
 openssl pkeyutl -verify -pubin -inkey SIGNING_KEY.pub -rawin \
-  -in wavexplus-dm32-2.1.34-baofeng.bin \
-  -sigfile wavexplus-dm32-2.1.34-baofeng.bin.sig
+  -in wavexplus-dm32-2.1.35-baofeng.bin \
+  -sigfile wavexplus-dm32-2.1.35-baofeng.bin.sig
 
 # 2) O mediante el script incluido
-python3 tools/verify_release.py --file wavexplus-dm32-2.1.34-baofeng.bin --pubkey SIGNING_KEY.pub
+python3 tools/verify_release.py --file wavexplus-dm32-2.1.35-baofeng.bin --pubkey SIGNING_KEY.pub
 
 # 3) Verificar procedencia de compilación (Sigstore / GitHub Attestations)
-gh attestation verify wavexplus-dm32-2.1.34-baofeng.bin --repo EA7JRS/wavexplus
+gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 ```
 
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.35
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **Balizas IBP (NCDXF / IARU) simplificadas**: en lugar del app y el medidor de señal, al sintonizar una de sus frecuencias (18.110, 21.150, 24.930 o 28.200 MHz; la radio no baja a 14.100) la **tarjeta de abajo** dice, con la hora del GPS, qué baliza de las 18 está emitiendo: indicativo, locator, distancia, rumbo, los segundos que le quedan y la siguiente. Misma tabla y horario que la app APRS LoRa+ y la **RT-880G** (su tarjeta de Operación), que es de donde viene la idea. Fuera el app *IBP beacons*, `ibp_meter` y su pantalla (unas 270 líneas menos).
 
 ## Novedades de la 2.1.34
 

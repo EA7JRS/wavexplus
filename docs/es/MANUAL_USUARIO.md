@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.34 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.35 para la Baofeng DM-32: manual de usuario
 
-*Firmware WAVE-X+ 2.1.34 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/USER_MANUAL.md) · [Especificaciones](ESPECIFICACIONES.md) · [Funciones](FUNCIONES.md) · [Guía de APRS](GUIA_APRS.md) · [Índice](../README.md)
 
@@ -110,6 +110,8 @@ Orden alfabético de serie; *Settings > Display & sound > App order > Classic* v
 4. *AIR > OK > Near VOR*: los 100 más cercanos, con distancia y rumbo verdadero desde tu GPS hasta la estación. OK sintoniza.
 
 Al confirmarse el ident, la tarjeta pone el nombre, la distancia y el rumbo. «not in the list» quiere decir que ese ident en esa frecuencia no está en tu lista. El rumbo es hacia la estación, calculado con el GPS: no es el radial del VOR. Los datos pueden tener errores.
+
+**Balizas IBP (NCDXF / IARU).** Sintoniza 18.110, 21.150, 24.930 o 28.200 MHz (la radio no baja a 14.100). Con la hora del GPS, la tarjeta de abajo dice qué baliza de las 18 está emitiendo: indicativo y locator, distancia y rumbo, los segundos que le quedan y cuál viene después. Cada baliza emite 10 s por banda: su indicativo en CW y cuatro rayas de 100 W, 10 W, 1 W y 100 mW; las que oigas dicen cómo está la propagación. Sin hora del GPS dice *No GPS time*.
 
 **PMR GMRS (canales de PMR446, FRS y GMRS).** Tres listas: PMR446 (16 canales), FRS (22) y GMRS (22 y sus 8 pares de repetidor, +5 MHz). `#` cambia de servicio; *OK* sintoniza el VFO con su ancho, paso de 12,5 kHz y límite de potencia. Cada fila muestra la frecuencia, la potencia máxima y el ancho (N estrecho, W ancho). En *BANDS* también están GMRS y FRS.
 
@@ -434,7 +436,6 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
 | Network | la radio en la red del ordenador |
 | Freq counter | el transmisor más fuerte cercano |
-| **IBP beacons** | las balizas NCDXF / IARU con la hora del GPS: qué baliza está en cada frecuencia, distancia y rumbo, y cuántas de sus cuatro rayas (100 W a 100 mW) se oyen, por el nivel de la señal. Arriba / Abajo: baliza o banda; `#`: seguir una baliza o quedarse en una banda; OK: GO TO a la baliza seguida; `*`: rejilla de lo oído (`0` la borra) |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
 *Reflectors* y *DMR check* están en el icono **DV** (ver 11); *WIRES-X* tiene su propio icono.
