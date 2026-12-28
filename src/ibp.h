@@ -4,7 +4,8 @@
 // 28.200 MHz: 10 s each (the callsign at 22 WPM, then four 1 s dashes at 100 W, 10 W, 1 W and 100 mW), a 3-minute cycle
 // aligned to UTC midnight; each beacon starts on 14.100 and steps up one band every slot. The same table and schedule as
 // the APRS LoRa+ app (HamLayers.kt), so both show the same beacon at the same time.
-// Which beacon is on the air comes from the clock (GPS); how well it is heard, from the signal level (ibp_meter.h).
+// Which beacon is on the air comes from the clock (GPS): tuned to one of the five frequencies, the radio shows it with
+// its locator, distance and bearing (WAVE-X+ home card, the RT-880G Operation card).
 // Pure C, shared with the RT-880G firmware (core/wavexplus): copied, not edited there.
 #pragma once
 #include <stdint.h>

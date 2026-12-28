@@ -2,17 +2,17 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, T_IBP, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app)
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app)
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
 	"Waypoints", "DTMF dialer", "Network", "Freq counter", "Find channel", "Save VFO", "Clone to radio", "Radio check",
-	"About WaveX", "DSP now", "Signals", "IBP beacons" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid
+	"About WaveX", "DSP now", "Signals" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
-static const uint8_t tool_ord[] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP, T_IBP,
+static const uint8_t tool_ord[] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP,
 	T_WAYPT,  T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// EA7JRS 2.1.7: Morse is gone from Tools (it is the CW keyer, in Settings > CW)	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)
 #define NTOOLV ((int)(sizeof tool_ord / sizeof tool_ord[0]))	// EA7JRS: how many tiles the Tools grid shows (<= NTOOL)
-static const uint8_t tool_g0[] = { 0, 5, 11, 12, 13, NTOOLV };	// (EA7JRS: IBP beacons in Measure)	// where each group starts	// (EA7JRS 2.0.11: the S-meter tool is gone)
+static const uint8_t tool_g0[] = { 0, 5, 10, 11, 12, NTOOLV };	// where each group starts	// (EA7JRS 2.0.11: the S-meter tool is gone)
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
 #define NTGRP 5
 static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOLV ? i : 0]; }
