@@ -16,6 +16,19 @@ Versión del firmware: **2.1.35**.
 
 ---
 
+## Recepción APRS y ficha de estación — probado en la radio (2026-12-28)
+
+Confirmado en la DM-32 real recibiendo APRS en 144.800 MHz con fix de GPS (EA7JRS, 2026-12-28):
+
+- [x] **Recepción y decodificado APRS**: una baliza recibida entra en la lista de estaciones y abre su ficha (cierra el pendiente «Recepción APRS» de la 2.1.27). Ejemplo: `EA1IQF-9`, símbolo *Van*, comentario `/Bolboreta.`
+- [x] **Ficha de estación**: muestra indicativo, tipo/símbolo, **distancia y rumbo** desde la posición propia (p. ej. `761.5 km  2 N`), comentario, última vez y nº de veces (`Last 11:33 x1`), con las acciones *OK: msg · #: GO TO · \*: al grupo*.
+- [x] **Ruta en la ficha (línea *Heard*)**: dice **`direct`** si la trama llegó directa, o **el digipeater** por el que entró si llegó repetida (campo `via`). Verificado con una estación directa (`EA1IQF-9`, `direct AX.25`) y con estaciones digipeteadas.
+- [x] **GPS con fix**: icono verde en la barra; la distancia y el rumbo salen desde la posición del equipo.
+
+> La cadena completa de digis (`DIGI1*,WIDE2-1`) y «cómo llegó» (quién emitió, qué digis repitieron, desde quién se oyó) están en la vista **2:pkt** de la ficha.
+
+---
+
 ## 0. Novedades de la 2.1.29
 - [x] **APRS en FM estrecha**: con *Width* en estrecho, la baliza manual desde la app (P2) sale con 1,65 a 2,0 kHz de pico, limpia (W3 1,97, W7 1,65 kHz), 6 de 6 tramas: firmware `2.1.28-W3` / `W7` (EA7JRS, 2026-12-26) · *2.1.29*
 - [x] **APRS en FM ancha**: ~2,85 kHz de pico, 6 de 6 tramas: firmware `2.1.28-W3` (EA7JRS, 2026-12-26) · *2.1.29*
@@ -37,7 +50,7 @@ Versión del firmware: **2.1.35**.
 - [x] **Baliza CW / zorro / ARTS**: arrancado con `*` y OK, al salir de la app Morse dice «... stopped» y no emite más; tras apagar y encender sigue parado: firmware `2.1.25-S2` instalado y probado («los 7 puntos ok», EA7JRS, 2026-12-26) · *2.1.27*
 - [x] ***Radio check***: se ven enteras las tres últimas líneas (Codec, Settings, Auto TX): firmware `2.1.25-S2` instalado y probado («los 7 puntos ok», EA7JRS, 2026-12-26) · *2.1.27*
 - [ ] **Auto TX con una emisión que no sea APRS**: tras una emisión que la radio haga sola (señales de la emergencia EAI, baliza CW con la app Morse abierta, PTT desde el PC), *Radio check* la nombra en naranja con su frecuencia · *2.1.27*
-- [ ] **Recepción APRS**: con una baliza recibida en 144.800 sube el contador `AX.25` de *Settings > APRS* y la estación aparece en la lista · *2.1.27*
+- [x] **Recepción APRS**: con una baliza recibida en 144.800 la estación aparece en la lista y su ficha (verificado el 2026-12-28, ver la sección de arriba) · *2.1.27*
 - [ ] **Instalador, satélites**: al escribir los satélites no sale `AMSAT: Failed to fetch` · *2.1.27*
 
 ## 0d. Novedades de la 2.1.26
