@@ -121,6 +121,11 @@ Si pasa por un iGate, saldrá también en aprs.fi.
 | Notice lasts | Default | cuánto dura el aviso |
 | Sound kinds | mensajes | qué tipos suenan |
 | List kinds | todos menos *Other* | qué se guarda en la lista |
+| Voice Alert | Off | la baliza sale con el subtono CTCSS de la región y avisa (**VOICE ALERT**) de las estaciones oídas con ese tono: están en alcance simplex de voz. R1 136,5 Hz, R2 100,0 Hz, R3 a elegir. En 144,800 MHz en la Región 1 |
+| Voice Alert tone | 136.5 Hz | el subtono propio de la Región 3 (en R1 y R2 es fijo) |
+| Range ringer | Off | avisa (**STATION IN RANGE**) cuando cualquier estación entra en el radio en km elegido; el aviso de favoritos lo da la vigilancia de grupo |
+
+La tarjeta de estación oída se colorea por la clase del paquete: posición en verde, objeto o ítem en ámbar, estación meteorológica en cian, emergencia en rojo.
 
 **Posición**
 

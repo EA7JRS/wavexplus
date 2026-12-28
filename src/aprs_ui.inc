@@ -567,10 +567,10 @@ static int aprs_type(int k, char *buf, int *len, int max, int call)	// 1 if the 
 }
 
 // ---- Setup ----
-enum { ASU_MODEM, ASU_AFSKHZ, ASU_FSKHZ, ASU_PATH, ASU_PATHS, ASU_HEARD, ASU_POPK, ASU_POPT, ASU_RINGK, ASU_LISTK, ASU_MYPOS, ASU_POSITIONS, ASU_AMB, ASU_SPDCSE,
+enum { ASU_MODEM, ASU_AFSKHZ, ASU_FSKHZ, ASU_PATH, ASU_PATHS, ASU_HEARD, ASU_POPK, ASU_POPT, ASU_RINGK, ASU_LISTK, ASU_VOICE, ASU_VATONE, ASU_RNG, ASU_MYPOS, ASU_POSITIONS, ASU_AMB, ASU_SPDCSE,
        ASU_UNITS, ASU_COORD, ASU_BEACON, ASU_SB, ASU_SBC, ASU_FMT, ASU_FEC, ASU_SYM, ASU_ALT, ASU_DAO, ASU_MICE, ASU_DIGI, ASU_STATUS, ASU_QUERY, ASU_CHIME, ASU_QUIET, ASU_TXD,
        ASU_COMMENT, ASU_QSY, ASU_STATTXT, ASU_STATSEL, ASU_STATS, ASU_STD, ASU_GRPS, ASU_CALL, ASU_EMERG, ASU_EAISIG, ASU_MANDOWN, ASU_EAI, ASU_EAICODE, ASU_EAIMIN, ASU_TOUT, ASU_TKM, ASU_TPOLL, ASU_KISS, N_ASU };	// (EA7JRS: QSY in beacon; EAI by message, its code)
-static const char *const asu_name[N_ASU] = { "Modem", "AFSK 1200", "FSK 4800", "Path", "Own paths", "Heard", "Notice kinds", "Notice lasts", "Sound kinds", "List kinds", "My position", "Positions",
+static const char *const asu_name[N_ASU] = { "Modem", "AFSK 1200", "FSK 4800", "Path", "Own paths", "Heard", "Notice kinds", "Notice lasts", "Sound kinds", "List kinds", "Voice Alert", "Voice Alert tone", "Range ringer", "My position", "Positions",
 	"Ambiguity", "Speed/course", "Units", "Coordinates", "Beacon", "Smart profile", "SB custom", "Format", "FEC", "Symbol", "Altitude",
 	"DAO precision", "Mic-E status", "Digipeater", "Status beacon", "Answer queries", "Message chime", "Packet sound", "TX delay",
 	"Comment", "QSY in beacon", "Status text", "Status sent", "Status 2-5", "Std messages", "Msg groups", "Callsign", "Emergency", "Emerg. signal", "Man down", "EAI by message", "EAI code", "Emerg. lasts",
@@ -638,6 +638,9 @@ static void asu_row(int i, char *a, char *b)
 	case ASU_STATUS: { static const char *const n[N_STATUS_EVERY] = { "Off", "Each one", "1 in 3", "1 in 6" }; strcpy(b, n[aprs_cfg.status_n]); break; }
 	case ASU_QUERY: strcpy(b, aprs_cfg.queries ? "On" : "Off"); break;
 	case ASU_CHIME: strcpy(b, aprs_cfg.alert ? "On" : "Off"); break;
+	case ASU_VOICE: strcpy(b, aprs_cfg.voice_alert ? "On" : "Off"); break;	// EA7JRS: Voice Alert (beacon sub-tone, ring tone stations)
+	case ASU_VATONE: { uint16_t tn = aprs_cfg.va_r3 && aprs_cfg.va_r3 <= 50 ? tonefind_ctcss[aprs_cfg.va_r3] : 1365; p = put_u(b, tn / 10, 1, ' '); *p++ = '.'; p = put_u(p, tn % 10, 1, '0'); put_s(p, " Hz"); break; }
+	case ASU_RNG: if (!aprs_cfg.rng_km) strcpy(b, "Off"); else { p = put_u(b, aprs_cfg.rng_km, 1, ' '); put_s(p, " km"); } break;
 	case ASU_QUIET: strcpy(b, aprs_cfg.quiet ? "Off" : "On"); break;	// 1.5: packets on the speaker (Off: muted)
 	case ASU_TXD: p = put_u(b, aprs_txd_ms[aprs_cfg.txd], 1, ' '); put_s(p, " ms"); break;
 	case ASU_COMMENT: case ASU_STATTXT: {
@@ -810,6 +813,9 @@ static void asu_change(int dir)
 	case ASU_STATUS: CYC(aprs_cfg.status_n, N_STATUS_EVERY); break;
 	case ASU_QUERY: aprs_cfg.queries = !aprs_cfg.queries; break;
 	case ASU_CHIME: aprs_cfg.alert = !aprs_cfg.alert; break;
+	case ASU_VOICE: aprs_cfg.voice_alert = !aprs_cfg.voice_alert; break;
+	case ASU_VATONE: CYC(aprs_cfg.va_r3, 51); break;	// 0 = 136.5 Hz default, 1..50 the CTCSS table (Region 3)
+	case ASU_RNG: { static const uint8_t v[9] = { 0, 1, 2, 5, 10, 20, 30, 50, 100 }; int i = 0; while (i < 8 && v[i] < aprs_cfg.rng_km) i++; i = (i + dir + 9) % 9; aprs_cfg.rng_km = v[i]; break; }
 	case ASU_QUIET: aprs_cfg.quiet = !aprs_cfg.quiet; break;
 	case ASU_TXD: CYC(aprs_cfg.txd, N_TXD); break;
 	case ASU_POPT: CYC(aprs_cfg.pop_t, 7); break;
@@ -1306,13 +1312,14 @@ static void aprs_banner(void)
 static char heard_call[10];		// the station on the card (and the last one a notice was shown for)
 static void aprs_heard_card(const station_t *st, int is_new)	// EA7JRS (Manuel, 2026-12-25): a card in the middle of the screen, not a strip at the top
 {
-	const color_t bg = C_GROUP, edge = st->flags & ST_EMERG ? C_RED : is_new ? C_GREEN : C_CYAN;
+	// EA7JRS: the edge colour by packet class — emergency red, weather cyan, object/item amber, a position green
+	const color_t bg = C_GROUP, edge = st->flags & ST_EMERG ? C_RED : (st->flags & ST_WX) ? C_CYAN : (st->flags & ST_OBJ) ? C_ORANGE : C_GREEN;
 	const int x = CARD_X, y = 106, w = CARD_W, h = 192, cx = CARD_X + CARD_W / 2;	// (under the frequency on the home screen, and under the strips at the top: a message's can come while it is up)
 	char t[80], *p;
 	gfx_round(x, y, w, h, 16, edge, C_BG);
 	gfx_round(x + 2, y + 2, w - 4, h - 4, 14, bg, edge);
 	if (!aprs_sym(x + 12, y + 10, st->sym_t, st->sym_c, bg)) { gfx_round(x + 12, y + 10, 26, 26, 7, C_GREEN, bg); gfx_icon(x + 15, y + 13, icons_small[IC_APRS], ICON_SMALL, C_WHITE, C_GREEN); }
-	gfx_text(&f_tiny, x + 46, y + 9, is_new ? "APRS  NEW STATION" : "APRS  HEARD", edge, bg);
+	gfx_text(&f_tiny, x + 46, y + 9, (st->flags & ST_WX) ? "APRS  WEATHER" : (st->flags & ST_OBJ) ? "APRS  OBJECT" : is_new ? "APRS  NEW STATION" : "APRS  HEARD", edge, bg);
 	text_fit(&f_tiny, x + 46, y + 24, aprs_sym_name(st->sym_t, st->sym_c), C_DIM, bg, x + w - 10);
 	const font_t *f = gfx_text_w(&f_big, st->call) <= w - 20 ? &f_big : &f_med;
 	gfx_text_c(f, cx, y + 42, st->call, st->flags & ST_EMERG ? C_RED : C_TEXT, bg);
@@ -1361,6 +1368,8 @@ static void aprs_ui_tick(void)		// every 100 ms
 {
 	{ char ec[10]; if (aprs_emerg_new(ec)) { alert_aprs(ec); led_emerg_rx = 1; } }	// (EA7JRS: the alert window, alert.inc)
 	{ char tc[10]; int e = aprs_team_event(tc); if (e) aprs_note_banner(e == TEAM_IN ? "IN RANGE" : "OUT OF RANGE", tc, e == TEAM_IN ? RGB(0x1E, 0x8E, 0x3E) : C_ORANGE, e == TEAM_IN ? 1 : 2); }
+	{ char rc[10]; if (aprs_cfg.rng_km && aprs_rng_event(rc)) aprs_note_banner("STATION IN RANGE", rc, RGB(0x1E, 0x8E, 0x3E), 1); }	// EA7JRS: range ringer
+	{ char vc[10]; if (aprs_cfg.voice_alert && aprs_va_event(vc)) aprs_note_banner("VOICE ALERT", vc, C_CYAN, 1); }		// EA7JRS: Voice Alert, in simplex voice range
 	eai_tick();
 	{ static uint8_t gt; if (screen == S_APP && app_id == A_APRS && aprs_v == AV_GROUP && !aprs_map && !toast_ms && ++gt >= 10) { gt = 0; aprs_group_draw(0); } }
 	{ static uint8_t bt; if (screen == S_APP && app_id == A_APRS && aprs_v == AV_BEACON && !call_edit && !toast_ms && ++bt >= 10) { bt = 0; aprs_beacon_draw(0); } }	// 1.5

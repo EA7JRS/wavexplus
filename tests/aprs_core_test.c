@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "../src/aprs.h"
+#include "../src/tonefind.h"
 #include "../src/afsk.h"
 #include "../src/ui.h"
 #include "../src/rf.h"
@@ -32,6 +33,9 @@ int radio_kiss_raw(const uint8_t *f, int n) { kraw++; return radio_aprs_raw(f, n
 const char *radio_beacon(void) { beacons++; aprs_beacon_now(); return "Beacon sent"; }
 void port_kiss_ax25(const uint8_t *f, int n) { (void)f; (void)n; }
 void c7_tone(uint32_t hz) { (void)hz; }
+static uint16_t tx_tone_stub;	// EA7JRS: Voice Alert TX tone (radio.c on the device)
+void radio_set_tone(uint16_t t) { tx_tone_stub = t; }
+uint16_t radio_tx_tone(void) { return tx_tone_stub; }
 void c7_tone_freq(uint32_t hz) { (void)hz; }
 void rf_tx_mic(int on) { (void)on; }	// EA7JRS: the APRS AFSK path mutes the mic (rf.c); stubbed here
 // EA7JRS: the AFSK as samples through the playback path (voice.c), kept here to be decoded again (afsk.c)
@@ -442,6 +446,13 @@ int main(void)
 		  int16_t z[400] = { 0 }; afsk_samples(z, 400); afsk_samples(sc, afsk_n); afsk_samples(z, 400); }
 		CHECK(afsk_rx_n == 1 && afsk_rx_len == n, "AFSK narrow not decoded back: %d frames", afsk_rx_n);
 	}
+	// EA7JRS: the Voice Alert sub-tone is by IARU region (R1/Europe 136.5 Hz, R2/America 100.0 Hz, R3 a chosen tone, 136.5 by default)
+	gps.fix = 1; aprs_cfg.va_r3 = 0;
+	gps.lat_e5 = 4040000; gps.lon_e5 = -370000;  CHECK(aprs_va_ctcss10() == 1365, "Voice Alert R1 (Europe): 136.5 Hz");
+	gps.lat_e5 = 4000000; gps.lon_e5 = -10000000; CHECK(aprs_va_ctcss10() == 1000, "Voice Alert R2 (America): 100.0 Hz");
+	gps.lat_e5 = 3550000; gps.lon_e5 = 13900000;  CHECK(aprs_va_ctcss10() == 1365, "Voice Alert R3 default: 136.5 Hz");
+	aprs_cfg.va_r3 = 9;                           CHECK(aprs_va_ctcss10() == tonefind_ctcss[9], "Voice Alert R3 custom tone");
+	gps.fix = 0; aprs_cfg.va_r3 = 0;              CHECK(aprs_va_ctcss10() == 1365, "No fix: region 1, 136.5 Hz");
 	printf("%d checks, %d failed\n", checks, fails);
 	return fails != 0;
 }
