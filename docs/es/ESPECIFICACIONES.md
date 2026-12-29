@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.12 para la Baofeng DM-32: especificaciones
+# WAVE-X+ 2.1.35 para la Baofeng DM-32: especificaciones
 
-*Firmware WAVE-X+ 2.0.12 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
+*Firmware WAVE-X+ 2.1.35 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
 
 [English](../en/SPECIFICATIONS.md) · [Funciones](FUNCIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -23,8 +23,8 @@ En la radio los menús y textos están en inglés; aquí se citan tal cual apare
 | GPS | módulo GNSS ATGM336H en placa (GPS, GLONASS, BeiDou, Galileo; QZSS y NavIC como «otros»), NMEA 0183 |
 | Cable de programación | UART0, 115200 8N1 (conector K1) |
 | Flash de programa | 0xDC000 = 901 120 bytes para el firmware |
-| Tamaño del firmware | 891 856 bytes de los 901 120 disponibles: quedan unos 9,1 KB libres |
-| RAM para la pila | 5 468 bytes libres; la cadena de llamadas más profunda más la interrupción más profunda, 3 980 bytes; margen de 1 488 bytes (`tools/stack_depth.sh`) |
+| Tamaño del firmware | 901 120 bytes para el firmware. Tras sacar los símbolos APRS y las fuentes a la memoria de datos (2.1.20–2.1.21) y quitar el codificador IMBE sin usar (2.1.35), el margen libre llegó a ~145 KB; las funciones añadidas después (P25 fase 2, TETRA, SSDV, DSC, 406 MHz…) ocupan parte. La cifra exacta la da el mapa del enlazador en cada compilación |
+| RAM para la pila | margen de pila ~19 KB tras liberar RAM del bucle principal (2.1.19); la cifra exacta la da `tools/stack_depth.sh` en cada compilación (cadena de llamadas más profunda más la interrupción más profunda) |
 
 ## 2. Frecuencias y potencia
 
@@ -59,8 +59,9 @@ En la radio los menús y textos están en inglés; aquí se citan tal cual apare
 | BLU | sí (USB) | no | banda base del FD6818; filtro de 1,7 / 2,5 / 3,0 kHz (*Settings > Channel > SSB filter*) |
 | CW (A1A) | sí (BLU, nota de 700 Hz, decodificador Morse) | sí, experimental | portadora manipulada, flancos de coseno alzado de 5 ms, semi break-in de 0,8 s; solo en los tramos CW del plan de banda |
 | DMR Tier II | sí | sí | código de color 0-15, TS 1/2, llamadas de grupo y privadas, talker alias, textos (*Text format* de la 1.5: Standard, ETSI o TMS de Motorola; aquí el TMS con 16 CSBK de preámbulo), respuesta a comprobaciones y avisos de llamada, GPS Info / LRRP, roaming, reflectores DMR+ |
-| P25 fase 1 | sí | sí | C4FM con integración y descarga, Golay con decisión blanda (Chase), seguimiento de trunking |
+| P25 fase 1 y 2 | sí | sí (fase 1) | C4FM con integración y descarga, Golay con decisión blanda (Chase). Trunking: sigue concesiones de grupo, lee identificador de sitio/sistema (RFSS y network status), avisa de **denegación / cola** y marca **roaming** cuando el canal de control es de otro sistema; la fase 2 (TDMA, dos slots) se sigue solo en recepción |
 | NXDN 4800 / 9600 | sí | sí | Viterbi con decisión blanda, Golay blando en AMBE+2 (4800) |
+| TETRA | sí | no | solo recepción, fases 1–5 (toma ancha de 32 kHz del HR C7000); red, país (UIT-T E.212) y operador, descifrado por red con la SCK, memorias de frecuencia y roaming por celda; la voz se activa cargando las tablas ETSI (EN 300 395-2) con el instalador web |
 | YSF (C4FM) | sí | sí | DN y VW; filtro DG-ID; posiciones de las radios Yaesu; WIRES-X |
 | M17 | sí | sí | Codec 2 3200; Viterbi blando, Chase en el LICH; la trama LSF leída al empezar; lee el META de la LSF (posición GNSS, texto) y envía la GNSS con Share GPS |
 | D-STAR | sí | sí | AMBE; la cabecera de radio leída al empezar (Viterbi blando); datos lentos: D-PRS, GPS-A / NMEA, datos de D-RATS; el enganche aguanta hasta tres sincronías de supertrama perdidas |
@@ -280,7 +281,7 @@ make -j2              # build/wavex-dm32.bin
 make sim              # build/sim, la radio en el PC
 sh wasm/build.sh      # el simulador para la página web
 make test             # todas las pruebas (unos 15 minutos)
-python3 tools/make_flasher.py "WAVE-X+ 2.0.12"   # el instalador web
+python3 tools/make_flasher.py "WAVE-X+ 2.1.35"   # el instalador web
 ```
 
 `tests/` tiene una prueba por función (por ejemplo `cat_test.c`, `dsc_test.c`, `b406_test.c`, `dvdata_test.c`, `aprs_core_test.c`, `tnc_cd_test.c`). `tools/stack_depth.sh` suma la cadena de llamadas más profunda a partir de los grafos de llamadas de GCC.

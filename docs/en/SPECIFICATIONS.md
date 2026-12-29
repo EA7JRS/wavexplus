@@ -1,6 +1,6 @@
-# WAVE-X+ 2.0.12 for the Baofeng DM-32: specifications
+# WAVE-X+ 2.1.35 for the Baofeng DM-32: specifications
 
-*Firmware WAVE-X+ 2.0.12 (derived from WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
+*Firmware WAVE-X+ 2.1.35 (derived from WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
 
 [Español](../es/ESPECIFICACIONES.md) · [Functions](FUNCTIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -21,8 +21,8 @@
 | GPS | ATGM336H GNSS module on the board (GPS, GLONASS, BeiDou, Galileo; QZSS and NavIC as "other"), NMEA 0183 |
 | Programming cable | UART0, 115200 8N1 (K1 plug) |
 | Program flash | 0xDC000 = 901 120 bytes for the firmware |
-| Firmware size | 891 856 bytes of the 901 120 available: about 9.1 KB free |
-| RAM for the stack | 5 468 bytes free; deepest call chain plus deepest interrupt 3 980 bytes; margin 1 488 bytes (`tools/stack_depth.sh`) |
+| Firmware size | 901 120 bytes for the firmware. After moving the APRS symbols and the fonts to data memory (2.1.20–2.1.21) and dropping the unused IMBE encoder (2.1.35), the free margin reached ~145 KB; features added since (P25 Phase 2, TETRA, SSDV, DSC, 406 MHz…) take part of it. The exact figure comes from the linker map on each build |
+| RAM for the stack | stack margin ~19 KB after freeing main-loop RAM (2.1.19); the exact figure comes from `tools/stack_depth.sh` on each build (deepest call chain plus deepest interrupt) |
 
 ## 2. Frequencies and power
 
@@ -57,8 +57,9 @@
 | SSB | yes (USB) | no | FD6818 baseband; filter 1.7 / 2.5 / 3.0 kHz (Settings > Channel > SSB filter) |
 | CW (A1A) | yes (SSB, 700 Hz note, Morse decoder) | yes, experimental | carrier keyed, 5 ms raised-cosine edges, semi break-in 0.8 s; band plan CW segments only |
 | DMR Tier II | yes | yes | color code 0-15, TS 1/2, group and private calls, talker alias, texts (1.5's Text format: Standard, ETSI or Motorola TMS; TMS with 16 preamble CSBKs here), replies to checks and call alerts, GPS Info / LRRP, roaming, DMR+ reflectors |
-| P25 phase 1 | yes | yes | integrate-and-dump C4FM, soft-decision Golay (Chase), trunking follow |
+| P25 phase 1 and 2 | yes | yes (phase 1) | integrate-and-dump C4FM, soft-decision Golay (Chase). Trunking: follows group grants, reads site/system identity (RFSS and network status), flags **deny / queued** and marks **roaming** when the control channel belongs to another system; phase 2 (TDMA, two slots) is followed on receive only |
 | NXDN 4800 / 9600 | yes | yes | soft Viterbi, soft Golay on AMBE+2 (4800) |
+| TETRA | yes | no | receive only, phases 1–5 (32 kHz wide tap of the HR C7000); network, country (ITU-T E.212) and operator, per-network SCK decryption, frequency memories and cell roaming; voice is enabled by loading the ETSI tables (EN 300 395-2) with the web installer |
 | YSF (C4FM) | yes | yes | DN and VW; DG-ID RX filter; positions of Yaesu radios read; WIRES-X |
 | M17 | yes | yes | Codec 2 3200; soft Viterbi, Chase on the LICH; the LSF frame read at the start; LSF META read (GNSS position, text) and GNSS sent with Share GPS |
 | D-STAR | yes | yes | AMBE; the radio header read at the start (soft Viterbi); slow data: D-PRS, GPS-A / NMEA, D-RATS data; the lock rides over up to three missed superframe syncs |
@@ -278,7 +279,7 @@ make -j2              # build/wavex-dm32.bin
 make sim              # build/sim, the radio on the PC
 sh wasm/build.sh      # the simulator for the web page
 make test             # every test (about 15 minutes)
-python3 tools/make_flasher.py "WAVE-X+ 2.0.12"   # the web installer
+python3 tools/make_flasher.py "WAVE-X+ 2.1.35"   # the web installer
 ```
 
 `tests/` holds one test per function (e.g. `cat_test.c`, `dsc_test.c`, `b406_test.c`, `dvdata_test.c`, `aprs_core_test.c`, `tnc_cd_test.c`). `tools/stack_depth.sh` adds up the deepest call chain from GCC's call graphs.

@@ -17,4 +17,8 @@ has docs/es/GUIA_APRS.md "# WAVE-X+ $v:"
 has docs/en/APRS_GUIDE.md "# WAVE-X+ $v:"
 has docs/README.md "WAVE-X+ $v "
 has docs/dev/TEST_CHECKLIST.md "Versión del firmware: **$v**"
+has docs/es/ESPECIFICACIONES.md "# WAVE-X+ $v "
+has docs/en/SPECIFICATIONS.md "# WAVE-X+ $v "
+has docs/es/FUNCIONES.md "# WAVE-X+ $v "
+has docs/en/FUNCTIONS.md "# WAVE-X+ $v "
 echo "version $v: $n checks, $fails failed"; [ $fails = 0 ]
