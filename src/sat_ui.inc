@@ -368,7 +368,7 @@ static void sats_key(int k)
 {
 	if (sat_view < 0) {
 		if (k == K_OK && NSATS) {
-			sat_view = sat_ord[lst_i]; sat_stop_track(); sat_page = 0; sat_trim = 0; sat_arm = 0; sat_inv = 0;
+			sat_view = sat_ord[lst_i]; sat_stop_track(); sat_page = 0; sat_trim = 0; sat_arm = 0; sat_inv = satdefs[sat_view].type;	// EA7JRS: inverting/non-inverting set from the satellite, not always FM
 			sat_base = 0; trk_n = 0; sat_nxi = -1; sat_nx[0].state = sat_nx[1].state = 0;
 			sats_draw(); return;
 		}

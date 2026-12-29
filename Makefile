@@ -91,7 +91,7 @@ test: sim
 	./build/tonefind_test
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/pocsag_test tests/pocsag_test.c src/pocsag.c src/mini.c
 	./build/pocsag_test
-	gcc -O2 -Wall -Wextra -DSATS_TEST -Isrc -o build/sats_test tests/sats_test.c src/sats.c src/sgp4.c -lm
+	gcc -O2 -Wall -Wextra -Wno-missing-field-initializers -DSATS_TEST -Isrc -o build/sats_test tests/sats_test.c src/sats.c src/sgp4.c -lm
 	./build/sats_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/tle_blob_test tests/tle_blob_test.c src/sats.c src/sgp4.c -lm
 	./build/tle_blob_test
