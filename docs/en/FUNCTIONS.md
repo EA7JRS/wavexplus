@@ -170,6 +170,18 @@ Settings > Scan & more > Cable = **Debug log**. Text at 115200 8N1; the last 2 K
 
 `src/golay_soft.c`, `src/fsk4.c`, `src/p25.c`, `src/m17.c`, `src/nxdn.c`, `src/ysf.c`.
 
+### 5.1b P25 trunking and Phase 2 — this fork only
+
+With *Settings > Trunking* (Off / All calls / My group) tuned to a P25 control channel, the radio follows it:
+
+- **Group grants**: reads the channel-identifier tables (base and spacing), follows group voice grants to their carrier and, on a two-slot channel, to their slot. Encrypted ones and those beyond the receiver's range are counted and skipped.
+- **Phase 2 (TDMA)**: a grant on a two-slot **Phase 2** channel is followed on receive; voice plays through the Baofeng codec, the same as DMR. Receive only, no keys. Checked on the PC with a modelled signal, not yet on a real network.
+- **Site identity**: from the *network status* (0x3B, WACN and system) and the *RFSS status* (0x3A, system, RFSS and site); on screen "Control ch. sys … site …".
+- **Deny and queue** (this fork only): the control *deny* (0x27) and *queued* (0x21) responses flag the channel as **BUSY / QUEUED** next to the control channel.
+- **Roaming** (this fork only, TETRA-style): the first system locked is your *home*; if the control channel moves to another system it is flagged **ROAM** in amber. Recaptured each time trunking is toggled.
+
+`src/p25.c`, `src/p25p2/`, `src/ui.c`; `tests/p25_air_test.c`, `tests/p25_trunk_test.c`.
+
 ### 5.2 D-STAR keeps its lock — sent to WaveX (PR #102)
 
 The demodulator took the sync polarity from where the frame before began (data, since D-STAR has a sync every third frame); now the polarity of the last sync found is kept. Before, 15 to 18 lock losses per transmission with some callsigns. `src/fsk4.c`, `tests/dstar_lock_test.c`.
@@ -214,6 +226,10 @@ DV > **Reflectors** on a digital channel: link, unlink, status and echo for D-ST
 
 Zone > Repeaters: DMR, D-STAR, C4FM, P25, NXDN and M17 repeaters open in their mode with tones each way, color code, slot and talk group. Loaded with `tools/repeaters.html` from your RepeaterBook export (or CHIRP / Anytone CSV), nearest first, nothing uploaded.
 
+### 5.7 TETRA receive (phases 1-5) — this fork only
+
+On the HR C7000's 32 kHz wide tap (phase 1 tried on a radio; the rest checked on the PC): downlink core (network, calls, blocks) and a **TETRA** app with network, country and operator. Per-network decryption with the **SCK** (stored by MCC/MNC and applied automatically), country from the ITU-T E.212 bulletin, Spain's operators, frequency memories and **roaming by location** (the cell's MCC green when it matches your country, amber when roaming). Voice is enabled by loading ETSI's tables (EN 300 395-2) with the web installer; they are not shipped in the image. `src/tetra/`, `src/tetra_ui.inc`.
+
 ---
 
 ## 6. Receivers for safety and weather
@@ -230,6 +246,8 @@ MARINE > **Marine DSC**: ITU-R M.493 on VHF channel 70 (156.525 MHz), receive on
 - List: distress red, urgency orange, safety yellow. Card: who called, who it is about, nature of distress, position with distance and bearing, time, channel proposed, GO TO. Calls with a position go to the APRS list as a ship.
 - **Your MMSIs** (up to two, `#`): a call to one of them, or an area call over where you are, opens the alert window as *DSC CALL FOR YOU*.
 - **Listening on the channel**: `#` on a call or in its alert tunes the channel it proposes (16 for distress and urgency without one). **Auto channel** (`*`) goes there by itself for a call for you and for a distress, as a marine radio does. Back, or 5 minutes without signal, returns to channel 70.
+- **Man overboard** (EN 300 338-6): a distress alert with nature *man overboard* is titled "DSC MAN OVERBOARD"; on the AIS that comes in over NMEA, the texts "MOB OFF" / "MOB CANCEL" end the alert.
+- **MF / HF DSC** (1615 / 1785 Hz, 100 baud) in the same module, with automatic frequency control (AFC), for an SSB / HF receiver in the ecosystem.
 - PTT does nothing in the app, on channel 70 or on the channel listened to: the DM-32 is not a type-approved marine radio, and no acknowledgement is ever sent.
 
 `src/dsc.c`, `src/dscapp.inc`.
