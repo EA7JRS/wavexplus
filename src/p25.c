@@ -274,7 +274,21 @@ static void frame_(const int8_t *s, int n)
 p25_trunk_t p25t;
 void p25t_grant(uint32_t ch, uint16_t tg, uint32_t src, int full, uint8_t svc);
 static uint16_t info_air(uint16_t i) { uint16_t k = i >> 1; return (uint16_t)(2 * (k + k / 35) + (i & 1)); }
-static void tsbk(const uint8_t *b)
+// EA7JRS: roaming like TETRA's. The first control channel locked (its system id, and WACN if the network status gave
+// one) is home; afterwards a control channel of another system means the radio has roamed. Home is forgotten when
+// trunking is toggled (radio.c clears p25t), so it is captured afresh each session.
+static void p25t_home(void)
+{
+	if (!p25t.sysid) return;
+	if (!p25t.home_set) { p25t.home_sysid = p25t.sysid; p25t.home_wacn = p25t.wacn; p25t.home_set = 1; }
+	p25t.roam = p25t.sysid != p25t.home_sysid || (p25t.wacn && p25t.home_wacn && p25t.wacn != p25t.home_wacn);
+}
+#ifdef P25_TRUNKTEST			// EA7JRS: tests/p25_trunk_test.c feeds TSBK blocks straight in
+#define TSBK_LINK			// non-static, so the test can call it
+#else
+#define TSBK_LINK static
+#endif
+TSBK_LINK void tsbk(const uint8_t *b)
 {
 	p25t.tsbks++;
 	int op = b[0] & 0x3F;
@@ -306,8 +320,15 @@ static void tsbk(const uint8_t *b)
 		p25t.slots[id] = op == 0x33 ? p25t_type_slots(ARG(4, 4)) : 1;	// EA7JRS: 2: followed (p25p2r.c)
 		break;
 	}
+	case 0x21: case 0x27:				// EA7JRS: queued (0x21) / denied (0x27) response: the control channel is refusing calls
+		p25t.deny = op == 0x27 ? 1 : 2;
+		p25t.deny_svc = (uint8_t)ARG(2, 6);	// the service type being asked for
+		p25t.deny_reason = (uint8_t)ARG(8, 8);	// the reason code (TIA-102.AABC, e.g. 0x10 system busy)
+		p25t.denies++;
+		break;
 	case 0x3B:					// network status: WACN, system, the control channel
 		p25t.wacn = ARG(8, 20); p25t.sysid = (uint16_t)ARG(28, 12);
+		p25t_home();
 		break;
 	case 0x39: {					// secondary control channels: up to two, kept to try if this one goes
 		uint32_t h1 = p25t_hz(ARG(16, 16)), h2 = p25t_hz(ARG(40, 16));
@@ -317,6 +338,7 @@ static void tsbk(const uint8_t *b)
 	}
 	case 0x3A:					// RFSS status: system, RFSS, site
 		p25t.sysid = (uint16_t)ARG(12, 12); p25t.rfss = (uint8_t)ARG(24, 8); p25t.site = (uint8_t)ARG(32, 8);
+		p25t_home();
 		break;
 	}
 #undef ARG
@@ -344,6 +366,7 @@ void p25t_grant(uint32_t ch, uint16_t tg, uint32_t src, int full, uint8_t svc)
 	if (p25t.g_head - p25t.g_tail < 8) {
 		p25t.g[p25t.g_head % 8].hz = hz; p25t.g[p25t.g_head % 8].tg = tg; p25t.g[p25t.g_head % 8].src = full ? src : 0; p25t.g[p25t.g_head % 8].slot = slot;
 		p25t.g_head++;
+		p25t.deny = 0;		// EA7JRS: a call went through: the channel is not refusing now
 	}
 }
 

@@ -1767,12 +1767,16 @@ static void p25_draw(int full)
 		if (tvoice) { p = put_s(t, rv.rx ? "TRUNK CALL  " : "TRUNK  "); p = put_freq(p, thz, 4); }
 		else if (radio_trunk_cc_lost()) put_s(t, "Control ch. lost: trying");
 		else if (p25t.seen) { p = put_s(t, "Control ch.  sys "); for (int i = 8; i >= 0; i -= 4) *p++ = hx[(p25t.sysid >> i) & 15];
-			p = put_s(p, " site "); put_u(p, p25t.site, 1, ' '); }
+			p = put_s(p, " site "); p = put_u(p, p25t.site, 1, ' ');
+			if (p25t.roam) p = put_s(p, "  ROAM");			// EA7JRS: a control channel of another system
+			else if (p25t.deny) p = put_s(p, p25t.deny == 2 ? "  QUEUED" : "  BUSY");	// EA7JRS: the site is refusing / queuing calls
+			*p = 0; }
 		else put_s(t, "Trunk: finding control ch.");
 	}
 	else if (rv.rx) put_s(t, "IN CALL");
 	else put_s(t, "Listening");
-	P_ADD(&f_small, 14, 76, t, !on ? C_DIM : rv.rx ? C_GREEN : radio_trunking() ? C_PURPLE : C_TEXT);
+	// EA7JRS: amber when roaming to another system (like TETRA); the normal control channel stays purple
+	P_ADD(&f_small, 14, 76, t, !on ? C_DIM : rv.rx ? C_GREEN : radio_trunking() ? (p25t.roam ? C_ORANGE : C_PURPLE) : C_TEXT);
 	if (on) {
 		p = put_s(t, "NAC "); for (int i = 8; i >= 0; i -= 4) *p++ = hx[(p25.nac >> i) & 15];
 		p = put_s(p, "   ");

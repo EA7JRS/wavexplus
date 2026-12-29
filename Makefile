@@ -243,6 +243,8 @@ test: sim
 	./build/dvdata_test
 	gcc -O2 -w -DP25_AIRTEST -Isrc -o build/p25_air_test tests/p25_air_test.c src/p25.c src/fsk4.c src/p25fec.c src/golay_soft.c src/conceal.c src/mini.c -lm
 	./build/p25_air_test -c
+	gcc -O2 -w -DP25_TRUNKTEST -Isrc -o build/p25_trunk_test tests/p25_trunk_test.c src/p25.c src/fsk4.c src/p25fec.c src/golay_soft.c src/conceal.c src/mini.c -lm
+	./build/p25_trunk_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/qr_test tests/qr_test.c src/qr.c
 	./build/qr_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/card_test tests/card_test.c src/card.c src/qr.c
