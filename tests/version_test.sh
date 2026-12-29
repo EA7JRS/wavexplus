@@ -21,4 +21,6 @@ has docs/es/ESPECIFICACIONES.md "# WAVE-X+ $v "
 has docs/en/SPECIFICATIONS.md "# WAVE-X+ $v "
 has docs/es/FUNCIONES.md "# WAVE-X+ $v "
 has docs/en/FUNCTIONS.md "# WAVE-X+ $v "
+has docs/es/TABLA_TXRX_MODOS_DM32.md "(WAVE-X+ $v)"
+has docs/en/TXRX_FREQUENCIES_MODES_DM32.md "(WAVE-X+ $v)"
 echo "version $v: $n checks, $fails failed"; [ $fails = 0 ]

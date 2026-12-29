@@ -1,4 +1,4 @@
-# TX/RX Frequency & Mode Reference — Baofeng DM-32UV (WAVE-X+ 2.0.11)
+# TX/RX Frequency & Mode Reference — Baofeng DM-32UV (WAVE-X+ 2.1.35)
 
 ## 1. Hardware & IARU Policy Frequency Coverage (`src/rf.c`)
 
@@ -42,7 +42,7 @@
 ## 4. Available Operating Modes
 
 - **Analog Voice / Carrier:** FM Wide/Narrow (`TX + RX`), AM with `8.33k` step (`RX Only`), SSB USB/LSB (`RX Only`), CW A1A (`TX + RX`).
-- **Digital Voice (`TX + RX`):** DMR Tier II (AMBE, 2 timeslots, Standard/ETSI/M-SMS/D-SMS/H-SMS, Hotspot), D-STAR (AMBE, D-PRS, D-RATS), YSF/C4FM (AMBE, WIRES-X), M17 (Codec 2 3200, GNSS LSF), P25 Phase 1 (IMBE, trunking follower), NXDN 48/96 (AMBE).
+- **Digital Voice (`TX + RX`):** DMR Tier II (AMBE, 2 timeslots, Standard/ETSI/M-SMS/D-SMS/H-SMS, Hotspot), D-STAR (AMBE, D-PRS, D-RATS), YSF/C4FM (AMBE, WIRES-X), M17 (Codec 2 3200, GNSS LSF), P25 Phase 1 and 2 (IMBE; trunking: grants, RFSS site, deny/queue, roaming), NXDN 48/96 (AMBE).
 - **TETRA (`RX Only`):** reception only — network, country and operator (ITU-T E.212), per-network SCK decryption, roaming by location, and voice with ETSI's codebooks (EN 300 395-2) loaded by the web installer. **No TX, and it is a hardware limit, not a firmware one:** TETRA uses **π/4-DQPSK**, a *linear, non-constant-envelope* modulation (the amplitude varies). The `FD6818 / HR_C7000` can only produce *constant-envelope* FM and 4FSK (DMR); it has no I/Q modulator and no linear power amplifier, so it cannot generate the TETRA waveform (the same applies to DMO direct mode). RX works only because it demodulates the HR_C7000's **32 kHz wide discriminator tap** in software — receiving needs the signal, not a linear transmitter. TETRA TX would require different hardware (a transceiver with an I/Q modulator and a linear PA, e.g. an SDR).
 - **Data & Image (`TX + RX`):** APRS (AFSK 1200/300, FSK 4800 G3RUH; AX.25, FX.25, IL2P; KISS TNC), SSTV (automatic VIS), SSDV (`RX Only`).
 - **Paging, Marine, Emergency & Utilities:** POCSAG/FLEX/DAPNET, Marine DSC Ch 70 (`156.525 MHz`), Cospas-Sarsat 406 MHz (`406.031 MHz`), AIS / AIS-SART, **Contact QR (`MECARD:`)**, **ICE Card (`ICE on lock`)**, and **7-language UI** (`EN / ES / CA / PT / FR / IT / DE`).
