@@ -170,6 +170,18 @@ Formatos: [Especificaciones §5.7](ESPECIFICACIONES.md#57-nmea-out). `src/nmea_g
 
 `src/golay_soft.c`, `src/fsk4.c`, `src/p25.c`, `src/m17.c`, `src/nxdn.c`, `src/ysf.c`.
 
+### 5.1b P25 trunking y fase 2 — solo en este fork
+
+Con *Settings > Trunking* (Off / All calls / My group) sintonizado un canal de control P25, la radio lo sigue:
+
+- **Concesiones de grupo**: lee las tablas de identificador de canal (base y espaciado), sigue las concesiones de voz de grupo a su portadora y, en un canal de dos slots, a su slot. Las cifradas y las que caen fuera del margen del receptor se cuentan y se saltan.
+- **Fase 2 (TDMA)**: una concesión en un canal de dos slots de **fase 2** se sigue en recepción; la voz sale por el códec de Baofeng, el mismo que DMR. Solo recepción y sin claves. Comprobada en el PC con una señal modelada, aún no con una red real.
+- **Identidad del sitio**: del *network status* (0x3B, WACN y sistema) y del *RFSS status* (0x3A, sistema, RFSS y sitio); en pantalla «Control ch. sys … site …».
+- **Denegación y cola** (solo en este fork): las respuestas de control *deny* (0x27) y *queued* (0x21) marcan el canal como **BUSY / QUEUED** junto al canal de control.
+- **Roaming** (solo en este fork, al estilo de TETRA): el primer sistema enganchado es tu *home*; si el canal de control pasa a otro sistema, se marca **ROAM** en ámbar. Se recaptura cada vez que se conmuta el trunking.
+
+`src/p25.c`, `src/p25p2/`, `src/ui.c`; `tests/p25_air_test.c`, `tests/p25_trunk_test.c`.
+
 ### 5.2 D-STAR mantiene el enganche — enviado a WaveX (PR #102)
 
 El demodulador tomaba la polaridad de la sincronía de donde empezaba la trama anterior (datos, porque D-STAR solo tiene sincronía cada tres tramas); ahora conserva la polaridad de la última sincronía hallada. Antes, con algunos indicativos, se perdía el enganche de 15 a 18 veces por emisión. `src/fsk4.c`, `tests/dstar_lock_test.c`.
@@ -214,6 +226,10 @@ El campo META de la LSF, sin cifrado, como lo envían OpenRTX y la especificaci�
 
 *Zone > Repeaters*: los repetidores DMR, D-STAR, C4FM, P25, NXDN y M17 se abren en su modo con tonos en cada sentido, código de color, slot y grupo. Se cargan con `tools/repeaters.html` desde tu exportación de RepeaterBook (o un CSV de CHIRP / Anytone), el más cercano primero, sin subir nada a internet.
 
+### 5.7 Recepción de TETRA (fases 1-5) — solo en este fork
+
+Sobre la toma ancha a 32 kHz del HR C7000 (fase 1 probada en la radio; el resto comprobado en el PC): núcleo del enlace descendente (red, llamadas, bloques) y app **TETRA** con red, país y operador. Descifrado por red con la **SCK** (guardada por MCC/MNC y aplicada sola), país por el Boletín UIT-T E.212, operadores de España, memorias de frecuencia y **roaming por ubicación** (el MCC de la celda en verde si coincide con tu país, ámbar en roaming). La voz se activa cargando las tablas de ETSI (EN 300 395-2) con el instalador web; no se distribuyen en la imagen. `src/tetra/`, `src/tetra_ui.inc`.
+
 ---
 
 ## 6. Receptores de seguridad y meteorología
@@ -230,6 +246,8 @@ El campo META de la LSF, sin cifrado, como lo envían OpenRTX y la especificaci�
 - Lista: socorro en rojo, urgencia en naranja, seguridad en amarillo. Ficha: quién llama, de quién se trata, naturaleza del peligro, posición con distancia y demora, hora, canal propuesto, GO TO. Las llamadas con posición van a la lista APRS como barco.
 - **Tus MMSI** (hasta dos, `#`): una llamada a uno de ellos, o una llamada de zona sobre donde estás, abre la ventana de alerta como *DSC CALL FOR YOU*.
 - **Escucha en el canal**: `#` sobre una llamada o en su alerta sintoniza el canal que propone (el 16 para socorro y urgencia sin canal). **Auto channel** (`*`) va solo allí con una llamada para ti o un socorro, como haría una radio marina. Back, o 5 minutos sin señal, vuelve al canal 70.
+- **Hombre al agua** (EN 300 338-6): una alerta de socorro con naturaleza *man overboard* se titula «DSC MAN OVERBOARD»; en el AIS que entra por NMEA, los textos «MOB OFF» / «MOB CANCEL» cierran la alerta.
+- **DSC de MF/HF** (1615 / 1785 Hz, 100 bd) en el mismo módulo, con autocentrado (AFC), para un receptor SSB/HF del ecosistema.
 - El PTT no hace nada en la app, en el canal 70 ni en el canal escuchado: la DM-32 no es una radio marina homologada, y nunca se envía acuse de recibo.
 
 `src/dsc.c`, `src/dscapp.inc`.
