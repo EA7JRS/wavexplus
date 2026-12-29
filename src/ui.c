@@ -3831,6 +3831,7 @@ static void tetra_draw(void); static void tetra_open(void); static void tetra_le
 #include "wx11.inc"
 #include "gw.inc"		// APRS+: Reflectors, the gateways of hotspots and repeaters (Copyright (C) 2026 Manuel - EA7JRS)
 #include "ssdv.h"
+#include "ssdvtx.h"		// APRS+ (EA7JRS): sending the image in flash
 #include "ssdv.inc"		// APRS+: SSDV pictures in FSK (Copyright (C) 2026 Manuel - EA7JRS)
 #include "sar.inc"		// EA7JRS: Distress beacons, 406 MHz and 121.5 MHz homing
 #include "dscapp.inc"		// EA7JRS: Marine DSC, channel 70
