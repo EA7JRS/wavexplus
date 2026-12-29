@@ -4,6 +4,8 @@
 
 [English](../en/IQ_TESTS_2026-12-26.md) · [Índice](../README.md)
 
+> **Informe fechado.** Medidas del **26 de diciembre de 2026** sobre los firmwares de prueba 2.1.27–2.1.29. No se actualiza a versiones posteriores: documenta ese día y esos builds. El registro de cambios al día está en [RELEASE_NOTES](../RELEASE_NOTES.md).
+
 Lo que la Baofeng DM-32UV **emite** con WAVE-X+, medido por EA7JRS con un receptor de referencia el 26 de diciembre de 2026. Estas pruebas llevaron a las versiones 2.1.28 (flash rápida, CW limpio, APRS 1200 por el camino de sonido) y 2.1.29 (APRS al ancho del VFO).
 
 ## 1. Método
