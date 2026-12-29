@@ -20,6 +20,7 @@ static int area(int a, uint32_t *base, uint32_t *nsec)
 	case PCR_SATS: *base = FLASH_TLE; *nsec = 1; return 1;
 	case PCR_SYMS: *base = FLASH_SYMS; *nsec = (FLASH_SYMS_END - FLASH_SYMS) / 4096u; return 1;	// EA7JRS
 	case PCR_TGDB: *base = FLASH_TGDB; *nsec = (FLASH_TGDB_END - FLASH_TGDB) / 4096u; return 1;	// EA7JRS
+	case PCR_TXPIC: *base = FLASH_TXPIC; *nsec = (FLASH_TXPIC_END - FLASH_TXPIC) / 4096u; return 1;	// EA7JRS
 	}
 	return 0;
 }
@@ -31,11 +32,11 @@ int pcread_area(int a, uint32_t sc, int part, uint8_t out[1024])
 }
 const char *pcread_area_name(int a)
 {
-	return a == PCR_BOOT ? "reading start-up picture" : a == PCR_IDS ? "reading DMR IDs" : a == PCR_RPT ? "reading repeaters" : a == PCR_TGDB ? "reading talkgroup names" : a == PCR_SYMS ? "reading APRS symbols" : "reading satellites";
+	return a == PCR_BOOT ? "reading start-up picture" : a == PCR_IDS ? "reading DMR IDs" : a == PCR_RPT ? "reading repeaters" : a == PCR_TGDB ? "reading talkgroup names" : a == PCR_SYMS ? "reading APRS symbols" : a == PCR_TXPIC ? "reading the picture to send" : "reading satellites";
 }
 uint32_t pcread_area_used(int a)	// the header sector and the records after it (as the PC asks for them)
 {
-	if (a == PCR_BOOT) return 38;	// 16 + 240 x 320 x 2 bytes
+	if (a == PCR_BOOT || a == PCR_TXPIC) return 38;	// 16 + 240 x 320 x 2 bytes
 	if (a == PCR_IDS) return 1 + (iddb_count() * 24u + 4095u) / 4096u;
 	if (a == PCR_RPT) {	// 1.5: 32-byte records (the website, the Channel Manager) or 48 (tools/repeaters.html: a channel record each)
 		int n = radio_repeaters_web(); uint8_t h[12]; uint32_t sz = flash_read(FLASH_RPT, h, sizeof h) && h[8] == 48 ? 48u : 32u;

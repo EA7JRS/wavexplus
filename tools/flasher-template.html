@@ -207,6 +207,12 @@
       <div class="row" style="margin-top:8px"><button id="bootWrite" class="alt" disabled>Write boot screen</button><button id="bootClear" class="alt">Remove boot screen</button></div>
       <div class="bar"><div id="bootFill"></div></div>
 
+      <h2 style="margin-top:18px">Picture to send (SSTV)</h2>
+      <p class="small">A picture the radio can send by SSTV (240 x 320, fitted and cropped). Kept apart from the boot screen. On the radio: the SSTV app &rarr; <kbd>&#42;</kbd> to pick "Loaded picture". For SSDV, see below.</p>
+      <div class="row"><input type="file" id="txpicFile" accept="image/*"><canvas id="txpicC" width="240" height="320" style="border-radius:10px;background:#111;width:120px;height:160px"></canvas></div>
+      <div class="row" style="margin-top:8px"><button id="txpicWrite" class="alt" disabled>Write picture to send</button><button id="txpicClear" class="alt">Remove it</button></div>
+      <div class="bar"><div id="txpicFill"></div></div>
+
       <h2 style="margin-top:18px">DMR ID database (callsigns and names)</h2>
       <p class="small">Shows the caller's callsign and name instead of a number. Download <b>user.csv</b> from radioid.net (Database &gt; Download), choose it here, pick which countries to keep, then write. Your own contact list works too, alone or with user.csv (choose both files together): any CSV with an ID column and a name, alias or callsign column, such as the contacts Baofeng's CPS exports. Your own names are always kept and win over RadioID's. The whole world takes about 12 minutes over the cable; one country is much quicker. Writes only WAVE-X+'s own area of the radio's flash.</p>
       <div class="row"><input type="file" id="idFile" accept=".csv,text/csv" multiple><label>Keep <select id="idKeep"><option value="us">United States</option><option value="usca">United States and Canada</option><option value="na">North America</option><option value="all">Every country</option></select></label></div>
@@ -1345,6 +1351,33 @@ $("bootWrite").onclick = () => guard(async () => {
   pcSt("Boot screen written: it shows at the next power-on.", "ok");
 });
 $("bootClear").onclick = () => guard(async () => { if (!pc) throw new Error("connect first"); const r = await pcCmd("E", [], 3000); pcSt(r[0] ? "Boot screen removed." : "Couldn't erase it.", r[0] ? "ok" : "bad"); });
+
+// EA7JRS: the picture to send by SSTV, 240 x 320 "WXTX", kept apart from the boot screen; written with the 'b' command
+let txpicImg = null;
+$("txpicFile").onchange = async () => {
+  const f = $("txpicFile").files[0]; if (!f) return;
+  const img = await createImageBitmap(f), c = $("txpicC"), g = c.getContext("2d");
+  const s = Math.max(240 / img.width, 320 / img.height), w = img.width * s, h = img.height * s;
+  g.fillStyle = "#000"; g.fillRect(0, 0, 240, 320); g.drawImage(img, (240 - w) / 2, (320 - h) / 2, w, h);
+  const px = g.getImageData(0, 0, 240, 320).data; txpicImg = new Uint8Array(16 + 240 * 320 * 2);
+  txpicImg.set([0x57, 0x58, 0x54, 0x58, 240, 0, 64, 1]);	// "WXTX", 240, 320
+  for (let i = 0; i < 240 * 320; i++) { const v = (px[4 * i] >> 3) << 11 | (px[4 * i + 1] >> 2) << 5 | px[4 * i + 2] >> 3; txpicImg[16 + 2 * i] = v & 255; txpicImg[17 + 2 * i] = v >> 8; }
+  $("txpicWrite").disabled = !pc;
+};
+$("txpicWrite").onclick = () => guard(async () => {
+  if (!txpicImg) throw new Error("choose a picture first");
+  const sectors = Math.ceil(txpicImg.length / 4096);
+  for (let s = 0; s < sectors; s++) for (let part = 0; part < 4; part++) {
+    const chunk = new Uint8Array(1024).fill(0xFF), o = s * 4096 + part * 1024; chunk.set(txpicImg.slice(o, o + 1024));
+    const r = await pcCmd("b", [s & 255, s >> 8, part, ...chunk], 3000);
+    if (!r[0]) throw new Error("the flash write failed at sector " + s);
+    $("txpicFill").style.width = (100 * (s * 4 + part + 1) / (sectors * 4)) + "%";
+  }
+  pcSt("Picture to send written: SSTV app, * to pick \"Loaded picture\".", "ok");
+});
+$("txpicClear").onclick = () => guard(async () => { if (!pc) throw new Error("connect first"); const blank = new Uint8Array(1024).fill(0xFF);
+  for (let part = 0; part < 4; part++) { const r = await pcCmd("b", [0, 0, part, ...blank], 3000); if (!r[0]) throw new Error("couldn't erase"); }
+  pcSt("Picture to send removed.", "ok"); });
 // Remote: status ('S', 64 bytes) about 3 times a second while Live is on; keys ('P'), a frequency ('F'), texts ('T', 'G')
 const RM_MODES = ["FM", "DMR", "P25", "NXDN", "NXDN96", "dPMR", "YSF", "M17", "D-STAR", "SSB"];
 const RM_COL = ["var(--green)", "var(--blue)", "#bf5af2", "var(--orange)", "var(--orange)", "#40c8e0", "#ff375f", "var(--red)", "var(--cyan)", "#ffd60a"];
