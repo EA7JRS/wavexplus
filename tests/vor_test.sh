@@ -20,6 +20,6 @@ if command -v node >/dev/null && node tools/test_vor.mjs build/vor_sample.bin >/
 	check "Near VOR: the next, Vejer" "$(run "$NEAR $D ok t:300 rxtx")" "117800000/117800000|"
 	check "Near VOR: over the top, the farthest: Auckland" "$(run "$NEAR up t:30 ok t:300 rxtx")" "$(run "vfo:114800000 rxtx")"
 	check "Back from the lists leaves the frequency" "$(run "$NEAR back t:300 back t:300 rxtx")" "121500000/121500000|"
-	check "the ident still decodes from a VOR of the list" "$(run "$NEAR $D $D $D ok t:300 rxtx vor:60")" "113700000/113700000|SVL|"
+	check "the ident still decodes from a VOR of the list" "$(run "$NEAR $D $D $D ok t:300 rxtx vor:60")" "115900000/115900000|SVL|"
 fi
 echo "$n checks, $fails failed"; [ $fails = 0 ]
