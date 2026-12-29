@@ -13,13 +13,16 @@
 #include "sstv.h"
 #include "fonts.h"
 #include "port.h"
+#include "flash.h"		// EA7JRS: FLASH_TXPIC, the picture-to-send region
 
 // ---- the data flash: a start-up picture (240 x 320, "WXBI") made up here ----
 static uint8_t boot[16 + 240 * 320 * 2];
-static int have_boot;
+static uint8_t txpic[16 + 240 * 320 * 2];	// EA7JRS: the same picture as "WXTX" at FLASH_TXPIC, for the SENT case
+static int have_boot, have_txpic;
 int flash_read(uint32_t addr, void *buf, uint32_t len)
 {
 	if (have_boot && addr >= BOOT_IMG_ADDR && addr + len <= BOOT_IMG_ADDR + sizeof boot) memcpy(buf, boot + (addr - BOOT_IMG_ADDR), len);
+	else if (have_txpic && addr >= FLASH_TXPIC && addr + len <= FLASH_TXPIC + sizeof txpic) memcpy(buf, txpic + (addr - FLASH_TXPIC), len);
 	else memset(buf, 0xFF, len);
 	return 1;
 }
@@ -41,6 +44,7 @@ static void make_boot(void)		// a sky, a sun, hills, a house; sharp edges and so
 			boot[16 + (y * 240 + x) * 2] = (uint8_t)c; boot[17 + (y * 240 + x) * 2] = (uint8_t)(c >> 8);
 		}
 	have_boot = 1;
+	memcpy(txpic, boot, sizeof boot); memcpy(txpic, "WXTX", 4); have_txpic = 1;	// EA7JRS: the SENT picture, same pixels, WXTX header
 }
 
 // ---- the receiver's screen ----
@@ -188,7 +192,7 @@ int main(int argc, char **argv)
 	sstv_reset();
 	printf("SSTV transmit loopback (sstvtx.c -> 8 kHz FM audio -> sstv.c)\n");
 	printf("%-11s %-7s %6s  %-11s %5s %5s %3s %6s %6s %6s\n", "mode", "picture", "time", "found", "whole", "line0", "dx", "err", "err@0", "top");
-	static const char *const pn[SSTVTX_NPICS] = { "whole", "fill", "card" };
+	static const char *const pn[SSTVTX_NPICS] = { "whole", "fill", "card", "sent" };
 	for (int m = 0; m < SSTVTX_NMODES; m++)
 		for (int p = 0; p < SSTVTX_NPICS; p++) {
 			char tag[48]; snprintf(tag, sizeof tag, "%s_%s", sstvtx_name(m), pn[p]);

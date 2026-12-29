@@ -123,8 +123,9 @@ static void picture(int y, int ph)	// the start-up picture (240 x 320, upright):
 	uint16_t *src = line + 80;		// its row is read into the line's last 240 pixels and spread from there
 	int w, x0, sy;
 	if (pic_i == SSTVTX_WHOLE) { w = 240 * ph / 320; x0 = (SSTVTX_W - w) / 2; sy = y * 320 / ph; }
-	else { w = SSTVTX_W; x0 = 0; sy = (320 - ph * 3 / 4) / 2 + y * 3 / 4; }
-	if (!flash_read(BOOT_IMG_ADDR + 16u + (uint32_t)sy * 480u, src, 480)) { fill(0, SSTVTX_W, 0); return; }
+	else { w = SSTVTX_W; x0 = 0; sy = (320 - ph * 3 / 4) / 2 + y * 3 / 4; }	// FILL and SENT fill the frame
+	uint32_t base = pic_i == SSTVTX_SENT ? FLASH_TXPIC : BOOT_IMG_ADDR;	// EA7JRS: the loaded picture, or the splash
+	if (!flash_read(base + 16u + (uint32_t)sy * 480u, src, 480)) { fill(0, SSTVTX_W, 0); return; }
 	// (in place, left to right: the source pixels read are always to the right of the ones written)
 	for (int x = 0; x < w; x++) {
 		uint32_t p = (uint32_t)x * 240u * 256u / (uint32_t)w;
@@ -144,15 +145,17 @@ static void make(int y)			// line y of the frame into line[]
 	if (pic_i == SSTVTX_CARD || !have_pic) card(y, ph);
 	else picture(y, ph);
 }
-int sstvtx_have_picture(void)
+static int have_at(uint32_t base, const char *magic)
 {
 	uint8_t h[8];
-	return flash_read(BOOT_IMG_ADDR, h, sizeof h) && !memcmp(h, "WXBI", 4) && (h[4] | h[5] << 8) == 240 && (h[6] | h[7] << 8) == 320;
+	return flash_read(base, h, sizeof h) && !memcmp(h, magic, 4) && (h[4] | h[5] << 8) == 240 && (h[6] | h[7] << 8) == 320;
 }
+int sstvtx_have_picture(void) { return have_at(BOOT_IMG_ADDR, "WXBI"); }
+int sstvtx_have_sent(void) { return have_at(FLASH_TXPIC, "WXTX"); }	// EA7JRS: the picture loaded to send, apart from the splash
 void sstvtx_setup(int mode, int pic, const char *c, const font_t *label, const font_t *title)
 {
 	m_i = (uint8_t)okm(mode); pic_i = (uint8_t)(pic >= 0 && pic < SSTVTX_NPICS ? pic : SSTVTX_CARD);
-	have_pic = (uint8_t)sstvtx_have_picture();
+	have_pic = (uint8_t)(pic_i == SSTVTX_SENT ? sstvtx_have_sent() : sstvtx_have_picture());	// EA7JRS: SENT comes from FLASH_TXPIC
 	int n = 0;
 	while (c && c[n] && n < (int)sizeof call - 1) { call[n] = c[n]; n++; }
 	call[n] = 0;

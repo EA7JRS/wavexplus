@@ -9,13 +9,14 @@
 #include "gfx.h"
 
 enum { SSTVTX_ROBOT36, SSTVTX_MARTIN1, SSTVTX_SCOTTIE1, SSTVTX_MARTIN2, SSTVTX_SCOTTIE2, SSTVTX_ROBOT72, SSTVTX_NMODES };
-enum { SSTVTX_WHOLE, SSTVTX_FILL, SSTVTX_CARD, SSTVTX_NPICS };	// the start-up picture whole or filling the frame, a test card
+enum { SSTVTX_WHOLE, SSTVTX_FILL, SSTVTX_CARD, SSTVTX_SENT, SSTVTX_NPICS };	// the start-up picture whole or filling the frame, a test card, the picture loaded to send (FLASH_TXPIC)
 #define SSTVTX_W 320			// pixels a line
 #define SSTVTX_BAR 24			// the callsign's bar: the frame's last lines
 const char *sstvtx_name(int mode);
 int sstvtx_lines(int mode);		// the frame's lines: 240 (Robot) or 256
 uint32_t sstvtx_ms(int mode);		// the time it takes on the air: the leader, the VIS code and the picture
 int sstvtx_have_picture(void);		// a start-up picture is stored (240 x 320, the PC page's "WXBI")
+int sstvtx_have_sent(void);		// EA7JRS: a picture to send is stored (240 x 320, "WXTX" at FLASH_TXPIC), apart from the splash
 // what is sent: the mode, the picture (SSTVTX_WHOLE ...), your callsign; the fonts for the callsign and the test card
 void sstvtx_setup(int mode, int pic, const char *call, const font_t *label, const font_t *title);
 const uint16_t *sstvtx_row(int y);	// line y of the frame, 320 pixels (RGB565), valid until the next call (not while sending)

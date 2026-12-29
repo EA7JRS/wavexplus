@@ -264,6 +264,17 @@ static void pc_frame(uint8_t cmd, const uint8_t *p, int n)
 		reply(cmd, a, 1);
 		return;
 	}
+	case 'b': {					// EA7JRS: the picture to send by SSTV (FLASH_TXPIC): sector (2), part 0-3, 1024 bytes
+		if (n != 3 + 1024) break;
+		uint32_t s = (uint32_t)(p[0] | p[1] << 8); int part = p[2];
+		if (s >= 40 || part > 3) break;
+		memcpy(sect + 1024 * part, p + 3, 1024);
+		a[0] = 1;
+		if (part == 3) a[0] = (uint8_t)flash_save(FLASH_TXPIC + 4096u * s, sect, 4096);
+		if (part == 3) { if (s) ui_pc_note("writing the picture to send", s, 37, 0); else ui_pc_note("Picture to send written", 0, 0, 1); }
+		reply(cmd, a, 1);
+		return;
+	}
 	case 'D': {					// the DMR ID database: sector (2), part 0-3, 1024 bytes; sector 0 (the header) last
 		if (n != 3 + 1024) break;
 		uint32_t sc = (uint32_t)(p[0] | p[1] << 8); int part = p[2];

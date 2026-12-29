@@ -13,7 +13,11 @@
 static uint8_t sx_mode, sx_pic, sx_drawn = 0xFF;	// the mode and picture chosen (until power off); the frame the preview shows
 static char sx_last[40];		// how the last one went
 #define SX_BAR_Y 233			// the progress bar while sending
-static int sx_picture(void) { return sx_pic != SSTVTX_CARD && !sstvtx_have_picture() ? SSTVTX_CARD : sx_pic; }
+static int sx_picture(void)	// the chosen picture, or the test card if the one chosen is not loaded
+{
+	if (sx_pic == SSTVTX_SENT) return sstvtx_have_sent() ? SSTVTX_SENT : SSTVTX_CARD;
+	return sx_pic != SSTVTX_CARD && !sstvtx_have_picture() ? SSTVTX_CARD : sx_pic;
+}
 static uint8_t sx_frame(void) { return (uint8_t)((sstvtx_lines(sx_mode) == 240) << 2 | sx_picture()); }	// (the picture, its height)
 static void sx_setup(void) { sstvtx_setup(sx_mode, sx_picture(), saved.call, &f_med, &f_big); }
 static uint32_t sx_id_ms(void)		// the Morse ID's time: "DE " and the callsign at the Morse app's speed (cwb_key's spacing)
@@ -62,7 +66,7 @@ static void sx_draw(int full)
 	p = put_u(t, (sstvtx_ms(sx_mode) + 999u) / 1000u, 1, ' '); put_s(p, " s");
 	gfx_text_r(&f_small, SAFE_W - 8, 231, t, C_DIM, C_BG);
 	int pic = sx_picture();
-	const char *pn = pic == SSTVTX_WHOLE ? "Start-up, whole" : pic == SSTVTX_FILL ? "Start-up, filled" : "Test card";
+	const char *pn = pic == SSTVTX_WHOLE ? "Start-up, whole" : pic == SSTVTX_FILL ? "Start-up, filled" : pic == SSTVTX_SENT ? "Loaded picture" : "Test card";
 	int x = gfx_text(&f_small, 8, 250, pn, C_TEXT, C_BG);
 	{ char c[10]; int n = 0; while (n < 9 && saved.call[n]) { c[n] = saved.call[n]; n++; } c[n] = 0;	// (your callsign, when it fits)
 	  if (x + 8 + gfx_text_w(&f_small, c) <= SAFE_W - 8) gfx_text_r(&f_small, SAFE_W - 8, 250, c, C_DIM, C_BG); }
@@ -163,7 +167,7 @@ static int sx_key(int k)		// 1: taken (every key is, on this page)
 	}
 	if (k == K_UP || k == K_DOWN) { sx_mode = (uint8_t)((sx_mode + (k == K_DOWN ? 1 : SSTVTX_NMODES - 1)) % SSTVTX_NMODES); sx_last[0] = 0; sx_draw(0); return 1; }
 	if (k == K_STAR) {
-		if (!sstvtx_have_picture()) { toast("No start-up picture: put one on from the PC"); return 1; }
+		if (!sstvtx_have_picture() && !sstvtx_have_sent()) { toast("No picture: load one from the PC"); return 1; }
 		sx_pic = (uint8_t)((sx_pic + 1) % SSTVTX_NPICS); sx_last[0] = 0; sx_draw(0);
 		return 1;
 	}
