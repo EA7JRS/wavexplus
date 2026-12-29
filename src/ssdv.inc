@@ -57,7 +57,7 @@ static void sv_info_draw(void)
 	p = put_s(p, " Bd  "); p = put_u(p, ssdvrx_good + ssdvrx_fixed, 1, ' '); p = put_s(p, " ok "); put_u(p, ssdvrx_bad, 1, ' ');
 	gfx_text_c(&f_tiny, SAFE_W / 2, 262, t, C_CYAN, C_BG);
 	gfx_text_c(&f_tiny, SAFE_W / 2, 280, "P1/P2: frequency   *: 4800 / 2400 Bd", C_DIM, C_BG);
-	gfx_text_c(&f_tiny, SAFE_W / 2, 296, "0: clear the picture", C_DIM, C_BG);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 296, "#: send   0: clear the picture", C_DIM, C_BG);
 }
 static void sv_new_image(const ssdv_info_t *i)
 {
@@ -127,4 +127,11 @@ static void ssdv_key(int k)
 	if (k == K_P1 || k == K_P2) { sv_fi = (sv_fi + (k == K_P2 ? 1 : NSV - 1)) % NSV; radio_vfo(sv_freq()); sv_info_draw(); return; }
 	if (k == K_STAR) { sv_baud = sv_baud == 4800 ? 2400 : 4800; radio_ssdv(0); radio_ssdv(sv_baud); sv_info_draw(); return; }
 	if (k == K_0) { for (int s = 0; s < 7; s++) flash_erase(FLASH_SSDV + 4096u * (uint32_t)s); sv_on = 0; sv_draw(); return; }
+	// EA7JRS: send the image in flash (the last received, or one loaded by the web installer) on the air, as the tracker does
+	if (k == K_HASH) {
+		if (ssdvtx_count() <= 0) { toast("No image in flash to send"); return; }
+		if (!radio_ssdv_tx()) toast(radio_tx_why());
+		else toast("Sending SSDV image");
+		return;
+	}
 }

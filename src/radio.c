@@ -45,6 +45,7 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "pocsag.h"
 #include "same.h"
 #include "ssdv.h"		// APRS+ (EA7JRS): SSDV images in FSK (tap 12)
+#include "ssdvtx.h"		// APRS+ (EA7JRS): sending the image in flash back out
 #include "sstv.h"
 #include "tonefind.h"
 #include "region.h"
@@ -449,7 +450,8 @@ static int ssdv_baud;			// APRS+ (EA7JRS): the SSDV app is open: FSK images from
 static int aprs_fsk, aprs_off;	// (EA7JRS: aprs_off: APRS setup > Modem Off, no APRS heard or sent. HF 300 bd, receive only, was taken out)
 static uint32_t fsk_hz;	// EA7JRS: Settings > APRS modem FSK 4800, its frequency (tap 15; radio_set_aprs_fsk)
 static int text_on, text_tx, sms_tx;	// text_on 1: the Text app (raw audio), 2: in the background (Text alerts, normal FM audio)	// the Text app listening (WaveX texts), a text going out, a DMR text going out
-int radio_sending_data(void) { return sms_tx || text_tx; }	// 1.5 (#76): a text, a reply or a position going out (no mic)
+static int ssdv_tx;			// EA7JRS: an SSDV image going out on the physical layer
+int radio_sending_data(void) { return sms_tx || text_tx || ssdv_tx; }	// 1.5 (#76): a text, a reply or a position going out (no mic)
 void radio_set_p25(uint16_t nac, uint16_t tg) { p25_tx_nac = nac & 0xFFF; p25_tx_tg = tg; }
 uint16_t radio_p25_nac(void) { return p25_tx_nac; }
 uint16_t radio_p25_tg(void) { return p25_tx_tg; }
@@ -2036,6 +2038,23 @@ static void text_send_now(void)		// the queued text packet(s) on the physical la
 	if (phy_tx_begin(hz, power_now(), wxtext_dev(), 0x5F, wxtext_chunk, 0)) { text_tx = 1; txing = 1; rv.tx = 1; changed = 1; radio_auto_tx_note("WaveX text", hz); }
 	else { wxtext_refused(); why = rf_tx_why(radio_tx_hz()); changed = 1; }
 }
+// EA7JRS: send the SSDV image kept in flash (the last received, or one loaded by the web installer) on the same FSK
+// physical layer as D-STAR (2 levels, +/-1.2 kHz, 4800 Bd). The packets go out as the APRS LoRa+ tracker sends them, so
+// the tracker and the app receive the image. 1: transmitting; 0: nothing to send or the channel refuses (why is set).
+int radio_ssdv_tx(void)
+{
+	if (ssdvtx_count() <= 0) return 0;		// no image in flash
+	uint32_t hz = radio_tx_hz();
+	ssdvtx_start();
+	ssdv_baud = 0; rf_decode(0);			// drop the receive tap while we transmit
+	phy_data_burst();
+	if (phy_tx_begin(hz, power_now(), phy_dev(1200, 0), 0x5F, ssdvtx_chunk, 0)) {
+		ssdv_tx = 1; txing = 1; rv.tx = 1; changed = 1; radio_auto_tx_note("SSDV", hz);
+		return 1;
+	}
+	why = rf_tx_why(hz); changed = 1;
+	return 0;
+}
 
 // ---- 1.1: scan all your zones, a priority channel, the battery saver, the weather alert watch ----
 static int scan_all, prio_on, saver_on, wxa_on, wxa_alert, wxa_hz;
@@ -2787,6 +2806,12 @@ void radio_tick(uint32_t ms)
 		phy_poll();
 		static uint32_t tt; tt += ms;
 		if (!phy_busy() || tt > 6000) { if (phy_busy()) phy_abort(); tt = 0; text_tx = 0; txing = 0; rv.tx = 0; rv.auto_tx = 0; changed = 1; tune(); }
+		return;
+	}
+	if (ssdv_tx) {				// EA7JRS: an SSDV image on the physical layer (long: many 30 ms slots, up to ~50 s)
+		phy_poll();
+		static uint32_t st; st += ms;
+		if (!phy_busy() || st > 120000) { if (phy_busy()) phy_abort(); st = 0; ssdv_tx = 0; txing = 0; rv.tx = 0; changed = 1; tune(); }
 		return;
 	}
 	if (p25_tx) {				// P25 transmit: encode, build units, the physical layer sends them

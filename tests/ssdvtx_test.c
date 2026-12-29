@@ -50,6 +50,32 @@ int main(void)
 	ssdvtx_frame(pkt, frame);
 	CHECK(!memcmp(frame + SSDVTX_PRE + 2, want + 1, 255), "its on-air payload matches ssdv_test's air() format");
 
+	// the streaming bit source (ssdvtx_chunk): reconstruct the on-air bits and check they are the frames, back to back
+	static uint8_t got[VEC_PKTS * SSDVTX_FRAME * 8 + 2000]; int ng = 0, ret, chunks = 0;
+	ssdvtx_start();
+	while ((ret = ssdvtx_chunk(frame /*reuse as out[36]*/)) != 0) {
+		for (int i = 0; i < 36 && ng < (int)sizeof got; i++)
+			for (int j = 0; j < 4; j++) {
+				int sym = (frame[i] >> (6 - 2 * j)) & 3;
+				got[ng++] = sym == 1 ? 1 : sym == 3 ? 0 : 0xFF;	// 1->bit1, 3->bit0, else padding
+			}
+		if (++chunks > 10000) break;
+		if (ret == 2) break;
+	}
+	// the expected bits: every packet's frame, MSB first, concatenated
+	int expect_bits = VEC_PKTS * SSDVTX_FRAME * 8, ok_bits = 1;
+	CHECK(ng >= expect_bits, "the chunks produced at least the whole image");
+	for (int p = 0; p < VEC_PKTS && ok_bits; p++) {
+		uint8_t fr[SSDVTX_FRAME]; uint8_t pk[256]; memcpy(pk, vec_pkts + 256 * p, 256); ssdvtx_frame(pk, fr);
+		for (int bytei = 0; bytei < SSDVTX_FRAME; bytei++)
+			for (int bit = 7; bit >= 0; bit--) {
+				int idx = (p * SSDVTX_FRAME + bytei) * 8 + (7 - bit);
+				if (idx < ng && got[idx] != ((fr[bytei] >> bit) & 1)) { ok_bits = 0; break; }
+			}
+	}
+	CHECK(ok_bits, "the streamed bits are the packet frames, back to back");
+	CHECK(chunks == (expect_bits + 143) / 144, "one 144-symbol chunk per 30 ms slot, padded to the end");
+
 	printf("ssdvtx_test: %d checks, %d failed\n", checks, fails);
 	return fails != 0;
 }
