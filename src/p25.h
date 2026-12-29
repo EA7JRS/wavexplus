@@ -25,6 +25,10 @@ typedef struct {
 	uint32_t phase2; uint16_t phase2_tg;	// grants on Phase 2 channels not followed (a kind this radio can't receive, or no codec), the last one's talk group
 	uint32_t p2_calls;			// EA7JRS: Phase 2 grants followed
 	uint32_t wacn; uint16_t sysid; uint8_t rfss, site, seen;
+	// EA7JRS: roaming, like TETRA's — the first system locked is home; a later control channel of another system is roaming
+	uint16_t home_sysid; uint32_t home_wacn; uint8_t home_set, roam;
+	uint8_t deny, deny_svc, deny_reason;	// EA7JRS: the control channel's last refusal: 1 denied, 2 queued; the service and reason codes (TIA-102.AABC)
+	uint32_t denies;
 	uint32_t tsbks, bad, grants;
 	uint32_t enc, oob, oob_hz;		// grants skipped: encrypted, on a band the radio can't receive (and the last such)
 	uint32_t alt[2];			// secondary control channels the site announced (Hz)
