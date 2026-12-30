@@ -16,6 +16,15 @@ Versión del firmware: **2.1.37**.
 
 ---
 
+## Novedades de la 2.1.37 — por verificar en la radio
+
+Compila y pasa los tests de PC (codificador SSDV probado con round-trip contra el decodificador del firmware); sin confirmar en la radio (EA7JRS):
+
+- [ ] **Instalador, imagen propia por SSDV** (*Image to send (SSDV)*): elegir una imagen, tamaño (múltiplo de 16) y calidad, escribirla en la radio; aviso si pasa de **112 paquetes**. Luego en la app SSDV `#` la emite y el **tracker / la app APRS LoRa+ la reciben** (imagen propia, no solo una recibida). Si no la decodifican, invertir la polaridad en `ssdvtx_chunk`.
+- [ ] **Chats (MESSAGES > Chats)**: abre los textos DMR como conversaciones (una por persona o grupo de conversación, nombres de la base de IDs); *+ New message* elige destino tecleando el número; al enviar, la burbuja pasa por **Sending / Sent / Not sent**.
+
+---
+
 ## Novedades de la 2.1.36 — por verificar en la radio
 
 Compila y pasa los tests de PC; sin confirmar en la radio (EA7JRS):
