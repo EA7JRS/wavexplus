@@ -189,6 +189,10 @@ The ISS and a few other satellites carry an APRS digipeater on 145.825 MHz (AFSK
 
 While the radio follows the satellite, messages and the automatic beacons go through it too. When the pass ends, or on OK again, APRS is back on your usual frequency. *Back* goes to the home screen and keeps following.
 
+### HF APRS (short wave)
+
+The DM-32 is **VHF/UHF**: it does not receive HF, so it does no short-wave APRS (300 bd on sideband). That is for other ecosystem devices with an HF receiver (the RT-880G with its SI4732, or S.A.T.-APRS+ with a KiwiSDR). The HF APRS frequencies are the same across the ecosystem; the canonical plan is in `aprs-core` (`docs/HF_APRS.md`): **30 m 10.1476 USB** the main channel, 40 m 7.0476, 20 m 14.0996 (= 14.103 LSB), and 17-10 m experimental.
+
 ## 8. Problems
 
 | Notice | What to do |

@@ -189,6 +189,10 @@ La ISS y otros satélites llevan un digipetidor APRS en 145.825 MHz (AFSK 1200).
 
 Mientras la radio sigue al satélite, también los mensajes y las balizas automáticas van por él. Al acabar el pase, o al pulsar OK otra vez, el APRS vuelve a tu frecuencia de siempre. Con *Back* sales a la pantalla principal sin dejar de seguirlo.
 
+### APRS en onda corta (HF)
+
+La DM-32 es de **VHF/UHF**: no recibe HF, así que no hace APRS de onda corta (300 bd en banda lateral). Para eso están otros equipos del ecosistema con receptor de HF (el RT-880G con su SI4732, o S.A.T.-APRS+ con un KiwiSDR). Las frecuencias de HF APRS son las mismas en todo el ecosistema; el plan canónico está en `aprs-core` (`docs/HF_APRS.md`): **30 m 10,1476 USB** el canal principal, 40 m 7,0476, 20 m 14,0996 (= 14,103 LSB), y 17-10 m experimentales.
+
 ## 8. Problemas
 
 | Aviso | Qué hacer |
