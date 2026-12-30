@@ -32,7 +32,8 @@ Try it in the browser · Pruébalo en el navegador: https://ea7jrs.github.io/wav
 
 - [`img/`](img/): the manuals' screenshots, made from the firmware in the simulator with `sh tools/make_shots.sh` (recipes in `tools/shots.txt`; made-up stations and calls) · capturas de los manuales, hechas en el simulador.
 - [`compliance/`](compliance/): CE / FCC certificates and IARU band plans · certificados y planes de banda.
-- [`dev/`](dev/): development state ([ESTADO.md](dev/ESTADO.md)), the radio test checklist ([TEST_CHECKLIST.md](dev/TEST_CHECKLIST.md)) and the chips & drivers reference ([HARDWARE.md](dev/HARDWARE.md)) · estado del desarrollo, lista de pruebas en la radio y referencia de chips y drivers.
+- [`dev/`](dev/): development state ([ESTADO.md](dev/ESTADO.md)), the radio test checklist ([TEST_CHECKLIST.md](dev/TEST_CHECKLIST.md)) and the chips & drivers reference ([HARDWARE.md](dev/HARDWARE.md) · [EN](dev/HARDWARE_EN.md)) · estado del desarrollo, lista de pruebas en la radio y referencia de chips y drivers.
+- [`spec/`](spec/): modem and trunking reference notes cited by the source ([modem-hrc7000.md](spec/modem-hrc7000.md), [dmr-trunking.md](spec/dmr-trunking.md)), summarised from RadioFoundry (MIT) · referencias del módem y el *trunking* que cita el código.
 - [`upstream/`](upstream/): WaveX 1.5's own guide and feature list, as their author wrote them · la guía y la lista de funciones de WaveX 1.5.
 
 [![PayPal](https://img.shields.io/badge/PayPal-donate%20·%20donar-00457C?logo=paypal&logoColor=white)](https://paypal.me/ea7jrs)
