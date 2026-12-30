@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.35**.
+Versión del firmware: **2.1.36**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,18 @@ Versión del firmware: **2.1.35**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.36 — por verificar en la radio
+
+Compila y pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **P25 trunking, denegación / cola**: siguiendo un canal de control P25, cuando el sitio deniega o encola, la pantalla muestra **BUSY** / **QUEUED** junto al canal de control.
+- [ ] **P25 trunking, roaming**: al pasar el canal de control a otro sistema, se marca **ROAM** en ámbar (el primer sistema enganchado es el de origen).
+- [ ] **Satélites, tipo de transpondedor**: al elegir un lineal (RS-44, FO-29…) arranca en **INV** solo, sin pulsar 1, y al mover el trim la subida va al revés que la bajada.
+- [ ] **SSDV, enviar** (`#`): con una imagen en flash (recibida o cargada por el instalador), `#` la emite y el **tracker / la app APRS LoRa+ la reciben**. Si no la decodifican, probar invirtiendo la polaridad de los símbolos (cambio de una línea en `ssdvtx_chunk`).
+- [ ] **SSTV, foto cargada**: con una foto puesta por el instalador (*Picture to send*), en SSTV `*` llega a **«Loaded picture»** y se emite; el splash de bienvenida no cambia.
 
 ---
 

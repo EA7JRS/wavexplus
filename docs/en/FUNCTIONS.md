@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.35 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.1.36 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.1.35 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.36 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -262,8 +262,8 @@ Since WAVE-X+ 2.1.10 there is no Weather app on the grid: *Settings > Scan & mor
 
 ### 6.5 SSTV and SSDV
 
-- **SSTV** (app): Martin M1, Scottie S1, Robot 36, PD 120. The radio stays in FM while open.
-- **SSDV images** (IMAGES) — in WaveX 1.5: pictures sent in FSK by the APRS LoRa+ tracker and app (4800 bd ±1.2 kHz or 2400 bd), drawn as packets arrive, kept in flash; 434.000 MHz or the channel you are on. E.g. an eQSL from the APRS LoRa+ app.
+- **SSTV** (app): Martin M1, Scottie S1, Robot 36, PD 120. The radio stays in FM while open. **Send** (`#`): the card with your callsign, the boot picture, or a **picture loaded** with the web installer (*Picture to send*, in its own flash area apart from the splash); `*` cycles between them.
+- **SSDV images** (IMAGES) — in WaveX 1.5: pictures sent in FSK by the APRS LoRa+ tracker and app (4800 bd ±1.2 kHz or 2400 bd), drawn as packets arrive, kept in flash; 434.000 MHz or the channel you are on. E.g. an eQSL from the APRS LoRa+ app. **Send** (`#`, this fork only): transmits the image kept in flash (the last received, or one loaded with the installer) on the same physical layer as D-STAR, exactly as the tracker sends it, so the tracker and the app receive it.
 
 ---
 
