@@ -433,6 +433,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | Reverse, Talkaround | on a repeater channel |
 | Waypoints | three places, GO TO |
 | DTMF dialer | Up / Down: 10 memories (what you type in one is kept), OK sends |
+| **SELCALL 5-tone** | 5-tone sequential selective calling. **Up / Down** pick the standard (CCIR, EEA, ZVEI1, ZVEI2, EIA); type the digits (0-9) and **OK** sends them on FM. Incoming sequences are decoded and shown under "Last received". The 0-9 frequencies are standard; the A-F letters and the repeat tone vary between radios (verify on air) |
 | Network | the radio on the computer's network |
 | Freq counter | strongest transmitter nearby |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
