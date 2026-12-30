@@ -205,6 +205,7 @@ extern int recent_n;
 #define DEC_AUDIO 32		// the FM audio to the computer (net.c, Network on the cable)
 #define DEC_SAME 64		// SAME headers (same.c): on the NOAA channels by themselves
 #define DEC_DSP 128		// EA7JRS: Analog DSP (adsp.c): the receive audio processed and played by the processor
+#define DEC_SINAD 256		// EA7JRS: the SINAD meter (sinad.c), with Cable = Debug log
 void radio_decoders(int mask);		// which decoders listen (their apps are open)
 void radio_set_pager_hz(uint32_t hz);	// user's custom/active pager frequency for Dual Watch on VFO B
 const char *radio_beacon(void);		// send an APRS position now; what happened
