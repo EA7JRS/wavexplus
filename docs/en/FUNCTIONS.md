@@ -154,6 +154,11 @@ Layouts: [Specifications §5.7](SPECIFICATIONS.md#57-nmea-out). `src/nmea_gen.c`
 
 Settings > Scan & more > Cable = **Debug log**. Text at 115200 8N1; the last 2 KB at `http://10.73.0.1/log` with Cable = Network.
 
+With the cable on Debug log, while receiving analog, two more lines a second (the same tests as the RT-880G's):
+
+- **Receiver trace**: `rx 145.500000 dBm -112 noise 60 snr 3 quiet -115 sq 4 shut`: level, the chip's noise and SNR readings, the quiet-channel level learned on that frequency, the squelch setting and whether it is open. With a weak, steady signal (a GPSDO into a load, at several distances) it sets the squelch levels and the S-meter.
+- **SINAD meter**: with a generator on the antenna socket (a carrier with a 1 kHz tone, ±3 kHz wide or ±1.5 kHz narrow), `sinad 145.500000 12.3 dB  psof 15.1 dB  dBm -118 rms 2210` each second: plain and psophometric SINAD (ITU-T O.41 weighting, the ETSI criterion), worked out on the radio from the 8 kHz audio by taking out the exact 1 kHz component. The sensitivity is the lowest level giving 12 dB (plain) or 20 dB (psophometric). No tone: `no 1 kHz tone`. Use SQ 0 so the squelch does not cut near the threshold. `src/sinad.c`, `tests/sinad_test.c` (in `make test`: a tone with known white noise from 6 to 40 dB, ±0.5 dB plain and ±0.7 dB psophometric against the O.41 table).
+
 ---
 
 ## 5. Digital voice

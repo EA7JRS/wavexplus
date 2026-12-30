@@ -14,6 +14,8 @@
 #include "b406.h"
 #include "dsc.h"
 #include "port.h"
+#include "dlog.h"
+#include "sinad.h"		// EA7JRS: the SINAD meter on the Debug log
 #include "bandplan.h"
 static int plan_ok(uint32_t hz, int kind, int automatic);	// EA7JRS: the band plan (below)
 static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, below)
@@ -2231,8 +2233,34 @@ static int aprs_extra_rx_hz(uint32_t hz)	// RX-only AFSK 1200 on 10m, 6m and 70c
 {
 	return hz == 29250000u || hz == 50620000u || hz == 50800000u || hz == 432500000u;
 }
+// EA7JRS: with Settings > Cable = Debug log, once a second while receiving analog: what the squelch sees (the same
+// measurement as the RT-880G's trace, to set the levels with a weak, steady signal) -- level, the chip's noise and SNR
+// readings, this frequency's quiet-channel level, the squelch setting and whether it is open
+static void rx_trace(uint32_t ms)
+{
+	static uint32_t t;
+	if (port_mode() != PORT_LOG || digital_now() || txing) { t = 0; return; }
+	if ((t += ms) < 1000) return;
+	t = 0;
+	char b[96], *p = dl_s(b, "rx "); p = dl_mhz(p, rf.hz);
+	p = dl_s(p, " dBm "); p = dl_i(p, rf.dbm); p = dl_s(p, " noise "); p = dl_u(p, rf.noise);
+	p = dl_s(p, " snr "); p = dl_i(p, rf.snr); p = dl_s(p, " quiet "); p = dl_i(p, rf.quiet);
+	p = dl_s(p, " sq "); p = dl_u(p, (uint32_t)sq_now()); p = dl_s(p, rf.open ? " open" : " shut");
+	dlog(b);
+}
+// the SINAD meter's line (sinad.h): with a generator's 1 kHz tone, plain and psophometric, each second
+static void sinad_line(const sinad_res_t *r)
+{
+	char b[96], *p = dl_s(b, "sinad "); p = dl_mhz(p, rf.hz);
+	if (r->tone_pct < 20) { p = dl_s(p, " no 1 kHz tone (rms "); p = dl_u(p, (uint32_t)r->rms); dl_s(p, ")"); dlog(b); return; }
+	p = dl_s(p, " "); p = dl_i(p, r->sinad10 / 10); *p++ = '.'; p = dl_u(p, (uint32_t)(r->sinad10 < 0 ? -r->sinad10 : r->sinad10) % 10);
+	p = dl_s(p, " dB  psof "); p = dl_i(p, r->psof10 / 10); *p++ = '.'; p = dl_u(p, (uint32_t)(r->psof10 < 0 ? -r->psof10 : r->psof10) % 10);
+	p = dl_s(p, " dB  dBm "); p = dl_i(p, rf.dbm); p = dl_s(p, " rms "); p = dl_u(p, (uint32_t)r->rms);
+	dlog(b);
+}
 static void pump(uint32_t ms)
 {
+	rx_trace(ms);
 	// the Pager's samples come from the tap (radio_tick). 1.4: and every other tap's (P25, NXDN, dPMR, YSF, M17, D-STAR,
 	// Text): with Settings > Decoders on, the decoders here took the tap's audio halves (and turned on in P25, set the
 	// HR_C7000 back to FM receive), so P25 heard nothing and found no control channel (Discord, Kr). DMR has no tap
@@ -2246,7 +2274,8 @@ static void pump(uint32_t ms)
 		 | (noaa_ch(rf.hz) && !digital_now() ? DEC_SAME : 0)	// SAME on the NOAA channels
 		 | (vfo && vfo_cw ? DEC_SIG : 0)	// EA7JRS: the Morse decoder in Mode CW
 		 | (rf_is_air(rf.hz) && !digital_now() ? DEC_SIG : 0)	// EA7JRS: Air AM signal decoder (VOR/ILS 1020 Hz ident 108-118, 121.5 distress swept tone)
-		 | (adsp_mode() && !digital_now() ? DEC_DSP : 0));	// EA7JRS: Analog DSP
+		 | (adsp_mode() && !digital_now() ? DEC_DSP : 0)	// EA7JRS: Analog DSP
+		 | (port_mode() == PORT_LOG && !digital_now() ? DEC_SINAD : 0));	// EA7JRS: the SINAD meter on the Debug log
 	// EA7JRS: on 108-118 MHz the Morse decoder is the VOR / ILS ident's (analog.c), started again for each frequency
 	uint32_t nav = (want & DEC_SIG) && !digital_now() && nav_hz(rf.hz) ? rf.hz : 0;
 	{ static uint32_t nav_was; if (nav != nav_was) { an_cw_nav(nav != 0); nav_was = nav; } }
@@ -2284,6 +2313,7 @@ static void pump(uint32_t ms)
 	if ((want & DEC_DSP) && rf.open && dec_on) { static int16_t d[256]; memcpy(d, buf, (size_t)n * 2); int dm = (vfo && vfo_cw) ? 1 : ((vfo && vfo_ssb) || (!vfo && zone_chan(zone, idx)->am == 2)) ? 2 : ((vfo && vfo_am) || rf.am) ? (step_hz == 8333u ? 4 : 3) : 0; adsp_run(d, n, dm); voice_feed(d, n); }	// (EA7JRS)
 	if (want & DEC_SAME) same_samples(buf, n);
 	if (want & DEC_TEXT) wxtext_samples_hp(buf, n);
+	if (want & DEC_SINAD) { sinad_res_t r; if (sinad_feed(buf, n, &r)) sinad_line(&r); }
 	}
 }
 

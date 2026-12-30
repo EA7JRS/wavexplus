@@ -154,6 +154,11 @@ Formatos: [Especificaciones §5.7](ESPECIFICACIONES.md#57-nmea-out). `src/nmea_g
 
 *Settings > Scan & more > Cable = **Debug log***. Texto a 115200 8N1; los últimos 2 KB en `http://10.73.0.1/log` con *Cable = Network*.
 
+Con el cable en *Debug log*, recibiendo en analógico, dos líneas más por segundo (las mismas pruebas que la RT-880G):
+
+- **Traza del receptor**: `rx 145.500000 dBm -112 noise 60 snr 3 quiet -115 sq 4 shut`: nivel, lectura de ruido y SNR del chip, nivel de canal vacío aprendido en esa frecuencia, ajuste de silenciador y si está abierto. Con una señal fija y débil (un GPSDO con una carga, a distintas distancias) sirve para ajustar los niveles del silenciador y el S-meter.
+- **Medidor de SINAD**: con un generador en la toma de antena (portadora con un tono de 1 kHz, ±3 kHz en ancha o ±1,5 kHz en estrecha), `sinad 145.500000 12.3 dB  psof 15.1 dB  dBm -118 rms 2210` cada segundo: SINAD normal y psofométrico (ponderación UIT-T O.41, el criterio de la ETSI), calculado en la radio sobre el audio de 8 kHz quitando la componente exacta de 1 kHz. La sensibilidad es el nivel más bajo que da 12 dB (normal) o 20 dB (psofométrico). Sin tono: `no 1 kHz tone`. Con *SQ 0* para que el silenciador no corte cerca del umbral. `src/sinad.c`, `tests/sinad_test.c` (en `make test`: tono con ruido blanco conocido de 6 a 40 dB, ±0,5 dB normal y ±0,7 dB psofométrico frente a la tabla O.41).
+
 ---
 
 ## 5. Voz digital
