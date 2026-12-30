@@ -206,3 +206,25 @@ the data above. Keep them outside the public repository:
 | ST7789VW | *ST7789VW Datasheet* v1.0 (Sitronix) | © Sitronix, all rights reserved |
 | AMBE+2 | *The AMBE+2™ v1.6 Vocoder* (EF Johnson / DVSI) | © EFJ; patented vocoder |
 | HR_C7000 | — (no public datasheet) | see `docs/spec/modem-hrc7000.md` |
+
+## 11. Investigation notes (2.1.38)
+
+Two datasheet-suggested improvements were investigated and **not** done:
+
+- **LCD anti-tearing via the ST7789 TE line**: `lcd.c` already enables the
+  panel's TE output (`0x35`), but `hw.h` defines **no** TE/FMARK pin and the bus
+  is i8080 with the data lines shared with the keypad; no GPIO reads the TE
+  signal. Syncing writes to V-blank is **not possible** without hardware
+  changes. (The flash quad-SPI is already enabled, so there's no room there
+  either.)
+- **FD6818 modulation/mic tuning**: FM deviation (`dev_sh`, `dev_lvl`) is a
+  **factory-calibrated, regulatory limit** (12.5/25 kHz masks), and TX goes
+  through the **HR_C7000's two-point modulation** (`c7000.c`), not the FD6818
+  mic path. Touching those registers risks going out of mask or breaking
+  calibration for no real gain, so it is left alone. What the firmware already
+  uses from the FD6818: SNR soft mute, scrambler, SNR, RSSI+noise squelch,
+  CTCSS/DCS, VOX, AM air band.
+
+The **5-tone SELCALL** (which the FD6818 also supports in hardware) was
+implemented in **software** (`selcall.c`) like the rest of the signalling:
+tones through the HR_C7000, Goertzel decoding on the flat audio.

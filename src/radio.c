@@ -50,6 +50,7 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "ssdvtx.h"		// APRS+ (EA7JRS): sending the image in flash back out
 #include "sstv.h"
 #include "tonefind.h"
+#include "selcall.h"
 #include "region.h"
 #include "net.h"
 #include "flex.h"
@@ -398,6 +399,11 @@ static uint8_t no_tune;			// EA7JRS: the other side being set up: tune() and rem
 static uint32_t dual_ms;
 static uint32_t mar_rxo, mar_low_hz, tri_hz;	// EA7JRS (marine channels): the receive-only one tuned, the one held at 1 W, the second frequency watched
 static int tonefind_on;			// the Tone app is listening for a CTCSS tone or DCS code on the flat audio (tap 11)
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): 5-tone SELCALL receive on the flat audio (tap 17), decoded in software
+static int selcall_on; static uint8_t sc_std; static selcall_rx_t sc_rx; static char sc_last[SELCALL_MAXLEN + 1]; static uint32_t sc_seq;
+static void selcall_samples(const int16_t *b, int n) { if (selcall_rx_samples(&sc_rx, b, n)) { strncpy(sc_last, sc_rx.out, SELCALL_MAXLEN); sc_last[SELCALL_MAXLEN] = 0; sc_seq++; } }
+const char *radio_selcall_last(void) { return sc_last; }
+uint32_t radio_selcall_seq(void) { return sc_seq; }
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS), TETRA phase 1: Radio check's Wide tap page -- the tap at 32 kHz
 // (c7_wide, rf_wide_tap, tap 16), only counted: samples a second, halves lost, level, and how much of it is above
 // about 3 kHz (where the 8 kHz tap has nothing). Nothing is decoded and nothing is played
@@ -1067,6 +1073,16 @@ static void tune(void)
 		rf_dmr(1, hz);
 		c7_tap(1);
 		tap_mode = 11;
+		rf.hz = hz;
+		view();
+		return;
+	}
+	if (selcall_on && !digital_now()) {	// EA7JRS: 5-tone SELCALL receive on the flat audio
+		uint32_t hz = rx_now();
+		tap_stop();
+		rf_dmr(1, hz);
+		c7_tap(1);
+		tap_mode = 17;
 		rf.hz = hz;
 		view();
 		return;
@@ -1912,6 +1928,31 @@ void radio_tone_find(int on)		// listen for the tone (no voice meanwhile)
 	tonefind_on = on;
 	if (on) { rf_decode(0); tonefind_reset(); }
 	tune();
+}
+// EA7JRS: SELCALL app open/close (RX), and send a 5-tone sequence on air (TX)
+void radio_selcall(int on, int std)
+{
+	on = on != 0;
+	if (on && std >= 0) sc_std = (uint8_t)std;
+	if (on == selcall_on) return;
+	selcall_on = on;
+	if (on) { rf_decode(0); selcall_rx_init(&sc_rx, sc_std); }
+	tune();
+}
+int radio_selcall_send(int std, const char *digits)
+{
+	uint16_t f[SELCALL_MAXLEN], d[SELCALL_MAXLEN];
+	int n = selcall_encode(std, digits, f, d, SELCALL_MAXLEN);
+	if (n <= 0) return 0;
+	if (rv.mode) return 0;			// FM only
+	if (!radio_ptt(1)) return 0;
+	delay_ms(60);				// a short carrier before the tones
+	c7_tone(f[0]);
+	for (int i = 0; i < n; i++) { c7_tone_freq(f[i]); delay_ms(d[i]); }
+	c7_tone(0);
+	delay_ms(60);
+	radio_ptt(0);
+	return 1;
 }
 static int64_t wt_e2, wt_d2; static int32_t wt_peak; static uint32_t wt_n, wt_ms;
 static void wtap_count(const int16_t *b, int n)
@@ -2895,7 +2936,7 @@ void radio_tick(uint32_t ms)
 		for (int more = 0; n && more < 3; more++) {
 			if (tap_mode == 3) { if (trunk_p2) p25p2r_samples(buf, n); else p25_samples(buf, n); } else if (tap_mode == 6) ysf_samples(buf, n);
 			else if (tap_mode == 8) m17_samples(buf, n); else if (tap_mode == 9) dstar_samples(buf, n); else if (tap_mode == 10) pocsag_samples(buf, n);
-			else if (tap_mode == 11) tonefind_samples(buf, n); else if (tap_mode == 15) aprs_fsk_samples(buf, n); else if (tap_mode == 12) ssdvrx_samples(buf, n); else if (tap_mode == 13) b406_samples(buf, n); else if (tap_mode == 14) dsc_samples(buf, n);
+			else if (tap_mode == 11) tonefind_samples(buf, n); else if (tap_mode == 17) selcall_samples(buf, n); else if (tap_mode == 15) aprs_fsk_samples(buf, n); else if (tap_mode == 12) ssdvrx_samples(buf, n); else if (tap_mode == 13) b406_samples(buf, n); else if (tap_mode == 14) dsc_samples(buf, n);
 			else if (tap_mode == 7) wxtext_samples(buf, n); else nxdn_samples(buf, n);
 			n = c7_audio_half(buf);
 		}
@@ -2939,6 +2980,7 @@ void radio_tick(uint32_t ms)
 			on = (uint8_t)((pager_mode != 2 && pocsag_busy()) || (pager_mode != 1 && flex_busy()));
 		}
 		else if (tap_mode == 11) { if (n) tonefind_samples(buf, n); on = 0; }	// the tone finder
+		else if (tap_mode == 17) { if (n) selcall_samples(buf, n); on = 0; }	// EA7JRS: 5-tone SELCALL
 		else if (tap_mode == 15) { if (n) aprs_fsk_samples(buf, n); on = (uint8_t)aprs_fsk_busy(); aprs_rx_busy = on; }	// APRS FSK 4800 (EA7JRS)
 		else if (tap_mode == 12) { if (n) ssdvrx_samples(buf, n); on = 0; }	// SSDV (EA7JRS)
 		else if (tap_mode == 13) { if (n) b406_samples(buf, n); on = (uint8_t)b406_busy(); }	// 406 MHz beacons (EA7JRS)

@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.37)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.38)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,13 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.38
+
+Compilada y comprobada en el PC (núcleo con 49 comprobaciones; el simulador enlaza); sin probar aún en la radio.
+
+- **SELCALL (llamada selectiva de 5 tonos)**: app nueva en *Tools > SELCALL*. Estándares CCIR, EEA, ZVEI1, ZVEI2, EIA; tecleas dígitos y OK los envía por aire (FM), y las secuencias que llegan se decodifican en vivo. Tonos por el HR_C7000 (como el DTMF) y decodificación por banco Goertzel en software. Las A-F y el tono de repetición hay que verificarlos en el aire.
+- Dos ideas (anti-tearing del LCD por el pin TE del ST7789; ajuste de audio TX del FD6818) se investigaron y **no** se hicieron, con razones, en `docs/dev/HARDWARE.md`.
 
 ## Novedades de la 2.1.37
 
