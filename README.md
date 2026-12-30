@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.35)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.36)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,16 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.36
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **Trunking P25 — denegación / cola y roaming**: siguiendo un canal de control P25, la pantalla muestra **BUSY** o **QUEUED** cuando el sitio deniega o encola llamadas, y marca **ROAM** en ámbar cuando el canal de control es de otro sistema (como el roaming de TETRA).
+- **Satélites — el split de los lineales se arregla solo**: el tipo de transpondedor (FM / invertido / no invertido) se pone según el número NORAD del satélite (FO-29, AO-7, RS-44, CAS-4A/B, AO-73, JO-97, EO-88, TO-108 son invertidos), así que la subida sigue a la bajada al revés **sin pulsar 1 cada vez**. Se puede cambiar con `1`.
+- **SSDV — enviar la imagen guardada**: en la app SSDV, `#` emite la imagen que haya en flash (la última recibida o una cargada con el instalador) por la capa física de D-STAR, tal como la manda el tracker APRS LoRa+, para que el tracker y la app la reciban.
+- **SSTV — foto para enviar aparte del splash**: carga una foto con el instalador («Picture to send»), en su propia zona de flash; la bienvenida sigue siendo la marca del firmware. En SSTV, `*` cicla a **«Loaded picture»**.
+- Los documentos de versión se pusieron al día y ahora los comprueba `version_test` (no vuelven a quedarse atrás).
 
 ## Novedades de la 2.1.35
 

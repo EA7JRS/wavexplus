@@ -1,10 +1,32 @@
-# WAVE-X+ 2.1.35 · release notes · notas de la versión
+# WAVE-X+ 2.1.36 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 Files · Ficheros: `wavexplus-dm32-2.1.35.bin`, `wavexplus-dm32-2.1.35-baofeng.bin` and the installer `wavexplus-dm32-2.1.35-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.36
+
+**English**
+
+Built and checked on the PC (tests and simulator); not tried on a radio yet.
+
+- **P25 trunking — deny / queue and roaming**: following a P25 control channel, the screen now shows **BUSY** or **QUEUED** when the site denies or queues calls (OSP 0x27 / 0x21), and marks **ROAM** in amber when the control channel belongs to **another system** (the first one locked is "home"), the same idea as TETRA's roaming. The site and system identity (RFSS / network status) was already read.
+- **Satellites — the uplink trim tracks the right way on linear birds**: the transponder kind (FM / inverting / non-inverting) is now set from the satellite's NORAD number (FO-29, AO-7, RS-44, CAS-4A/B, AO-73, JO-97, EO-88, TO-108 are inverting), so on a linear transponder the uplink moves opposite the downlink **without pressing 1 each time**. The split was computed right before; it only defaulted to FM. You can still change it with `1`.
+- **SSDV — send the stored image**: in the SSDV app, **`#`** transmits the image kept in flash (the last one received, or one loaded with the web installer) on the same FSK physical layer as D-STAR (4800 Bd, ±1.2 kHz), exactly as the APRS LoRa+ tracker sends it, so the tracker and the Android app receive it.
+- **SSTV — a picture to send, apart from the splash**: load a picture with the web installer ("Picture to send") into its own flash area, separate from the power-on splash (which stays the firmware's own brand). In the SSTV app, `*` now cycles to **"Loaded picture"** to send it.
+- The version documents (specifications, functions, the TX/RX table, the QR/ICE card) were brought up to 2.1.x and are now checked by `version_test`, so they can't fall behind a release again.
+
+**Español**
+
+Compilado y comprobado en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **Trunking P25 — denegación / cola y roaming**: siguiendo un canal de control P25, la pantalla muestra ahora **BUSY** o **QUEUED** cuando el sitio deniega o encola llamadas (OSP 0x27 / 0x21), y marca **ROAM** en ámbar cuando el canal de control es de **otro sistema** (el primero enganchado es el de origen), como el roaming de TETRA. La identidad de sitio y sistema (RFSS / network status) ya se leía.
+- **Satélites — el trim de subida sigue bien en los lineales**: el tipo de transpondedor (FM / invertido / no invertido) se pone ahora según el número NORAD del satélite (FO-29, AO-7, RS-44, CAS-4A/B, AO-73, JO-97, EO-88, TO-108 son invertidos), así que en un transpondedor lineal la subida se mueve al revés que la bajada **sin pulsar 1 cada vez**. El split ya se calculaba bien; solo arrancaba en FM. Se sigue pudiendo cambiar con `1`.
+- **SSDV — enviar la imagen guardada**: en la app SSDV, **`#`** emite la imagen que haya en flash (la última recibida, o una cargada con el instalador web) por la misma capa física FSK que D-STAR (4800 Bd, ±1,2 kHz), tal como la manda el tracker APRS LoRa+, de modo que el tracker y la app Android la reciben.
+- **SSTV — una foto para enviar, aparte del splash**: carga una foto con el instalador web («Picture to send») en su propia zona de flash, separada de la pantalla de bienvenida (que sigue siendo la marca del firmware). En la app SSTV, `*` cicla ahora a **«Loaded picture»** para enviarla.
+- Los documentos de versión (especificaciones, funciones, la tabla TX/RX, la tarjeta QR/ICE) se pusieron al día en 2.1.x y ahora los comprueba `version_test`, para que no vuelvan a quedarse atrás de una release.
 
 ## 2.1.35
 
