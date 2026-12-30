@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.37**.
+Versión del firmware: **2.1.38**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,16 @@ Versión del firmware: **2.1.37**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.38 — por verificar en la radio
+
+Núcleo probado (49 comprobaciones) y el simulador enlaza; sin confirmar en la radio (EA7JRS):
+
+- [ ] **SELCALL, enviar** (*Tools > SELCALL*): elige un estándar (CCIR / EEA / ZVEI1 / ZVEI2 / EIA con Up/Down), teclea dígitos y OK los emite en FM; otro equipo con ese mismo estándar los recibe. **Verificar en el aire que las frecuencias 0-9 casan** con un equipo comercial de 5 tonos.
+- [ ] **SELCALL, recibir**: con la app abierta en una frecuencia FM, una secuencia de 5 tonos entrante aparece en «Last received». Comprobar el tono de repetición con dígitos iguales seguidos (p. ej. 1122).
+- [ ] **SELCALL, A-F y repetición**: si usas un equipo que emplee las letras o el tono de repetición, confirmar que las asignaciones coinciden (varían entre fabricantes; ajustar las tablas de `selcall.c` si hace falta).
 
 ---
 

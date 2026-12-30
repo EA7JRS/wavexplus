@@ -94,6 +94,10 @@ int radio_wide(void);
 int radio_rpt_ok_take(void);		// 1 once after "Repeater answered"
 int radio_rpt_fail_take(void);		// 1 once after "Repeater didn't answer"
 void radio_tone_find(int on);		// the flat audio to tonefind.c (the Tone app); no voice while it is on
+void radio_selcall(int on, int std);	// EA7JRS: 5-tone SELCALL app open/close (receive); std selcall.h SELCALL_*
+int radio_selcall_send(int std, const char *digits);	// EA7JRS: send a 5-tone sequence on air (FM); 0 if it can't
+const char *radio_selcall_last(void);	// EA7JRS: the last decoded 5-tone sequence ("" none)
+uint32_t radio_selcall_seq(void);	// EA7JRS: counts up on each decoded sequence
 void radio_set_tone(uint16_t tone);	// the VFO's transmit tone or code (CTCSS 0.1 Hz or DCS 0x8000 | code)
 void radio_set_rtone(uint16_t tone);	// 1.2.1: and the one it listens for
 uint16_t radio_tone(void);		// receive tone of what the radio is on

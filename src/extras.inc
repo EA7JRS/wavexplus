@@ -2,15 +2,15 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app)
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, T_SELCALL, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app); T_SELCALL (5-tone)
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
 	"Waypoints", "DTMF dialer", "Network", "Freq counter", "Find channel", "Save VFO", "Clone to radio", "Radio check",
-	"About WaveX", "DSP now", "Signals" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid
+	"About WaveX", "DSP now", "Signals", "SELCALL 5-tone" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid; SELCALL 5-tone
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
 static const uint8_t tool_ord[] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP,
-	T_WAYPT,  T_DTMF,  T_NET, T_CLONE, T_ABOUT };	// EA7JRS 2.1.7: Morse is gone from Tools (it is the CW keyer, in Settings > CW)	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)
+	T_WAYPT,  T_DTMF,  T_SELCALL, T_NET, T_CLONE, T_ABOUT };	// EA7JRS 2.1.7: Morse is gone from Tools (it is the CW keyer, in Settings > CW)	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)	// EA7JRS: SELCALL by the DTMF dialer
 #define NTOOLV ((int)(sizeof tool_ord / sizeof tool_ord[0]))	// EA7JRS: how many tiles the Tools grid shows (<= NTOOL)
 static const uint8_t tool_g0[] = { 0, 5, 10, 11, 12, NTOOLV };	// where each group starts	// (EA7JRS 2.0.11: the S-meter tool is gone)
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
@@ -303,6 +303,46 @@ static void dtmf_key(int k)
 	delay_ms(150); radio_ptt(0);
 	toast("Sent");
 	dtmf_draw(1);
+}
+
+// ---- SELCALL (5-tone sequential calling): pick a standard, type digits, OK sends on air; shows what it decodes ----
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): CCIR / EEA / ZVEI1 / ZVEI2 / EIA, in software (selcall.c). The tones
+// go out through the HR_C7000 (like the DTMF dialer) and come in through a Goertzel bank on the flat audio (tap 17).
+static int sc_ui_std; static char sc_ui_txt[SELCALL_MAXLEN + 1]; static int sc_ui_n; static uint32_t sc_ui_seen;
+static void selcall_app_draw(int full)
+{
+	char t[40], *p;
+	if (full) {
+		app_title("SELCALL (5-tone)");
+		gfx_text_c(&f_tiny, SAFE_W / 2, 262, "0-9: digits   Back: delete", C_DIM, C_BG);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 278, "Up/Dn: standard   OK: send", C_DIM, C_BG);
+	}
+	gfx_round(CARD_X, 60, CARD_W, 70, 14, C_CARD, C_BG);
+	p = put_s(t, "Standard: "); put_s(p, selcall_std[sc_ui_std].name);
+	gfx_text(&f_tiny, 16, 64, t, C_CYAN, C_CARD);
+	if (sc_ui_n) text_fit(&f_big, 14, 82, sc_ui_txt, C_TEXT, C_CARD, SAFE_W - 10);
+	else gfx_text_c(&f_med, SAFE_W / 2, 84, "Type digits", C_SEP, C_CARD);
+	gfx_round(CARD_X, 140, CARD_W, 70, 14, C_CARD, C_BG);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 150, "Last received:", C_DIM, C_CARD);
+	const char *rx = radio_selcall_last();
+	if (rx && rx[0]) text_fit(&f_big, 16, 170, rx, C_GREEN, C_CARD, SAFE_W - 32);
+	else gfx_text_c(&f_med, SAFE_W / 2, 174, "--", C_SEP, C_CARD);
+}
+static int selcall_app_back(void) { if (!sc_ui_n) return 0; sc_ui_txt[--sc_ui_n] = 0; selcall_app_draw(0); return 1; }
+static void selcall_app_key(int k)
+{
+	if (k >= K_0 && k <= K_9) { if (sc_ui_n < SELCALL_MAXLEN) { sc_ui_txt[sc_ui_n++] = (char)('0' + k - K_0); sc_ui_txt[sc_ui_n] = 0; } selcall_app_draw(0); return; }
+	if (k == K_UP || k == K_DOWN) { sc_ui_std = (sc_ui_std + (k == K_DOWN ? 1 : SELCALL_NSTD - 1)) % SELCALL_NSTD; radio_selcall(1, sc_ui_std); selcall_app_draw(1); return; }
+	if (k != K_OK || !sc_ui_n) return;
+	if (rv.mode) { toast("SELCALL needs an FM channel"); return; }
+	toast(radio_selcall_send(sc_ui_std, sc_ui_txt) ? "Sent" : radio_tx_why());
+	selcall_app_draw(1);
+}
+static void selcall_app_poll(int open)
+{
+	if (!open) { radio_selcall(0, 0); return; }
+	radio_selcall(1, sc_ui_std);
+	if (sc_ui_seen != radio_selcall_seq()) { sc_ui_seen = radio_selcall_seq(); selcall_app_draw(0); }
 }
 
 // ---- WIRES-X: search the node, connect to a room by its 5-digit ID, disconnect (YSF channel; the node answers) ----

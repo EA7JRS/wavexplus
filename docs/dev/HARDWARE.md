@@ -208,3 +208,25 @@ datos de arriba. Guárdalos fuera del repositorio público:
 | ST7789VW | *ST7789VW Datasheet* v1.0 (Sitronix) | © Sitronix, all rights reserved |
 | AMBE+2 | *The AMBE+2™ v1.6 Vocoder* (EF Johnson / DVSI) | © EFJ; vocoder patentado |
 | HR_C7000 | — (sin datasheet público) | ver `docs/spec/modem-hrc7000.md` |
+
+## 11. Notas de investigación (2.1.38)
+
+Dos mejoras que sugerían los datasheets se estudiaron y **no** se hicieron:
+
+- **Anti-tearing del LCD por la línea TE del ST7789**: `lcd.c` ya activa la
+  salida TE del panel (`0x35`), pero `hw.h` **no** define ningún pin TE/FMARK
+  y el bus es i8080 con las líneas de datos compartidas con el teclado; ningún
+  GPIO lee la señal TE. Sincronizar las escrituras con el V-blank **no es
+  posible** sin cambiar el hardware. (El quad-SPI de la flash ya está activado,
+  así que por ahí tampoco hay margen.)
+- **Ajuste de modulación/micro del FD6818**: la desviación de FM (`dev_sh`,
+  `dev_lvl`) es un **límite regulatorio calibrado en fábrica** (máscaras de
+  12,5/25 kHz), y además la TX va por la **modulación de dos puntos del
+  HR_C7000** (`c7000.c`), no por el micro del FD6818. Tocar esos registros
+  arriesga salir de máscara o romper la calibración sin ganancia real, así que
+  se deja intacto. Lo que el firmware ya aprovecha del FD6818: *soft mute* por
+  SNR, *scrambler*, SNR, squelch con RSSI+ruido, CTCSS/DCS, VOX, AM aérea.
+
+Sí se implementó el **SELCALL de 5 tonos** (que el FD6818 también soporta por
+hardware), pero en **software** (`selcall.c`) como el resto de la señalización:
+tonos por el HR_C7000 y decodificación Goertzel sobre el audio plano.
