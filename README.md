@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.36)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.37)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,12 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.37
+
+Compilada y comprobada en el PC (pruebas y simulador); sin probar aún en la radio.
+
+- **Cargar tu propia imagen para SSDV desde el instalador web**: la sección *Image to send (SSDV)* codifica la imagen a paquetes SSDV en el navegador y los escribe en la radio; la app SSDV la envía con `#`. El codificador usa las mismas tablas que el decodificador de la radio y se comprueba con un round-trip (codifica → decodifica con el decodificador del firmware). Múltiplo de 16, hasta 112 paquetes. (La *Picture to send* de SSTV de la 2.1.36 ya cargaba imagen para SSTV.)
 
 ## Novedades de la 2.1.36
 
