@@ -213,6 +213,17 @@
       <div class="row" style="margin-top:8px"><button id="txpicWrite" class="alt" disabled>Write picture to send</button><button id="txpicClear" class="alt">Remove it</button></div>
       <div class="bar"><div id="txpicFill"></div></div>
 
+      <h2 style="margin-top:18px">Image to send (SSDV)</h2>
+      <p class="small">An image the radio can send by <b>SSDV</b> (digital, with error correction &mdash; the APRS LoRa+ tracker and app receive it). Encoded here to SSDV packets and written to the radio. On the radio: the SSDV app &rarr; <kbd>&#35;</kbd> to send. Size must be a multiple of 16; up to 112 packets fit.</p>
+      <div class="row">
+        <input type="file" id="ssdvFile" accept="image/*">
+        <select id="ssdvSize"><option value="160x128">160&times;128</option><option value="176x144">176&times;144</option><option value="224x176">224&times;176</option><option value="320x240">320&times;240</option></select>
+        <select id="ssdvQ"><option value="2">low</option><option value="4" selected>medium</option><option value="6">high</option></select>
+        <canvas id="ssdvC" width="160" height="128" style="border-radius:10px;background:#111;width:120px"></canvas>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="ssdvWrite" class="alt" disabled>Write SSDV image</button><button id="ssdvClear" class="alt">Remove it</button><span id="ssdvInfo" class="small"></span></div>
+      <div class="bar"><div id="ssdvFill"></div></div>
+
       <h2 style="margin-top:18px">DMR ID database (callsigns and names)</h2>
       <p class="small">Shows the caller's callsign and name instead of a number. Download <b>user.csv</b> from radioid.net (Database &gt; Download), choose it here, pick which countries to keep, then write. Your own contact list works too, alone or with user.csv (choose both files together): any CSV with an ID column and a name, alias or callsign column, such as the contacts Baofeng's CPS exports. Your own names are always kept and win over RadioID's. The whole world takes about 12 minutes over the cable; one country is much quicker. Writes only WAVE-X+'s own area of the radio's flash.</p>
       <div class="row"><input type="file" id="idFile" accept=".csv,text/csv" multiple><label>Keep <select id="idKeep"><option value="us">United States</option><option value="usca">United States and Canada</option><option value="na">North America</option><option value="all">Every country</option></select></label></div>
@@ -391,6 +402,9 @@ const SatCore = (function () {
   return { LIST, MAX, catnum, orbits, orbitOf, image };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = SatCore;
+</script>
+<script id="ssdvenc">
+__SSDV_ENC_JS__
 </script>
 <script>
 "use strict";
@@ -1378,6 +1392,42 @@ $("txpicWrite").onclick = () => guard(async () => {
 $("txpicClear").onclick = () => guard(async () => { if (!pc) throw new Error("connect first"); const blank = new Uint8Array(1024).fill(0xFF);
   for (let part = 0; part < 4; part++) { const r = await pcCmd("b", [0, 0, part, ...blank], 3000); if (!r[0]) throw new Error("couldn't erase"); }
   pcSt("Picture to send removed.", "ok"); });
+
+// EA7JRS: an SSDV image to send -- encode here (ssdv_enc.mjs, inlined above) and write the packets to FLASH_SSDV ('i')
+let ssdvPkts = null;
+async function ssdvRender() {
+  const f = $("ssdvFile").files[0]; if (!f) return;
+  const [W, H] = $("ssdvSize").value.split("x").map(Number), c = $("ssdvC"), g = c.getContext("2d");
+  c.width = W; c.height = H;
+  const img = await createImageBitmap(f);
+  const s = Math.max(W / img.width, H / img.height), w = img.width * s, h = img.height * s;
+  g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+  const rgba = g.getImageData(0, 0, W, H).data;
+  ssdvPkts = encodeSSDV(rgba, W, H, { callsign: (callInput() || "NOCALL"), imageId: (Date.now() & 0xFF), quality: +$("ssdvQ").value });
+  const fits = ssdvPkts.length <= 112;
+  $("ssdvInfo").textContent = ssdvPkts.length + " packets" + (fits ? "" : " \u2014 too many (>112): use a smaller size or lower quality");
+  $("ssdvInfo").className = "small " + (fits ? "ok" : "bad");
+  $("ssdvWrite").disabled = !pc || !fits;
+}
+function callInput() { const e = document.getElementById("call"); return e ? e.value.trim() : ""; } // the installer's callsign field, if any
+$("ssdvFile").onchange = () => guard(ssdvRender);
+$("ssdvSize").onchange = () => guard(ssdvRender);
+$("ssdvQ").onchange = () => guard(ssdvRender);
+$("ssdvWrite").onclick = () => guard(async () => {
+  if (!ssdvPkts || !ssdvPkts.length) throw new Error("choose an image first");
+  if (ssdvPkts.length > 112) throw new Error("too many packets (>112): smaller size or lower quality");
+  const flash = new Uint8Array(7 * 4096).fill(0xFF);          // FLASH_SSDV: 7 sectors, 112 packets of 256 bytes
+  ssdvPkts.forEach((p, i) => flash.set(p, i * 256));
+  for (let s = 0; s < 7; s++) for (let part = 0; part < 4; part++) {
+    const o = s * 4096 + part * 1024, r = await pcCmd("i", [s & 255, s >> 8, part, ...flash.slice(o, o + 1024)], 3000);
+    if (!r[0]) throw new Error("the flash write failed at sector " + s);
+    $("ssdvFill").style.width = (100 * (s * 4 + part + 1) / 28) + "%";
+  }
+  pcSt("SSDV image written (" + ssdvPkts.length + " packets): SSDV app, # to send.", "ok");
+});
+$("ssdvClear").onclick = () => guard(async () => { if (!pc) throw new Error("connect first"); const blank = new Uint8Array(1024).fill(0xFF);
+  for (let part = 0; part < 4; part++) { const r = await pcCmd("i", [0, 0, part, ...blank], 3000); if (!r[0]) throw new Error("couldn't erase"); }
+  pcSt("SSDV image removed.", "ok"); });
 // Remote: status ('S', 64 bytes) about 3 times a second while Live is on; keys ('P'), a frequency ('F'), texts ('T', 'G')
 const RM_MODES = ["FM", "DMR", "P25", "NXDN", "NXDN96", "dPMR", "YSF", "M17", "D-STAR", "SSB"];
 const RM_COL = ["var(--green)", "var(--blue)", "#bf5af2", "var(--orange)", "var(--orange)", "#40c8e0", "#ff375f", "var(--red)", "var(--cyan)", "#ffd60a"];

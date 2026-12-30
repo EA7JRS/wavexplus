@@ -210,6 +210,9 @@ test: sim
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/p25p2_test tests/p25p2_test.c src/p25p2/*.c src/p25p2r.c src/ambe.c src/golay_soft.c src/conceal.c -lm
 	./build/p25p2_test
 	node tools/test_sats.mjs
+	python3 tools/make_ssdv_enc.py   # EA7JRS: regenerate the installer's SSDV encoder from the C tables, then round-trip it
+	gcc -O2 -w -Isrc -o build/ssdv_dec_harness tests/ssdv_dec_harness.c src/ssdv.c src/rs8.c -lm
+	node tools/test_ssdv_enc.mjs
 	sh tests/sataprs_test.sh
 	sh tests/widetap_test.sh
 	sh tests/tetra_app_test.sh

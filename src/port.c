@@ -275,6 +275,17 @@ static void pc_frame(uint8_t cmd, const uint8_t *p, int n)
 		reply(cmd, a, 1);
 		return;
 	}
+	case 'i': {					// EA7JRS: an SSDV image to send (FLASH_SSDV): sector 0-6, part 0-3, 1024 bytes
+		if (n != 3 + 1024) break;
+		uint32_t s = (uint32_t)(p[0] | p[1] << 8); int part = p[2];
+		if (s >= (FLASH_SSDV_END - FLASH_SSDV) / 4096u || part > 3) break;
+		memcpy(sect + 1024 * part, p + 3, 1024);
+		a[0] = 1;
+		if (part == 3) a[0] = (uint8_t)flash_save(FLASH_SSDV + 4096u * s, sect, 4096);
+		if (part == 3) { if (s) ui_pc_note("writing the SSDV image", s, 6, 0); else ui_pc_note("SSDV image written", 0, 0, 1); }
+		reply(cmd, a, 1);
+		return;
+	}
 	case 'D': {					// the DMR ID database: sector (2), part 0-3, 1024 bytes; sector 0 (the header) last
 		if (n != 3 + 1024) break;
 		uint32_t sc = (uint32_t)(p[0] | p[1] << 8); int part = p[2];
