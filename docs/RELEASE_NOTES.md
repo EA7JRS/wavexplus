@@ -1,10 +1,28 @@
-# WAVE-X+ 2.1.38 · release notes · notas de la versión
+# WAVE-X+ 2.1.39 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 Files · Ficheros: `wavexplus-dm32-2.1.35.bin`, `wavexplus-dm32-2.1.35-baofeng.bin` and the installer `wavexplus-dm32-2.1.35-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.39
+
+**English**
+
+Built and checked on the PC (tests); not tried on a radio yet.
+
+- **CW: the speed shown and the text at low speeds.** The Morse decoder took the dots for dashes when a station sent at under half the speed learned before: the screen gave three times the real WPM (5 read 15, 9 read 27, 11 read 33 after a faster station) and the text was `T TT TTT`. It now compares the last marks with each other and with the spaces, so it follows from 5 to 40 WPM and from one speed to another; the figure is rounded (11 read 10).
+- **Tools > DSP now: *CW pitch* and *CW filter* as set.** Only the first three choices were right: 800 Hz read 300 Hz.
+- **Broadcast FM: the other networks (EON) are shown.** A station sends the pieces of EON in turn, and two of the same running were asked for, which never came: no name, and *RDS traffic: Switch* had nowhere to go.
+
+**Español**
+
+Compilado y comprobado en el PC (pruebas); sin probar aún en la radio.
+
+- **CW: la velocidad que se enseña y el texto a baja velocidad.** El decodificador tomaba los puntos por rayas cuando una estación iba a menos de la mitad de la velocidad aprendida antes: la pantalla daba el triple (5 salía 15, 9 salía 27, 11 salía 33 tras una estación más rápida) y el texto era `T TT TTT`. Ahora compara los últimos signos entre sí y con los huecos: sigue de 5 a 40 palabras por minuto y los cambios de una a otra; la cifra va redondeada (11 salía 10).
+- **Tools > DSP now: *CW pitch* y *CW filter*, los puestos.** Solo acertaba con las tres primeras opciones: 800 Hz salía como 300 Hz.
+- **FM comercial: se ven las otras redes (EON).** Las emisoras mandan los trozos de EON por turno, y se pedían dos iguales seguidos, que no llegaban nunca: sin nombre, y *RDS traffic: Switch* no tenía adónde ir.
 
 ## 2.1.38
 
