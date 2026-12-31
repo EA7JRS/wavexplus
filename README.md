@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.39)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.40)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,12 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.40
+
+Compilada en el PC; la corrección de audio de la sección B está pendiente de confirmar en una radio.
+
+- **FM: audio en las radios de sección B (FD6818B).** La FM analógica no sacaba nada por el altavoz con el DSP apagado (solo se oía por el camino del DSP). El arranque de la sección B dejaba el volumen analógico de recepción del FD6818 (registro 0x53, campo `audio_rx_gain`) casi en silencio, de modo que solo sonaba el camino digital por el HR_C7000. La FM sube ahora ese volumen. Las radios de sección A quedan igual.
 
 ## Novedades de la 2.1.39
 
