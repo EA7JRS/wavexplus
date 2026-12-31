@@ -568,6 +568,10 @@ La documentación oficial de certificación y los planes de banda se encuentran 
 # Ejecutar la suite completa de pruebas en PC (incluye qr_test, card_test y lang_test)
 make test
 
+# Fuzzing: lo que llega del aire y del cable (APRS, AX.25/FX.25/IL2P, AIS, DSC, SAME, SSDV, NMEA...), dañado a
+# propósito y bajo los sanitizadores de direcciones y de comportamiento indefinido (tests/fuzz_rx.c)
+make fuzz
+
 # Construir el toolchain csky-elf (Debian/Ubuntu: apt; Fedora: dnf — ver la cabecera del script)
 bash tools/build-csky-toolchain.sh
 

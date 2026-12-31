@@ -57,8 +57,11 @@ build/wavex-dm32-baofeng.bin: build/wavex-dm32.bin
 	python3 -c "import sys; h=bytearray(b'\xff'*256); h[0:9]=b'BFUV32-V2'; h[0xFD:0x100]=b'END'; \
 	open('$@','wb').write(bytes(h)+open('$<','rb').read())"
 
+# the simulator's sources (also what tests/fuzz_rx.sh builds under the sanitizers)
+SIM_SRC = sim/sim.c sim/sim_hw.c src/rds.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/selcall.c src/radio.c src/ssdv.c src/ssdvtx.c src/rs8.c src/chans.c src/track.c src/settings.c src/repeaters.c src/aprs.c src/m17meta.c src/afsk.c src/afsk12.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/mini.c src/analog.c src/wxtext.c src/crypt.c src/t3.c src/boot.c src/iddb.c src/pcread.c src/bandplan.c src/b406.c src/ibp.c src/dsc.c src/dlog.c src/sinad.c src/nmea_gen.c src/ais.c src/dprs.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c
+FUZZ_SRC = $(SIM_SRC) src/ysf_gps.c src/dmr_gps.c $(TETRA_SRC)
 sim: | build
-	gcc $(EXTRA) -O1 -Wall -Wextra -Wno-unused-parameter -o build/sim sim/sim.c sim/sim_hw.c src/rds.c src/gfx.c src/ui.c src/gps.c src/geo.c src/region.c src/tonefind.c src/selcall.c src/radio.c src/ssdv.c src/ssdvtx.c src/rs8.c src/chans.c src/track.c src/settings.c src/repeaters.c src/aprs.c src/m17meta.c src/afsk.c src/afsk12.c src/fsk48.c src/ax25.c src/fx25.c src/il2p.c src/aprs_fmt.c src/pocsag.c src/flex.c src/same.c src/sstv.c src/sstvtx.c src/sats.c src/sgp4.c src/fmath.c src/mini.c src/analog.c src/wxtext.c src/crypt.c src/t3.c src/boot.c src/iddb.c src/pcread.c src/bandplan.c src/b406.c src/ibp.c src/dsc.c src/dlog.c src/sinad.c src/nmea_gen.c src/ais.c src/dprs.c src/xplus.c src/adsp.c src/inbox.c src/qr.c src/card.c src/lang.c src/cwkeyer.c src/tgdb.c src/symdb.c src/vordb.c $(TETRA_SRC)
+	gcc $(EXTRA) -O1 -Wall -Wextra -Wno-unused-parameter -o build/sim $(SIM_SRC) $(TETRA_SRC)
 
 APRS_TEST = src/ax25.c src/fx25.c src/il2p.c src/afsk.c src/afsk12.c src/fsk48.c src/aprs_fmt.c
 # EA7JRS: the WA8LMF TNC Test CD through the APRS receiver (tests/tnc_cd_test.c says how to make its tracks)
@@ -291,11 +294,17 @@ build:
 
 clean:
 	rm -rf build
-.PHONY: all sim test demo asan clean tnccd
+.PHONY: all sim test demo asan fuzz clean tnccd
 
 # the whole interface under the sanitizers, in full (a few minutes); "make test" runs the short form
 asan:
 	python3 tests/asan_ui.py
+
+# EA7JRS: what comes in from the air and the cable, damaged on purpose, under the sanitizers (tests/fuzz_rx.c):
+#   make fuzz            a short run (about a minute with the build)
+#   sh tests/fuzz_rx.sh 400000 7 aprs-live     a long one: rounds, seed, one reader
+fuzz: | build
+	sh tests/fuzz_rx.sh 20000 1
 
 # EA7JRS: a variable as make sees it (tools/stack_depth.sh): make -s print-SRC
 print-%:
