@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.38**.
+Versión del firmware: **2.1.39**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,16 @@ Versión del firmware: **2.1.38**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.39 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **CW, velocidad**: con otra emisora o un generador a 5, 9, 11 y 20 palabras por minuto, la cifra de la pantalla cuadra (una arriba o abajo, algo más por encima de 20) y el texto sale entero desde la segunda palabra. Probar 25 y luego 11: antes salía 33.
+- [ ] **Tools > DSP now**: *CW pitch* y *CW filter* dicen lo puesto en Ajustes (probar 800 Hz y 500 Hz).
+- [ ] **FM comercial, EON**: en una emisora con otras redes salen sus nombres al cabo de un rato; con *RDS traffic* en *Switch*, salta al aviso y vuelve.
 
 ---
 
