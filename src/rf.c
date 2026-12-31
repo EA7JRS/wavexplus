@@ -517,6 +517,8 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 	rf.rssi_raw = r67 & 0x1FF;
 	rf.noise = (uint8_t)noise;
 	rf.dbm = (int16_t)dbm;
+	rf.glitch = (uint8_t)fd_rd(0x63);		// EA7JRS
+	rf.gain = cur_am || cur_ssb ? am_gain[am_i].db : 0;
 	rf.snr = (int16_t)(fd_rd(0x61) >> 8);		// EA7JRS: the chip's SNR reading (snr_out, dB/step)
 	int qs = quiet_slot(cur_hz);
 	if (!open_now && !cur_am && !cur_ssb && !forced_mute) {

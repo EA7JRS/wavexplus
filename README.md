@@ -44,6 +44,7 @@ Compilada y comprobada en el PC (pruebas); sin probar aún en la radio.
 - **CW: la velocidad que se enseña y el texto a baja velocidad.** El decodificador tomaba los puntos por rayas cuando una estación iba a menos de la mitad de la velocidad aprendida antes: la pantalla daba el triple (5 salía 15, 9 salía 27, 11 salía 33 tras una estación más rápida) y el texto era `T TT TTT`. Ahora compara los últimos signos entre sí y con los huecos: sigue de 5 a 40 palabras por minuto y los cambios de una a otra; la cifra va redondeada (11 salía 10).
 - **Tools > DSP now: *CW pitch* y *CW filter*, los puestos.** Solo acertaba con las tres primeras opciones: 800 Hz salía como 300 Hz.
 - **FM comercial: se ven las otras redes (EON).** Las emisoras mandan los trozos de EON por turno, y se pedían dos iguales seguidos, que no llegaban nunca: sin nombre, y *RDS traffic: Switch* no tenía adónde ir.
+- **Debug log: la misma traza que la RT-880G**, con el modo, el *glitch*, la ganancia y la identificación del VOR, y `tools/traza.py`, que lee una radio o las dos a la vez, la guarda y hace el resumen.
 
 ## Novedades de la 2.1.38
 

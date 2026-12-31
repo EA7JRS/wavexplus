@@ -156,7 +156,8 @@ Settings > Scan & more > Cable = **Debug log**. Text at 115200 8N1; the last 2 K
 
 With the cable on Debug log, while receiving analog, two more lines a second (the same tests as the RT-880G's):
 
-- **Receiver trace**: `rx 145.500000 dBm -112 noise 60 snr 3 quiet -115 sq 4 shut`: level, the chip's noise and SNR readings, the quiet-channel level learned on that frequency, the squelch setting and whether it is open. With a weak, steady signal (a GPSDO into a load, at several distances) it sets the squelch levels and the S-meter.
+- **Receiver trace**: `am 125.000000 dBm -67 noise 17 glitch 0 snr 20 quiet 0 gain -34 sq 4 open`: mode (`fm`, `am`, `ssb`, `cw`), level, the chip's noise, glitch and SNR readings, the quiet-channel level learned there (FM), the gain set (AM, SSB and CW), the squelch and whether it is open; on 108-118 MHz also `ident` with the VOR's letters. **Word for word the RT-880G's line**.
+- **`tools/traza.py`** (the same file in both repositories) reads one radio or both at once, saves the trace, splits it in stretches with a typed note and ends with a summary: `py tools\traza.py COM3 COM5` (its messages are in Spanish).
 - **SINAD meter**: with a generator on the antenna socket (a carrier with a 1 kHz tone, ±3 kHz wide or ±1.5 kHz narrow), `sinad 145.500000 12.3 dB  psof 15.1 dB  dBm -118 rms 2210` each second: plain and psophometric SINAD (ITU-T O.41 weighting, the ETSI criterion), worked out on the radio from the 8 kHz audio by taking out the exact 1 kHz component. The sensitivity is the lowest level giving 12 dB (plain) or 20 dB (psophometric). No tone: `no 1 kHz tone`. Use SQ 0 so the squelch does not cut near the threshold. `src/sinad.c`, `tests/sinad_test.c` (in `make test`: a tone with known white noise from 6 to 40 dB, ±0.5 dB plain and ±0.7 dB psophometric against the O.41 table).
 
 ---

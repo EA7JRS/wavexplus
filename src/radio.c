@@ -2283,10 +2283,12 @@ static void rx_trace(uint32_t ms)
 	if (port_mode() != PORT_LOG || digital_now() || txing) { t = 0; return; }
 	if ((t += ms) < 1000) return;
 	t = 0;
-	char b[96], *p = dl_s(b, "rx "); p = dl_mhz(p, rf.hz);
-	p = dl_s(p, " dBm "); p = dl_i(p, rf.dbm); p = dl_s(p, " noise "); p = dl_u(p, rf.noise);
-	p = dl_s(p, " snr "); p = dl_i(p, rf.snr); p = dl_s(p, " quiet "); p = dl_i(p, rf.quiet);
+	// the same line, word for word, as the RT-880G's (radio/src/main.c there): one PC tool reads both radios
+	char b[128], *p = dl_s(b, vfo && vfo_cw ? "cw " : vfo && vfo_ssb ? "ssb " : rf.am ? "am " : "fm "); p = dl_mhz(p, rf.hz);
+	p = dl_s(p, " dBm "); p = dl_i(p, rf.dbm); p = dl_s(p, " noise "); p = dl_u(p, rf.noise); p = dl_s(p, " glitch "); p = dl_u(p, rf.glitch);
+	p = dl_s(p, " snr "); p = dl_i(p, rf.snr); p = dl_s(p, " quiet "); p = dl_i(p, rf.quiet); p = dl_s(p, " gain "); p = dl_i(p, rf.gain);
 	p = dl_s(p, " sq "); p = dl_u(p, (uint32_t)sq_now()); p = dl_s(p, rf.open ? " open" : " shut");
+	if (nav_hz(rf.hz) && an_heard.cw_ident[0]) { p = dl_s(p, " ident "); p = dl_s(p, an_heard.cw_ident); }
 	dlog(b);
 }
 // the SINAD meter's line (sinad.h): with a generator's 1 kHz tone, plain and psophometric, each second

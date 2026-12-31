@@ -91,6 +91,7 @@ test: sim
 	./build/tonefind_test
 	gcc -O2 -Wall -Wextra -Isrc -o build/sinad_test tests/sinad_test.c src/sinad.c -lm
 	./build/sinad_test
+	python3 tools/traza.py --autoprueba
 	gcc -O2 -Wall -Wextra -Wno-unused-parameter -Isrc -o build/pocsag_test tests/pocsag_test.c src/pocsag.c src/mini.c
 	./build/pocsag_test
 	gcc -O2 -Wall -Wextra -Wno-missing-field-initializers -DSATS_TEST -Isrc -o build/sats_test tests/sats_test.c src/sats.c src/sgp4.c -lm
