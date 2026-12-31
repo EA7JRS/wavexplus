@@ -54,8 +54,8 @@ static void dsp_row(int i, char *a, char *b)
 	case 5: dsp_val(b, settings[SET_NB].v ? "On" : "Off", on); break;
 	case 6: dsp_val(b, am < 3 ? v_flt[am] : settings[SET_STEP].v == 5 ? "2.5k 8.33" : "3.0 kHz", k == 3); break;
 	case 7: dsp_val(b, v_flt[settings[SET_SSBFLT].v % 3], k == 2); break;
-	case 8: dsp_val(b, v_cwflt[settings[SET_CWFLT].v % 3], on && k == 1); break;
-	case 9: dsp_val(b, v_cwpitch[settings[SET_CWPITCH].v % 3], k == 1); break;
+	case 8: dsp_val(b, v_cwflt[settings[SET_CWFLT].v % 6], on && k == 1); break;
+	case 9: dsp_val(b, v_cwpitch[settings[SET_CWPITCH].v % 15], k == 1); break;
 	default: dsp_val(b, settings[SET_FMNRW].v ? "On" : "Off", k == 0 && !settings[SET_BW].v); break;
 	}
 }
