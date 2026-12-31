@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.39**.
+Versión del firmware: **2.1.40**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,16 @@ Versión del firmware: **2.1.39**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.40 — por verificar en la radio
+
+Compilada en el PC; sin confirmar en la radio (EA7JRS). Solo afecta a las radios de **sección B** (FD6818B):
+
+- [ ] **FM, audio con el DSP apagado (sección B)**: en VHF y en UHF, con una señal cualquiera y el DSP de FM apagado, ahora se oye por el altavoz (antes solo sonaba con el DSP). Comprobar que no queda flojo (si lo está, subir `audio_rx_gain` al máximo) ni satura/distorsiona (si lo hace, bajarlo un par de pasos).
+- [ ] **FM con DSP encendido (sección B)**: sigue sonando bien, sin cambios respecto a antes.
+- [ ] **Sección A sin tocar**: en una radio de sección A la FM suena igual que antes.
 
 ---
 
