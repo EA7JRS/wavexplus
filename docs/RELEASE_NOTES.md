@@ -15,6 +15,7 @@ Built and checked on the PC (tests); not tried on a radio yet.
 - **CW: the speed shown and the text at low speeds.** The Morse decoder took the dots for dashes when a station sent at under half the speed learned before: the screen gave three times the real WPM (5 read 15, 9 read 27, 11 read 33 after a faster station) and the text was `T TT TTT`. It now compares the last marks with each other and with the spaces, so it follows from 5 to 40 WPM and from one speed to another; the figure is rounded (11 read 10).
 - **Tools > DSP now: *CW pitch* and *CW filter* as set.** Only the first three choices were right: 800 Hz read 300 Hz.
 - **Broadcast FM: the other networks (EON) are shown.** A station sends the pieces of EON in turn, and two of the same running were asked for, which never came: no name, and *RDS traffic: Switch* had nowhere to go.
+- **Debug log: the receiver trace says more, the same line as the RT-880G's.** The mode, the glitch reading, the gain in AM, SSB and CW, and a VOR's ident. *Radio check* shows glitch and gain too. New `tools/traza.py`: one or both radios at once, saved to a file, with notes and a summary.
 
 **Español**
 
@@ -23,6 +24,7 @@ Compilado y comprobado en el PC (pruebas); sin probar aún en la radio.
 - **CW: la velocidad que se enseña y el texto a baja velocidad.** El decodificador tomaba los puntos por rayas cuando una estación iba a menos de la mitad de la velocidad aprendida antes: la pantalla daba el triple (5 salía 15, 9 salía 27, 11 salía 33 tras una estación más rápida) y el texto era `T TT TTT`. Ahora compara los últimos signos entre sí y con los huecos: sigue de 5 a 40 palabras por minuto y los cambios de una a otra; la cifra va redondeada (11 salía 10).
 - **Tools > DSP now: *CW pitch* y *CW filter*, los puestos.** Solo acertaba con las tres primeras opciones: 800 Hz salía como 300 Hz.
 - **FM comercial: se ven las otras redes (EON).** Las emisoras mandan los trozos de EON por turno, y se pedían dos iguales seguidos, que no llegaban nunca: sin nombre, y *RDS traffic: Switch* no tenía adónde ir.
+- **Debug log: la traza del receptor dice más, y es la misma línea que la de la RT-880G.** El modo, el *glitch*, la ganancia en AM, SSB y CW, y la identificación del VOR. *Radio check* también enseña *glitch* y ganancia. Nuevo `tools/traza.py`: una radio o las dos a la vez, guardado en un archivo, con notas y resumen.
 
 ## 2.1.38
 

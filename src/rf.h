@@ -14,6 +14,8 @@ typedef struct {
 	uint16_t rssi_raw;
 	int16_t dbm;
 	int16_t snr;		// EA7JRS: the chip's SNR reading (0x61, dB); shown in the signal diagnostics
+	uint8_t glitch;		// EA7JRS: the chip's glitch reading (0x63); the Debug log's trace, as the RT-880G's
+	int16_t gain;		// EA7JRS: AM / SSB / CW: the receiver's gain step now (dB, 0 the most); 0 on FM
 	int16_t quiet;		// 1.1.3: this radio's quiet-channel reading here (dBm), 0 until read
 	uint32_t pll_fail;	// key-ups refused: the synthesizer didn't lock
 	uint32_t pa_keys;	// 1.1.2 diag: DMR / digital bursts the PA was keyed for

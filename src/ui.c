@@ -3594,7 +3594,9 @@ static void radiochk_draw(int full)
 		for (int k = 12; k >= 0; k -= 4) *p++ = hx[(rf.sub >> k) & 15];
 		p = put_s(p, " F"); p = put_u(p, rf.sub_found, 1, ' '); *p++ = '/'; p = put_u(p, rf.sub_n, 1, ' ');
 		p = put_s(p, " T"); p = put_u(p, rf.sub_tail, 1, ' '); *p = 0;
-	} else { p = put_s(t, "Noise "); p = put_u(p, rf.noise, 1, ' '); p = put_s(p, rf.open ? "  open" : "  closed"); }
+	} else { p = put_s(t, "Noise "); p = put_u(p, rf.noise, 1, ' '); p = put_s(p, rf.open ? "  open" : "  closed");
+		p = put_s(p, "  gl "); p = put_u(p, rf.glitch, 1, ' ');	// EA7JRS: glitch, and the AM / SSB / CW gain step
+		if (rf.gain) { p = put_s(p, "  gain -"); put_u(p, (uint32_t)-rf.gain, 1, ' '); } }
 	{ int sm = radio_tone() && !rv.am;	// (the longer line in the small type)
 	  RC_FIT(sm ? &f_tiny : &f_small, sm ? 10 : 16, y + (sm ? 3 : 0), t, rf.open ? C_GREEN : C_TEXT, 214); y += 20; }
 	uint32_t id = flash_id();

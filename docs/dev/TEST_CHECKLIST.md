@@ -23,6 +23,7 @@ Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
 - [ ] **CW, velocidad**: con otra emisora o un generador a 5, 9, 11 y 20 palabras por minuto, la cifra de la pantalla cuadra (una arriba o abajo, algo más por encima de 20) y el texto sale entero desde la segunda palabra. Probar 25 y luego 11: antes salía 33.
 - [ ] **Tools > DSP now**: *CW pitch* y *CW filter* dicen lo puesto en Ajustes (probar 800 Hz y 500 Hz).
 - [ ] **FM comercial, EON**: en una emisora con otras redes salen sus nombres al cabo de un rato; con *RDS traffic* en *Switch*, salta al aviso y vuelve.
+- [ ] **Debug log, traza**: con *Cable = Debug log* y `py tools\traza.py COM3`, una línea por segundo; dice `fm`, `am`, `ssb` o `cw` según el modo, y `gain` baja al acercar una portadora en AM. *Tools > Radio check* enseña `gl` y `gain` sin cortar la línea.
 
 ---
 

@@ -512,7 +512,7 @@ Las emisiones automáticas (balizas, digipeater, baliza CW, *fox*, ARTS, *hotspo
 | La radio tarda en seguir el Doppler | es normal: solo resintoniza cuando cambia la frecuencia; el programa debe mandarla cada 1-2 s |
 | No salen barcos AIS | *Cable = NMEA out*; el receptor a 115200 en el cable; las sentencias empiezan por `!AIVDM` |
 | El plotter no muestra nada | *Cable = NMEA out*; el puerto del plotter a 115200; *NMEA talker = GP* para programas antiguos; *NMEA waypoints* distinto de *Off* para las estaciones |
-| Hace falta un registro para informar de un fallo | *Cable = Debug log*, cualquier terminal serie a 115200 |
+| Hace falta un registro para informar de un fallo | *Cable = Debug log* y `py tools\traza.py COM3` (guarda la traza y hace el resumen), o cualquier terminal serie a 115200 |
 
 ---
 
