@@ -55,7 +55,7 @@ def resumen(filas):
         s = cab + f"  dBm {tres('dbm')}  ruido {tres('noise')}"
         if any(x.get("snr") for x in g): s += f"  snr {tres('snr')}"
         if any(x.get("gain") for x in g): s += f"  gan {tres('gain')}"
-        s += f"  abierto {100 * sum(x['abierto'] for x in g) // len(g)} %"
+        if modo != "bc": s += f"  abierto {100 * sum(x['abierto'] for x in g) // len(g)} %"
         ids = sorted({x["ident"] for x in g if "ident" in x})
         if ids: s += "  ident " + ", ".join(ids)
         r = [x["noise"] for x in g if "noise" in x]
