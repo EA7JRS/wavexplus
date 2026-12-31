@@ -264,7 +264,9 @@ static void cw_speed(int mark, int gap)		// gap: the space before this mark
 	int lo = 255, hi = 0, sum = 0, n = 0, sp = 255, dot;
 	for (int i = 0; i < cw_nm; i++) {
 		if (i && cw_sp[i] < sp) sp = cw_sp[i];		// (the first one: from before the window)
-		 if (cw_mk[i] < lo) lo = cw_mk[i]; if (cw_mk[i] > hi) hi = cw_mk[i]; }
+		if (cw_mk[i] < lo) lo = cw_mk[i];
+		if (cw_mk[i] > hi) hi = cw_mk[i];
+	}
 	int two = hi * 5 >= lo * 11;			// 2.2 times: dots and dashes
 	for (int i = 0; i < cw_nm; i++) if (!two || cw_mk[i] * 2 < lo + hi) { sum += cw_mk[i]; n++; }
 	dot = sum * 8 / n;

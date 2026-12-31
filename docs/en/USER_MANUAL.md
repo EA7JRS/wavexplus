@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.38 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.39 for the Baofeng DM-32: user manual
 
 *Firmware WAVE-X+ 2.1.35 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
