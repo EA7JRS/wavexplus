@@ -1,10 +1,24 @@
-# WAVE-X+ 2.1.39 · release notes · notas de la versión
+# WAVE-X+ 2.1.40 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.39.bin`, `wavexplus-dm32-2.1.39-baofeng.bin` and the installer `wavexplus-dm32-2.1.39-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.40.bin`, `wavexplus-dm32-2.1.40-baofeng.bin` and the installer `wavexplus-dm32-2.1.40-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.40
+
+**English**
+
+Built on the PC; the section-B audio fix is pending confirmation on a radio.
+
+- **FM: audio on section-B radios (FD6818B).** Analog FM played nothing through the speaker with the DSP off (only the DSP path was audible). Section B's start-up left the FD6818's analog RX voice volume (register 0x53, field `audio_rx_gain`) near silent, so only the digital path through the HR_C7000 was heard. FM now raises that volume. Section-A radios are untouched.
+
+**Español**
+
+Compilada en el PC; la corrección de audio de la sección B está pendiente de confirmar en una radio.
+
+- **FM: audio en las radios de sección B (FD6818B).** La FM analógica no sacaba nada por el altavoz con el DSP apagado (solo se oía por el camino del DSP). El arranque de la sección B dejaba el volumen analógico de recepción del FD6818 (registro 0x53, campo `audio_rx_gain`) casi en silencio, así que solo sonaba el camino digital por el HR_C7000. La FM sube ahora ese volumen. Las radios de sección A quedan igual.
 
 ## 2.1.39
 
