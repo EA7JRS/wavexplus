@@ -42,6 +42,8 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
 
 - **Registro de depuración: el GPS.** Con *Cable = Debug log*, cada 5 s: `gps fix 3D used 9 view 14 snr 38 hdop 0.9 age 0 nmea 1234 ant ok` (posición 2D / 3D o ninguna, satélites usados y vistos, señal media de los usados en dB-Hz —sin posición, la de los 4 más fuertes—, HDOP, segundos desde la última posición, frases recibidas del módulo y lo que el módulo dice de su antena). `tools/traza.py` lo resume por tramo: porcentaje del tiempo con posición, satélites, señal, y avisa si el módulo no manda nada o la señal es floja.
+- **Chequeo general del receptor con el cable, paso a paso y sin instrumentos** (suelo de ruido, silenciador, ruido del sitio, GPS), con los resultados del 2027-01-01 en una radio de sección B: [Sensibilidad §3.4](docs/es/SENSIBILIDAD.md#34-chequeo-general-con-el-cable-sin-instrumentos). El silenciador y el GPS, bien; el nivel en dBm de la sección B marca de menos por abajo y queda pendiente de medir con generador.
+- **`tools/traza.py`**: un canal vacío de la DM-32 ya no sale como «señal floja».
 
 ## Novedades de la 2.1.43
 

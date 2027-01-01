@@ -16,6 +16,20 @@ Versión del firmware: **2.1.44**.
 
 ---
 
+## Chequeo de recepción con el cable — probado en la radio (2027-01-01)
+
+DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7JRS; método y cifras en [Sensibilidad §3.4](../es/SENSIBILIDAD.md#34-chequeo-general-con-el-cable-sin-instrumentos)):
+
+- [x] **Debug log, traza**: una línea `fm ...` y una `sinad ...` por segundo; las notas separan los tramos y el resumen sale al acabar (cierra el pendiente de la 2.1.39).
+- [x] **Silenciador en 4**: cerrado el 100 % sin antena y con antena en 145,500, 433,500 y 144,800, con 25 a 32 dB de ruido local en 2 m; `quiet` sigue al ruido en menos de un minuto.
+- [x] **GPS**: posición 3D, 19 satélites, HDOP 0,6, antena OK (por las frases del módulo).
+- [ ] **S-meter de la sección B**: marca −153 / −160 dBm sin antena, unos 25 a 32 dB por debajo de lo posible. Medir con generador (pasos de 10 dB de −120 a −60 dBm, 145,500 y 433,500) y corregir `RSSI_B_DB`.
+- [ ] **APRS en 144,800 con la traza**: sin tráfico en la prueba; repetir con una radio que emita balizas y contar `APRS AX.25 +1`.
+- [ ] **Repetidor**: nivel y `noise` con señal fuerte, colas, líneas `TX`, y el audio con el *RX DSP* quitado (la prueba de la 2.1.40).
+- [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
+
+---
+
 ## Novedades de la 2.1.44 — por verificar en la radio
 
 Pasa los tests de PC; sin confirmar en la radio (EA7JRS):

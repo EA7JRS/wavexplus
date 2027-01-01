@@ -513,6 +513,7 @@ Las emisiones automáticas (balizas, digipeater, baliza CW, *fox*, ARTS, *hotspo
 | No salen barcos AIS | *Cable = NMEA out*; el receptor a 115200 en el cable; las sentencias empiezan por `!AIVDM` |
 | El plotter no muestra nada | *Cable = NMEA out*; el puerto del plotter a 115200; *NMEA talker = GP* para programas antiguos; *NMEA waypoints* distinto de *Off* para las estaciones |
 | Hace falta un registro para informar de un fallo | *Cable = Debug log* y `py tools\traza.py COM3` (guarda la traza y hace el resumen), o cualquier terminal serie a 115200 |
+| Quiero comprobar el receptor, el silenciador y el GPS sin instrumentos | *Cable = Debug log* y `py tools\traza.py COM15`, por tramos con una nota cada uno: [Sensibilidad §3.4](SENSIBILIDAD.md#34-chequeo-general-con-el-cable-sin-instrumentos) |
 
 ---
 

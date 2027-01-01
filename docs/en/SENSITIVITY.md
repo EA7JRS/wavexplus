@@ -69,3 +69,44 @@ Caveats: the simulation uses white noise and models the radio's filters, not the
 | APRS 1200 | 144.800 | narrow | | | | 90 of 100 beacons |
 | APRS FSK 4800 | 432.500 | | | | | 90 of 100 beacons |
 | TETRA | 390–430 | 25 kHz | — | — | | blocks right (*Wide tap* / TETRA screen); ETSI reference −112 dBm static |
+
+### 3.4 A general check on the cable, without instruments
+
+With the programming cable and `tools/traza.py` the receiver is checked without a generator: the noise floor, the squelch, the site's noise and the GPS. It gives no absolute values (those take sections 3.1 to 3.3).
+
+1. On the radio, Settings > Scan & more > Cable = Debug log. On the PC, from the repository folder: `py tools\traza.py COM15` (the cable's port; `py -m pip install pyserial` the first time).
+2. Before each stretch, type a note and press Enter; **the note first, then the change** on the radio, because the note counts from the moment Enter is pressed. 30 s a stretch.
+3. Stretches: without and with the antenna, on 145.500 and 433.500, with Squelch at 4; then 144.800 for a long while (APRS traffic) and a nearby repeater opened several times, with RX DSP on and off.
+4. Ctrl+C: the summary per stretch comes out and is kept in `traza-DATE-TIME.txt`.
+
+What to look at:
+
+| What | Where | Expected |
+|---|---|---|
+| Squelch | `abierto` (open) in the summary | 0 % without a signal, with and without the antenna; opens and shuts with each repeater tail |
+| Site noise | `dBm` with the antenna minus `dBm` without | the less the better; over 10 dB hides weak signals |
+| Empty channel | `noise` | 43 to 63 on an empty channel; under 20 with a clear signal |
+| Learned level | `quiet` | follows the channel's noise in under a minute |
+| Audio | `rms` of the `sinad` line | steady; the line comes out with the squelch shut too |
+| GPS (2.1.44) | a `gps` line every 5 s | `fix 3D`, `ant ok`, signal from 25 dB-Hz up |
+| Own transmissions | `TX` lines | one each time the PTT is pressed |
+
+The level in dBm of section B radios **is not calibrated at the low end** (see the results): it compares stretches with each other, it is not a measurement.
+
+#### Results of 2027-01-01 (section B DM-32UV, WAVE-X+ 2.1.43, rubber antenna, indoors, next to the PC)
+
+| Stretch | dBm | noise | open |
+|---|---|---|---|
+| 145.500 no antenna | -153 | 53 | 0 % |
+| 433.500 no antenna | -160 | 53 | 0 % |
+| 145.500 with antenna | -128 | 61 | 0 % |
+| 433.500 with antenna | -146 | 53 | 0 % |
+| 144.800 with antenna | -121 | 60 | 0 % |
+
+- **Squelch at 4: fine.** Shut in all five; `quiet` rose from -154 to -129 in about 50 s when the antenna went on at 145.500.
+- **Local noise**: 25 dB on 145.500, 32 dB on 144.800 and 13 dB on 433.500 over the floor without an antenna. It is the site's (PC, cable, power supplies), not the radio's.
+- **The level reads low at the bottom**: the own noise of a 12.5 kHz FM receiver is about -128 dBm, so -153 and -160 cannot be. The fixed offset of section B (`RSSI_B_DB`, 36 dB, in `src/rf.c`) looks too large and is not the same on the two bands. **Pending**: measure with a signal of known level (10 dB steps from -120 to -60 dBm on both bands) before changing it.
+- **Audio**: `rms` 8000 to 8600 in every stretch.
+- **GPS** (from the module's sentences, at start): 3D fix, 19 satellites used, HDOP 0.6, `ANTENNA OK`, signals up to 36 dB-Hz.
+- **Not tried**: APRS (nobody transmitted on 144.800 in 2 minutes), the repeater, FM audio with RX DSP off and the S-meter with a generator.
+- **To confirm**: 96 s into 144.800 the trace stopped for 2 s and the SINAD meter restarted, as when the radio transmits; if it was an APRS beacon of its own, it left no `TX` line in the log.

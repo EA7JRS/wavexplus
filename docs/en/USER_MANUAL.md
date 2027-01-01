@@ -511,6 +511,7 @@ High gives 5 W; Settings > Channel > High power > Full for the PA's top.
 | No AIS ships | Cable = NMEA out; the receiver at 115200 into the cable; sentences start with `!AIVDM` |
 | The plotter shows nothing | Cable = NMEA out; the plotter's port at 115200; NMEA talker = GP for old programs; NMEA waypoints not Off for stations |
 | Need logs for a bug report | Cable = Debug log and `py tools\traza.py COM3` (saves the trace and sums it up), or any serial terminal at 115200 |
+| I want to check the receiver, the squelch and the GPS without instruments | Cable = Debug log and `py tools\traza.py COM15`, in stretches with a note each: [Sensitivity §3.4](SENSITIVITY.md#34-a-general-check-on-the-cable-without-instruments) |
 
 ---
 
