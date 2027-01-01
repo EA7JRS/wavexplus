@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.46)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.47)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,12 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.47
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **MDC-1200: cada operación con su nombre.** La pantalla de decodificadores mostraba *PTT start*, *PTT end* y, para todo lo demás, *other*. Ahora nombra las operaciones conocidas: *Emergency*, *Emerg. ack*, *Radio check*, *Check ack*, *Call alert*, *Monitor*, *Status req*, *Status nn*, *Message nn*, *Enable* y *Disable*. Lo que no está en la tabla sale con sus dos códigos (*op 7E/A5*), sin esconder nada. Motorola no publica la tabla: los códigos son los que dan otros decodificadores libres (`src/mdc_names.h`). La radio solo los muestra; no obedece ni contesta a ninguno.
 
 ## Novedades de la 2.1.46
 
