@@ -154,3 +154,27 @@ Dónde está WAVE-X+ (revisado en el código el 2027-01-01, sin medir):
 - **Ajuste de frecuencia**: *Freq trim* corrige en décimas de ppm hasta ±5 ppm, suficiente para dejar la radio dentro de ±2 ppm.
 - **«Función no disponible»**: no encuentro en el código que la radio conteste con `NACK_Rsp`. **A confirmar** antes de darlo por falta.
 - Desviación, rampa y frecuencia durante la ráfaga las hace el chip de DMR (HR_C7000) con la calibración de fábrica: se comprueban con una grabación I/Q.
+
+### 3.7 El criterio SINAD de las normas ETSI de analógico
+
+Las normas de radio de ETSI para voz analógica miden la sensibilidad con **20 dB de SINAD con ponderación psofométrica** (UIT-T O.41), no con los 12 dB sin ponderar del manual de Baofeng. La línea `sinad` del registro da las dos cifras (`sinad` sin ponderar y `psof` ponderada), así que sirve para los dos criterios.
+
+Leídas en el texto de la norma el 2027-01-01:
+
+| Qué | EN 300 086 (móvil terrestre, con conector de antena) | EN 301 178 (portátil de VHF marítimo) |
+|---|---|---|
+| Sensibilidad máxima utilizable | 20 dB SINAD psofométrico con al menos la mitad de la potencia de audio nominal (8.1) | lo mismo (9.3) |
+| Límite, condiciones normales | +6 dBµV fem (8.1.3) | +6 dBµV fem (9.3.3) |
+| Límite, condiciones extremas | +12 dBµV fem | +12 dBµV fem |
+| Modulación de prueba | tono de 1 kHz al 60 % de la desviación máxima (6.1): ±1,5 kHz en 12,5 kHz, ±3 kHz en 25 kHz | 1 kHz, ±1,5 kHz o ±3 kHz (6.4) |
+| Selectividad de canal adyacente | 60 dB en 12,5 kHz, 70 dB en 20 / 25 kHz; 10 dB menos en extremas (8.4.3) | lo mismo (9.5.3) |
+| Rechazo de respuestas espurias | sin leer | 70 dB (9.6.3) |
+| Intermodulación | sin leer | 68 dB (9.7.3) |
+| Bloqueo | sin leer | 90 dBµV fem (9.8.3) |
+| Error de frecuencia al emitir | según banda y canalización (7.1.3; la tabla no se pudo leer bien) | ±1,5 kHz (8.1.3) |
+
+**En dBm.** Una fem de +6 dBµV sobre 50 Ω son 0 dBµV en bornes: **−107 dBm**; +12 dBµV fem son −101 dBm. El listón de ETSI es 15 dB más fácil que el de Baofeng (−122 dBm), aunque pide 20 dB psofométricos en lugar de 12 sin ponderar.
+
+**Cómo se aplica aquí.** Generador con tono de 1 kHz a ±1,5 kHz (canal estrecho) o ±3 kHz (ancho), bajar el nivel hasta que `psof` marque 20,0 dB y anotar los dBm: tiene que ser −107 o menos. Dos diferencias con la norma: el medidor de la radio trabaja sobre el audio demodulado antes del altavoz (la norma mide en la salida de audio, con media potencia nominal), y con el cable puesto puede entrar ruido del PC. Vale como comprobación, no como ensayo de certificación. La EN 301 178 es la que toca al modo marítimo (app *MARINE*).
+
+Otras normas que usan SINAD, **citadas por Manuel y sin comprobar aquí**: EN 300 296 (antena integrada), EN 300 225 (VHF marítimo de supervivencia), EN 301 166 (banda estrecha), EN 300 220 (corto alcance), y para el método de medida ETR 027 y TR 100 028 (incertidumbre).
