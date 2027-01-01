@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.43 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.1.44 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.1.43 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.44 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -157,6 +157,7 @@ Formatos: [Especificaciones §5.7](ESPECIFICACIONES.md#57-nmea-out). `src/nmea_g
 Con el cable en *Debug log*, recibiendo en analógico, dos líneas más por segundo (las mismas pruebas que la RT-880G):
 
 - **Traza del receptor**: `am 125.000000 dBm -67 noise 17 glitch 0 snr 20 quiet 0 gain -34 sq 4 open`: modo (`fm`, `am`, `ssb`, `cw`), nivel, ruido, *glitch* y SNR del chip, canal vacío aprendido en esa frecuencia (FM), ganancia puesta (AM, SSB y CW), silenciador y si está abierto; en 108-118 MHz, además, `ident` con las letras del VOR. **La línea es la misma, palabra por palabra, que la de la RT-880G**.
+- **GPS** (2.1.44): cada 5 s, `gps fix 3D used 9 view 14 snr 38 hdop 0.9 age 0 nmea 1234 ant ok`: posición, satélites usados y vistos, señal media de los usados (dB-Hz; sin posición, la de los 4 más fuertes), HDOP, segundos desde la última posición, frases recibidas y antena según el módulo. `gps_trace` en `src/radio.c`.
 - **`tools/traza.py`** (el mismo archivo en los dos repositorios) lee una radio o las dos a la vez, guarda la traza, separa tramos con una nota y al acabar hace el resumen: `py tools\traza.py COM3 COM5`.
 - **Medidor de SINAD**: con un generador en la toma de antena (portadora con un tono de 1 kHz, ±3 kHz en ancha o ±1,5 kHz en estrecha), `sinad 145.500000 12.3 dB  psof 15.1 dB  dBm -118 rms 2210` cada segundo: SINAD normal y psofométrico (ponderación UIT-T O.41, el criterio de la ETSI), calculado en la radio sobre el audio de 8 kHz quitando la componente exacta de 1 kHz. La sensibilidad es el nivel más bajo que da 12 dB (normal) o 20 dB (psofométrico). Sin tono: `no 1 kHz tone`. Con *SQ 0* para que el silenciador no corte cerca del umbral. `src/sinad.c`, `tests/sinad_test.c` (en `make test`: tono con ruido blanco conocido de 6 a 40 dB, ±0,5 dB normal y ±0,7 dB psofométrico frente a la tabla O.41).
 

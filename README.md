@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.43)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.44)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,12 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.44
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **Registro de depuración: el GPS.** Con *Cable = Debug log*, cada 5 s: `gps fix 3D used 9 view 14 snr 38 hdop 0.9 age 0 nmea 1234 ant ok` (posición 2D / 3D o ninguna, satélites usados y vistos, señal media de los usados en dB-Hz —sin posición, la de los 4 más fuertes—, HDOP, segundos desde la última posición, frases recibidas del módulo y lo que el módulo dice de su antena). `tools/traza.py` lo resume por tramo: porcentaje del tiempo con posición, satélites, señal, y avisa si el módulo no manda nada o la señal es floja.
 
 ## Novedades de la 2.1.43
 
