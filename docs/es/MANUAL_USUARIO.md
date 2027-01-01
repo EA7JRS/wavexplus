@@ -441,6 +441,27 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | Freq counter | el transmisor más fuerte cercano |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
+**AllStarLink, paso a paso** (desde la 2.1.48). AllStarLink es una red de nodos y repetidores de FM enlazados por internet; cada nodo tiene un número. La radio no entra en la red por sí sola: hablas por FM con un nodo que tengas al alcance y le mandas órdenes en DTMF.
+
+1. Pon un canal de FM (o el VFO) en la frecuencia del nodo, con su subtono y su desplazamiento si es un repetidor. La lista de nodos con su frecuencia está en allstarlink.org (*Node list*).
+2. *Tools > AllStarLink*. Teclea el número del nodo con el que quieres enlazar (no el del nodo por el que entras).
+3. **Arriba / Abajo** eligen la orden; abajo se ve el texto DTMF que va a salir. **OK** lo emite.
+4. Para terminar: *Disconnect* con ese mismo nodo, o *Disconnect all*.
+
+| Orden | DTMF | Qué hace el nodo |
+|---|---|---|
+| Connect | `*3` + nodo | enlaza: hablas y escuchas |
+| Monitor (listen) | `*2` + nodo | enlaza solo para escuchar |
+| Disconnect | `*1` + nodo | corta ese enlace |
+| Status | `*70` | dice con qué nodos está enlazado |
+| Say the time | `*81` | dice la hora (sirve para comprobar que te oye) |
+| Disconnect all | `*71` | corta todos los enlaces |
+
+- **P1 / P2** recorren los 8 últimos nodos a los que mandaste una orden; se guardan al apagar. Teclear una cifra empieza un número nuevo; **Back** borra.
+- **`#`** abre *AllStarLink codes*: la cifra tras el asterisco de *Connect*, *Monitor* y *Disconnect*. Cámbiala solo si el dueño del nodo usa otras (**Arriba / Abajo** eligen cuál, una cifra la pone, `*` vuelve a la estándar).
+- Si el nodo no obedece: sube *Settings > FM > DTMF lead-in* (la portadora antes de la primera cifra), comprueba el subtono, y ten en cuenta que *Status*, *Say the time* y *Disconnect all* pueden estar desactivadas o cambiadas en ese nodo.
+- En un canal digital la pantalla avisa *DTMF needs an FM channel* y no emite.
+
 *Reflectors* y *DMR check* están en el icono **DV** (ver 11); *WIRES-X* tiene su propio icono.
 
 <img src="../img/tone.png" width="200" alt="Tono"> <img src="../img/morse_beacon.png" width="200" alt="Baliza CW">

@@ -439,6 +439,27 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | Freq counter | strongest transmitter nearby |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
+**AllStarLink, step by step** (since 2.1.48). AllStarLink is a network of FM nodes and repeaters linked over the internet; each node has a number. The radio does not join the network by itself: you talk on FM to a node within range and send it commands in DTMF.
+
+1. Set an FM channel (or the VFO) to the node's frequency, with its tone and its offset if it is a repeater. The list of nodes with their frequencies is at allstarlink.org (*Node list*).
+2. *Tools > AllStarLink*. Type the number of the node you want to link to (not the one you come in through).
+3. **Up / Down** pick the command; the DTMF text that will go out shows below. **OK** sends it.
+4. To finish: *Disconnect* with that same node, or *Disconnect all*.
+
+| Command | DTMF | What the node does |
+|---|---|---|
+| Connect | `*3` + node | links: you talk and listen |
+| Monitor (listen) | `*2` + node | links to listen only |
+| Disconnect | `*1` + node | drops that link |
+| Status | `*70` | says which nodes it is linked to |
+| Say the time | `*81` | says the time (good to check that it hears you) |
+| Disconnect all | `*71` | drops every link |
+
+- **P1 / P2** walk the last 8 nodes you sent a command to; they are kept at power off. Typing a digit starts a new number; **Back** deletes.
+- **`#`** opens *AllStarLink codes*: the digit after the star of *Connect*, *Monitor* and *Disconnect*. Change it only if the node's owner uses others (**Up / Down** pick which, a digit sets it, `*` goes back to the standard one).
+- If the node does not obey: raise *Settings > FM > DTMF lead-in* (the carrier before the first digit), check the tone, and mind that *Status*, *Say the time* and *Disconnect all* may be off or changed on that node.
+- On a digital channel the screen says *DTMF needs an FM channel* and sends nothing.
+
 Reflectors and DMR check are in the **DV** tile (see 11); WIRES-X has its own tile.
 
 <img src="../img/tone.png" width="200" alt="Tone"> <img src="../img/morse_beacon.png" width="200" alt="CW beacon">
