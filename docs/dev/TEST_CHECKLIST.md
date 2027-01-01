@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.43**.
+Versión del firmware: **2.1.44**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,15 @@ Versión del firmware: **2.1.43**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.44 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **Debug log, GPS**: con *Cable = Debug log* y `py tools\traza.py COM15`, una línea `gps ...` cada 5 s; bajo cielo abierto pasa de `fix no` a `fix 3D`, `used` y `snr` coinciden con la pantalla de satélites, y con *GPS = Off* `nmea` deja de subir.
+- [ ] **Debug log, lo demás igual**: la traza del receptor y el SINAD siguen saliendo como en la 2.1.43.
 
 ---
 

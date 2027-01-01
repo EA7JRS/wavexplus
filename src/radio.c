@@ -2294,6 +2294,29 @@ static void rx_trace(uint32_t ms)
 	if (nav_hz(rf.hz) && an_heard.cw_ident[0]) { p = dl_s(p, " ident "); p = dl_s(p, an_heard.cw_ident); }
 	dlog(b);
 }
+// EA7JRS: with Settings > Cable = Debug log, every 5 s: the GPS as the module gives it (tools/traza.py sums it up) --
+// the fix, satellites used and seen, the mean signal of the ones used (dB-Hz; without a fix, of the 4 strongest), HDOP,
+// seconds since the last fix and what the module says of its antenna
+static void gps_trace(uint32_t ms)
+{
+	static uint32_t t;
+	if (port_mode() != PORT_LOG) { t = 0; return; }
+	if ((t += ms) < 5000) return;
+	t = 0;
+	uint32_t sum = 0; int n = 0; uint8_t top[4] = { 0, 0, 0, 0 };
+	for (int i = 0; i < gps.nsat && i < GPS_MAX_SATS; i++) {
+		uint8_t v = gps.sat[i].snr;
+		if (gps.sat[i].sys & GPS_SAT_USED) { sum += v; n++; }
+		for (int k = 0; k < 4; k++) if (v > top[k]) { uint8_t x = top[k]; top[k] = v; v = x; }
+	}
+	if (!n) for (int k = 0; k < 4; k++) if (top[k]) { sum += top[k]; n++; }
+	char b[112], *p = dl_s(b, "gps fix "); p = dl_s(p, !gps.fix ? "no" : gps.mode == 2 ? "2D" : "3D");
+	p = dl_s(p, " used "); p = dl_u(p, gps.used); p = dl_s(p, " view "); p = dl_u(p, gps.in_view);
+	p = dl_s(p, " snr "); p = dl_u(p, n ? sum / (uint32_t)n : 0); p = dl_s(p, " hdop "); p = dl_tenths(p, gps.hdop10);
+	p = dl_s(p, " age "); p = dl_u(p, gps.age_s); p = dl_s(p, " nmea "); p = dl_u(p, gps.sentences);
+	p = dl_s(p, gps.ant == 1 ? " ant ok" : gps.ant == 2 ? " ant open" : gps.ant == 3 ? " ant short" : " ant -");
+	dlog(b);
+}
 // the SINAD meter's line (sinad.h): with a generator's 1 kHz tone, plain and psophometric, each second
 static void sinad_line(const sinad_res_t *r)
 {
@@ -2307,6 +2330,7 @@ static void sinad_line(const sinad_res_t *r)
 static void pump(uint32_t ms)
 {
 	rx_trace(ms);
+	gps_trace(ms);
 	// the Pager's samples come from the tap (radio_tick). 1.4: and every other tap's (P25, NXDN, dPMR, YSF, M17, D-STAR,
 	// Text): with Settings > Decoders on, the decoders here took the tap's audio halves (and turned on in P25, set the
 	// HR_C7000 back to FM receive), so P25 heard nothing and found no control channel (Discord, Kr). DMR has no tap
