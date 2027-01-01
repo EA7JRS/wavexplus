@@ -147,7 +147,7 @@ void voice_side(int down, uint32_t hz, int lvl)
 	for (; n - t < ST_AHEAD; n++) {
 		uint32_t a = down ? n - st_n0 : n - st_off;
 		int env = down ? (a < 32 ? (int)a : 32) : (a < 32 ? 32 - (int)a : 0);
-		q[n & (N - 1)] = (int16_t)((st_sn[(((n - st_n0) * step) >> 20) & 15] * env) << lvl >> 1);
+		q[n & (N - 1)] = (int16_t)((st_sn[(((n - st_n0) * step) >> 20) & 15] * env) * (1 << lvl) >> 1);	// (times, not <<: the sample can be negative)
 	}
 	WX_SYNC(); head = n; last_t = board_ticks(); dry = 0;
 	on(1);

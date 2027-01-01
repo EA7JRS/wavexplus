@@ -303,8 +303,10 @@ asan:
 # EA7JRS: what comes in from the air and the cable, damaged on purpose, under the sanitizers (tests/fuzz_rx.c):
 #   make fuzz            a short run (about a minute with the build)
 #   sh tests/fuzz_rx.sh 400000 7 aprs-live     a long one: rounds, seed, one reader
+#   python3 tests/fuzz_flash.py 8 3          the flash damaged (settings, channels, databases), the interface walked over it: rounds, seed
 fuzz: | build
 	sh tests/fuzz_rx.sh 20000 1
+	python3 tests/fuzz_flash.py 1 1
 
 # EA7JRS: a variable as make sees it (tools/stack_depth.sh): make -s print-SRC
 print-%:

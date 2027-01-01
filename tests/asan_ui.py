@@ -194,4 +194,5 @@ def main():
         run('random keys, seed %d' % seed, start + mash(rng, 300 if QUICK else 1500), dict(CH, **APRS, SIM_POKE='v1=4,x211=%d' % (seed % 3)))
     print('FAILED: %d' % fails if fails else 'asan_ui: nothing found')
     sys.exit(1 if fails else 0)
-main()
+if __name__ == "__main__":
+    main()

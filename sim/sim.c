@@ -77,7 +77,7 @@ int main(int argc, char **argv)
 #ifndef WASM
 	fl_on = getenv("SIM_FLICKER") ? atoi(getenv("SIM_FLICKER")) : 0;
 	if (getenv("SIM_POKE")) {	// tests: saved bytes before the first screen, "v0=0,x254=1,x230=3,f=1"
-		char pk[512]; strncpy(pk, getenv("SIM_POKE"), sizeof pk - 1); pk[sizeof pk - 1] = 0;
+		char pk[8192]; strncpy(pk, getenv("SIM_POKE"), sizeof pk - 1);	// (8192: tests/fuzz_flash.py pokes every byte) pk[sizeof pk - 1] = 0;
 		for (char *t = strtok(pk, ","); t; t = strtok(0, ",")) {
 			int i = atoi(t + 1); char *e = strchr(t, '='); if (!e) continue;
 			if (t[0] == 'v' && i >= 0 && i < 24) saved.v[i] = (uint8_t)atoi(e + 1);
