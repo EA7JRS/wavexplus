@@ -1,4 +1,4 @@
-# TX/RX Frequency & Mode Reference — Baofeng DM-32UV (WAVE-X+ 2.1.40)
+# TX/RX Frequency & Mode Reference — Baofeng DM-32UV (WAVE-X+ 2.1.41)
 
 ## 1. Hardware & IARU Policy Frequency Coverage (`src/rf.c`)
 

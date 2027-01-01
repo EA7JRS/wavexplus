@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.40)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.41)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,16 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.41
+
+Compilada y comprobada en el PC (pruebas, fuzzing y sanitizadores; el firmware compila en la CI); sin probar aún en la radio.
+
+- **Repetidores: la distancia a los lejanos.** Todo repetidor a más de 2097 km salía a «2097 km» y sin orden entre ellos (la raíz cuadrada entera se quedaba corta). Ahora sale su distancia.
+- **APRS: la velocidad de un `$GPRMC`.** Una velocidad por encima de 1160 nudos en una trama de GPS en crudo daba una cifra falsa (la cuenta no cabía en 32 bits). Arreglado también en el núcleo común (aprs-core), con su caso de prueba.
+- **GPS: ruido en la línea.** Un número absurdo en una sentencia NMEA dañada desbordaba al leerlo o al pasarlo a km/h; ahora se acota.
+- **Más firme por dentro.** El detector de tonos (CTCSS / DCS) ya no depende de un desbordamiento con signo, y dos cuentas del audio (tono lateral y DSP) tampoco de desplazar un negativo. El resultado es el mismo.
+- **Pruebas nuevas: `make fuzz`.** Lo que llega del aire y del cable (APRS, AX.25 / FX.25 / IL2P, AIS, DSC, SAME, SSDV, D-PRS, NMEA, 406 MHz, RDS) dañado a propósito, y la flash dañada (ajustes a cualquier valor, canales y bases de datos con cabeceras que mienten) con toda la interfaz recorrida encima, bajo los sanitizadores: más de 10 millones de entradas, ninguna corrupción de memoria.
 
 ## Novedades de la 2.1.40
 

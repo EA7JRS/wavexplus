@@ -1,10 +1,32 @@
-# WAVE-X+ 2.1.40 · release notes · notas de la versión
+# WAVE-X+ 2.1.41 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.40.bin`, `wavexplus-dm32-2.1.40-baofeng.bin` and the installer `wavexplus-dm32-2.1.40-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.41.bin`, `wavexplus-dm32-2.1.41-baofeng.bin` and the installer `wavexplus-dm32-2.1.41-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.41
+
+**English**
+
+Built and checked on the PC (tests, fuzzing and sanitizers; the firmware builds in the CI); not tried on a radio yet.
+
+- **Repeaters: the distance to the far ones.** Every repeater more than 2097 km away read "2097 km", in no order among them (the integer square root fell short). It now shows its distance.
+- **APRS: the speed in a `$GPRMC`.** A speed over 1160 knots in a raw GPS packet gave a false figure (the sum did not fit in 32 bits). Fixed in the shared core (aprs-core) too, with its test case.
+- **GPS: noise on the line.** An absurd number in a damaged NMEA sentence overflowed when read or turned into km/h; it is bounded now.
+- **Firmer inside.** The tone finder (CTCSS / DCS) no longer leans on a signed overflow, nor two audio sums (sidetone and DSP) on shifting a negative number. The result is the same.
+- **New tests: `make fuzz`.** What comes in from the air and the cable (APRS, AX.25 / FX.25 / IL2P, AIS, DSC, SAME, SSDV, D-PRS, NMEA, 406 MHz, RDS) damaged on purpose, and the flash damaged (settings at any value, channels and databases whose headers lie) with the whole interface walked over it, under the sanitizers: over 10 million inputs, no memory corruption.
+
+**Español**
+
+Compilada y comprobada en el PC (pruebas, fuzzing y sanitizadores; el firmware compila en la CI); sin probar aún en la radio.
+
+- **Repetidores: la distancia a los lejanos.** Todo repetidor a más de 2097 km salía a «2097 km» y sin orden entre ellos (la raíz cuadrada entera se quedaba corta). Ahora sale su distancia.
+- **APRS: la velocidad de un `$GPRMC`.** Una velocidad por encima de 1160 nudos en una trama de GPS en crudo daba una cifra falsa (la cuenta no cabía en 32 bits). Arreglado también en el núcleo común (aprs-core), con su caso de prueba.
+- **GPS: ruido en la línea.** Un número absurdo en una sentencia NMEA dañada desbordaba al leerlo o al pasarlo a km/h; ahora se acota.
+- **Más firme por dentro.** El detector de tonos (CTCSS / DCS) ya no depende de un desbordamiento con signo, y dos cuentas del audio (tono lateral y DSP) tampoco de desplazar un negativo. El resultado es el mismo.
+- **Pruebas nuevas: `make fuzz`.** Lo que llega del aire y del cable (APRS, AX.25 / FX.25 / IL2P, AIS, DSC, SAME, SSDV, D-PRS, NMEA, 406 MHz, RDS) dañado a propósito, y la flash dañada (ajustes a cualquier valor, canales y bases de datos con cabeceras que mienten) con toda la interfaz recorrida encima, bajo los sanitizadores: más de 10 millones de entradas, ninguna corrupción de memoria.
 
 ## 2.1.40
 
