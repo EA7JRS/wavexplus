@@ -154,3 +154,27 @@ Where WAVE-X+ stands (read in the code on 2027-01-01, not measured):
 - **Frequency**: Freq trim corrects in tenths of a ppm up to ±5 ppm, enough to bring the radio within ±2 ppm.
 - **"Feature not supported"**: I do not find in the code that the radio answers with `NACK_Rsp`. **To confirm** before calling it missing.
 - Deviation, ramp and frequency during the burst are the DMR chip's (HR_C7000) with the factory calibration: checked with an I/Q recording.
+
+### 3.7 The SINAD criterion of ETSI's analog standards
+
+ETSI's radio standards for analog voice measure sensitivity at **20 dB SINAD with psophometric weighting** (ITU-T O.41), not the unweighted 12 dB of Baofeng's manual. The log's `sinad` line gives both figures (`sinad` unweighted and `psof` weighted), so it serves both criteria.
+
+Read in the standards' text on 2027-01-01:
+
+| What | EN 300 086 (land mobile, with an antenna connector) | EN 301 178 (portable maritime VHF) |
+|---|---|---|
+| Maximum usable sensitivity | 20 dB psophometric SINAD with at least half the rated audio power (8.1) | the same (9.3) |
+| Limit, normal conditions | +6 dBµV emf (8.1.3) | +6 dBµV emf (9.3.3) |
+| Limit, extreme conditions | +12 dBµV emf | +12 dBµV emf |
+| Test modulation | 1 kHz tone at 60 % of the maximum deviation (6.1): ±1.5 kHz on 12.5 kHz, ±3 kHz on 25 kHz | 1 kHz, ±1.5 kHz or ±3 kHz (6.4) |
+| Adjacent channel selectivity | 60 dB on 12.5 kHz, 70 dB on 20 / 25 kHz; 10 dB less in extreme conditions (8.4.3) | the same (9.5.3) |
+| Spurious response rejection | not read | 70 dB (9.6.3) |
+| Intermodulation | not read | 68 dB (9.7.3) |
+| Blocking | not read | 90 dBµV emf (9.8.3) |
+| Transmit frequency error | by band and channel spacing (7.1.3; the table could not be read well) | ±1.5 kHz (8.1.3) |
+
+**In dBm.** An emf of +6 dBµV into 50 Ω is 0 dBµV at the terminals: **-107 dBm**; +12 dBµV emf is -101 dBm. ETSI's bar is 15 dB easier than Baofeng's (-122 dBm), though it asks 20 dB psophometric instead of 12 unweighted.
+
+**How it applies here.** Generator with a 1 kHz tone at ±1.5 kHz (narrow) or ±3 kHz (wide), lower the level until `psof` reads 20.0 dB and note the dBm: it must be -107 or less. Two differences from the standard: the radio's meter works on the demodulated audio before the speaker (the standard measures at the audio output, at half rated power), and with the cable on, PC noise can get in. It is a check, not a certification test. EN 301 178 is the one for the maritime mode (the MARINE app).
+
+Other standards that use SINAD, **cited by Manuel and not checked here**: EN 300 296 (integral antenna), EN 300 225 (survival craft maritime VHF), EN 301 166 (narrow band), EN 300 220 (short range), and for the method ETR 027 and TR 100 028 (uncertainty).
