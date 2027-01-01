@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.41 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.42 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -469,7 +469,7 @@ La DM-32 recibe mucho más de lo que puede emitir. Su amplificador de potencia s
 | 400 – 470 MHz | sí | solo la banda de aficionado de tu región (70 cm) |
 | 406,0 – 406,1 MHz (radiobalizas) | sí | **nunca**, con cualquier instalación |
 | 446,0 – 446,2 MHz (PMR446) | sí | **nunca** en Europa (no es de aficionado) |
-| 470 – 740 MHz (1300 con *Wide receive*) | sí | **no** (hardware) |
+| 470 – 740 MHz (1300 con *Wide receive*) | sí, salvo 824 – 849 y 869 – 894 MHz (telefonía móvil: cerradas) | **no** (hardware) |
 
 Bandas de aficionado por región IARU: Región 1 144 – 146 y 430 – 440 MHz; Región 2 144 – 148 y 420 – 450 MHz; Región 3 144 – 148 y 430 – 440 MHz. La región sale de *Settings > Zones & region > Region*, o de *Auto* (GPS, última posición, zona horaria). Dentro de esas bandas, el plan de bandas de la IARU aún puede rechazar un modo en un segmento («Band plan: …»).
 

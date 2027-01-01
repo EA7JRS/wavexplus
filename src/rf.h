@@ -45,8 +45,19 @@ int rf_tx_tail(void);			// 1.2.1: a DCS transmission: the 134.4 Hz turn-off code
 void rf_tx_ctcss(uint16_t hz10);	// EA7JRS: change the CTCSS tone being sent (0.1 Hz; the transmitter on with a tone)
 void rf_sub_peek(void);			// 1.2.1: a look at the tone / code flags between rf_poll passes
 // Transmit range, as the installer set it (WXTXPOL in the image): 0 amateur bands (default; EA7JRS: GMRS taken out),
-// 1 listen only, 2 the radio's full factory range.
+// 1 listen only. (EA7JRS 2.1.42: 2, the radio's full factory range, is gone: an image marked so transmits as 0.)
 int tx_policy(void);
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS) 2.1.42: the cellular telephone bands of 47 CFR 15.121 (824-849 and
+// 869-894 MHz) are never received: the receiver is off there (no audio, no level, nothing to the decoders), the
+// keypad and CAT refuse them and the VFO steps over them. Only within reach with Settings > Wide RX (above 740 MHz).
+static inline int rf_rx_barred(uint32_t hz) { return (hz >= 824000000u && hz <= 849000000u) || (hz >= 869000000u && hz <= 894000000u); }
+// a VFO step that landed inside one of them: the first frequency past it, the way it was going
+static inline uint32_t rf_rx_skip(uint32_t hz, int dir, uint32_t step)
+{
+	if (!rf_rx_barred(hz)) return hz;
+	if (!step) step = 12500;
+	return dir > 0 ? (hz <= 849000000u ? 849000000u : 894000000u) + step : (hz >= 869000000u ? 869000000u : 824000000u) - step;
+}
 void rf_tx_wide(int on);	// EA7JRS: Settings > TX range: 1 = PTT over 137-174 and 420-470 MHz (not marine DSC / AIS)
 int tx_policy_ok(uint32_t hz, int digital);
 void rf_tx_off(void);

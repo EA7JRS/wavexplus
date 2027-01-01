@@ -1245,7 +1245,7 @@ void radio_select(int z, int i)
 }
 void radio_vfo(uint32_t hz)
 {
-	if (hz < 16000000 || hz > rf_rx_max()) return;
+	if (hz < 16000000 || hz > rf_rx_max() || rf_rx_barred(hz)) return;
 	vfo = 1; vfo_hz = hz; rpt_mode = 0; roam_keep = 0; ch_over_tg = 0; radio_roam_fm_reset();
 	tune(); remember();
 }
@@ -1307,6 +1307,7 @@ void radio_step(int dir)
 		vfo_hz = step_apply(vfo_hz, s, dir);
 		if (vfo_hz < 16000000) vfo_hz = 16000000;
 		if (vfo_hz > rf_rx_max()) vfo_hz = rf_rx_max();
+		vfo_hz = rf_rx_skip(vfo_hz, dir, s);		// EA7JRS: over the cellular bands, never into them
 	} else {
 		int n = zone_len(zone);
 		if (n < 1) return;
@@ -1360,7 +1361,7 @@ void radio_call_restore(void)
 static uint32_t cat_keep_ms, cat_prx, cat_ptx; static int cat_pend;
 void radio_cat_tune(uint32_t rx, uint32_t tx)
 {
-	if (rx < 16000000 || rx > rf_rx_max()) return;
+	if (rx < 16000000 || rx > rf_rx_max() || rf_rx_barred(rx)) return;
 	if (txing) { cat_prx = rx; cat_ptx = tx; cat_pend = 1; return; }
 	cat_pend = 0;
 	if (vfo && vfo_hz == rx && vfo_offset == (int32_t)tx - (int32_t)rx) return;	// (nothing new: no retune)

@@ -139,8 +139,10 @@ static int am_i = AM_TOP, am_hold;
 static uint16_t am_prev, saved_4a = 0xFFFF;
 rf_status_t rf;
 
+static uint8_t rx_bar;		// EA7JRS: tuned inside a cellular band (rf_rx_barred): the receiver stays off
 static void state_rx(void)
 {
+	if (rx_bar) { fd_wr(0x30, 0x0000); return; }
 	if (section == 'B') { fd_wr(0x37, 0x9D1F); fd_wr(0x30, 0x0200); }
 	fd_wr(0x30, 0xBFF1);
 }
@@ -150,6 +152,7 @@ void rf_trim_ppm(int p) { trim_t = p * 10; }
 void rf_trim_tenths(int t) { trim_t = t < -50 ? -50 : t > 50 ? 50 : t; }
 static void set_freq(uint32_t hz)
 {
+	rx_bar = (uint8_t)rf_rx_barred(hz);
 	hz = (uint32_t)((int64_t)hz + (int64_t)hz * trim_t / 10000000);	// Settings > Freq trim (a crystal a little off)
 	uint32_t f = (hz + 5) / 10;
 	fd_wr(0x30, 0x0000);
@@ -513,6 +516,12 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 	int monitor = sq < 0;
 	if (monitor) sq = 0;
 	if (section == '-') return;
+	if (rx_bar) {		// EA7JRS: a cellular band: off, closed and no level, whatever a table or a mode switched on since the tune
+		fd_wr(0x30, 0x0000);
+		if (open_now) speaker(0);
+		open_now = 0; rf.open = 0; rf.dbm = -160; rf.rssi_raw = 0; settle = 0;
+		return;
+	}
 	if (settle) { settle--; return; }
 	uint16_t r67 = fd_rd(0x67), r65 = fd_rd(0x65);
 	int noise = r65 & 0xFF;
@@ -603,7 +612,7 @@ void rf_poll(int sq)		// sq < 0: Monitor: open, whatever tone or code the channe
 
 int rf_level(void)		// one quick signal reading at the current frequency (scope, scan): dBm
 {
-	if (section == '-') return -160;
+	if (section == '-' || rx_bar) return -160;
 	return (int)((fd_rd(0x67) & 0x1FF) >> 1) - 160 - (section == 'B' ? RSSI_B_DB : 0) - (cur_am ? am_gain[am_i].db : 0);
 }
 
@@ -695,7 +704,9 @@ int rf_cw_keyed(void) { return cw_down; }
 // Refuses (0) when the RF section didn't lock at start-up or hz is outside the PA's bands (136-174, 400-470 MHz)
 // The installer finds "WXTXPOL" and sets the byte after it; volatile so the compiler reads it at run time.
 static const volatile struct { char magic[8]; uint8_t mode; } txpol = { "WXTXPOL", 0 };
-int tx_policy(void) { return txpol.mode <= 2 ? txpol.mode : 1; }	// anything unknown: listen only
+// EA7JRS 2.1.42: mode 2 (the radio's full factory range, whatever the band) is gone: an image marked so transmits as
+// mode 0, on the region's amateur bands (and Settings > TX range). The radio comes limited to them, as the EU asks
+int tx_policy(void) { return txpol.mode == 0 || txpol.mode == 2 ? 0 : 1; }	// anything unknown: listen only
 // 1.25 m (222-225 MHz), experimental: the DM-32's power amplifier and its factory calibration are made for VHF and
 // UHF (no 220 MHz table), so power there is the VHF path's, untested. Only in a build made with -DWAVEX_TX220.
 #ifdef WAVEX_TX220
@@ -732,7 +743,6 @@ int tx_policy_ok(uint32_t hz, int digital)
 {
 	if (!tx_hw_ok(hz)) return 0;	// the hardware
 	int m = tx_policy();
-	if (m == 2) return 1;
 	if (m == 1) return 0;
 	if (tx_wide) return tx_wide_ok(hz);	// EA7JRS: Settings > TX range
 	if (tx_reg >= 1 && tx_reg <= 3) return region_ham(tx_reg, hz);
