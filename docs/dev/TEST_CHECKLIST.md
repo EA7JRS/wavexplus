@@ -362,6 +362,7 @@ Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con trama
 - [ ] Freq counter (experimental)
 - [ ] DTMF dialer (envío por aire, 10 memorias, EchoLink)
 - [ ] **SELCALL 5-tone** (*Tools > SELCALL*): estándares CCIR/EEA/ZVEI1/ZVEI2/EIA; envío en FM y decodificación en vivo; verificar en el aire que las frecuencias 0-9 casan con un equipo comercial, y las A-F / tono de repetición
+- [ ] **AllStarLink** (*Tools > AllStarLink*): órdenes DTMF a un nodo (`*3` / `*2` / `*1` + nodo, `*70`, `*81`, `*71`); últimos 8 nodos con P1 / P2; códigos con `#`; contra un nodo real cuando haya uno al alcance.
 
 ## 12. Meteorología
 - [ ] Weather: alertas SAME (hasta 4 condados), página de alertas
