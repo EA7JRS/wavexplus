@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.45**.
+Versión del firmware: **2.1.46**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -31,6 +31,17 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **APRS en 144,800 con la traza**: sin tráfico en la prueba; repetir con una radio que emita balizas y contar `APRS AX.25 +1`.
 - [ ] **Repetidor**: nivel y `noise` con señal fuerte, colas, líneas `TX`, y el audio con el *RX DSP* quitado (la prueba de la 2.1.40).
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
+
+---
+
+## Novedades de la 2.1.46 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **MDC-1200, recepción**: con otra radio que envíe su ID MDC al pulsar y al soltar (otra DM-32 con WAVE-X+ vale), 20 pulsaciones seguidas: las 40 ráfagas salen en pantalla con su ID, *PTT start* y *PTT end*, cada una una sola vez.
+- [ ] **MDC-1200, señal floja**: lo mismo con la otra radio lejos o con atenuador, hasta donde la voz aún se entiende: se leen casi todas.
+- [ ] **MDC-1200, sin falsos**: 15 minutos en un canal con voz y sin MDC: no aparece ningún ID.
+- [ ] **DTMF y Morse igual que antes**: el cambio solo toca MDC.
 
 ---
 
