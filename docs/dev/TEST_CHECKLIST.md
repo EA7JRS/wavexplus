@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.40**.
+Versión del firmware: **2.1.41**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,17 @@ Versión del firmware: **2.1.40**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.41 — por verificar en la radio
+
+Pasa los tests de PC, el fuzzing y los sanitizadores; sin confirmar en la radio (EA7JRS):
+
+- [ ] **Repetidores lejanos**: con la lista de la web cargada y GPS, un repetidor a más de 2100 km (de otro continente) enseña su distancia real, no «2097 km».
+- [ ] **Tonos CTCSS / DCS**: *Tone finder* sigue acertando el tono y el código de una emisora conocida (el detector cambió por dentro, mismo resultado).
+- [ ] **Tono lateral de CW y DSP de FM**: suenan igual que en la 2.1.40.
+- [ ] **GPS**: fix, velocidad y rumbo normales andando y en coche.
 
 ---
 
