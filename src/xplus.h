@@ -15,7 +15,8 @@ enum { XP_MMSI1 = 0, XP_MMSI2 = 4, XP_APRSHZ = 12, XP_ROWS2 = 16, XP_SIDE = 24, 
 	XP_SSBBFO = 320,	// EA7JRS 2.1.7: SSB offset (BFO) index (0 = 1500 Hz, the prior fixed value; existing records read 0 = 1500)
 	XP_TETKEY = 321,	// EA7JRS: TETRA SCKs, 4 networks x 15 bytes (MCC u16, MNC u16, alg u8, key[10]); 0 alg = empty
 	XP_TETMEM = 381,	// EA7JRS: TETRA frequency memories, 8 x u32 LE (Hz; 0 empty)
-	XP_N = 413, XP_NI = 321, XP_NH = 320, XP_NG = 319, XP_NF = 191, XP_NE = 175, XP_ND = 95, XP_NC = 93, XP_NB_ = 82, XP_NA = 70, XP_N9 = 66, XP_N8 = 64, XP_N2 = 16, XP_N3 = 48, XP_N4 = 52, XP_N5 = 56, XP_N6 = 57, XP_N7 = 61 };
+	XP_ASL = 413,	// EA7JRS 2.1.48: AllStarLink (asl.h): the last 8 nodes (u32 LE) and the three command digits; 0 on existing records = none, the standard digits
+	XP_N = 448, XP_NJ = 413, XP_NI = 321, XP_NH = 320, XP_NG = 319, XP_NF = 191, XP_NE = 175, XP_ND = 95, XP_NC = 93, XP_NB_ = 82, XP_NA = 70, XP_N9 = 66, XP_N8 = 64, XP_N2 = 16, XP_N3 = 48, XP_N4 = 52, XP_N5 = 56, XP_N6 = 57, XP_N7 = 61 };
 #define XP_TETKEY_N 4
 #define XP_TETKEY_LEN 15
 #define XP_TETMEM_N 8

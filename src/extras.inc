@@ -2,17 +2,18 @@
 // ---- Tools and the extra tools: a scrolling Tools list; Signal graph, Tone scan, Morse; the repeater helpers
 // (reverse, talkaround) as Tools rows. Included by ui.c after the lists.
 
-enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, T_SELCALL, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app); T_SELCALL (5-tone)
+enum { T_GRAPH, T_TONE, T_REV, T_TALK, T_MORSE, T_WAYPT, T_DTMF, T_NET, T_FCOUNT, T_FIND, T_SAVE, T_CLONE, T_CHECK, T_ABOUT, T_DSP, T_SIG, T_SELCALL, T_ASL, NTOOL };	// EA7JRS: T_SIG (Signals, was its own grid app); T_SELCALL (5-tone)
 static const char *const tool_name[NTOOL] = { "Signal graph", "Tone scan", "Reverse", "Talkaround", "Morse",
 	"Waypoints", "DTMF dialer", "Network", "Freq counter", "Find channel", "Save VFO", "Clone to radio", "Radio check",
-	"About WaveX", "DSP now", "Signals", "SELCALL 5-tone" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid; SELCALL 5-tone
+	"About WaveX", "DSP now", "Signals", "SELCALL 5-tone", "AllStarLink" };	// (EA7JRS: WIRES-X, Reflectors and DMR check are in the DV group)	// EA7JRS: Signals (heard signals), out of the app grid; SELCALL 5-tone
 // EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): the list in groups (it was 18 rows as they came): the rows in this
 // order, the group of the row under the bar named below the list, # and * to the next and the last group. tool_i is
 // the row's place in the list; tool_at(tool_i) which tool it is
 static const uint8_t tool_ord[] = { T_REV, T_TALK, T_TONE, T_FIND, T_SAVE,  T_GRAPH, T_SIG, T_FCOUNT, T_CHECK, T_DSP,
-	T_WAYPT,  T_DTMF,  T_SELCALL, T_NET, T_CLONE, T_ABOUT };	// EA7JRS 2.1.7: Morse is gone from Tools (it is the CW keyer, in Settings > CW)	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)	// EA7JRS: SELCALL by the DTMF dialer
+	T_WAYPT,  T_DTMF,  T_SELCALL, T_ASL, T_NET, T_CLONE, T_ABOUT };	// EA7JRS 2.1.7: Morse is gone from Tools (it is the CW keyer, in Settings > CW)	// (EA7JRS 2.0.11, Manuel: GPS track, Reference and Flashlight are gone)	// EA7JRS: SELCALL by the DTMF dialer
 #define NTOOLV ((int)(sizeof tool_ord / sizeof tool_ord[0]))	// EA7JRS: how many tiles the Tools grid shows (<= NTOOL)
-static const uint8_t tool_g0[] = { 0, 5, 10, 11, 12, NTOOLV };	// where each group starts	// (EA7JRS 2.0.11: the S-meter tool is gone)
+static const uint8_t tool_g0[] = { 0, 5, 10, 11, 14, NTOOLV };	// EA7JRS 2.1.48: "Send" is the dialer, SELCALL and AllStarLink (SELCALL was left under "System")
+//	// where each group starts	// (EA7JRS 2.0.11: the S-meter tool is gone)
 static const char *const tool_gname[] = { "Repeater", "Measure", "GPS", "Send", "System" };
 #define NTGRP 5
 static int tool_at(int i) { return tool_ord[i >= 0 && i < NTOOLV ? i : 0]; }
@@ -288,6 +289,16 @@ static void dtmf_draw(int full)
 		gfx_text_c(&f_tiny, SAFE_W / 2, 210, "keypad sends DTMF too", C_DIM, C_CARD);
 	}
 }
+// a DTMF text on the air (FM): the carrier, the lead-in, 100 ms a digit. 1 sent; 0 and a toast why not
+static int dtmf_air(const char *s)
+{
+	if (rv.mode) { toast("DTMF needs an FM channel"); return 0; }
+	if (!radio_ptt(1)) { toast(radio_tx_why()); return 0; }
+	delay_ms(dtmflead_ms[settings[SET_DTMFLEAD].v % 6]);	// EA7JRS (#66): Settings > FM > DTMF lead-in, for repeaters and EchoLink
+	for (; *s; s++) { radio_dtmf(*s); delay_ms(100); radio_tick_dtmf_off(); delay_ms(60); }
+	delay_ms(150); radio_ptt(0);
+	return 1;
+}
 static int dtmf_back(void) { if (!df_n) return 0; if (df_mem > 10) df_mem = 0; df_txt[--df_n] = 0; df_keep(); dtmf_draw(0); return 1; }
 static void dtmf_key(int k)
 {
@@ -297,13 +308,90 @@ static void dtmf_key(int k)
 	if (c) { if (df_mem > 10) { df_mem = 0; df_n = 0; df_txt[0] = 0; } if (df_n < (df_mem ? 16 : 22)) { df_txt[df_n++] = c; df_txt[df_n] = 0; df_keep(); } dtmf_draw(0); return; }
 	if (k == K_UP || k == K_DOWN) { df_mem = (df_mem + (k == K_DOWN ? 1 : DF_SLOTS - 1)) % DF_SLOTS; if (df_mem) df_load(); else { df_n = 0; df_txt[0] = 0; } dtmf_draw(0); return; }
 	if (k != K_OK || !df_n) return;
-	if (rv.mode) { toast("DTMF needs an FM channel"); return; }
-	if (!radio_ptt(1)) { toast(radio_tx_why()); return; }
-	delay_ms(dtmflead_ms[settings[SET_DTMFLEAD].v % 6]);	// EA7JRS (#66): Settings > FM > DTMF lead-in, for repeaters and EchoLink
-	for (int i = 0; i < df_n; i++) { radio_dtmf(df_txt[i]); delay_ms(100); radio_tick_dtmf_off(); delay_ms(60); }
-	delay_ms(150); radio_ptt(0);
-	toast("Sent");
+	if (dtmf_air(df_txt)) toast("Sent");
 	dtmf_draw(1);
+}
+
+// ---- AllStarLink: a node told what to do in DTMF on its own FM frequency (asl.h has the commands) ----
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): type the node, Up / Down pick what to do, OK sends it; P1 / P2 walk
+// the last 8 nodes sent to (kept); # the digit after the star of link, monitor and unlink, for a node whose owner
+// changed them
+#include "asl.h"
+static uint32_t asl_node; static int asl_nd, asl_act, asl_rec = -1, asl_codes, asl_ci;
+static const char *const asl_act_name[ASL_NACT] = { "Connect", "Monitor (listen)", "Disconnect", "Status", "Say the time", "Disconnect all" };
+static void asl_draw(int full)
+{
+	char t[32], *p;
+	uint8_t *x = xplus() + XP_ASL;
+	if (asl_codes) {
+		if (full) { app_title("AllStarLink codes"); gfx_text_c(&f_tiny, SAFE_W / 2, 262, "Up/Dn: which   0-9: its digit", C_DIM, C_BG); gfx_text_c(&f_tiny, SAFE_W / 2, 278, "*: the standard one   Back", C_DIM, C_BG); }
+		gfx_round(CARD_X, 60, CARD_W, 190, 14, C_CARD, C_BG);
+		for (int i = 0; i < 3; i++) {
+			p = put_s(t, asl_act_name[i]); gfx_text(&f_small, 16, 76 + i * 44, i == ASL_MONITOR ? "Monitor" : t, i == asl_ci ? C_TEXT : C_DIM, C_CARD);
+			t[0] = '*'; t[1] = asl_digit(i, x + ASL_RECENT * 4); t[2] = 0;
+			gfx_text(&f_big, SAFE_W - 56, 70 + i * 44, t, i == asl_ci ? C_CYAN : C_DIM, C_CARD);
+		}
+		gfx_text_c(&f_tiny, SAFE_W / 2, 214, "As the node's owner set them", C_DIM, C_CARD);
+		gfx_text_c(&f_tiny, SAFE_W / 2, 230, "(standard: *3 *2 *1)", C_DIM, C_CARD);
+		return;
+	}
+	if (full) { app_title("AllStarLink"); gfx_text_c(&f_tiny, SAFE_W / 2, 262, "0-9: node   Up/Dn: what to do", C_DIM, C_BG); gfx_text_c(&f_tiny, SAFE_W / 2, 278, "OK: send on air   Back: delete", C_DIM, C_BG); gfx_text_c(&f_tiny, SAFE_W / 2, 294, "P1 P2: last nodes   #: codes", C_DIM, C_BG); }
+	gfx_round(CARD_X, 60, CARD_W, 70, 14, C_CARD, C_BG);
+	if (asl_rec >= 0) { p = put_s(t, "Last node "); p = put_u(p, (uint32_t)asl_rec + 1, 1, ' '); *p++ = '/'; p = put_u(p, (uint32_t)asl_recent_count(x), 1, ' '); *p = 0; }
+	else put_s(t, "Node");
+	gfx_text(&f_tiny, 16, 64, t, asl_rec >= 0 ? C_CYAN : C_DIM, C_CARD);
+	if (asl_node) { p = put_u(t, asl_node, 1, ' '); *p = 0; gfx_text(&f_big, 14, 82, t, C_TEXT, C_CARD); }
+	else gfx_text_c(&f_med, SAFE_W / 2, 84, asl_needs_node(asl_act) ? "Type the node" : "No node needed", C_SEP, C_CARD);
+	gfx_round(CARD_X, 140, CARD_W, 110, 14, C_CARD, C_BG);
+	p = put_u(t, (uint32_t)asl_act + 1, 1, ' '); *p++ = '/'; p = put_u(p, ASL_NACT, 1, ' '); *p = 0;
+	gfx_text(&f_tiny, 16, 146, t, C_DIM, C_CARD);
+	gfx_text_c(&f_small, SAFE_W / 2, 164, asl_act_name[asl_act], C_GREEN, C_CARD);
+	if (asl_cmd(asl_act, asl_node, x + ASL_RECENT * 4, t)) gfx_text_c(&f_big, SAFE_W / 2, 192, t, C_TEXT, C_CARD);
+	else gfx_text_c(&f_med, SAFE_W / 2, 196, "-", C_SEP, C_CARD);
+	gfx_text_c(&f_tiny, SAFE_W / 2, 230, "On the node's FM frequency", C_DIM, C_CARD);
+}
+static void asl_open(void) { asl_codes = 0; asl_rec = -1; if (!asl_node) { asl_node = asl_recent_get(xplus() + XP_ASL, 0); asl_nd = 0; if (asl_node) asl_rec = 0; } }
+static int asl_back(void)
+{
+	if (asl_codes) { asl_codes = 0; asl_draw(1); return 1; }
+	if (!asl_node) return 0;
+	if (asl_rec >= 0) { asl_node = 0; asl_nd = 0; asl_rec = -1; }	// a listed node goes whole
+	else { asl_node /= 10; if (asl_nd) asl_nd--; }
+	asl_draw(0); return 1;
+}
+static void asl_key(int k)
+{
+	uint8_t *x = xplus() + XP_ASL;
+	if (asl_codes) {
+		uint8_t *pre = x + ASL_RECENT * 4;
+		if (k == K_UP || k == K_DOWN) { asl_ci = (asl_ci + (k == K_DOWN ? 1 : 2)) % 3; asl_draw(0); return; }
+		if (k >= K_0 && k <= K_9) { pre[asl_ci] = (uint8_t)(k - K_0 + 1); xplus_save(); asl_draw(0); return; }
+		if (k == K_STAR) { pre[asl_ci] = 0; xplus_save(); asl_draw(0); return; }
+		if (k == K_OK || k == K_HASH) { asl_codes = 0; asl_draw(1); }
+		return;
+	}
+	if (k >= K_0 && k <= K_9) {
+		if (asl_rec >= 0) { asl_node = 0; asl_nd = 0; asl_rec = -1; }	// typing starts a new one
+		if (asl_nd < 7 && (asl_nd || k != K_0)) { asl_node = asl_node * 10 + (uint32_t)(k - K_0); asl_nd++; }
+		asl_draw(0); return;
+	}
+	if (k == K_UP || k == K_DOWN) { asl_act = (asl_act + (k == K_DOWN ? 1 : ASL_NACT - 1)) % ASL_NACT; asl_draw(0); return; }
+	if (k == K_P1 || k == K_P2) {
+		int n = asl_recent_count(x);
+		if (!n) { toast("No nodes yet"); return; }
+		asl_rec = asl_rec < 0 ? 0 : (asl_rec + (k == K_P2 ? 1 : n - 1)) % n;
+		asl_node = asl_recent_get(x, asl_rec); asl_nd = 0;
+		asl_draw(0); return;
+	}
+	if (k == K_HASH) { asl_codes = 1; asl_ci = 0; asl_draw(1); return; }
+	if (k != K_OK) return;
+	char t[12];
+	if (!asl_cmd(asl_act, asl_node, x + ASL_RECENT * 4, t)) { toast("Type the node first"); return; }
+	if (!dtmf_air(t)) { asl_draw(1); return; }
+	if (asl_needs_node(asl_act) && asl_recent_add(x, asl_node)) xplus_save();
+	if (asl_needs_node(asl_act)) asl_rec = 0;
+	toast("Sent");
+	asl_draw(1);
 }
 
 // ---- SELCALL (5-tone sequential calling): pick a standard, type digits, OK sends on air; shows what it decodes ----

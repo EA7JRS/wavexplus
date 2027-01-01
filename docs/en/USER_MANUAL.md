@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.47 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.48 for the Baofeng DM-32: user manual
 
 *Firmware WAVE-X+ 2.1.35 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -424,7 +424,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 **Mode CW (A1A)**, experimental: SK1 from FM, then 3 in the Analog list, or Settings > Mode = CW. The radio receives as SSB 700 Hz below the dial, so a carrier on the dial gives a 700 Hz note; the Morse decoder reads it and the home card shows the text and the speed. **PTT is a straight key**: the carrier comes up keyed while you hold it (5 ms soft edges) and stays up 0.8 s after the last element, then the radio listens again. With External key = Straight (Settings > CW), the **accessory PTT** keys CW too: a speaker-mic's PTT, or a key wired PTT-to-ground on the K1 plug (the 3.5 mm jack is Mic/PTT; ground is on the 2.5 mm side). The PTT line is read raw; a speaker-mic that transmits in FM keys here. The memory keyer (Settings > CW > CW keyer), the CW beacon and the fox send A1A too. It transmits only where the IARU band plan has CW (Region 1: 144.000 – 144.400 and 432.000 – 432.400 MHz, not the beacon segments; the CW beacon and the fox are automatic, so not there either). ARTS stays FM. On the bench before the air: how much carrier is left with the key up, the spectrum of the edges, the frequency (Settings > trim). The receiver has no sideband filter: a signal 1.4 kHz away gives the same note.
 
 
-<img src="../img/tools.png" width="200" alt="Tools"> <img src="../img/dsp_now.png" width="200" alt="DSP now">
+<img src="../img/tools.png" width="200" alt="Tools"> <img src="../img/dsp_now.png" width="200" alt="DSP now"> <img src="../img/allstarlink.png" width="200" alt="AllStarLink">
 
 | Tool | Use |
 |---|---|
@@ -433,6 +433,7 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | Reverse, Talkaround | on a repeater channel |
 | Waypoints | three places, GO TO |
 | DTMF dialer | Up / Down: 10 memories (what you type in one is kept), OK sends |
+| **AllStarLink** | DTMF commands for an AllStarLink node on its FM frequency: type the node, **Up / Down** pick (*Connect* `*3`, *Monitor* `*2`, *Disconnect* `*1`, *Status* `*70`, *Say the time* `*81`, *Disconnect all* `*71`), **OK** sends. **P1 / P2**: the last 8 nodes. **`#`**: the digit of the first three, if the node changed it |
 | **SELCALL 5-tone** | 5-tone sequential selective calling. **Up / Down** pick the standard (CCIR, EEA, ZVEI1, ZVEI2, EIA); type the digits (0-9) and **OK** sends them on FM. Incoming sequences are decoded and shown under "Last received". The 0-9 frequencies are standard; the A-F letters and the repeat tone vary between radios (verify on air) |
 | Network | the radio on the computer's network |
 | Freq counter | strongest transmitter nearby |

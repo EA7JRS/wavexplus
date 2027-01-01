@@ -1,10 +1,34 @@
-# WAVE-X+ 2.1.47 · release notes · notas de la versión
+# WAVE-X+ 2.1.48 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.47.bin`, `wavexplus-dm32-2.1.47-baofeng.bin` and the installer `wavexplus-dm32-2.1.47-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.48.bin`, `wavexplus-dm32-2.1.48-baofeng.bin` and the installer `wavexplus-dm32-2.1.48-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.48
+
+**English**
+
+Built and checked on the PC (tests; the firmware built with the radio's compiler); not tried on a radio yet.
+
+- **AllStarLink from the keypad** (*Tools > AllStarLink*). An AllStarLink node is told what to do in DTMF on its own FM frequency; until now each command had to be typed or kept in the dialer. The new screen builds them: type the node number, **Up / Down** pick what to do and **OK** sends it.
+  - Commands: *Connect* (`*3` + node), *Monitor* (`*2`, listen only), *Disconnect* (`*1`), *Status* (`*70`), *Say the time* (`*81`) and *Disconnect all* (`*71`).
+  - **P1 / P2** walk the last 8 nodes used, which are kept.
+  - **`#`** opens the codes: the digit after the star of connect, monitor and disconnect, for a node whose owner changed it.
+  - It uses the dialer's *DTMF lead-in* and needs an FM channel on the node's frequency (and tone). The radio does not join the network by itself: a node within radio range is needed.
+- In *Tools*, SELCALL showed under the "System" group; it is now with the dialer and AllStarLink under "Send".
+
+**Español**
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **AllStarLink desde el teclado** (*Tools > AllStarLink*). Un nodo AllStarLink se maneja con DTMF en su propia frecuencia de FM; hasta ahora había que teclear o guardar cada orden en el marcador. La pantalla nueva las compone: tecleas el número de nodo, **Arriba / Abajo** eligen qué hacer y **OK** lo emite.
+  - Órdenes: *Connect* (`*3` + nodo), *Monitor* (`*2`, solo escucha), *Disconnect* (`*1`), *Status* (`*70`), *Say the time* (`*81`) y *Disconnect all* (`*71`).
+  - **P1 / P2** recorren los 8 últimos nodos usados, que se guardan.
+  - **`#`** abre los códigos: la cifra tras el asterisco de conectar, escuchar y desconectar, por si el dueño del nodo la cambió.
+  - Usa el mismo *DTMF lead-in* que el marcador y necesita un canal de FM con la frecuencia (y el subtono) del nodo. La radio no entra en la red por sí sola: hace falta un nodo al alcance por radio.
+- En *Tools*, SELCALL salía bajo el grupo «System»; ahora está con el marcador y AllStarLink en «Send».
 
 ## 2.1.47
 
