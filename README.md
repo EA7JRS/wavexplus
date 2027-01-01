@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.49)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.50)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,15 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.50
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **AIR: nombres de canal de 8,33 kHz.** En 8,33 kHz la torre y las cartas dan el nombre del canal, no la frecuencia: 132,010 está en 132,00833. La pantalla de AIR muestra ahora el nombre (antes 132,008), y un nombre tecleado en la pantalla principal va a su frecuencia real: 132,005 → 132,000, 132,010 → 132,00833, 132,015 → 132,01667. Antes, 132,005 sintonizaba 5 kHz fuera de la portadora, fuera del filtro de AM. En modo aviación el paso sigue al nombre, como en la radio de un avión: un nombre de 25 kHz (132,000) pone el paso y el filtro de 25 kHz; uno de 8,33, los de 8,33.
+- **AIR: para qué sirve la frecuencia.** La cabecera dice el uso de lo sintonizado, según el Anexo 10 de la OACI: *Emergency*, *Emergency guard band*, *Aerodrome surface*, *SAR auxiliary*, *Air to air*, *National voice*, *ATC voice*, *ACARS data*, *Data link (VDL)*, *ILS localizer* (décimas impares de 108–111,975) o *VOR*.
+- **AIR: 243,000 MHz** (*Military guard*), la frecuencia militar de emergencia y la segunda de las radiobalizas, en AM de UHF, solo escucha. La banda militar de 225–400 MHz cuenta como modo aviación, con la escucha de 121,5 en el lado B.
+- Fuente: el estudio del COIT «Elementos técnicos para la gestión de frecuencias en espacios complejos: entornos aeronáuticos» (2009) y la guía de 8,33 kHz de EUROCONTROL.
 
 ## Novedades de la 2.1.49
 

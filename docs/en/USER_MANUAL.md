@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.49 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.50 for the Baofeng DM-32: user manual
 
 *Firmware WAVE-X+ 2.1.35 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -97,6 +97,12 @@ In A-Z order as it comes; Settings > Display & sound > App order > Classic bring
 **Home screen.** `#` swaps VFO and MR (the memory channels); held 0.8 s it starts the scan of the one showing, and `#`, Back or PTT stop it. **OK** opens the apps; held, Settings. In Mode CW the PTT keys nothing: the paddle keys do (2.0.12). `*` swaps VFO-A and VFO-B (the name line says which). At the right of the name: the repeater shift (`+` / `-`) and the tone in use (T, TSQ, SQL, DCS).
 
 **AIR (the air band, to listen).** A list of the parts of the VHF air band (108–137 MHz, AM) and its common frequencies: 121.500 emergency, 123.100 SAR, 123.450 air to air, NAV (VOR / ILS), COM, ACARS and VDL2. `#` picks the step (25 or 8.33 kHz): by default 8.33 kHz in Region 1 and 25 kHz in the others and in the Canaries (a box, 27–30° N, 13–19° W), and always 25 kHz on emergency, SAR, NAV, ACARS and VDL2 (Regulation (EU) 2023/1771, art. 3f; the hint says "25k fix"). `*` picks the AM filter (1.7 / 2.5 / 3.0 kHz or *Auto*; it is the *AM filter* setting, and *Auto* is 3.0 kHz with the 25 kHz step and 2.5 kHz with the 6.25 kHz channel filter with the 8.33 kHz step; experimental, not measured on the radio) and OK tunes the VFO in AM; each airport's frequencies are found from there with the step. The radio never transmits on this band, not with *TX range > Wide* either (it starts at 137 MHz).
+
+**Channel names, use and 243 MHz in AIR** (since 2.1.50).
+- **Channel name**: with the 8.33 kHz step the tower and the charts give the channel name, not the frequency. AIR shows the name: 132.010 (real frequency 132.00833), 132.015 (132.01667); the 132.000 carrier is named 132.000 on the 25 kHz step and 132.005 on the 8.33 one.
+- **Typing a name**: on the home screen, `132010` tunes 132.00833; `132005`, 132.000 on 8.33; `132015`, 132.01667. In aviation mode the step follows the name (a 25 kHz one, like 132.000 or 132.025, sets the 25 kHz step and filter). What is not a channel name (132.020) is tuned as typed.
+- **What the frequency is for**: the header says what the tuned frequency is used for, after ICAO Annex 10: *Emergency* (121.5), *Emergency guard band* (121.4–121.6), *Aerodrome surface* (121.6–121.9917), *SAR auxiliary* (123.1), *Air to air* (123.45), *National voice*, *ATC voice*, *ACARS data*, *Data link (VDL)* (136.9–136.975), *ILS localizer* (odd tenths of 108–111.975) or *VOR*.
+- **243.000 MHz** (*Military guard*, at the end of the list): the military emergency frequency, also the beacons', UHF AM. The 225–400 MHz military air band stays in aviation mode, with 121.5 watched on side B. Receive only.
 
 **VOR and ILS (in AIR, 108–118 MHz).** Press OK, choose *NAV VOR/ILS* and tune the frequency. The card shows the Morse received and, once the ident is heard twice (three times for two letters), shows it large as *ident confirmed*. A station repeats it every few seconds, so allow up to a minute. It goes on a change of frequency or after 60 s without it. **The 121.500 guard stops while you are on 108–118 MHz** and comes back when you leave. It is for listening only: it gives no bearing and is not for navigation.
 

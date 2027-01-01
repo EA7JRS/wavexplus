@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.49 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.50 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -99,6 +99,12 @@ Orden alfabético de serie; *Settings > Display & sound > App order > Classic* v
 **Pantalla principal.** `#` alterna VFO y MR (canales memorizados); mantenida 0,8 s inicia el escaneo de lo que esté en pantalla, y `#`, *Back* o el PTT lo paran. **OK** abre las aplicaciones; mantenida abre *Settings*. En modo CW el PTT no manipula: lo hacen las teclas de paleta (2.0.12). `*` alterna VFO-A y VFO-B (la línea del nombre dice cuál). A la derecha del nombre: el desplazamiento de repetidor (`+` / `-`) y el subtono en uso (T, TSQ, SQL, DCS).
 
 **AIR (banda aérea, solo escucha).** Lista de las partes de la banda aérea de VHF (108–137 MHz, AM) y de sus frecuencias comunes: 121,500 emergencia, 123,100 SAR, 123,450 aire-aire, NAV (VOR / ILS), COM, ACARS y VDL2. `#` elige el paso (25 u 8,33 kHz): de serie 8,33 kHz en la Región 1 y 25 kHz en las demás y en Canarias (recuadro 27–30° N, 13–19° O), y siempre 25 kHz en emergencia, SAR, NAV, ACARS y VDL2 (Reglamento (UE) 2023/1771, art. 3 septies; el pie dice «25k fix»). `*` elige el filtro de AM (1,7 / 2,5 / 3,0 kHz o *Auto*; es el ajuste *AM filter*, y *Auto* pone 3,0 kHz con paso de 25 kHz y 2,5 kHz con el filtro de canal de 6,25 kHz con paso de 8,33 kHz; experimental, sin medir en la radio) y *OK* sintoniza el VFO en AM; las frecuencias de cada aeropuerto se buscan desde ahí con el paso. La radio no emite nunca en esta banda, tampoco con *TX range > Wide* (que empieza en 137 MHz).
+
+**Nombres de canal, uso y 243 MHz en AIR** (desde la 2.1.50).
+- **Nombre de canal**: con paso de 8,33 kHz la torre y las cartas dan el nombre del canal, no la frecuencia. AIR muestra el nombre: 132,010 (frecuencia real 132,00833), 132,015 (132,01667); la portadora de 132,000 se llama 132,000 con paso de 25 kHz y 132,005 con paso de 8,33.
+- **Teclear un nombre**: en la pantalla principal, `132010` sintoniza 132,00833; `132005`, 132,000 en 8,33; `132015`, 132,01667. En modo aviación el paso sigue al nombre (uno de 25 kHz, como 132,000 o 132,025, pone el paso y el filtro de 25 kHz). Lo que no es nombre de canal (132,020) se sintoniza tal cual.
+- **Uso de la frecuencia**: la cabecera dice para qué es lo sintonizado, según el Anexo 10 de la OACI: *Emergency* (121,5), *Emergency guard band* (121,4–121,6), *Aerodrome surface* (121,6–121,9917), *SAR auxiliary* (123,1), *Air to air* (123,45), *National voice*, *ATC voice*, *ACARS data*, *Data link (VDL)* (136,9–136,975), *ILS localizer* (décimas impares de 108–111,975) o *VOR*.
+- **243,000 MHz** (*Military guard*, al final de la lista): la frecuencia militar de emergencia, también de radiobalizas, en AM de UHF. La banda militar aérea de 225–400 MHz sigue en modo aviación, con 121,5 vigilada en el lado B. Solo escucha.
 
 **VOR e ILS (en AIR, 108–118 MHz).** Pulsa OK, elige *NAV VOR/ILS* y sintoniza la frecuencia. La tarjeta muestra el Morse recibido y, al oír el ident dos veces (tres si son dos letras), lo pone en grande como *ident confirmed*. Una estación lo repite cada pocos segundos, así que cuenta con hasta un minuto. Se borra al cambiar de frecuencia o tras 60 s sin oírlo. **La guardia de 121.500 se detiene mientras estás en 108–118 MHz** y vuelve al salir. Es solo escucha: no da rumbo y no sirve para navegar.
 
