@@ -45,6 +45,30 @@ Measured by EA7JRS with *Codec test*, milliseconds per 20 ms frame (mean / worst
 
 Same sound and same bits in all three. **Decoding from the fast flash works; encoding does not** (20 ms out of every 20: no time for anything else). Phase 4b as a whole, as planned, cannot be done.
 
+## 3b. Measured on 1 January 2027 (2.1.42)
+
+Built with the C-SKY compiler (`csky-elf-size`, `csky-elf-nm -S -l`, `tools/stack_depth.sh`), and Baofeng's 01.048 codec disassembled (`csky-elf-objdump`, CPU ck803sef).
+
+| Area | 2.1.29 | 2.1.42 |
+|---|---|---|
+| Program in flash (880 KB) | 750.6 KB used, 129.4 KB free | 827.1 KB used, **52.9 KB free** |
+| Stack margin | 16 708 bytes | **8 876 bytes** |
+
+**TETRA, measured:** 54 078 bytes of flash (52.8 KB: the `src/tetra` core, its tables, ACELP, TEA and the `tetra_ui.inc` screen) and 59 bytes of RAM of its own (it works in borrowed memory, `fsk4_borrow`). Taking it out would leave about 106 KB of flash free and does not change the stack.
+
+**Inside the AMBE codec** (83 456 bytes, 191 functions; call graph from the seven entries `codec.c` calls):
+
+| Part | Bytes | Functions |
+|---|---|---|
+| Encoder only | 46 160 (45.1 KB) | 71 |
+| Decoder only | 16 076 (15.7 KB) | 35 |
+| Shared by both | 9 788 (9.6 KB) | 49 |
+| `fec_init` (nothing else calls it) | 564 | 1 |
+| Never called by WAVE-X+ | 10 868 (10.6 KB) | 30 |
+
+All the code is relative to itself, so what is called from the copy in the flash stays in the flash, and what is called from the copy in RAM stays in RAM. Decoding from the flash (4.3 ms a frame, measured) and encoding from RAM, the RAM window only needs what the encoder reaches: 56 512 bytes. **26 944 bytes (26.3 KB) are left over, but in 23 gaps**: the two largest are 6 564 and 5 544 bytes (12.1 KB), then four of 1.9 to 2.0 KB and the rest under 1.5 KB. They serve for named buffers placed by hand in each gap (as `COLD_RAM`), not as one stretch of RAM. The only address of its own that the encoder side uses (0x2E8C) is already relocated today.
+
+**RAM: the largest**, bytes: `up` 16 384 (the 4FSK modems' ring, `fsk4.c`), `dvmem` 11 648, `q` 8 192 (the transmit queue of the text with the UV-32s, `wxtext.c`), `state` 7 168 (codec), `cp_ch` 4 368, `tap_ring` 4 096, voice `q` 4 096, `txq` 4 096 (P25), `mem_ch` 3 328, `tc` 3 240 (PPP), `zl` 3 072, `pages` 3 024.
 **2.1.43: the transmit queue of the text with the UV-32s** (`wxtext.c`) holds the bits (128 bytes), not the symbols (8 192): 8 052 bytes of RAM less, the stack margin from 8 876 to 16 928 bytes, 176 bytes of flash. It also fixes the texts of more than 25 characters, which went over themselves in the queue.
 
 ## 4. What is left to finish the study
