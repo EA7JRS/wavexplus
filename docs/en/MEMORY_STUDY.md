@@ -69,6 +69,7 @@ Built with the C-SKY compiler (`csky-elf-size`, `csky-elf-nm -S -l`, `tools/stac
 All the code is relative to itself, so what is called from the copy in the flash stays in the flash, and what is called from the copy in RAM stays in RAM. Decoding from the flash (4.3 ms a frame, measured) and encoding from RAM, the RAM window only needs what the encoder reaches: 56 512 bytes. **26 944 bytes (26.3 KB) are left over, but in 23 gaps**: the two largest are 6 564 and 5 544 bytes (12.1 KB), then four of 1.9 to 2.0 KB and the rest under 1.5 KB. They serve for named buffers placed by hand in each gap (as `COLD_RAM`), not as one stretch of RAM. The only address of its own that the encoder side uses (0x2E8C) is already relocated today.
 
 **RAM: the largest**, bytes: `up` 16 384 (the 4FSK modems' ring, `fsk4.c`), `dvmem` 11 648, `q` 8 192 (the transmit queue of the text with the UV-32s, `wxtext.c`), `state` 7 168 (codec), `cp_ch` 4 368, `tap_ring` 4 096, voice `q` 4 096, `txq` 4 096 (P25), `mem_ch` 3 328, `tc` 3 240 (PPP), `zl` 3 072, `pages` 3 024.
+**2.1.43: the transmit queue of the text with the UV-32s** (`wxtext.c`) holds the bits (128 bytes), not the symbols (8 192): 8 052 bytes of RAM less, the stack margin from 8 876 to 16 928 bytes, 176 bytes of flash. It also fixes the texts of more than 25 characters, which went over themselves in the queue.
 
 ## 4. What is left to finish the study
 

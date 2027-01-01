@@ -69,6 +69,7 @@ Compilado con el compilador C-SKY (`csky-elf-size`, `csky-elf-nm -S -l`, `tools/
 Como todo el código es relativo a sí mismo, lo que se llama desde la copia de la flash se queda en la flash, y lo que se llama desde la copia de la RAM, en la RAM. Decodificando desde la flash (4,3 ms por trama, medido) y codificando desde la RAM, la ventana de RAM solo necesita lo que alcanza el codificador: 56 512 bytes. **Sobran 26 944 bytes (26,3 KB), pero en 23 huecos**: los dos mayores son de 6 564 y 5 544 bytes (12,1 KB), después cuatro de 1,9 a 2,0 KB y el resto menores de 1,5 KB. Sirven para búferes con nombre puestos a mano en cada hueco (como `COLD_RAM`), no como RAM corrida. La única dirección propia que usa el lado del codificador (0x2E8C) ya se reubica hoy.
 
 **RAM: los mayores**, bytes: `up` 16 384 (anillo de los módems 4FSK, `fsk4.c`), `dvmem` 11 648, `q` 8 192 (cola de emisión del texto con las UV-32, `wxtext.c`), `state` 7 168 (códec), `cp_ch` 4 368, `tap_ring` 4 096, `q` de voz 4 096, `txq` 4 096 (P25), `mem_ch` 3 328, `tc` 3 240 (PPP), `zl` 3 072, `pages` 3 024.
+**2.1.43: la cola de emisión del texto con las UV-32** (`wxtext.c`) guarda los bits (128 bytes) y no los símbolos (8 192): 8 052 bytes de RAM menos, el margen de pila de 8 876 a 16 928 bytes, 176 bytes de flash. De paso arregla los textos de más de 25 caracteres, que se pisaban a sí mismos en la cola.
 
 ## 4. Lo que queda para terminar el estudio
 

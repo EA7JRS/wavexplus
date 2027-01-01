@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.42 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.1.43 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.1.42 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.43 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
