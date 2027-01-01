@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.45)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.46)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,14 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.46
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **MDC-1200: ya no se pierden ráfagas limpias.** El preámbulo de MDC es un tono fijo y no da al reloj de bits nada con qué engancharse antes de la sincronía: según el instante en que llegaba la ráfaga, el decodificador la perdía aunque no hubiera ruido (de ninguna al 31 % de las ráfagas, un 6 % de media). Ahora lleva tres relojes de bits separados un tercio de bit, cada uno con su decodificador; una ráfaga leída por dos se avisa una sola vez. Medido en el PC con ráfagas del propio firmware: sin ruido 94 % → 100 %; con 10 dB de señal/ruido 76 % → 91 %; con 8 dB 50 % → 70 %. Ningún falso en 4 horas de ruido.
+- **MDC-1200: las ráfagas de nivel muy bajo.** El decodificador recibía el audio dividido entre cuatro y una ráfaga muy baja se perdía en el redondeo; ahora lo recibe entero.
+- Comprobado además con seis grabaciones de MDC-1200 (no van en el repositorio): se leen las cuatro que llevan una ráfaga completa; las otras dos no las lee tampoco un decodificador independiente.
 
 ## Novedades de la 2.1.45
 
