@@ -219,7 +219,7 @@ static const chan_t *rnear_chan(int k)	// the k-th nearest
 	return &rnear_c[j].c;
 }
 static int rnear_n, rdb_n = -1, rdb_size = 32;
-static int32_t isq(int64_t v) { int64_t r = 0, b = (int64_t)1 << 40; while (b > v) b >>= 2; while (b) { if (v >= r + b) { v -= r + b; r = (r >> 1) + b; } else r >>= 1; b >>= 2; } return (int32_t)r; }
+static int32_t isq(int64_t v) { int64_t r = 0, b = (int64_t)1 << 52;	/* (was 1 << 40: right only up to 2097 km, every repeater past that read 2097) */ while (b > v) b >>= 2; while (b) { if (v >= r + b) { v -= r + b; r = (r >> 1) + b; } else r >>= 1; b >>= 2; } return (int32_t)r; }
 int radio_repeaters_web(void)		// repeaters loaded from the website (0: WaveX's own list)
 {
 	if (rdb_n < 0) {
@@ -278,6 +278,8 @@ void radio_sort_repeaters(int32_t lat_e5, int32_t lon_e5)
 	for (int i = 0; i < n; i++) {
 		if (!rpt_get(i, &r)) continue;
 		int64_t dy = (int64_t)(r.lat_e5 - lat_e5) * 1112 / 1000, dx = (int64_t)(r.lon_e5 - lon_e5) * 1112 / 1000 * c1000 / 1000;
+		if (dx > 50000000) dx = 50000000; else if (dx < -50000000) dx = -50000000;	// (metres: a damaged list can say any position; no overflow)
+		if (dy > 50000000) dy = 50000000; else if (dy < -50000000) dy = -50000000;
 		int64_t km10 = isq(dx * dx + dy * dy) / 100; if (km10 > 65535) km10 = 65535;
 		if (!lat_e5 && !lon_e5) { if (rnear_n >= NRPT) break; rnear_i[rnear_n] = (uint16_t)i; rnear_km10[rnear_n++] = 0; continue; }	// no position: in list order
 		int k = rnear_n < NRPT ? rnear_n : NRPT - 1;

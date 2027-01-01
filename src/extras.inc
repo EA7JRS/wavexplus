@@ -79,6 +79,7 @@ static void aprs_open_msgs(void);	// (inbox.inc)
 static int group_of(void) { return app_id == A_MARINE ? 1 : app_id == A_DV ? 2 : app_id == A_MSGS ? 3 : 0; }
 static void group_row(int i, char *a, char *b)
 {
+	if (i < 0 || i >= group_n[group_of()]) return;	// (a row this group doesn't have)
 	const char *w = group_rows[group_of()][i].what; char *p = put_s(a, tr(group_rows[group_of()][i].name)); put_s(b, w && w[0] ? ">" : "");
 	if (group_rows[group_of()][i].app == A_INBOX && inbox_unread()) { p = put_s(p, "  ("); p = put_u(p, (uint32_t)inbox_unread(), 1, ' '); put_s(p, " new)"); }	// (EA7JRS)
 }

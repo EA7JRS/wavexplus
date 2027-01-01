@@ -569,7 +569,8 @@ La documentación oficial de certificación y los planes de banda se encuentran 
 make test
 
 # Fuzzing: lo que llega del aire y del cable (APRS, AX.25/FX.25/IL2P, AIS, DSC, SAME, SSDV, NMEA...), dañado a
-# propósito y bajo los sanitizadores de direcciones y de comportamiento indefinido (tests/fuzz_rx.c)
+# propósito y bajo los sanitizadores de direcciones y de comportamiento indefinido (tests/fuzz_rx.c); y la flash dañada
+# (ajustes, canales, bases de datos) con toda la interfaz recorrida encima (tests/fuzz_flash.py)
 make fuzz
 
 # Construir el toolchain csky-elf (Debian/Ubuntu: apt; Fedora: dnf — ver la cabecera del script)
