@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.48**.
+Versión del firmware: **2.1.49**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -34,11 +34,19 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 
 ---
 
+## Novedades de la 2.1.49 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **Icono ALLSTAR**: está en la pantalla de apps (primera página, tras AIR en orden alfabético); OK abre AllStarLink y **Back** vuelve a la pantalla de apps.
+- [ ] **Tools**: AllStarLink ya no sale en *Tools*; el marcador DTMF y SELCALL siguen bajo «Send».
+- [ ] **Resto de iconos**: siguen todos, una posición más allá desde APRS; la página 3 tiene ahora TOOLS, WIRES-X y ZONES.
+
 ## Novedades de la 2.1.48 — por verificar en la radio
 
 Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
 
-- [ ] **AllStarLink, pantalla**: *Tools > AllStarLink* abre; tecleas un nodo, Arriba / Abajo cambian la orden y abajo se ve el texto DTMF (`*3` + nodo, `*2`, `*1`, `*70`, `*81`, `*71`).
+- [ ] **AllStarLink, pantalla**: el icono **ALLSTAR** abre (en la 2.1.48 estaba en *Tools*); tecleas un nodo, Arriba / Abajo cambian la orden y abajo se ve el texto DTMF (`*3` + nodo, `*2`, `*1`, `*70`, `*81`, `*71`).
 - [ ] **AllStarLink, emisión**: en un canal de FM, OK emite la orden (otra radio con decodificador DTMF la muestra igual); en un canal digital avisa *DTMF needs an FM channel* y no emite.
 - [ ] **AllStarLink, últimos nodos**: tras enviar a dos nodos, P1 / P2 los recorren; siguen ahí después de apagar y encender.
 - [ ] **AllStarLink, códigos**: `#`, cambiar la cifra de *Connect* a 6: la orden pasa a `*6` + nodo; `*` vuelve a la estándar; se conserva al apagar.
@@ -362,7 +370,7 @@ Conformidad APRS con `aprs-core` (sin cambios de pantalla; se verifica con trama
 - [ ] Freq counter (experimental)
 - [ ] DTMF dialer (envío por aire, 10 memorias, EchoLink)
 - [ ] **SELCALL 5-tone** (*Tools > SELCALL*): estándares CCIR/EEA/ZVEI1/ZVEI2/EIA; envío en FM y decodificación en vivo; verificar en el aire que las frecuencias 0-9 casan con un equipo comercial, y las A-F / tono de repetición
-- [ ] **AllStarLink** (*Tools > AllStarLink*): órdenes DTMF a un nodo (`*3` / `*2` / `*1` + nodo, `*70`, `*81`, `*71`); últimos 8 nodos con P1 / P2; códigos con `#`; contra un nodo real cuando haya uno al alcance.
+- [ ] **AllStarLink** (icono **ALLSTAR**): órdenes DTMF a un nodo (`*3` / `*2` / `*1` + nodo, `*70`, `*81`, `*71`); últimos 8 nodos con P1 / P2; códigos con `#`; contra un nodo real cuando haya uno al alcance.
 
 ## 12. Meteorología
 - [ ] Weather: alertas SAME (hasta 4 condados), página de alertas

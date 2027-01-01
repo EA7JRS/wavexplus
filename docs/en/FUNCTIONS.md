@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.48 for the Baofeng DM-32: functions in detail
+# WAVE-X+ 2.1.49 for the Baofeng DM-32: functions in detail
 
-*Firmware WAVE-X+ 2.1.48 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.49 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [Español](../es/FUNCIONES.md) · [Specifications](SPECIFICATIONS.md) · [User manual](USER_MANUAL.md) · [Index](../README.md)
 
@@ -281,7 +281,7 @@ Since WAVE-X+ 2.1.10 there is no Weather app on the grid: *Settings > Scan & mor
 |---|---|---|
 | **Tone finder** — in 1.5 | Tools > Tone scan | CTCSS or DCS of a signal named in 1-2 s from the flat discriminator audio; OK keeps it for RX and TX; `#` DCS the other way up |
 | **MDC-1200 (receive)** — this fork (2.1.46) | FM > MDC ID, decoders | three bit clocks a third of a bit apart: a clean burst is no longer lost by the moment it arrives (up to 31 % before); 91 % read at 10 dB signal to noise (76 % before); bursts at a very low level. Since 2.1.47 the screen names the operation (emergency, radio check, call alert, status…; an unknown one, *op XX/YY*); it only shows it. `src/analog.c`, `src/mdc_names.h`, `tests/mdc_test.c` |
-| **AllStarLink** — this fork (2.1.48) | Tools > AllStarLink | builds and sends in DTMF an AllStarLink node's commands (`*3` / `*2` / `*1` + node, `*70`, `*81`, `*71`); the last 8 nodes kept; the digit of the first three can be set. Needs a node within radio range on FM. `src/asl.h`, `src/extras.inc`, `tests/asl_test.c` |
+| **AllStarLink** — this fork (2.1.48; its own icon since 2.1.49) | the **ALLSTAR** icon | builds and sends in DTMF an AllStarLink node's commands (`*3` / `*2` / `*1` + node, `*70`, `*81`, `*71`); the last 8 nodes kept; the digit of the first three can be set. Needs a node within radio range on FM. `src/asl.h`, `src/extras.inc`, `tests/asl_test.c` |
 | **SELCALL 5-tone** — this fork (2.1.38) | Tools > SELCALL | 5-tone sequential selective calling: CCIR, EEA, ZVEI1, ZVEI2, EIA standards (Up/Down); type digits (0-9) and OK sends them on air in FM; incoming sequences are decoded live. Core `src/selcall.c` (standard tables, encoder with the repeat tone, integer Goertzel-bank decoder); tones through the HR_C7000 (`c7_tone`, like the DTMF dialer), receive on flat-audio tap 17 (`radio_selcall`). The 0-9 frequencies are the interop values; A-F and the repeat tone must be verified on air. `tests/selcall_test.c` (49 checks) |
 | **CW beacon and fox** — in 1.5 | Morse app, Down | text every 1-60 min with `{CALL}`, `{LOC}`, `{VBAT}`; dashes at stepped power; ARDF fox MOE…MO5 in its minute of five, MO homing; 700 Hz tone on FM; waits for a clear channel; any key stops it |
 | **ARTS as Yaesu's** — in 1.5 | Morse app, Down, Mode ARTS | both radios on the same DCS; a 1 s poll every 15/25/30 s; IN RANGE / OUT OF RANGE after four polls; callsign in Morse every 10 min |
