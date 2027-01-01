@@ -1,10 +1,26 @@
-# WAVE-X+ 2.1.41 · release notes · notas de la versión
+# WAVE-X+ 2.1.42 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.41.bin`, `wavexplus-dm32-2.1.41-baofeng.bin` and the installer `wavexplus-dm32-2.1.41-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.42.bin`, `wavexplus-dm32-2.1.42-baofeng.bin` and the installer `wavexplus-dm32-2.1.42-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.42
+
+**English**
+
+Built and checked on the PC (tests; the firmware builds in the CI); not tried on a radio yet.
+
+- **Receive: the cellular telephone bands, closed.** From 824 to 849 and from 869 to 894 MHz (only within reach with *Wide receive*) the receiver stays off: no sound, no level on the meter or the scope, nothing to the decoders. The keypad and CAT refuse them ("Cellular band: no receive") and the VFO steps over them. It is what the FCC asks of a scanning receiver (47 CFR 15.121).
+- **Transmit: the unlimited mode is gone.** The firmware had an install mode that let it transmit over the radio's whole range (136-174 and 400-470 MHz) whatever the region or the band; WAVE-X+'s installer did not offer it, but the mark was still in the image. It no longer exists: an image marked so transmits as any other, on the region's amateur bands (and what *TX range* says).
+
+**Español**
+
+Compilada y comprobada en el PC (pruebas; el firmware compila en la CI); sin probar aún en la radio.
+
+- **Recepción: las bandas de telefonía móvil, cerradas.** De 824 a 849 y de 869 a 894 MHz (solo al alcance con *Wide receive*) el receptor queda apagado: sin sonido, sin nivel en el medidor ni en el analizador, nada para los decodificadores. El teclado y el CAT las rechazan («Cellular band: no receive») y el VFO salta por encima. Es lo que pide la FCC a un receptor de barrido (47 CFR 15.121).
+- **Emisión: fuera el modo sin límite.** El firmware tenía un modo de instalación que dejaba emitir en todo el margen del aparato (136-174 y 400-470 MHz) sin mirar la región ni las bandas; el instalador de WAVE-X+ no lo ofrecía, pero la marca seguía en la imagen. Ya no existe: una imagen marcada así emite como cualquiera, en las bandas de aficionado de la región (y lo que diga *TX range*).
 
 ## 2.1.41
 

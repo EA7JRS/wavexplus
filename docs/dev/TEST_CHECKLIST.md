@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.41**.
+Versión del firmware: **2.1.42**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,16 @@ Versión del firmware: **2.1.41**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.42 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **Bandas de telefonía móvil cerradas**: con *Wide receive* activado, teclear 850.000 y 880.000 da «Cellular band: no receive»; subiendo con el VFO desde 823.9 MHz salta a 849.0125 (y de 868.9 a 894.0125); 860.000 (entre las dos) se recibe normal.
+- [ ] **Resto de la recepción igual**: 145.500, 433.500, banda aérea y 1296 MHz abren y miden como antes.
+- [ ] **Emisión**: en Región 1 sigue emitiendo solo en 144-146 y 430-440 MHz; con *TX range > Wide*, como antes.
 
 ---
 

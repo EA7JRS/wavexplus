@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.41 for the Baofeng DM-32: specifications
+# WAVE-X+ 2.1.42 for the Baofeng DM-32: specifications
 
 *Firmware WAVE-X+ 2.1.35 (derived from WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. The WaveX base is by uv32-wavex, GPL-3.0.*
 
@@ -31,7 +31,7 @@
 | Range | Modes |
 |---|---|
 | 16 MHz – 740 MHz | FM (wide 25 kHz / narrow 12.5 kHz), digital modes on VHF/UHF |
-| up to 1300 MHz | with Settings > Scan & more > *Wide receive* on (experimental) |
+| up to 1300 MHz | with Settings > Scan & more > *Wide receive* on (experimental); 824 – 849 and 869 – 894 MHz (cellular telephones) are not received |
 | 108 – 136 MHz | AM only (air band, VOR) |
 | SSB | USB (labelled LSB below 10 MHz as the usual side; it is not a sideband filter), receive only, 10 Hz / 100 Hz / 1 kHz step |
 

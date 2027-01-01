@@ -5139,7 +5139,7 @@ static void entry_done(void)
 	for (int i = n; i < 7; i++) v *= 10;		// 146 -> 146.0000, 14652 -> 146.5200
 	uint32_t hz = entry_big ? v * 1000 : v * 100;	// (1296 -> 1296.000)
 	entry[0] = 0; entry_big = 0;
-	if (hz >= 16000000 && hz <= rf_rx_max()) {
+	if (hz >= 16000000 && hz <= rf_rx_max() && !rf_rx_barred(hz)) {
 		int was = vfo_clean(), o = 0;
 		mar_lock[side_b_now() ? 1 : 0] = 0;
 		radio_vfo(hz);
@@ -5150,7 +5150,7 @@ static void entry_done(void)
 		}
 		if (!o) vfo_clean_note(was);
 	}
-	else toast("Out of range");
+	else toast(rf_rx_barred(hz) ? "Cellular band: no receive" : "Out of range");
 	home_live();
 }
 

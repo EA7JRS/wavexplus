@@ -342,6 +342,28 @@ int main(void)
 		check("why: no chip = radio chip not locked", !strcmp(rf_tx_why(145500000u), "Radio chip not locked"), "");
 		section = sv;
 	}
+	{	// EA7JRS 2.1.42: the cellular telephone bands (47 CFR 15.121): never received
+		check("cellular: 824-849 and 869-894 MHz barred, their edges' neighbours not",
+		      rf_rx_barred(824000000u) && rf_rx_barred(836500000u) && rf_rx_barred(849000000u) && rf_rx_barred(869000000u) && rf_rx_barred(894000000u)
+		      && !rf_rx_barred(823987500u) && !rf_rx_barred(849012500u) && !rf_rx_barred(859000000u) && !rf_rx_barred(868987500u) && !rf_rx_barred(894012500u)
+		      && !rf_rx_barred(145500000u) && !rf_rx_barred(433500000u) && !rf_rx_barred(1296000000u), "");
+		check("cellular: a step up or down goes over the band, not into it",
+		      rf_rx_skip(824000000u, 1, 12500) == 849012500u && rf_rx_skip(849000000u, -1, 12500) == 823987500u
+		      && rf_rx_skip(869000000u, 1, 25000) == 894025000u && rf_rx_skip(894000000u, -1, 25000) == 868975000u
+		      && rf_rx_skip(859000000u, 1, 12500) == 859000000u && rf_rx_skip(830000000u, 1, 0) == 849012500u, "");
+		rf_wide_rx(1);
+		rf_tune(860000000u, 1, 0); carrier(); polls(4);
+		int between = rf.open && regs[0x30] != 0;
+		rf_tune(880000000u, 1, 0); carrier(); regs[0x30] = 0xBFF1; polls(4);	// (and something switched the receiver back on)
+		char d[96]; snprintf(d, sizeof d, "860 MHz open %d; 880 MHz open %d, 0x30 %04X, level %d, dBm %d", between, rf.open, regs[0x30], rf_level(), rf.dbm);
+		check("cellular: tuned there the receiver is off, closed and shows no level; between the two bands it works", between && !rf.open && regs[0x30] == 0 && rf_level() == -160 && rf.dbm == -160, d);
+		rf_quick_tune(840000000u); int q = regs[0x30] == 0 && rf_level() == -160;
+		rf_quick_tune(145500000u); carrier();
+		check("cellular: a scope sweep reads nothing there, and reads again outside", q && regs[0x30] != 0 && rf_level() > -160, "");
+		rf_tune(145500000u, 1, 0); carrier(); polls(4);
+		check("cellular: back on 145.500 the receiver opens as before", rf.open && regs[0x30] != 0, "");
+		rf_wide_rx(0); quiet(); polls(2);
+	}
 	printf(fails ? "FAILED: %d\n" : "all %d checks passed\n", fails ? fails : oks);
 	return fails != 0;
 }

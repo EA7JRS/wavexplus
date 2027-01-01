@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.41)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.42)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,13 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.42
+
+Compilada y comprobada en el PC (pruebas; el firmware compila en la CI); sin probar aún en la radio.
+
+- **Recepción: las bandas de telefonía móvil, cerradas.** De 824 a 849 y de 869 a 894 MHz (solo al alcance con *Wide receive*) el receptor queda apagado: sin sonido, sin nivel en el medidor ni en el analizador, nada para los decodificadores. El teclado y el CAT las rechazan («Cellular band: no receive») y el VFO salta por encima. Es lo que pide la FCC a un receptor de barrido (47 CFR 15.121).
+- **Emisión: fuera el modo sin límite.** El firmware tenía un modo de instalación que dejaba emitir en todo el margen del aparato (136-174 y 400-470 MHz) sin mirar la región ni las bandas; el instalador de WAVE-X+ no lo ofrecía, pero la marca seguía en la imagen. Ya no existe: una imagen marcada así emite como cualquiera, en las bandas de aficionado de la región (y lo que diga *TX range*).
 
 ## Novedades de la 2.1.41
 

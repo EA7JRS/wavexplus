@@ -1,4 +1,4 @@
-# Tabla de Frecuencias TX/RX y Modos Disponibles — Baofeng DM-32UV (WAVE-X+ 2.1.41)
+# Tabla de Frecuencias TX/RX y Modos Disponibles — Baofeng DM-32UV (WAVE-X+ 2.1.42)
 
 ## 1. Cobertura de Frecuencias por Hardware y Política IARU (`src/rf.c`)
 
@@ -10,7 +10,7 @@
 | **174.000 – 400.000 MHz** | Sí (RX) | Bloqueada* | *Con compilación `-DWAVEX_TX220` habilita `222.0–225.0 MHz` (Región 2 IARU). |
 | **400.000 – 470.000 MHz** | Sí (RX) | TX según Región | **Hardware PA:** 400–470 MHz. **Política IARU:** R1/R3 `430.0–440.0 MHz`; R2 `420.0–450.0 MHz`. **Bloqueo estricto TX:** `406.0–406.1 MHz` (Cospas-Sarsat). PMR446 (`446.0–446.2 MHz`): solo RX de serie. Con *TX range > Wide* el PTT emite en `420–470 MHz`. |
 | **470.000 – 740.000 MHz** | Sí (RX) | Bloqueada | Recepción continua de serie sin transmisión. |
-| **740.000 – 1300.000 MHz** | RX Wide Receive | Bloqueada | Requiere activar *Settings > Scan & more > Wide receive* (incluye banda 23 cm: `1240–1300 MHz`). |
+| **740.000 – 1300.000 MHz** | RX Wide Receive | Bloqueada | Requiere activar *Settings > Scan & more > Wide receive* (incluye banda 23 cm: `1240–1300 MHz`). `824–849` y `869–894 MHz` (telefonía móvil) no se reciben nunca. |
 
 ## 2. Anchos de Banda y Filtros FM (`src/rf.c`, registro `0x43`)
 
