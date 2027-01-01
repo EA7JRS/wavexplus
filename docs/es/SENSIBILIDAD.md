@@ -110,3 +110,21 @@ El nivel en dBm de la sección B **no está calibrado por abajo** (ver los resul
 - **GPS** (por las frases del módulo, al arrancar): posición 3D, 19 satélites usados, HDOP 0,6, `ANTENNA OK`, señales de hasta 36 dB-Hz.
 - **Sin probar**: APRS (nadie emitió en 144,800 en 2 minutos), el repetidor, el audio de FM con el *RX DSP* quitado y el S-meter con generador.
 - **A confirmar**: a los 96 s en 144,800 la traza se paró 2 s y el medidor de SINAD se reinició, como cuando la radio emite; si fue una baliza APRS propia, no dejó línea `TX` en el registro.
+
+### 3.5 Lo que dice el fabricante, como criterio
+
+Del manual de usuario de Baofeng para la DM-32UV (versión DM32UV_EN_V1.0, de febrero de 2025, apéndice B). Son las cifras que el fabricante declara para el aparato, con cualquier firmware: sirven de listón para las medidas de los apartados 3.2 y 3.4.
+
+| Qué | Cifra del fabricante | Cómo se comprueba aquí |
+|---|---|---|
+| Sensibilidad en analógico | −122 dBm (12 dB SINAD) | generador con tono de 1 kHz y la línea `sinad` (3.2, paso 2) |
+| Sensibilidad en digital | −120 dBm (BER ≤ 5 %) | atenuador de paso y porcentaje de voz o tramas (3.2, paso 3) |
+| Estabilidad de frecuencia | ±2,5 ppm | portadora contra una referencia; *Freq trim* corrige hasta ±5 ppm |
+| Selectividad de canal adyacente (ancho / estrecho) | ≥ 65 / ≥ 60 dB | dos generadores; sin medir |
+| Intermodulación (ancho / estrecho) | ≥ 62 / ≥ 58 dB | dos generadores; sin medir |
+| Audio | ≤ 1 W, distorsión < 10 % | sin medir |
+| Consumo en recepción | ≤ 380 mA | fuente con amperímetro; sin medir |
+| Potencia de salida | 8 / 4 / 1 W | vatímetro y carga ficticia |
+| Espurias en el conector de antena | ≤ −20 dBm (9 kHz a 12,75 GHz) | analizador; [pruebas I/Q](PRUEBAS_IQ_2026-12-26.md) para lo cercano a la portadora |
+
+**Lo que sale de aquí para el nivel de la sección B.** Con 12 dB SINAD a −122 dBm, el ruido propio del receptor en un canal de 12,5 kHz queda hacia −128 dBm. En la radio del 2027-01-01 (sección B) el registro `0x67` del FD6818B, con la fórmula del chip y **sin** el descuento de 36 dB (`RSSI_B_DB`), da −117 dBm en 145,500 y −124 dBm en 433,500 sin antena: a 11 y 4 dB de ese suelo, no a 36. El descuento se puso en la 1.1.1 a partir de una sola lectura de otra radio (01.050) en un canal vacío **con antena** (−76 dBm), que pudo ser ruido del sitio: en esta, con antena, el mismo canal vacío da −92 dBm antes del descuento. Todo apunta a que 36 dB sobran en buena parte, pero el detector no tiene por qué ser lineal junto al suelo: el valor nuevo se fija con una señal de nivel conocido, no con esto.

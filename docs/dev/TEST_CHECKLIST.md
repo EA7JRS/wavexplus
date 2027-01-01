@@ -23,7 +23,9 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [x] **Debug log, traza**: una línea `fm ...` y una `sinad ...` por segundo; las notas separan los tramos y el resumen sale al acabar (cierra el pendiente de la 2.1.39).
 - [x] **Silenciador en 4**: cerrado el 100 % sin antena y con antena en 145,500, 433,500 y 144,800, con 25 a 32 dB de ruido local en 2 m; `quiet` sigue al ruido en menos de un minuto.
 - [x] **GPS**: posición 3D, 19 satélites, HDOP 0,6, antena OK (por las frases del módulo).
-- [ ] **S-meter de la sección B**: marca −153 / −160 dBm sin antena, unos 25 a 32 dB por debajo de lo posible. Medir con generador (pasos de 10 dB de −120 a −60 dBm, 145,500 y 433,500) y corregir `RSSI_B_DB`.
+- [ ] **S-meter de la sección B**: marca −153 / −160 dBm sin antena, unos 25 a 32 dB por debajo de lo posible. Medir con generador (pasos de 10 dB de −120 a −60 dBm, 145,500 y 433,500) y corregir `RSSI_B_DB`. Referencia del fabricante: −122 dBm para 12 dB SINAD, luego suelo hacia −128 dBm; sin el descuento de 36 dB esta radio da −117 / −124 ([Sensibilidad §3.5](../es/SENSIBILIDAD.md#35-lo-que-dice-el-fabricante-como-criterio)).
+- [ ] **Sensibilidad en FM contra la cifra del fabricante**: −122 dBm para 12 dB SINAD en 145,500 y 433,500 (generador con tono de 1 kHz, línea `sinad`).
+- [ ] **Frecuencia**: dentro de ±2,5 ppm sin *Freq trim*; anotar el ajuste que la deja a cero.
 - [ ] **APRS en 144,800 con la traza**: sin tráfico en la prueba; repetir con una radio que emita balizas y contar `APRS AX.25 +1`.
 - [ ] **Repetidor**: nivel y `noise` con señal fuerte, colas, líneas `TX`, y el audio con el *RX DSP* quitado (la prueba de la 2.1.40).
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).

@@ -110,3 +110,21 @@ The level in dBm of section B radios **is not calibrated at the low end** (see t
 - **GPS** (from the module's sentences, at start): 3D fix, 19 satellites used, HDOP 0.6, `ANTENNA OK`, signals up to 36 dB-Hz.
 - **Not tried**: APRS (nobody transmitted on 144.800 in 2 minutes), the repeater, FM audio with RX DSP off and the S-meter with a generator.
 - **To confirm**: 96 s into 144.800 the trace stopped for 2 s and the SINAD meter restarted, as when the radio transmits; if it was an APRS beacon of its own, it left no `TX` line in the log.
+
+### 3.5 What the maker states, as the yardstick
+
+From Baofeng's user manual for the DM-32UV (version DM32UV_EN_V1.0, February 2025, appendix B). These are the figures the maker declares for the set, whatever the firmware: the bar for the measurements of sections 3.2 and 3.4.
+
+| What | Maker's figure | How it is checked here |
+|---|---|---|
+| Analog sensitivity | -122 dBm (12 dB SINAD) | generator with a 1 kHz tone and the `sinad` line (3.2, step 2) |
+| Digital sensitivity | -120 dBm (BER ≤ 5 %) | step attenuator and share of voice or frames (3.2, step 3) |
+| Frequency stability | ±2.5 ppm | a carrier against a reference; Freq trim corrects up to ±5 ppm |
+| Adjacent channel selectivity (wide / narrow) | ≥ 65 / ≥ 60 dB | two generators; not measured |
+| Intermodulation (wide / narrow) | ≥ 62 / ≥ 58 dB | two generators; not measured |
+| Audio | ≤ 1 W, distortion < 10 % | not measured |
+| Receive current | ≤ 380 mA | supply with an ammeter; not measured |
+| Output power | 8 / 4 / 1 W | wattmeter and dummy load |
+| Spurious at the antenna port | ≤ -20 dBm (9 kHz to 12.75 GHz) | analyser; the [I/Q tests](IQ_TESTS_2026-12-26.md) for what is near the carrier |
+
+**What follows for the level of section B radios.** With 12 dB SINAD at -122 dBm, the receiver's own noise in a 12.5 kHz channel sits near -128 dBm. On the radio of 2027-01-01 (section B) the FD6818B's register `0x67`, with the chip's formula and **without** the 36 dB offset (`RSSI_B_DB`), gives -117 dBm on 145.500 and -124 dBm on 433.500 with no antenna: 11 and 4 dB from that floor, not 36. The offset was set in 1.1.1 from a single reading of another radio (01.050) on an empty channel **with an antenna** (-76 dBm), which may have been site noise: on this one, with the antenna, the same empty channel gives -92 dBm before the offset. Everything points to most of the 36 dB being too much, but the detector need not be linear next to the floor: the new value is set with a signal of known level, not with this.
