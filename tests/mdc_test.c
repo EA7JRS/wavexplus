@@ -5,10 +5,12 @@
 // was lost for some of them), a burst recorded very low, noise, a burst read once and not three times, and nothing
 // decoded out of noise alone.
 #include <stdio.h>
+#include <string.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 #include "analog.h"
+#include "mdc_names.h"
 unsigned board_ticks(void) { return 0; }
 static int n_chk, bad;
 static void chk(int ok, const char *what, int got) { n_chk++; if (!ok) { bad++; printf("FAIL %s (%d)\n", what, got); } }
@@ -71,6 +73,23 @@ int main(void)
 	uint32_t c0 = an_heard.mdc_count;
 	for (int k = 0; k < 1200; k++) { for (int i = 0; i < 8000; i++) x[i] = (int16_t)(3000 * gauss()); an_samples(x, 8000); }
 	chk(an_heard.mdc_count == c0, "decoded out of noise", (int)(an_heard.mdc_count - c0));
+	// the names on the screen (mdc_names.h)
+	{
+		static const struct { uint8_t op, arg; const char *n; } nm[] = {
+			{ 0x01, 0x80, "PTT start" }, { 0x01, 0x00, "PTT end" }, { 0x00, 0x81, "Emergency" }, { 0x00, 0x00, "Emergency" },
+			{ 0x20, 0x00, "Emerg. ack" }, { 0x11, 0x8A, "Monitor" }, { 0x22, 0x06, "Status req" }, { 0x2B, 0x0C, "Enable" },
+			{ 0x2B, 0x00, "Disable" }, { 0x2B, 0x55, "op 2B/55" }, { 0x35, 0x89, "Call alert" }, { 0x63, 0x85, "Radio check" },
+			{ 0x30, 0x01, "Check ack" }, { 0x46, 0x07, "Status 07" }, { 0x47, 0x1F, "Message 1F" }, { 0x7E, 0xA5, "op 7E/A5" },
+		};
+		int wrong = 0, lng = 0;
+		for (unsigned i = 0; i < sizeof nm / sizeof nm[0]; i++) {
+			char o[13]; mdc_name(nm[i].op, nm[i].arg, o);
+			if (strcmp(o, nm[i].n)) { wrong++; printf("  name %02X/%02X: %s\n", nm[i].op, nm[i].arg, o); }
+		}
+		for (int op = 0; op < 256; op++) for (int a = 0; a < 256; a++) { char o[13]; mdc_name((uint8_t)op, (uint8_t)a, o); if (strlen(o) > 12 || !o[0]) lng++; }
+		chk(wrong == 0, "operation names", wrong);
+		chk(lng == 0, "a name too long or empty", lng);
+	}
 	printf("mdc: %d bursts at 14 arrival times; %d checks, %d failed\n", total, n_chk, bad);
 	return bad != 0;
 }

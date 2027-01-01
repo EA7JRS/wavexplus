@@ -51,6 +51,7 @@ const font_t *const ui_font_big = &f_big, *const ui_font_med = &f_med, *const ui
 #include "xip.h"
 #include "dmr.h"
 #include "dmr_rules.h"
+#include "mdc_names.h"
 #include "iddb.h"
 #include "gps.h"
 #include "fsk4.h"
@@ -1848,7 +1849,9 @@ static void signals_draw(int full)
 		static const char hx[] = "0123456789ABCDEF";
 		p = put_s(t, "ID ");
 		for (int i = 12; i >= 0; i -= 4) *p++ = hx[(an_heard.mdc_unit >> i) & 15];
-		p = put_s(p, an_heard.mdc_op == 0x01 ? (an_heard.mdc_arg & 0x80 ? "  PTT start" : "  PTT end") : "  other");
+		char nm[13];
+		mdc_name(an_heard.mdc_op, an_heard.mdc_arg, nm);	// EA7JRS: the operation by its name (mdc_names.h)
+		p = put_s(p, "  "); p = put_s(p, nm);
 		*p = 0;
 	} else put_s(t, "-");
 	gfx_text(&f_med, 14, 142, t, C_CYAN, C_CARD);
