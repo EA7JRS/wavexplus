@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.42)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.43)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,13 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.43
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **Texto con las UV-32: los mensajes largos llegan enteros.** Un texto de más de 25 caracteres va en dos paquetes, y el final del segundo pisaba el principio del primero (su preámbulo y su sincronía) antes de emitirse: no llegaba entero nunca. Arreglado; los textos cortos salen al aire igual que antes, símbolo a símbolo.
+- **8 KB de RAM más.** La cola de emisión de ese texto guarda ahora los bits (128 bytes) en lugar de los símbolos (8 192 bytes). El margen de pila pasa de 8,9 a 16,9 KB.
 
 ## Novedades de la 2.1.42
 

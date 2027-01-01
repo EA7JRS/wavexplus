@@ -45,6 +45,8 @@ Medido por EA7JRS con *Codec test*, milisegundos por trama de 20 ms (media / peo
 
 Mismo sonido y mismos bits en los tres casos. **Decodificar desde la flash rápida sirve; codificar no** (20 ms de cada 20: no deja tiempo para nada más). La fase 4b entera, tal como se planteó, no se puede hacer.
 
+**2.1.43: la cola de emisión del texto con las UV-32** (`wxtext.c`) guarda los bits (128 bytes) y no los símbolos (8 192): 8 052 bytes de RAM menos, el margen de pila de 8 876 a 16 928 bytes, 176 bytes de flash. De paso arregla los textos de más de 25 caracteres, que se pisaban a sí mismos en la cola.
+
 ## 4. Lo que queda para terminar el estudio
 
 En orden propuesto; cada punto, con su descripción previa y un firmware de prueba antes de fusionar.

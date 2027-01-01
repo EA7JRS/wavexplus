@@ -158,16 +158,23 @@ void wxtext_samples(const int16_t *x, int n)	// 8 kHz, flat discriminator audio
 }
 
 // ---- transmit: bits -> symbols for the physical layer ----
-#define QN 8192
-static uint8_t q[QN];
-static volatile uint32_t q_head, q_tail, q_last;
-static uint32_t frac;
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS) 2.1.43: the queue holds the bits to send (a packet is 60 bytes, a message
+// two at most) and wxtext_chunk makes the symbols as the physical layer asks for them. It held the symbols themselves,
+// 8192 of them a byte each: a message of two packets is 10368 symbols, so the end of the second went over the start of
+// the first (its preamble and its sync) before anything was sent, and a text of more than 25 characters never arrived
+// whole. 8 KB of RAM back, and the symbols on the air are the same as before for the messages that fitted
+#define TXB 128				// bytes: two packets of 60
+static uint8_t txb[TXB];
+static volatile uint32_t tx_bits;	// bits queued
+static volatile uint32_t q_tail, q_last;	// symbols handed over; all of them, rounded up to whole chunks (0: still being built)
+static uint32_t g_bit, g_frac, g_sym;	// the generator: the next bit, the third of a symbol carried, symbols made from the bits
+static uint8_t g_left, g_d;		// symbols still to give of the bit in hand, and its level
+static uint32_t fill_at;		// the place in the stream of the symbol being made (the fill of the last chunk goes by it)
 static void put_bit(int b)			// 4800 / 450 = 10 2/3 symbols a bit
 {
-	frac += 32;				// 3 bits = 32 symbols
-	int n = (int)(frac / 3); frac -= (uint32_t)n * 3;
-	uint8_t d = (uint8_t)((b ^ inv_tx) ? 1 : 3);	// +3 / -3
-	for (int k = 0; k < n; k++) q[(q_head++) % QN] = d;
+	if (tx_bits >= TXB * 8u) return;
+	if (b ^ inv_tx) txb[tx_bits >> 3] |= (uint8_t)(0x80u >> (tx_bits & 7)); else txb[tx_bits >> 3] &= (uint8_t)~(0x80u >> (tx_bits & 7));
+	tx_bits++;
 }
 static void put_byte(uint8_t v) { for (int i = 7; i >= 0; i--) put_bit((v >> i) & 1); }
 static void put_bytes(const uint8_t *p, int n)	// in the order a BK4819 sends its FIFO words
@@ -184,18 +191,29 @@ static void packet(uint8_t *p)			// p[1..28] filled; the rest here
 	put_byte(0x55); put_byte(0x55);			// the 2 bytes a BK4819 receiver also waits for
 	for (int i = 0; i < 6; i++) put_byte(0xAA);	// carrier on a little longer (the UV-32 keeps ~20 ms between packets)
 }
-static void tx_begin(void) { q_head = q_tail = q_last = 0; frac = 0; }
+static void tx_begin(void) { tx_bits = 0; q_tail = q_last = 0; g_bit = g_frac = g_sym = 0; g_left = 0; }
 static void tx_end(void)
 {
-	while (q_head % 144) { q[q_head % QN] = (uint8_t)((q_head & 2) ? 3 : 1); q_head++; }
-	q_last = q_head;
+	uint32_t n = (tx_bits * 32u) / 3u;	// 3 bits = 32 symbols: what the bits come to (the carry never makes one more)
+	q_last = (n + 143u) / 144u * 144u;	// and the rest of the last chunk, filled below
+}
+static uint8_t next_sym(void)
+{
+	while (!g_left && g_bit < tx_bits) {	// the next bit: 10 or 11 symbols of its level (+3 for a 1, -3 for a 0)
+		g_frac += 32;
+		g_left = (uint8_t)(g_frac / 3); g_frac -= (uint32_t)g_left * 3;
+		g_d = (uint8_t)((txb[g_bit >> 3] >> (7 - (g_bit & 7))) & 1 ? 1 : 3);
+		g_bit++;
+	}
+	if (g_left) { g_left--; g_sym++; return g_d; }
+	return (uint8_t)((fill_at & 2) ? 3 : 1);	// past the bits: the fill of the last chunk, by its place as before
 }
 int wxtext_chunk(uint8_t out[36])
 {
-	if (q_head - q_tail < 144) return 0;
-	for (int i = 0; i < 36; i++) { uint8_t b = 0; for (int j = 0; j < 4; j++) b = (uint8_t)(b << 2 | q[(q_tail + (uint32_t)(4 * i + j)) % QN]); out[i] = b; }
+	if (!q_last || q_tail >= q_last) return 0;
+	for (int i = 0; i < 36; i++) { uint8_t b = 0; for (int j = 0; j < 4; j++) { fill_at = q_tail + (uint32_t)(4 * i + j); b = (uint8_t)(b << 2 | next_sym()); } out[i] = b; }
 	q_tail += 144;
-	return q_last && q_tail >= q_last ? 2 : 1;
+	return q_tail >= q_last ? 2 : 1;
 }
 
 static char out_t[50]; static int out_n;

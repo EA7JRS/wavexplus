@@ -45,6 +45,8 @@ Measured by EA7JRS with *Codec test*, milliseconds per 20 ms frame (mean / worst
 
 Same sound and same bits in all three. **Decoding from the fast flash works; encoding does not** (20 ms out of every 20: no time for anything else). Phase 4b as a whole, as planned, cannot be done.
 
+**2.1.43: the transmit queue of the text with the UV-32s** (`wxtext.c`) holds the bits (128 bytes), not the symbols (8 192): 8 052 bytes of RAM less, the stack margin from 8 876 to 16 928 bytes, 176 bytes of flash. It also fixes the texts of more than 25 characters, which went over themselves in the queue.
+
 ## 4. What is left to finish the study
 
 In the proposed order; each item with its description first and a test firmware before merging.

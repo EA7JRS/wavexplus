@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.42**.
+Versión del firmware: **2.1.43**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -13,6 +13,16 @@ Versión del firmware: **2.1.42**.
 > nota de la release avisa: *nada nuevo probado aún en una radio*. Marca cada
 > casilla según lo vayas probando. Lo ya confirmado en tu radio (sesión del
 > 2026-12-22/23) va pre-marcado.
+
+---
+
+## Novedades de la 2.1.43 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **Texto con las UV-32, mensaje largo**: un texto de 26 a 50 caracteres llega entero a la otra radio (antes no llegaba).
+- [ ] **Texto con las UV-32, mensaje corto**: uno de hasta 25 caracteres llega y se confirma como antes.
+- [ ] **Radio check**: el margen de pila («Stack») sube unos 8 KB respecto a la 2.1.42.
 
 ---
 
