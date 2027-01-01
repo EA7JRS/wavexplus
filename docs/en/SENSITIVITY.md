@@ -128,3 +128,29 @@ From Baofeng's user manual for the DM-32UV (version DM32UV_EN_V1.0, February 202
 | Spurious at the antenna port | ≤ -20 dBm (9 kHz to 12.75 GHz) | analyser; the [I/Q tests](IQ_TESTS_2026-12-26.md) for what is near the carrier |
 
 **What follows for the level of section B radios.** With 12 dB SINAD at -122 dBm, the receiver's own noise in a 12.5 kHz channel sits near -128 dBm. On the radio of 2027-01-01 (section B) the FD6818B's register `0x67`, with the chip's formula and **without** the 36 dB offset (`RSSI_B_DB`), gives -117 dBm on 145.500 and -124 dBm on 433.500 with no antenna: 11 and 4 dB from that floor, not 36. The offset was set in 1.1.1 from a single reading of another radio (01.050) on an empty channel **with an antenna** (-76 dBm), which may have been site noise: on this one, with the antenna, the same empty channel gives -92 dBm before the offset. Everything points to most of the 36 dB being too much, but the detector need not be linear next to the floor: the new value is set with a signal of known level, not with this.
+
+### 3.6 What the DMR standard asks (ETSI TS 102 361)
+
+Baofeng's manual declares the digital protocol as ETSI TS 102 361-1, -2 and -3. The standard **sets no sensitivity**: for the radio requirements it points to EN 300 113 and EN 300 390 (part 1, clause 10.1). What it does set, and can be checked on the radio:
+
+| What | Standard | Value | On 145.500 / 433.500 | How it is checked |
+|---|---|---|---|---|
+| Transmit frequency error (portable, 50 to 600 MHz) | 361-1, 10.1.3 | ±2 ppm | ±291 Hz / ±867 Hz | a carrier against a reference; stricter than the manual's ±2.5 ppm |
+| Symbol clock drift | 361-1, 10.1.4 | ±2 ppm | | I/Q recording of a long call |
+| 4FSK rate and levels | 361-1, 10.2 | 4 800 symbols/s; ±1 944 Hz and ±648 Hz | | I/Q recording ([I/Q tests](IQ_TESTS_2026-12-26.md)) |
+| Deviation with the test signal (+3 +3 -3 -3...) | 361-1, 10.2.2.3 | 2 749 Hz ±10 % (2 474 to 3 024 Hz) | | FM demodulator without de-emphasis, 15 Hz to 3 kHz |
+| Burst power ramp | 361-1, 10.2.3.1.1 | 1.5 ms up and down; within -3 and +1 dB over the 27.5 ms; -57 dBm outside | | I/Q recording of a burst |
+| Frequency during the burst | 361-1, 10.2.3.4 | ±100 Hz about the mean | | I/Q recording |
+| Transmit time-out (Tier II) | 361-2, 6.1 and annex A | 0 (no limit) to 180 s | | Settings > TX limit |
+| Text over IP | 361-3, 5.7.1 | UTF-16BE, UDP port 5016 | | a message with another make of radio |
+| Location over IP | 361-3, 5.7.2 | LIP protocol, UDP port 5017 | | |
+| Confirmed data: response wait, retries | 361-3, annex A | 180 ms recommended; 8 retries at most; 60 s in all | | a confirmed message to a radio that is off |
+| "Feature not supported" answer | 361-2, 5.1.2 | mandatory for every radio: CSBK `NACK_Rsp` | | ask the radio for something it does not do (another radio or the hotspot) |
+
+Where WAVE-X+ stands (read in the code on 2027-01-01, not measured):
+
+- **Text over IP**: read and sent on port 5016 (`src/dmr.c`), the format chosen in Text format for other makes' sake.
+- **Transmit time-out**: TX limit offers Off, 30 s, 1, 2, 3 and **5 min**. On a DMR channel, 5 minutes is over the standard's 180 s; on FM the standard does not apply.
+- **Frequency**: Freq trim corrects in tenths of a ppm up to ±5 ppm, enough to bring the radio within ±2 ppm.
+- **"Feature not supported"**: I do not find in the code that the radio answers with `NACK_Rsp`. **To confirm** before calling it missing.
+- Deviation, ramp and frequency during the burst are the DMR chip's (HR_C7000) with the factory calibration: checked with an I/Q recording.
