@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.48 for the Baofeng DM-32: user manual
+# WAVE-X+ 2.1.49 for the Baofeng DM-32: user manual
 
 *Firmware WAVE-X+ 2.1.35 (derived from WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -88,9 +88,9 @@ OK on the home screen. `1`-`9` open a tile, `0` the next page, Back home. The bo
 
 | Page | Apps |
 |---|---|
-| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
-| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, RECENT, REPEAT, SAT, TOOLS |
-| 3 | WIRES-X, ZONES |
+| 1 | AIR, ALLSTAR (AllStarLink), APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes) |
+| 2 | FM, GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (DSC, beacons, AIS), MESSAGES, RECENT, REPEAT, SAT |
+| 3 | TOOLS, WIRES-X, ZONES |
 
 In A-Z order as it comes; Settings > Display & sound > App order > Classic brings back the earlier order. SCAN and CLOCK are no longer on this screen (to scan: `#` on the home screen). Nor are PAGER (it is in MESSAGES), SIGNALS (Tools > Measure), WEATHER or PMR GMRS. The SCOPE app, the band scope, was taken out to free memory; HUNT still looks for the strongest signals.
 
@@ -433,16 +433,15 @@ P1/P2: the frequency (434.000 MHz or the channel you are on). `*`: 4800 / 2400 B
 | Reverse, Talkaround | on a repeater channel |
 | Waypoints | three places, GO TO |
 | DTMF dialer | Up / Down: 10 memories (what you type in one is kept), OK sends |
-| **AllStarLink** | DTMF commands for an AllStarLink node on its FM frequency: type the node, **Up / Down** pick (*Connect* `*3`, *Monitor* `*2`, *Disconnect* `*1`, *Status* `*70`, *Say the time* `*81`, *Disconnect all* `*71`), **OK** sends. **P1 / P2**: the last 8 nodes. **`#`**: the digit of the first three, if the node changed it |
 | **SELCALL 5-tone** | 5-tone sequential selective calling. **Up / Down** pick the standard (CCIR, EEA, ZVEI1, ZVEI2, EIA); type the digits (0-9) and **OK** sends them on FM. Incoming sequences are decoded and shown under "Last received". The 0-9 frequencies are standard; the A-F letters and the repeat tone vary between radios (verify on air) |
 | Network | the radio on the computer's network |
 | Freq counter | strongest transmitter nearby |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
-**AllStarLink, step by step** (since 2.1.48). AllStarLink is a network of FM nodes and repeaters linked over the internet; each node has a number. The radio does not join the network by itself: you talk on FM to a node within range and send it commands in DTMF.
+**AllStarLink** (the **ALLSTAR** icon on the app screen; in 2.1.48 it was in *Tools*). AllStarLink is a network of FM nodes and repeaters linked over the internet; each node has a number. The radio does not join the network by itself: you talk on FM to a node within range and send it commands in DTMF.
 
 1. Set an FM channel (or the VFO) to the node's frequency, with its tone and its offset if it is a repeater. The list of nodes with their frequencies is at allstarlink.org (*Node list*).
-2. *Tools > AllStarLink*. Type the number of the node you want to link to (not the one you come in through).
+2. Open the **ALLSTAR** icon. Type the number of the node you want to link to (not the one you come in through).
 3. **Up / Down** pick the command; the DTMF text that will go out shows below. **OK** sends it.
 4. To finish: *Disconnect* with that same node, or *Disconnect all*.
 

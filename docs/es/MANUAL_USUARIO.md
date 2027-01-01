@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.48 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.49 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -90,9 +90,9 @@ OK en la pantalla principal. `1`-`9` abren un icono, `0` pasa de página, *Back*
 
 | Página | Apps |
 |---|---|
-| 1 | AIR, APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes), FM |
-| 2 | GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, RECENT, REPEAT, SAT, TOOLS |
-| 3 | WIRES-X, ZONES |
+| 1 | AIR, ALLSTAR (AllStarLink), APRS, BANDS, CHANNELS, COMPASS, CONTACTS, DUAL, DV (P25 trunking, Reflectors, DMR check, DV modes) |
+| 2 | FM, GPS, HUNT, IMAGES (SSTV, SSDV), MARINE (LSD, radiobalizas, AIS), MESSAGES, RECENT, REPEAT, SAT |
+| 3 | TOOLS, WIRES-X, ZONES |
 
 Orden alfabético de serie; *Settings > Display & sound > App order > Classic* vuelve al orden anterior. SCAN y CLOCK ya no están en esta pantalla (el escaneo: tecla `#` en la pantalla principal). Tampoco PAGER (está en MESSAGES), SIGNALS (*Tools > Measure*), WEATHER ni PMR GMRS. La app SCOPE, el analizador de banda, se quitó para liberar memoria; *HUNT* sigue buscando las señales más fuertes.
 
@@ -435,16 +435,15 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | Reverse, Talkaround | en un canal de repetidor |
 | Waypoints | tres lugares, GO TO |
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
-| **AllStarLink** | órdenes DTMF para un nodo AllStarLink en su frecuencia de FM: teclea el nodo, **Arriba / Abajo** eligen (*Connect* `*3`, *Monitor* `*2`, *Disconnect* `*1`, *Status* `*70`, *Say the time* `*81`, *Disconnect all* `*71`), **OK** emite. **P1 / P2**: los 8 últimos nodos. **`#`**: la cifra de las tres primeras, si el nodo la cambió |
 | **SELCALL 5-tone** | llamada selectiva secuencial de 5 tonos. **Arriba / Abajo** eligen el estándar (CCIR, EEA, ZVEI1, ZVEI2, EIA); teclea los dígitos (0-9) y **OK** los emite en FM. Las secuencias que llegan se decodifican y aparecen en «Last received». Las frecuencias 0-9 son las estándar; las letras A-F y el tono de repetición varían entre equipos (a verificar en el aire) |
 | Network | la radio en la red del ordenador |
 | Freq counter | el transmisor más fuerte cercano |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |
 
-**AllStarLink, paso a paso** (desde la 2.1.48). AllStarLink es una red de nodos y repetidores de FM enlazados por internet; cada nodo tiene un número. La radio no entra en la red por sí sola: hablas por FM con un nodo que tengas al alcance y le mandas órdenes en DTMF.
+**AllStarLink** (icono **ALLSTAR** de la pantalla de apps; en la 2.1.48 estaba en *Tools*). AllStarLink es una red de nodos y repetidores de FM enlazados por internet; cada nodo tiene un número. La radio no entra en la red por sí sola: hablas por FM con un nodo que tengas al alcance y le mandas órdenes en DTMF.
 
 1. Pon un canal de FM (o el VFO) en la frecuencia del nodo, con su subtono y su desplazamiento si es un repetidor. La lista de nodos con su frecuencia está en allstarlink.org (*Node list*).
-2. *Tools > AllStarLink*. Teclea el número del nodo con el que quieres enlazar (no el del nodo por el que entras).
+2. Abre el icono **ALLSTAR**. Teclea el número del nodo con el que quieres enlazar (no el del nodo por el que entras).
 3. **Arriba / Abajo** eligen la orden; abajo se ve el texto DTMF que va a salir. **OK** lo emite.
 4. Para terminar: *Disconnect* con ese mismo nodo, o *Disconnect all*.
 

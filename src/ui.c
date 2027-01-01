@@ -1557,6 +1557,7 @@ static const app_t apps[] = {
 	{ "PMR GMRS", IC_RADIO, C_GREEN, A_SVC },
 	{ "AIR", IC_PLANE, C_CYAN, A_AIR },		// EA7JRS: the air band, to listen (air.inc)
 	{ "TETRA", IC_P25, C_CYAN, A_TETRA },		// EA7JRS: TETRA receive (tetra_ui.inc), section A	// EA7JRS: the PMR446, FRS and GMRS channels (svc.inc)	// EA7JRS: WIRES-X, out of DV, on the app screen	// EA7JRS: the compass and GO TO, out of the GPS app
+	{ "ALLSTAR", IC_ROOMS, C_TEAL, A_ASL },	// EA7JRS 2.1.49: AllStarLink (asl.h), the last, for the mask's bits
 };
 static const app_t dock[] = {
 	{ "CALL", IC_PHONE, C_GREEN, A_CALL }, { "TEXT", IC_CHAT, C_PURPLE, A_TEXT }, { "RADIO", IC_RADIO, C_BLUE, A_NONE },
@@ -4032,6 +4033,7 @@ static void open_app(int id)
 	if (id == A_CHANNELS) channels_open(radio_zone());
 	if (id == A_ZONES) { zmap_build(); zdel_z = -1; zones_list_set(zmap_pos(radio_zone())); }
 	ysf_wx_list = 0; if (id == A_WIRESX) wiresx_open();
+	if (id == A_ASL) asl_open();	// EA7JRS
 	if (id == A_HUNT) { if (hunt_mode) fox_peak = -200; else hunt_start(); }
 	if (id == A_TEXT) { radio_text_listen(1); led_unread &= (uint8_t)~2; }
 	if (id == A_TOOLS) tools_list();
@@ -4179,7 +4181,7 @@ static void app_key(int k)
 		if (app_id == A_MORSE) { if (!morse_back()) { screen = S_SETTINGS; set_grp = 2; set_i = set_top = 0; settings_draw(); } return; }	// EA7JRS: back to Settings > CW (group 2), where the keyer lives
 		if (app_id == A_DTMF) { if (!dtmf_back()) open_app(A_TOOLS); return; }
 		if (app_id == A_SELCALL) { if (!selcall_app_back()) open_app(A_TOOLS); return; }	// EA7JRS
-		if (app_id == A_ASL) { if (!asl_back()) open_app(A_TOOLS); return; }	// EA7JRS
+		if (app_id == A_ASL) { if (!asl_back()) app_leave(); return; }	// EA7JRS 2.1.49: its own tile
 		if (app_id == A_WIRESX) { if (!wiresx_back()) app_leave(); return; }	// (EA7JRS: its own tile, out of DV)
 		if (app_id == A_GW) { if (!gw_back()) group_back(A_GW); return; }
 		if (app_id == A_SSDV || app_id == A_SSTV) { open_app(A_IMAGES); return; }	// EA7JRS: back to Images
@@ -4239,7 +4241,6 @@ static void app_key(int k)
 		case T_WAYPT: open_app(A_WAYPT); return;
 		case T_DTMF: open_app(A_DTMF); return;
 		case T_SELCALL: open_app(A_SELCALL); return;	// EA7JRS
-		case T_ASL: asl_open(); open_app(A_ASL); return;	// EA7JRS
 		case T_NET: open_app(A_NET); return;
 		case T_FCOUNT: open_app(A_FCOUNT); return;
 		case T_FIND: open_app(A_FIND); return;
