@@ -46,6 +46,7 @@ static void imbe_cw(const int16_t *u, uint8_t *cw)	// the encoder side, as p25tx
 	for (int k = 0; k < 8; k++) for (int b = len[k] - 1; b >= 0; b--) cw[o++] = (uint8_t)((w[k] >> b) & 1);
 }
 static uint16_t info_air(uint16_t i) { uint16_t k = i >> 1; return (uint16_t)(2 * (k + k / 35) + (i & 1)); }
+static void (*ldu_hook)(int8_t *sym);
 static void ldu(int duid, int8_t *sym)		// 864 symbols
 {
 	static const int8_t fs[24] = { 3,3,3,3,3,-3,3,3,-3,-3,3,3,-3,-3,-3,-3,3,-3,3,-3,-3,-3,-3,-3 };
@@ -135,6 +136,7 @@ static void run(double cn_db, double doppler, int seconds, int seed)
 	int16_t out[64]; int on = 0; long t = 0; int dec = 0;
 	for (int l = 0; l < nldu; l++) {
 		ldu(l & 1 ? 0xA : 0x5, sym);
+		if (ldu_hook) ldu_hook(sym);	// (tests/fuzz_dig.c: the frame damaged before it goes on the air)
 		for (int k = 0; k < 864; k++) {
 			for (int j = 0; j < 7; j++) hist[j] = hist[j + 1];
 			hist[7] = sym[k] * 600.0; hn++;

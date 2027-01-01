@@ -307,8 +307,10 @@ asan:
 #   make fuzz            a short run (about a minute with the build)
 #   sh tests/fuzz_rx.sh 400000 7 aprs-live     a long one: rounds, seed, one reader
 #   python3 tests/fuzz_flash.py 8 3          the flash damaged (settings, channels, databases), the interface walked over it: rounds, seed
+#   sh tests/fuzz_dig.sh 40 3 1500000        the digital modes with frames that are wrong, and the hotspot's cable: calls, seed, hotspot rounds
 fuzz: | build
 	sh tests/fuzz_rx.sh 20000 1
+	sh tests/fuzz_dig.sh 6 1 200000
 	python3 tests/fuzz_flash.py 1 1
 
 # EA7JRS: a variable as make sees it (tools/stack_depth.sh): make -s print-SRC
