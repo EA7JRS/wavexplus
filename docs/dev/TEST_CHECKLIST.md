@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.47**.
+Versión del firmware: **2.1.48**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -33,6 +33,17 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
 
 ---
+
+## Novedades de la 2.1.48 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **AllStarLink, pantalla**: *Tools > AllStarLink* abre; tecleas un nodo, Arriba / Abajo cambian la orden y abajo se ve el texto DTMF (`*3` + nodo, `*2`, `*1`, `*70`, `*81`, `*71`).
+- [ ] **AllStarLink, emisión**: en un canal de FM, OK emite la orden (otra radio con decodificador DTMF la muestra igual); en un canal digital avisa *DTMF needs an FM channel* y no emite.
+- [ ] **AllStarLink, últimos nodos**: tras enviar a dos nodos, P1 / P2 los recorren; siguen ahí después de apagar y encender.
+- [ ] **AllStarLink, códigos**: `#`, cambiar la cifra de *Connect* a 6: la orden pasa a `*6` + nodo; `*` vuelve a la estándar; se conserva al apagar.
+- [ ] **Ajustes conservados**: tras instalar, los ajustes propios (memorias de CW, favoritos marinos, memorias TETRA…) siguen como estaban (el registro guardado crece de 413 a 448 bytes).
+- [ ] **AllStarLink, con un nodo real** (si hay uno al alcance): `*81` y el nodo dice la hora; conectar y desconectar un nodo.
 
 ## Novedades de la 2.1.47 — por verificar en la radio
 

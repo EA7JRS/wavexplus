@@ -117,6 +117,17 @@ int main(void)
 	xplus()[XP_SSBBFO] = 5; xplus_save();
 	RESTART();
 	check("  and the SSB offset saved and read back", xplus()[XP_SSBBFO] == 5 && xplus()[XP_CWOFFSET] == 4);
+	// EA7JRS 2.1.48: the 413-byte record ("LPSJ") taken over into the 448 (AllStarLink: no nodes, the standard digits)
+	memset(mem, 0xFF, sizeof mem);
+	{ struct { uint32_t magic, seq; uint8_t b[XP_NJ]; uint32_t sum; } oj = { 0x4A53504Cu, 17, { 0 }, 0 };
+	  oj.b[XP_SSBBFO] = 5; oj.b[XP_NJ - 1] = 0x42; h = 2166136261u ^ 17; for (int i = 0; i < XP_NJ; i++) h = (h ^ oj.b[i]) * 16777619u; oj.sum = h;
+	  memcpy(mem[1], &oj, sizeof oj); }
+	RESTART();
+	{ int z = 1; for (int i = XP_ASL; i < XP_N; i++) z &= xplus()[i] == 0;
+	  check("the 413-byte record taken over: SSB offset and TETRA memories kept, AllStarLink empty", xplus()[XP_SSBBFO] == 5 && xplus()[XP_NJ - 1] == 0x42 && z); }
+	xplus()[XP_ASL] = 0x92; xplus()[XP_N - 1] = 7; xplus_save();
+	RESTART();
+	check("  and a node and a digit saved and read back", xplus()[XP_ASL] == 0x92 && xplus()[XP_N - 1] == 7 && xplus()[XP_NJ - 1] == 0x42);
 	// saved later: nothing written until 3 s after the last change, then once
 	xplus()[XP_SIDE] = 1; xplus_later(); xplus_tick(2000);
 	xplus()[XP_SIDE] = 2; xplus_later(); xplus_tick(2900);

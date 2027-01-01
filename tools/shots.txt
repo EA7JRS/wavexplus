@@ -40,3 +40,4 @@ weather||gps open:209 t:300
 tools||gps open:215 t:300
 tone||gps open:224 t:300
 morse_beacon||gps mycall open:225 t:400 down down down down t:300
+allstarlink||gps open:265 t:300 4 1 6 1 8 t:200

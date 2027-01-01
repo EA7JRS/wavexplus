@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.47 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.48 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -426,7 +426,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 **Modo CW (A1A)**, experimental: SK1 desde FM y 3 en la lista *Analog mode*, o *Settings > Mode = CW*. La radio recibe como SSB 700 Hz por debajo del dial, así que una portadora en el dial da una nota de 700 Hz; el decodificador Morse la lee y la tarjeta de inicio muestra el texto y la velocidad. **El PTT es un manipulador vertical**: la portadora sale mientras lo mantienes (flancos suaves de 5 ms) y sigue arriba 0,8 s tras el último elemento; luego la radio vuelve a escuchar. Con *External key = Straight* (Settings > CW), el **PTT del accesorio** manipula también en CW: el PTT de un microauricular, o una llave cableada PTT↔masa en el conector K1 (el jack de 3,5 mm es Mic/PTT y la masa está en el de 2,5 mm). Se lee la línea PTT en bruto; un microauricular que transmita en FM manipulará aquí. El manipulador de memorias (*Settings > CW > CW keyer*), la baliza CW y el zorro también emiten en A1A. Solo emite donde el plan de banda de la IARU tiene CW (Región 1: 144,000 – 144,400 y 432,000 – 432,400 MHz, fuera de los tramos de balizas; la baliza CW y el zorro son automáticos, así que tampoco ahí). ARTS sigue en FM. En banco antes de salir al aire: cuánta portadora queda con el manipulador arriba, el espectro de los flancos, la frecuencia (*Settings > trim*). El receptor no tiene filtro de banda lateral: una señal a 1,4 kHz da la misma nota.
 
 
-<img src="../img/tools.png" width="200" alt="Tools"> <img src="../img/dsp_now.png" width="200" alt="DSP now">
+<img src="../img/tools.png" width="200" alt="Tools"> <img src="../img/dsp_now.png" width="200" alt="DSP now"> <img src="../img/allstarlink.png" width="200" alt="AllStarLink">
 
 | Herramienta | Uso |
 |---|---|
@@ -435,6 +435,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | Reverse, Talkaround | en un canal de repetidor |
 | Waypoints | tres lugares, GO TO |
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
+| **AllStarLink** | órdenes DTMF para un nodo AllStarLink en su frecuencia de FM: teclea el nodo, **Arriba / Abajo** eligen (*Connect* `*3`, *Monitor* `*2`, *Disconnect* `*1`, *Status* `*70`, *Say the time* `*81`, *Disconnect all* `*71`), **OK** emite. **P1 / P2**: los 8 últimos nodos. **`#`**: la cifra de las tres primeras, si el nodo la cambió |
 | **SELCALL 5-tone** | llamada selectiva secuencial de 5 tonos. **Arriba / Abajo** eligen el estándar (CCIR, EEA, ZVEI1, ZVEI2, EIA); teclea los dígitos (0-9) y **OK** los emite en FM. Las secuencias que llegan se decodifican y aparecen en «Last received». Las frecuencias 0-9 son las estándar; las letras A-F y el tono de repetición varían entre equipos (a verificar en el aire) |
 | Network | la radio en la red del ordenador |
 | Freq counter | el transmisor más fuerte cercano |

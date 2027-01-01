@@ -142,6 +142,8 @@ test: sim
 	./build/mdc_test
 	gcc -O1 -Wall -Wextra -Isrc -o build/dmr_rules_test tests/dmr_rules_test.c
 	./build/dmr_rules_test
+	gcc -O1 -Wall -Wextra -Isrc -o build/asl_test tests/asl_test.c
+	./build/asl_test
 	gcc -O1 -w -Isrc -o build/m17_loop tests/m17_loop.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm
 	./build/m17_loop
 	gcc -O1 -w -Isrc -o build/m17_end_test tests/m17_end_test.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm

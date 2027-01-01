@@ -1,6 +1,6 @@
-# WAVE-X+ 2.1.47 para la Baofeng DM-32: funciones en detalle
+# WAVE-X+ 2.1.48 para la Baofeng DM-32: funciones en detalle
 
-*Firmware WAVE-X+ 2.1.47 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
+*Firmware WAVE-X+ 2.1.48 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
 [English](../en/FUNCTIONS.md) · [Especificaciones](ESPECIFICACIONES.md) · [Manual de usuario](MANUAL_USUARIO.md) · [Índice](../README.md)
 
@@ -281,6 +281,7 @@ Desde WAVE-X+ 2.1.10 no hay app Weather en la rejilla: *Settings > Scan & more >
 |---|---|---|
 | **Buscador de tonos** — en la 1.5 | *Tools > Tone scan* | el CTCSS o DCS de una señal en 1-2 s desde el audio plano del discriminador; OK lo guarda para RX y TX; `#` DCS invertido |
 | **MDC-1200 (recepción)** — este fork (2.1.46) | *FM > MDC ID*, decodificadores | tres relojes de bits a un tercio de bit: una ráfaga limpia ya no se pierde según el instante en que llega (antes, hasta el 31 %); 91 % leído con 10 dB de señal/ruido (antes 76 %); ráfagas de nivel muy bajo. Desde la 2.1.47 la pantalla nombra la operación (emergencia, radio check, call alert, estado…; lo desconocido, *op XX/YY*); solo la muestra. `src/analog.c`, `src/mdc_names.h`, `tests/mdc_test.c` |
+| **AllStarLink** — este fork (2.1.48) | *Tools > AllStarLink* | compone y emite en DTMF las órdenes de un nodo AllStarLink (`*3` / `*2` / `*1` + nodo, `*70`, `*81`, `*71`); 8 últimos nodos guardados; la cifra de las tres primeras, ajustable. Necesita un nodo al alcance por radio en FM. `src/asl.h`, `src/extras.inc`, `tests/asl_test.c` |
 | **SELCALL 5 tonos** — este fork (2.1.38) | *Tools > SELCALL* | llamada selectiva secuencial de 5 tonos: estándares CCIR, EEA, ZVEI1, ZVEI2, EIA (Up/Down); tecleas dígitos (0-9) y OK los envía por aire en FM; las secuencias que llegan se decodifican en vivo. Núcleo `src/selcall.c` (tablas de los estándares, codificador con tono de repetición, decodificador con banco Goertzel entero); tonos por el HR_C7000 (`c7_tone`, como el marcador DTMF), recepción en el tap 17 del audio plano (`radio_selcall`). Las frecuencias 0-9 son las de interoperabilidad; A-F y el tono de repetición, a verificar en el aire. `tests/selcall_test.c` (49 comprobaciones) |
 | **Baliza CW y zorro** — en la 1.5 | app Morse, Down | un texto cada 1-60 min con `{CALL}`, `{LOC}`, `{VBAT}`; rayas a potencia escalonada; zorro ARDF MOE…MO5 en su minuto de cada cinco, MO de búsqueda final; tono de 700 Hz en FM; espera a que el canal esté libre; cualquier tecla la detiene |
 | **ARTS como el de Yaesu** — en la 1.5 | app Morse, Down, *Mode ARTS* | las dos radios con el mismo DCS; un sondeo de 1 s cada 15/25/30 s; IN RANGE / OUT OF RANGE tras cuatro sondeos; indicativo en Morse cada 10 min |

@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.47)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.48)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,17 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.48
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **AllStarLink desde el teclado** (*Tools > AllStarLink*). Un nodo AllStarLink se maneja con DTMF en su propia frecuencia de FM; hasta ahora había que teclear o guardar cada orden en el marcador. La pantalla nueva las compone: tecleas el número de nodo, **Arriba / Abajo** eligen qué hacer y **OK** lo emite.
+  - Órdenes: *Connect* (`*3` + nodo), *Monitor* (`*2`, solo escucha), *Disconnect* (`*1`), *Status* (`*70`), *Say the time* (`*81`) y *Disconnect all* (`*71`).
+  - **P1 / P2** recorren los 8 últimos nodos usados, que se guardan.
+  - **`#`** abre los códigos: la cifra tras el asterisco de conectar, escuchar y desconectar, por si el dueño del nodo la cambió.
+  - Usa el mismo *DTMF lead-in* que el marcador y necesita un canal de FM con la frecuencia (y el subtono) del nodo. La radio no entra en la red por sí sola: hace falta un nodo al alcance por radio.
+- En *Tools*, SELCALL salía bajo el grupo «System»; ahora está con el marcador y AllStarLink en «Send».
 
 ## Novedades de la 2.1.47
 
