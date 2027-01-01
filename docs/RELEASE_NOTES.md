@@ -14,6 +14,8 @@ Built and checked on the PC (tests; the firmware built with the radio's compiler
 
 - **Text with the UV-32s: long messages arrive whole.** A text of more than 25 characters goes in two packets, and the end of the second went over the start of the first (its preamble and its sync) before anything was sent: it never arrived whole. Fixed; short texts go on the air as before, symbol for symbol.
 - **8 KB more RAM.** That text's transmit queue now holds the bits (128 bytes) instead of the symbols (8 192 bytes). The stack margin goes from 8.9 to 16.9 KB.
+- **More checks, same firmware.** The hotspot mode and the digital modes (M17, NXDN, YSF, D-STAR, P25) tried on the PC with damaged frames (`make fuzz`, `tests/fuzz_dig.c`): 6 million hotspot rounds and hundreds of damaged calls per mode, without one memory fault. The firmware does not change.
+- **Manuals: M17 and MMDVM hotspots.** G4KLX's MMDVM modem firmware has had no M17 since August 2025: a repeater or hotspot updated with it does not pass M17 (note under *DV > Reflectors*).
 
 **Español**
 
@@ -21,6 +23,8 @@ Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilado
 
 - **Texto con las UV-32: los mensajes largos llegan enteros.** Un texto de más de 25 caracteres va en dos paquetes, y el final del segundo pisaba el principio del primero (su preámbulo y su sincronía) antes de emitirse: no llegaba entero nunca. Arreglado; los textos cortos salen al aire igual que antes, símbolo a símbolo.
 - **8 KB de RAM más.** La cola de emisión de ese texto guarda ahora los bits (128 bytes) en lugar de los símbolos (8 192 bytes). El margen de pila pasa de 8,9 a 16,9 KB.
+- **Más comprobaciones, mismo firmware.** El modo hotspot y los modos digitales (M17, NXDN, YSF, D-STAR, P25) probados en el PC con tramas dañadas (`make fuzz`, `tests/fuzz_dig.c`): 6 millones de rondas del hotspot y cientos de llamadas dañadas por modo, sin un solo fallo de memoria. El firmware no cambia.
+- **Manuales: M17 y los puntos de acceso MMDVM.** El firmware de módem MMDVM de G4KLX ya no lleva M17 desde agosto de 2025: un repetidor o punto de acceso actualizado con él no pasa M17 (nota en *DV > Reflectors*).
 
 ## 2.1.42
 

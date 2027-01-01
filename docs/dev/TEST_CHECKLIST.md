@@ -23,6 +23,8 @@ Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
 - [ ] **Texto con las UV-32, mensaje largo**: un texto de 26 a 50 caracteres llega entero a la otra radio (antes no llegaba).
 - [ ] **Texto con las UV-32, mensaje corto**: uno de hasta 25 caracteres llega y se confirma como antes.
 - [ ] **Radio check**: el margen de pila («Stack») sube unos 8 KB respecto a la 2.1.42.
+- [ ] **Hotspot con Pi-Star / MMDVMHost**: el modo hotspot enlaza y pasa DMR como antes (en el PC: 6 millones de rondas de tramas MMDVM dañadas sin fallo; `make fuzz`).
+- [ ] **Modos digitales con señal mala**: M17, NXDN, YSF, D-STAR y P25 con señal débil o cortada: la radio no se cuelga ni se reinicia (en el PC: llamadas dañadas sin fallo de memoria; en P25 puede sonar un instante de ruido).
 
 ---
 
