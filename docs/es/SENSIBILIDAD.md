@@ -69,3 +69,44 @@ Cautelas: la simulación usa ruido blanco y los filtros de la radio modelados, n
 | APRS 1200 | 144,800 | estrecho | | | | 90 de 100 balizas |
 | APRS FSK 4800 | 432,500 | | | | | 90 de 100 balizas |
 | TETRA | 390–430 | 25 kHz | — | — | | bloques correctos (*Wide tap* / pantalla TETRA); referencia ETSI −112 dBm estática |
+
+### 3.4 Chequeo general con el cable, sin instrumentos
+
+Con el cable de programación y `tools/traza.py` se comprueba el receptor sin generador: el suelo de ruido, el silenciador, el ruido del sitio y el GPS. No da valores absolutos (para eso hacen falta los apartados 3.1 a 3.3).
+
+1. En la radio, *Settings > Scan & more > Cable = Debug log*. En el PC, desde la carpeta del repositorio: `py tools\traza.py COM15` (el puerto del cable; `py -m pip install pyserial` la primera vez).
+2. Antes de cada tramo se escribe una nota y se pulsa Intro; **primero la nota y después el cambio** en la radio, porque la nota vale desde que se pulsa Intro. 30 s por tramo.
+3. Tramos: sin antena y con antena, en 145,500 y en 433,500, con *Squelch* en 4; después 144,800 un rato largo (tráfico APRS) y un repetidor cercano abierto varias veces, con el *RX DSP* puesto y quitado.
+4. Ctrl+C: sale el resumen por tramo y queda guardado en `traza-FECHA-HORA.txt`.
+
+Qué mirar:
+
+| Qué | Dónde | Lo esperado |
+|---|---|---|
+| Silenciador | `abierto` del resumen | 0 % sin señal, con y sin antena; abre y cierra con cada cola del repetidor |
+| Ruido del sitio | `dBm` con antena menos `dBm` sin antena | cuanto menos, mejor; más de 10 dB tapa las señales débiles |
+| Canal vacío | `noise` | de 43 a 63 en un canal vacío; por debajo de 20 con una señal clara |
+| Nivel aprendido | `quiet` | sigue al ruido del canal en menos de un minuto |
+| Audio | `rms` de la línea `sinad` | estable; la línea sale aunque el silenciador esté cerrado |
+| GPS (2.1.44) | línea `gps` cada 5 s | `fix 3D`, `ant ok`, señal de 25 dB-Hz para arriba |
+| Emisión propia | líneas `TX` | una por cada vez que se pulsa el PTT |
+
+El nivel en dBm de la sección B **no está calibrado por abajo** (ver los resultados): sirve para comparar tramos entre sí, no como medida.
+
+#### Resultados del 2027-01-01 (DM-32UV de sección B, WAVE-X+ 2.1.43, antena de goma, interior, junto al PC)
+
+| Tramo | dBm | ruido | abierto |
+|---|---|---|---|
+| 145,500 sin antena | −153 | 53 | 0 % |
+| 433,500 sin antena | −160 | 53 | 0 % |
+| 145,500 con antena | −128 | 61 | 0 % |
+| 433,500 con antena | −146 | 53 | 0 % |
+| 144,800 con antena | −121 | 60 | 0 % |
+
+- **Silenciador en 4: bien.** Cerrado en los cinco casos; `quiet` subió de −154 a −129 en unos 50 s al poner la antena en 145,500.
+- **Ruido local**: 25 dB en 145,500, 32 dB en 144,800 y 13 dB en 433,500 sobre el suelo sin antena. Es del sitio (PC, cable, fuentes), no de la radio.
+- **El nivel marca de menos por abajo**: el ruido propio de un receptor de FM de 12,5 kHz ronda los −128 dBm, así que −153 y −160 no pueden ser. El descuento fijo de la sección B (`RSSI_B_DB`, 36 dB, en `src/rf.c`) parece excesivo y no es igual en las dos bandas. **Pendiente**: medir con una señal de nivel conocido (pasos de 10 dB de −120 a −60 dBm en las dos bandas) antes de cambiarlo.
+- **Audio**: `rms` de 8000 a 8600 en todos los tramos.
+- **GPS** (por las frases del módulo, al arrancar): posición 3D, 19 satélites usados, HDOP 0,6, `ANTENNA OK`, señales de hasta 36 dB-Hz.
+- **Sin probar**: APRS (nadie emitió en 144,800 en 2 minutos), el repetidor, el audio de FM con el *RX DSP* quitado y el S-meter con generador.
+- **A confirmar**: a los 96 s en 144,800 la traza se paró 2 s y el medidor de SINAD se reinició, como cuando la radio emite; si fue una baliza APRS propia, no dejó línea `TX` en el registro.

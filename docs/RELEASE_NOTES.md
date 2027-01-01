@@ -13,12 +13,16 @@ Files · Ficheros: `wavexplus-dm32-2.1.44.bin`, `wavexplus-dm32-2.1.44-baofeng.b
 Built and checked on the PC (tests; the firmware built with the radio's compiler); not tried on a radio yet.
 
 - **Debug log: the GPS.** With Cable = Debug log, every 5 s: `gps fix 3D used 9 view 14 snr 38 hdop 0.9 age 0 nmea 1234 ant ok` (2D / 3D fix or none, satellites used and seen, mean signal of the ones used in dB-Hz — without a fix, of the 4 strongest —, HDOP, seconds since the last fix, sentences taken from the module and what the module says of its antenna). `tools/traza.py` sums it up per stretch: share of the time with a fix, satellites, signal, and says so if the module sends nothing or the signal is weak.
+- **A general check of the receiver on the cable, step by step and without instruments** (noise floor, squelch, site noise, GPS), with the results of 2027-01-01 on a section B radio: [Sensitivity §3.4](en/SENSITIVITY.md#34-a-general-check-on-the-cable-without-instruments). Squelch and GPS fine; the level in dBm of section B reads low at the bottom and waits for a generator.
+- **`tools/traza.py`**: an empty channel of the DM-32 no longer comes out as a weak signal.
 
 **Español**
 
 Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
 
 - **Registro de depuración: el GPS.** Con *Cable = Debug log*, cada 5 s: `gps fix 3D used 9 view 14 snr 38 hdop 0.9 age 0 nmea 1234 ant ok` (posición 2D / 3D o ninguna, satélites usados y vistos, señal media de los usados en dB-Hz —sin posición, la de los 4 más fuertes—, HDOP, segundos desde la última posición, frases recibidas del módulo y lo que el módulo dice de su antena). `tools/traza.py` lo resume por tramo: porcentaje del tiempo con posición, satélites, señal, y avisa si el módulo no manda nada o la señal es floja.
+- **Chequeo general del receptor con el cable, paso a paso y sin instrumentos** (suelo de ruido, silenciador, ruido del sitio, GPS), con los resultados del 2027-01-01 en una radio de sección B: [Sensibilidad §3.4](es/SENSIBILIDAD.md#34-chequeo-general-con-el-cable-sin-instrumentos). El silenciador y el GPS, bien; el nivel en dBm de la sección B marca de menos por abajo y queda pendiente de medir con generador.
+- **`tools/traza.py`**: un canal vacío de la DM-32 ya no sale como «señal floja».
 
 ## 2.1.43
 
