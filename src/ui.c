@@ -5147,6 +5147,7 @@ static void entry_done(void)
 	for (; entry[n]; n++) v = v * 10 + (uint32_t)(entry[n] - '0');
 	for (int i = n; i < 7; i++) v *= 10;		// 146 -> 146.0000, 14652 -> 146.5200
 	uint32_t hz = entry_big ? v * 1000 : v * 100;	// (1296 -> 1296.000)
+	int air_kind; hz = air_name_to_hz(hz, &air_kind);	// EA7JRS 2.1.50: an air band channel name, to its frequency (132.010 is on 132.00833)
 	entry[0] = 0; entry_big = 0;
 	if (hz >= 16000000 && hz <= rf_rx_max() && !rf_rx_barred(hz)) {
 		int was = vfo_clean(), o = 0;
@@ -5158,6 +5159,7 @@ static void entry_done(void)
 			if (o) toast(v_offs[o]);
 		}
 		if (!o) vfo_clean_note(was);
+		air_typed(air_kind);
 	}
 	else toast(rf_rx_barred(hz) ? "Cellular band: no receive" : "Out of range");
 	home_live();

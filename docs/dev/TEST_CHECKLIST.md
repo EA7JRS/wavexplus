@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.49**.
+Versión del firmware: **2.1.50**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -33,6 +33,16 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
 
 ---
+
+## Novedades de la 2.1.50 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **AIR, nombre de canal**: en modo aviación con paso 8,33, subir un paso desde 132,000: la pantalla dice 132,005, 132,010, 132,015, 132,030… (antes 132,008, 132,016).
+- [ ] **AIR, nombre tecleado**: teclear `132010` en la pantalla principal: sintoniza 132,00833 (un canal de 8,33 de la zona se oye limpio) y el paso pasa a 8,33; `132000` pone paso de 25 kHz.
+- [ ] **AIR, uso de la frecuencia**: 121,500 *Emergency*, 121,750 *Aerodrome surface*, 123,450 *Air to air*, 131,725 *ACARS data*, 108,10 *ILS localizer*, 113,20 *VOR*; una torre o un control, *ATC voice*.
+- [ ] **AIR, 243,000**: *Military guard* de la lista sintoniza 243,000 en AM, con la cabecera *Military emergency* y 121,5 en el lado B; el ruido de fondo se oye en AM (no FM).
+- [ ] **Portadora desplazada** (pendiente del estudio del COIT): en España muchos canales de 25 kHz usan portadoras desplazadas (hasta ±7,5 kHz). Comprobar en un control de área si con el filtro *Auto* (3,0 kHz en 25 kHz) se oye bien o hace falta otro.
 
 ## Novedades de la 2.1.49 — por verificar en la radio
 

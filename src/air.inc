@@ -4,6 +4,7 @@
 // on the VFO in AM with the step (25 or 8.33 kHz) and the AM filter chosen here. Never transmitted on (rf.c). The
 // frequencies of each airport and control centre differ: tune them from here with the step. Included by ui.c.
 
+#include "air_names.h"	// EA7JRS 2.1.50: the 8.33 channel names and what each frequency is for
 static const struct { const char *name; uint32_t hz; uint8_t k25; } air_ch[] = {	// k25: stays at 25 kHz (EU 2023/1771, art. 3 septies)
 	{ "Emergency",   121500000u, 1 },		// the guard frequency
 	{ "SAR",         123100000u, 1 },		// search and rescue, auxiliary
@@ -16,6 +17,7 @@ static const struct { const char *name; uint32_t hz; uint8_t k25; } air_ch[] = {
 	{ "ACARS 2",     131525000u, 1 },
 	{ "ACARS 3",     131825000u, 1 },
 	{ "VDL 2",       136975000u, 1 },		// data
+	{ "Military guard", AIR_MIL_GUARD, 1 },	// EA7JRS 2.1.50: 243 MHz, UHF AM, the military emergency frequency (and emergency beacons'); receive only
 };
 #define NAIR ((int)(sizeof air_ch / sizeof air_ch[0]))
 static int air_sel;
@@ -152,17 +154,26 @@ static int air_list_back(void) { if (air_in_mode()) { screen = S_HOME; home_draw
 // EA7JRS (Manuel, 2026-12-22): aviation mode is the air-band "cockpit" view on the home screen -- the big frequency and
 // the real VFO S-meter, with 121.5 MHz guarded on VFO B. An AVIATION badge shows it, and Back asks to confirm before
 // dropping the emergency guard (so a stray Back does not leave the pilot off guard).
-int air_in_mode(void) { return air_mode && rf_is_air(rv.hz); }
+int air_in_mode(void) { return air_mode && (rf_is_air(rv.hz) || air_uhf_band(rv.hz)); }	// EA7JRS 2.1.50: and the UHF military air band (243)
 // EA7JRS (Manuel): * on the aviation cockpit home selects the 8.33 / 25 kHz step (not A/B). The step only changes where
 // the band allows 8.33 (the COM band; NAV VOR/ILS stays 25 kHz), as air_step833 decides from the frequency in use.
 void air_cockpit_star(void)
 {
-	if (!air_com(rv.hz)) { toast("NAV band: 25 kHz only"); return; }
+	if (!air_com(rv.hz)) { toast(air_uhf_band(rv.hz) ? "UHF: 25 kHz only" : "NAV band: 25 kHz only"); return; }
 	air_833 ^= 1; air_user = 1;
 	settings[SET_STEP].v = (uint8_t)(air_step833(rv.hz) ? 5 : 4); *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
 	settings_dirty();
 	toast(air_833 ? "Step 8.33 kHz" : "Step 25 kHz");
 	home_live();
+}
+// EA7JRS 2.1.50: a channel name typed on the home (air_name_to_hz gave its kind): in aviation mode the step follows it, as
+// in an aircraft's radio -- a 25 kHz name (132.000) the 25 kHz step and filter, an 8.33 one (132.005, .010, .015) 8.33
+static void air_typed(int kind)
+{
+	if (!air_mode || !kind) return;
+	air_833 = (uint8_t)(kind == 2); air_user = 1;
+	settings[SET_STEP].v = (uint8_t)(air_step833(rv.hz) ? 5 : 4); *slot(SET_STEP) = settings[SET_STEP].v; settings_apply(SET_STEP);
+	settings_dirty();
 }
 void air_cancel_exit(void) { air_exit_ask = 0; }	// any other home key cancels a pending aviation exit
 int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in aviation mode
@@ -183,16 +194,19 @@ int air_home_back(void)		// 1: handled (asked, or left aviation mode); 0: not in
 void air_cockpit(int full)
 {
 	const int cx = CARD_X + CARD_W / 2;
-	char top[32], *tp = put_s(top, "AM "); put_s(tp, air_ch[air_sel].name);
-	char fr[16]; put_freq(fr, rv.hz, 3);					// e.g. "118.000"
+	// EA7JRS 2.1.50: what the tuned frequency is for (air_names.h), and its channel name: 132.010, not 132.008
+	const char *role = air_role(rv.hz);
+	char top[32], *tp = put_s(top, "AM "); put_s(tp, role[0] ? role : air_ch[air_sel].name);
+	char fr[16]; put_freq(fr, air_chan_name(rv.hz, settings[SET_STEP].v == 5), 3);	// e.g. "118.000"
 	static const char *const flt[] = { "1.7k", "2.5k", "3.0k", "Auto" };
 	// EA7JRS: * is the step here, not the filter; the step shown is the one the VFO really has
 	char sf[40], *sp = put_s(sf, settings[SET_STEP].v == 5 ? "*:8.33k" : "*:25k"); sp = put_s(sp, "   "); sp = put_s(sp, flt[air_flt & 3]); put_s(sp, " filter");
-	int fw = gfx_text_w(&f_freq, fr);
+	int fw = gfx_text_w(&f_freq, fr), fx = cx - fw / 2, mx = CARD_X + CARD_W - 8 - gfx_text_w(&f_small, "MHz") - 4 - fw;
+	if (fx > mx) fx = mx;		// EA7JRS 2.1.50: wide digits (243.000) kept inside the card with their "MHz"
 	gfx_item_t a[4] = {
 		{ &f_small, 16, HOME_Y + 10, C_DIM, top },
-		{ &f_freq,  (int16_t)(cx - fw / 2), HOME_Y + 28, C_CYAN, fr },
-		{ &f_small, (int16_t)(cx + fw / 2 + 4), HOME_Y + 48, C_DIM, "MHz" },
+		{ &f_freq,  (int16_t)fx, HOME_Y + 28, C_CYAN, fr },
+		{ &f_small, (int16_t)(fx + fw + 4), HOME_Y + 48, C_DIM, "MHz" },
 		{ &f_small, 18, HOME_Y + 78, C_DIM, sf },
 	};
 	gfx_text_round(CARD_X, HOME_Y, CARD_W, 142, 16, C_CARD, C_BG, a, 4);
