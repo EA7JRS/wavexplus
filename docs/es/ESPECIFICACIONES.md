@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.44 para la Baofeng DM-32: especificaciones
+# WAVE-X+ 2.1.45 para la Baofeng DM-32: especificaciones
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX) ([EA7JRS/wavexplus](https://github.com/EA7JRS/wavexplus)). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later. La base WaveX es de uv32-wavex, GPL-3.0.*
 

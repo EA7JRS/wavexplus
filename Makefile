@@ -138,6 +138,8 @@ test: sim
 	# EA7JRS: the text with the UV-32s: the symbols of one and of two packets (2.1.43: a queue of bits)
 	gcc -O1 -w -Isrc -o build/wxtext_test tests/wxtext_test.c src/inbox.c src/mini.c
 	./build/wxtext_test
+	gcc -O1 -Wall -Wextra -Isrc -o build/dmr_rules_test tests/dmr_rules_test.c
+	./build/dmr_rules_test
 	gcc -O1 -w -Isrc -o build/m17_loop tests/m17_loop.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm
 	./build/m17_loop
 	gcc -O1 -w -Isrc -o build/m17_end_test tests/m17_end_test.c src/m17.c src/m17meta.c src/golay_soft.c src/fsk4.c src/c2/codec2_fixed_3200.c src/c2/codec2_hifi_3200_dec.c src/c2/pack.c src/mini.c -lm

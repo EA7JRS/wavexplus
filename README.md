@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.44)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.45)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,13 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.45
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **DMR: el límite de emisión, como pide la norma.** En un canal DMR la emisión se corta a los 3 minutos como mucho (ETSI TS 102 361-2: de 0 a 180 s), aunque *TX limit* esté en 5 min; *Off* sigue sin límite. En FM y en los demás modos, 5 min sigue valiendo.
+- **DMR: la radio contesta «función no disponible».** Cuando otra radio le pide por su ID algo del juego de funciones estándar que WAVE-X+ no tiene, ya no calla: contesta con `NACK_Rsp` (obligatorio en la norma, 5.1.2). Solo a peticiones dirigidas a su propio ID; nunca a grupos, a respuestas de otras radios ni a lo que envía un repetidor o un sistema de trunking. *DMR replies = Off* también la apaga.
 
 ## Novedades de la 2.1.44
 
