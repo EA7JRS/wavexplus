@@ -8,6 +8,7 @@
 //  interrupt arms one burst (three LC headers, voice A-F, the terminator); the RF TX interrupt keys the RF and PA for
 //  the burst and the next timeslot interrupt unkeys it, so the radio hears the other slot.
 #include "dmr.h"
+#include "dmr_rules.h"
 #include "dmr_gps.h"
 #include "crypt.h"
 #include "t3.h"
@@ -405,6 +406,9 @@ static void csbk_rx(const volatile uint8_t *d)
 	uint32_t a = id24(d + 4), b = id24(d + 7);
 	uint8_t r[10];
 	if (!dmr_my_id) return;
+	// EA7JRS 2.1.45: "feature not supported" (ETSI TS 102 361-2, 5.1.2): a standard CSBK to our ID that the radio has
+	// no answer for gets a NACK_Rsp instead of silence (dmr_rules.h says which; the ones below are the handled ones)
+	if (dmr_fns_nack(d, dmr_my_id, op == 0x04 || op == 0x1F || op == 0x20 || op == 0x24, r)) { owe(r, 0x30); ev('N', b); return; }
 	for (int i = 0; i < 10; i++) r[i] = d[i];
 	switch (op) {
 	case 0x04:				// UU_V_Req: a private call to us asks first ("No ACK" on its screen without an answer)

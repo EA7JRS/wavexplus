@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.44**.
+Versión del firmware: **2.1.45**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -31,6 +31,16 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **APRS en 144,800 con la traza**: sin tráfico en la prueba; repetir con una radio que emita balizas y contar `APRS AX.25 +1`.
 - [ ] **Repetidor**: nivel y `noise` con señal fuerte, colas, líneas `TX`, y el audio con el *RX DSP* quitado (la prueba de la 2.1.40).
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
+
+---
+
+## Novedades de la 2.1.45 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **DMR, límite de emisión**: con *TX limit* en 5 min, en un canal DMR corta a los 3 min (aviso 10 s antes); en un canal FM sigue cortando a los 5 min. Con *Off* no corta en ninguno.
+- [ ] **DMR, «función no disponible»**: otra radio (o el hotspot) pide a nuestro ID algo que WAVE-X+ no tiene: la radio emite una trama corta de respuesta y la otra deja de reintentar. Una llamada privada, una alerta y una comprobación de radio siguen contestándose como antes.
+- [ ] **DMR, sin respuestas de más**: en un grupo activo (BrandMeister) durante 15 min la radio no emite sola; con *DMR replies = Off* no contesta nada.
 
 ---
 

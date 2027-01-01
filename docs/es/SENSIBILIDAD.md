@@ -150,9 +150,9 @@ El manual de Baofeng declara el protocolo digital conforme a ETSI TS 102 361-1, 
 Dónde está WAVE-X+ (revisado en el código el 2027-01-01, sin medir):
 
 - **Texto sobre IP**: se lee y se envía por el puerto 5016 (`src/dmr.c`), con el formato a elegir en *Text format* por compatibilidad con otras marcas.
-- **Límite de emisión**: *TX limit* ofrece *Off*, 30 s, 1, 2, 3 y **5 min**. En un canal DMR, 5 minutos pasa de los 180 s de la norma; en FM la norma no aplica.
+- **Límite de emisión**: desde la 2.1.45, en un canal DMR se corta a los 180 s como mucho aunque *TX limit* esté en 5 min (`dmr_tot_limit` en `src/dmr_rules.h`); en FM la norma no aplica.
 - **Ajuste de frecuencia**: *Freq trim* corrige en décimas de ppm hasta ±5 ppm, suficiente para dejar la radio dentro de ±2 ppm.
-- **«Función no disponible»**: no encuentro en el código que la radio conteste con `NACK_Rsp`. **A confirmar** antes de darlo por falta.
+- **«Función no disponible»**: desde la 2.1.45 la radio contesta con `NACK_Rsp` (`dmr_fns_nack` en `src/dmr_rules.h`, `csbk_rx` en `src/dmr.c`). Hasta la 2.1.44 callaba.
 - Desviación, rampa y frecuencia durante la ráfaga las hace el chip de DMR (HR_C7000) con la calibración de fábrica: se comprueban con una grabación I/Q.
 
 ### 3.7 El criterio SINAD de las normas ETSI de analógico

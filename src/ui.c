@@ -50,6 +50,7 @@ const font_t *const ui_font_big = &f_big, *const ui_font_med = &f_med, *const ui
 #include "codec.h"
 #include "xip.h"
 #include "dmr.h"
+#include "dmr_rules.h"
 #include "iddb.h"
 #include "gps.h"
 #include "fsk4.h"
@@ -5533,6 +5534,7 @@ void ui_tick(uint32_t ms)
 		if (rv.rx && !rv.tx) rx_ms += ms;
 		else { if (rx_ms >= 1000 && !rv.tx && settings[SET_ENDBEEP].v) { beep_tone(1200, 70); beep_done(); } rx_ms = 0; }
 		uint32_t lim = tot_s[settings[SET_TOT].v];
+		if (rv.mode == 1) lim = dmr_tot_limit(lim);	// EA7JRS 2.1.45: a DMR channel stops at 180 s
 		if (!rv.tx) warned = 0;
 		else if (lim && !warned && radio_tx_seconds() + 10 >= lim) { warned = 1; toast("TX limit in 10 s"); }
 	}

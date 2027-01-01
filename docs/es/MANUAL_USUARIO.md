@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.44 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.45 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -135,7 +135,7 @@ OK y luego SETUP (el engranaje). Up/Down eligen fila, OK/P2 el valor siguiente, 
 
 | Grupo | Filas (las de APRS+ en **negrita**) |
 |---|---|
-| Channel | Mode, Squelch, Step, **SSB step** (10 Hz / 100 Hz / 1 kHz), Width, Offset, **ARS**, TX power, **High power** (Full / 5 W; empieza en 5 W), TX limit, **Busy lock** (Off / Carrier / Own code: en DMR solo bloquea una llamada con el código de color del canal, en FM solo el silenciador abierto; ETSI TS 102 361-1, 5.2.1.6) |
+| Channel | Mode, Squelch, Step, **SSB step** (10 Hz / 100 Hz / 1 kHz), Width, Offset, **ARS**, TX power, **High power** (Full / 5 W; empieza en 5 W), TX limit (en un canal DMR, 3 min como mucho: es el tope de la norma de DMR), **Busy lock** (Off / Carrier / Own code: en DMR solo bloquea una llamada con el código de color del canal, en FM solo el silenciador abierto; ETSI TS 102 361-1, 5.2.1.6) |
 | FM | CTCSS, DCS (recepción y emisión por separado), Roger, **Mic TX**, VOX, MDC ID, **DTMF lead-in** |
 | DMR & digital | Color code, Timeslot, Talkgroup, Trunking, **Roaming** (Off / On / Keep TG), **Roam below**, **Roam after**, Talk tone, **Mic TX** (digital), **RX AGC**, **RX gain**, Decoders, Call freq, **Share GPS**, **Text format** (Standard / ETSI / Motorola), Send alias, **DG-ID RX** |
 | **APRS** | **Toda la configuración de APRS**: abre la lista *APRS setup* (módem, frecuencias, ruta, baliza, símbolo, avisos, emergencia, grupo, KISS...; cada fila, en la [guía de APRS](GUIA_APRS.md)). *Back* guarda y vuelve a *Settings*. La radio no cambia de frecuencia al entrar |

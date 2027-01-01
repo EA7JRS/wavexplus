@@ -55,6 +55,7 @@ static int share_gps;		// EA7JRS: Settings > Share GPS (radio_set_share_gps, bel
 #include "net.h"
 #include "flex.h"
 #include "gps.h"
+#include "dmr_rules.h"
 #include "dmr.h"
 #include "nxdn.h"
 #include "p25.h"
@@ -3052,7 +3053,7 @@ void radio_tick(uint32_t ms)
 			return;
 		}
 		if (txing && dmr_tx_woke_take()) { why = "Repeater OK"; rpt_ok = 1; changed = 1; }
-		if (txing) { tx_ms += ms; if (tot_s && tx_ms >= tot_s * 1000) { radio_ptt(0); why = "Transmit timeout"; changed = 1; } return; }
+		if (txing) { tx_ms += ms; if (tot_s && tx_ms >= dmr_tot_limit(tot_s) * 1000) { radio_ptt(0); why = "Transmit timeout"; changed = 1; } return; }	// EA7JRS 2.1.45: DMR: 180 s at most (ETSI TS 102 361-2, 6.1)
 		// 1.5 (GitHub #75): an answer owed to a stock radio (private call request, radio check, call alert, a confirmed
 		// text): only with Settings > DMR replies on, on a channel that transmits, not as the cable's hotspot or scanning
 		dmr_set_my_id(saved.dmr_id);
