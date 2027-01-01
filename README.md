@@ -594,7 +594,8 @@ make test
 
 # Fuzzing: lo que llega del aire y del cable (APRS, AX.25/FX.25/IL2P, AIS, DSC, SAME, SSDV, NMEA...), dañado a
 # propósito y bajo los sanitizadores de direcciones y de comportamiento indefinido (tests/fuzz_rx.c); y la flash dañada
-# (ajustes, canales, bases de datos) con toda la interfaz recorrida encima (tests/fuzz_flash.py)
+# (ajustes, canales, bases de datos) con toda la interfaz recorrida encima (tests/fuzz_flash.py); y los modos digitales
+# (M17, NXDN, YSF, D-STAR, P25) con tramas dañadas y el cable del modo hotspot (tests/fuzz_dig.c)
 make fuzz
 
 # Construir el toolchain csky-elf (Debian/Ubuntu: apt; Fedora: dnf — ver la cabecera del script)
