@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.52: APRS guide (use, how it works and settings)
+# WAVE-X+ 2.1.53: APRS guide (use, how it works and settings)
 
 *Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -121,7 +121,7 @@ If an iGate takes it, it shows on aprs.fi too.
 | Notice lasts | Default | how long it stays |
 | Sound kinds | messages | which kinds sound |
 | List kinds | all but *Other* | what is kept in the list |
-| Voice Alert | Off | the beacon carries the region's CTCSS and stations heard with that tone are rung (**VOICE ALERT**): they are in simplex voice range. R1 136.5 Hz, R2 100.0 Hz, R3 a chosen tone. On 144.800 MHz in Region 1 |
+| Voice Alert | Off | the beacon carries the region's CTCSS and stations heard with that tone are rung (**VOICE ALERT**): they are in simplex voice range. R1 136.5 Hz, R2 100.0 Hz, R3 a chosen tone. On, FM voice also goes out on the APRS frequency (since 2.1.53); set the Voice Alert sub-tone on the channel's transmit so you are heard. On 144.800 MHz in Region 1 |
 | Voice Alert tone | 136.5 Hz | the Region-3 sub-tone (R1 and R2 are fixed) |
 | Range ringer | Off | rings (**STATION IN RANGE**) when any station comes within the chosen distance in km; the group watch rings named calls |
 
