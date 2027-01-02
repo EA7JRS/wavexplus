@@ -567,6 +567,10 @@ Pantalla dedicada:
   se sincroniza con `core/sincronizar.sh` y se activa `dsc_mode(1)` al sintonizar en USB una frecuencia DSC. El DM-32 es
   VHF, así que no expone el modo HF (el código queda latente). Pendiente: autocentrado del par de tonos para tolerar el
   BFO (g1/g3 tienen el audio a 835 y 2130 Hz por el receptor con que se grabaron; con sintonía estándar es 1615/1785).
+- **Corregido el 2027-01-02: los tonos estaban cambiados.** En M.493 el 1 (estado Y) es el tono bajo, también en MF/HF:
+  1615 Hz = 1, 1785 Hz = 0. Iba al revés porque se validó con g2, que es justo la grabación invertida (LSB), y la prueba
+  generaba la señal con el mismo error. Ahora salen g1, g3 y una cuarta con llamada y acuse (centradas a 1700 Hz); g2, solo
+  al enderezarla. `./build/dsc_test fichero.raw...` lee grabaciones propias (s16le, mono, 8 kHz), que no van al repositorio.
 - **NAVTEX**: mismo front-end (100 bd, 1615/1785); back-end SITOR-B a portar de `Navtex.kt` de la app. Siguiente paso.
 ## TETRA fase 4 — descifrado por red, país y memorias (rama tetra/f4-descifrado, firmware 2.1.29-T5)
 - SCK por red guardada en xplus (región nueva LPSJ, XP_TETKEY: 4 redes × 15 B = MCC u16, MNC u16, alg u8, key[10];
