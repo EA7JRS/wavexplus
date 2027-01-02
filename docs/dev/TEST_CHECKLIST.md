@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.51**.
+Versión del firmware: **2.1.52**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -33,6 +33,10 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
 
 ---
+
+## Novedades de la 2.1.52 — por verificar en la radio
+
+- [ ] **Buscador de tonos**: con un repetidor con CTCSS y alguien hablando, lo encuentra igual que antes; en una frecuencia de DMR o P25 no da ningún tono.
 
 ## Novedades de la 2.1.51 — por verificar en la radio
 
