@@ -395,7 +395,7 @@ static void asl_key(int k)
 }
 
 // ---- SELCALL (5-tone sequential calling): pick a standard, type digits, OK sends on air; shows what it decodes ----
-// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): CCIR / EEA / ZVEI1 / ZVEI2 / EIA, in software (selcall.c). The tones
+// EA7JRS (Copyright (C) 2026 Manuel - EA7JRS): CCIR / EEA / ZVEI1 / ZVEI2 / EIA / CCITT / EURO, in software (selcall.c). The tones
 // go out through the HR_C7000 (like the DTMF dialer) and come in through a Goertzel bank on the flat audio (tap 17).
 static int sc_ui_std; static char sc_ui_txt[SELCALL_MAXLEN + 1]; static int sc_ui_n; static uint32_t sc_ui_seen;
 static void selcall_app_draw(int full)

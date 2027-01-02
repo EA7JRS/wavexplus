@@ -12,6 +12,8 @@ const selcall_std_t selcall_std[SELCALL_NSTD] = {
 	{ "ZVEI1", { 2400,1060,1160,1270,1400,1530,1670,1830,2000,2200, 2800,810,970,885,2600,680 },    70, 14 },
 	{ "ZVEI2", { 2400,1060,1160,1270,1400,1530,1670,1830,2000,2200, 970,810,2800,885,2600,680 },    70, 14 },
 	{ "EIA",   { 600,741,882,1023,1164,1305,1446,1587,1728,1869, 2151,2292,459,1958,2433,2076 },    33, 15 },
+	{ "CCITT", { 400,697,770,852,941,1209,1335,1477,1633,1800, 0,0,0,0,2300,0 }, 100, 14 },
+	{ "EURO",  { 980,903,833,767,707,652,601,554,511,471, 0,0,0,0,1063,0 }, 100, 14 },
 };
 
 static int digit_index(char c)
@@ -33,6 +35,7 @@ int selcall_encode(int std, const char *digits, uint16_t *freq_hz, uint16_t *dur
 		if (idx == s->repeat) return -1;		// the repeat tone can't be a data digit (reserved)
 		int tone = (idx == prev) ? s->repeat : idx;	// a repeated digit goes out as the repeat tone
 		if (tone == prev_tone) return -1;		// two identical tones in a row are unsendable (e.g. 3 equal digits)
+		if (!s->freq[tone]) return -1;			// a tone this standard does not have
 		if (n >= max) return -1;
 		freq_hz[n] = s->freq[tone];
 		dur_ms[n] = s->tone_ms;
@@ -66,17 +69,12 @@ static int32_t coeff_of(uint16_t hz)
 		11585,11297,11003,10702,10394,10080,9760,9434,9102,8765,8423,8076,7723,7366,7005,6639,
 		6270,5897,5520,5139,4756,4370,3981,3590,3196,2801,2404,2006,1606,1205,804,402,0
 	};
-	// angle = hz/FS of a full turn. Map to 0..256 (quarter = 64).
-	uint32_t a = ((uint32_t)hz * 256u + FS / 2) / FS;	// 0..256 for 0..FS
-	a &= 255;
-	int q = a / 64, r = a % 64, c;
-	switch (q) {
-	case 0: c = cos_q14[r]; break;
-	case 1: c = -cos_q14[64 - r]; break;
-	case 2: c = -cos_q14[r]; break;
-	default: c = cos_q14[64 - r]; break;
-	}
-	return 2 * c;	// 2*cos in Q14
+	// angle = hz/FS of a full turn (0..180 degrees: hz below FS / 2), 64 steps a quarter and the line between two of them
+	// (the nearest step alone is up to 16 Hz off: too much for EURO's tones, 40 Hz apart)
+	uint32_t a = (uint32_t)hz * 65536u / FS;	// 1/256 of a step
+	int neg = a > 64 * 256; if (neg) a = 128 * 256 - a;
+	int i = (int)(a >> 8), fr = (int)(a & 255), c = i > 63 ? 0 : cos_q14[i] + (cos_q14[i + 1] - cos_q14[i]) * fr / 256;
+	return neg ? -2 * c : 2 * c;	// 2*cos in Q14
 }
 
 void selcall_rx_init(selcall_rx_t *rx, int std)
@@ -96,18 +94,21 @@ void selcall_rx_init(selcall_rx_t *rx, int std)
 	rx->fill = 0;
 	rx->last_tone = -1;
 	rx->prev_digit = -1;
-	rx->quiet = 0;
+	rx->quiet = 0; rx->cand = -1; rx->peak = 0; rx->done = 0;
 	rx->n = 0;
 	rx->out[0] = 0;
 }
 
-static void finish(selcall_rx_t *rx) { rx->last_tone = -1; rx->prev_digit = -1; }
+static void finish(selcall_rx_t *rx) { rx->last_tone = -1; rx->prev_digit = -1; rx->cand = -1; rx->peak = 0; rx->quiet = 0; rx->done = 1; }
 
 static int process_window(selcall_rx_t *rx)
 {
 	const selcall_std_t *s = &selcall_std[rx->std];
 	int64_t best = 0, second = 0, total = 1; int bi = -1;
+	int32_t lev = 0; for (int i = 0; i < rx->win; i++) lev += rx->buf[i] < 0 ? -rx->buf[i] : rx->buf[i];
+	lev /= rx->win;
 	for (int i = 0; i < 16; i++) {
+		if (!s->freq[i]) continue;
 		int64_t p = goertzel(rx->buf, rx->win, rx->coeff[i]);
 		total += p;
 		if (p > best) { second = best; best = p; bi = i; }
@@ -115,15 +116,23 @@ static int process_window(selcall_rx_t *rx)
 	}
 	// a clean single tone dominates the window
 	int tone = (bi >= 0 && best > second * 4 && best * 3 > total) ? bi : -1;
+	if (lev < 16 || lev < rx->peak / 8) tone = -1;		// nothing there, or the noise behind a sequence that has ended
 	int hop = rx->win / 3; if (hop < 1) hop = 1;
 	int end_quiet = FS * 60 / 1000 / hop; if (end_quiet < 3) end_quiet = 3;	// ~60 ms of silence ends a message
 	if (tone < 0) {					// quiet / noise
-		rx->last_tone = -1;
-		if (++rx->quiet >= end_quiet && rx->n > 0) { rx->out[rx->n] = 0; finish(rx); rx->quiet = 0; return 1; }
-		return 0;
+		// (last_tone stays: a standard sends its repeat tone for a repeated digit, so the same one again is the same one)
+		rx->cand = -1;
+		if (++rx->quiet < end_quiet || rx->done) return 0;
+		int ok = rx->n >= SELCALL_MINLEN;
+		rx->out[rx->n] = 0; finish(rx);
+		if (!ok) { rx->n = 0; rx->out[0] = 0; }
+		return ok;
 	}
 	rx->quiet = 0;
-	if (tone == rx->last_tone) return 0;		// same tone still sounding
+	if (lev > rx->peak) rx->peak = lev;
+	if (tone == rx->last_tone) { rx->cand = tone; return 0; }	// same tone still sounding
+	if (tone != rx->cand) { rx->cand = tone; return 0; }	// heard in one window only so far: the edge between two tones
+	if (rx->done) { rx->done = 0; rx->n = 0; }		// the one before was handed over: a new sequence
 	rx->last_tone = tone;
 	// a new tone: map the repeat tone back to the previous digit
 	int digit = (tone == s->repeat && rx->prev_digit >= 0) ? rx->prev_digit : tone;

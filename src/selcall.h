@@ -2,19 +2,21 @@
 // Copyright (C) 2026 Manuel - EA7JRS
 // WAVE-X+ (DM-32UV): 5-tone sequential selective calling (SELCALL / Sel-5). Pure C, no hardware: the tones are played
 // by the HR_C7000 tone generator (c7_tone, like the DTMF dialer) and decoded in software with an integer Goertzel
-// bank over the 8 kHz receive audio (like tonefind.c). Standards: CCIR, EEA, ZVEI1, ZVEI2, EIA. Digits '0'-'9' and
+// bank over the 8 kHz receive audio (like tonefind.c). Standards: CCIR, EEA, ZVEI1, ZVEI2, EIA, CCITT, EURO. Digits '0'-'9' and
 // 'A'-'F'; a digit repeated right after itself is sent as the standard's repeat tone (so the two are told apart).
 // NOTE: the 0-9 frequencies are the well-agreed interop values; the A-F and repeat assignments vary between radios
-// and must be verified on air against a reference set.
+// and must be verified on air against a reference set. Checked against real recordings: 9 1 6 7 2 of CCIR, EEA, EIA,
+// CCITT and EURO. EURO as Midian's tone charts; CCITT's 0, 3, 4, 5, 8 and repeat are from memory.
 #pragma once
 #include <stdint.h>
 
-enum { SELCALL_CCIR, SELCALL_EEA, SELCALL_ZVEI1, SELCALL_ZVEI2, SELCALL_EIA, SELCALL_NSTD };
+enum { SELCALL_CCIR, SELCALL_EEA, SELCALL_ZVEI1, SELCALL_ZVEI2, SELCALL_EIA, SELCALL_CCITT, SELCALL_EURO, SELCALL_NSTD };
 #define SELCALL_MAXLEN 20
+#define SELCALL_MINLEN 3		// shorter than this is not reported: noise makes one or two digits now and then
 
 typedef struct {
 	const char *name;
-	uint16_t freq[16];	// tones for digits 0-9 then A-F (Hz)
+	uint16_t freq[16];	// tones for digits 0-9 then A-F (Hz); 0: the standard has none (or it is not known)
 	uint16_t tone_ms;	// per-tone duration
 	uint8_t repeat;		// index whose tone replaces a digit repeated right after itself
 } selcall_std_t;
@@ -34,6 +36,9 @@ typedef struct {
 	int last_tone;			// index of the last committed window tone (-1 none)
 	int prev_digit;			// last real digit index (for the repeat tone)
 	int quiet;			// consecutive quiet windows
+	int cand;			// the tone of the last window: it counts when a second window has it too
+	int32_t peak;			// the loudest window of this sequence (mean level)
+	uint8_t done;			// out was handed over: the next digit starts a new one
 	char out[SELCALL_MAXLEN + 1];	// the decoded string (valid after a return of 1)
 	int n;
 } selcall_rx_t;
