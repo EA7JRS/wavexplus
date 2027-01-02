@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.52)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.53)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,13 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.53
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **Corrección: voz digital en 144,8125–144,950 MHz (Región 1).** La radio no dejaba emitir en DMR, C4FM, D-STAR… en el segmento de comunicaciones digitales de 2 m («Band plan: Data segment (APRS 144.800)»): solo admitía datos. El plan de la IARU Región 1 pone ahí los canales de pasarela de voz digital (144,8125, 144,8250, 144,8375, 144,8500 y 144,8625), así que ahora la voz digital se emite en todo el segmento, también desde un hotspot (estación sin operador). No en el canal de APRS (144,800) ni en 144,9625, que queda en la guarda entre segmentos; la FM de voz sigue fuera. De 144,975 en adelante (entradas de repetidor) ya se podía.
+- **Corrección: voz en FM con Voice Alert en la frecuencia de APRS.** Con *APRS > Setup > Voice Alert* encendido, pulsar el PTT en 144,800 para hablar daba «Band plan: Data segment (APRS 144.800)». Voice Alert es justo eso: una llamada corta de voz en FM en la frecuencia de APRS, con el subtono de Voice Alert, para quien está en alcance simplex. Ahora sale, con Voice Alert encendido, en la frecuencia de APRS de la radio, en 144,800 y en 144,390 (Región 2); solo la voz del operador, no lo que la radio emite sola, y solo FM. Con Voice Alert apagado, como antes. Para que la otra estación abra, el canal o el VFO ha de llevar el subtono de Voice Alert en emisión (136,5 Hz en la Región 1, 100,0 Hz en la Región 2).
 
 ## Novedades de la 2.1.52
 

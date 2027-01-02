@@ -1565,7 +1565,7 @@ int radio_ptt(int down)
 	if (!vfo && !zone_chan(zone, idx)->tx) { why = "Receive-only channel\n(no TX frequency set)"; return 0; }
 	{ int nk = next_kind, k = next_kind ? next_kind : digital_now() ? BP_DV : vfo && vfo_cw ? BP_CW : BP_FM, au = next_auto, fr = next_free;
 	  next_kind = 0; next_auto = 0; next_free = 0;
-	  if (!fr && !plan_ok(radio_tx_hz(), k, au)) return 0;
+	  if (!fr && !bandplan_voice_alert(radio_tx_hz(), radio_aprs_hz(), k, au, aprs_cfg.voice_alert) && !plan_ok(radio_tx_hz(), k, au)) return 0;	// (EA7JRS 2.1.53: Voice Alert on the APRS frequency)
 	  // EA7JRS: a self-keyed FM tone or CW A1A -- the CW beacon, fox and ARTS (BP_TONE/BP_CW) and the EAI SOS ident and
 	  // beep (exempt, fr) -- stays FM even on a DMR (or other digital) channel, so it can't key up a talk group (WaveX 1.8)
 	  tx_fm_only = fr || nk == BP_TONE || nk == BP_CW || nk == BP_FM;

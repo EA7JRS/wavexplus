@@ -1,10 +1,26 @@
-# WAVE-X+ 2.1.52 · release notes · notas de la versión
+# WAVE-X+ 2.1.53 · release notes · notas de la versión
 
 *WAVE-X+ for the Baofeng DM-32, derived from WaveX. Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
-Files · Ficheros: `wavexplus-dm32-2.1.52.bin`, `wavexplus-dm32-2.1.52-baofeng.bin` and the installer `wavexplus-dm32-2.1.52-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
+Files · Ficheros: `wavexplus-dm32-2.1.53.bin`, `wavexplus-dm32-2.1.53-baofeng.bin` and the installer `wavexplus-dm32-2.1.53-installer.html` (open it in Chrome or Edge · ábrelo en Chrome o Edge), or https://ea7jrs.github.io/wavexplus/.
 
 > Built and checked on the PC (tests and simulator); 2.1.29, 2.1.28, 2.1.27, 2.1.23, 2.1.22, 2.1.21, 2.1.20's fonts and icons, 2.1.19 and 2.1.18 were tried on a radio by EA7JRS; 2.1.32's APRS receive (an APRS beacon decoded at 350 km) and CW transmit and receive with the trackers, and 2.1.31's AM squelch fix (issue #212), were confirmed on a radio by EA7JRS and a tester; 2.1.32's weak-signal margin figures are from the PC, M17 EOT end and M17 packet receive, 2.1.30's TETRA, DSC man-overboard and MF/HF DSC, 2.1.26, 2.1.25, 2.1.24, 2.1.22's P25 Phase 2 receive (no signal to try it with), the satellites of 2.1.20 and what is new in 2.1.17 and 2.1.16 have not been tried on a radio yet. The ~0.5 W level is an estimate (not measured), and the AM filter Auto and the new DSP are experimental. · Compilado y comprobado en el PC (pruebas y simulador); la 2.1.29, la 2.1.28, la 2.1.27, la 2.1.23, la 2.1.22, la 2.1.21, las fuentes e iconos de la 2.1.20, la 2.1.19 y la 2.1.18 los probó EA7JRS en la radio; la recepción APRS (una baliza APRS decodificada a 350 km) y el CW (TX y RX) con los trackers de la 2.1.32, y el squelch de AM de la 2.1.31 (issue #212), se confirmaron en la radio (EA7JRS y un probador); las cifras de margen de señal débil de la 2.1.32 son del PC, el fin de llamada M17 por EOT y la recepción de paquetes M17 de la 2.1.31, lo nuevo de la 2.1.30 (TETRA, hombre al agua DSC y DSC de MF/HF), la 2.1.24, la 2.1.25, la 2.1.26, la recepción de P25 fase 2 de la 2.1.22 (no hay señal con la que probarla), los satélites de la 2.1.20 y lo nuevo de la 2.1.17 y la 2.1.16 aún no se han probado en una radio. El nivel de ~0,5 W es una estimación (sin medir), y el filtro de AM Auto y el DSP nuevo son experimentales.
+
+## 2.1.53
+
+**English**
+
+Built and checked on the PC (tests; the firmware built with the radio's compiler); not tried on a radio yet.
+
+- **Fix: digital voice on 144.8125–144.950 MHz (Region 1).** The radio refused DMR, C4FM, D-STAR… in the 2 m digital communications segment ("Band plan: Data segment (APRS 144.800)"): it took data only. The IARU Region 1 plan puts the digital voice gateway channels there (144.8125, 144.8250, 144.8375, 144.8500 and 144.8625), so digital voice now goes out across the segment, also from a hotspot (an unattended station). Not on the APRS channel (144.800) nor on 144.9625, which sits in the guard between segments; FM voice stays out. From 144.975 up (repeater inputs) it already could.
+- **Fix: FM voice with Voice Alert on the APRS frequency.** With *APRS > Setup > Voice Alert* on, pressing PTT on 144.800 to talk gave "Band plan: Data segment (APRS 144.800)". Voice Alert is exactly that: a short FM voice call on the APRS frequency, with the Voice Alert sub-tone, to whoever is in simplex range. It now goes out, with Voice Alert on, on the radio's APRS frequency, on 144.800 and on 144.390 (Region 2); the operator's voice only, not what the radio sends by itself, and FM only. With Voice Alert off, as before. For the other station to open, the channel or VFO has to carry the Voice Alert sub-tone on transmit (136.5 Hz in Region 1, 100.0 Hz in Region 2).
+
+**Español**
+
+Compilada y comprobada en el PC (pruebas; el firmware compilado con el compilador de la radio); sin probar aún en la radio.
+
+- **Corrección: voz digital en 144,8125–144,950 MHz (Región 1).** La radio no dejaba emitir en DMR, C4FM, D-STAR… en el segmento de comunicaciones digitales de 2 m («Band plan: Data segment (APRS 144.800)»): solo admitía datos. El plan de la IARU Región 1 pone ahí los canales de pasarela de voz digital (144,8125, 144,8250, 144,8375, 144,8500 y 144,8625), así que ahora la voz digital se emite en todo el segmento, también desde un hotspot (estación sin operador). No en el canal de APRS (144,800) ni en 144,9625, que queda en la guarda entre segmentos; la FM de voz sigue fuera. De 144,975 en adelante (entradas de repetidor) ya se podía.
+- **Corrección: voz en FM con Voice Alert en la frecuencia de APRS.** Con *APRS > Setup > Voice Alert* encendido, pulsar el PTT en 144,800 para hablar daba «Band plan: Data segment (APRS 144.800)». Voice Alert es justo eso: una llamada corta de voz en FM en la frecuencia de APRS, con el subtono de Voice Alert, para quien está en alcance simplex. Ahora sale, con Voice Alert encendido, en la frecuencia de APRS de la radio, en 144,800 y en 144,390 (Región 2); solo la voz del operador, no lo que la radio emite sola, y solo FM. Con Voice Alert apagado, como antes. Para que la otra estación abra, el canal o el VFO ha de llevar el subtono de Voice Alert en emisión (136,5 Hz en la Región 1, 100,0 Hz en la Región 2).
 
 ## 2.1.52
 

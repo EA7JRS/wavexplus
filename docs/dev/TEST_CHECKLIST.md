@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.52**.
+Versión del firmware: **2.1.53**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -33,6 +33,14 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
 
 ---
+
+## Novedades de la 2.1.53 — por verificar en la radio
+
+Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
+
+- [ ] **Voz digital en el segmento digital de 2 m** (Región 1): un canal DMR o C4FM en 144,8125, 144,8625 o 144,950 emite (antes «Band plan: Data segment (APRS 144.800)»); el hotspot también.
+- [ ] **Voice Alert**: con *APRS > Setup > Voice Alert* encendido, PTT en FM en 144,800 emite (otra radio con 136,5 Hz de subtono lo oye si el canal lo lleva); con Voice Alert apagado, sigue «Band plan: …».
+- [ ] **Siguen fuera**: voz digital en 144,800 (APRS) y en 144,9625 (guarda), y FM de voz en 144,8125–144,950, con su aviso «Band plan: …».
 
 ## Novedades de la 2.1.52 — por verificar en la radio
 
