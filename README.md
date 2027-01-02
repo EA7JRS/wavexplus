@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.51)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.52)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,12 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.52
+
+Comprobada en el PC (pruebas y grabaciones reales); sin probar aún en la radio.
+
+- **Buscador de tonos: menos tonos falsos con señales digitales.** *Tools > Tone* daba un CTCSS con P25, Tetrapol, radiosondas, packet, Morse o DTMF. Ahora el tono ha de estar solo por debajo de 255 Hz, y uno débil ha de durar tres segundos. Comprobado con 40 grabaciones reales: la de 173,8 Hz se sigue leyendo; POCSAG y una señal GMSK propietaria aún pueden dar un tono.
 
 ## Novedades de la 2.1.51
 
