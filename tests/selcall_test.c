@@ -65,8 +65,8 @@ int main(void)
 	ok(selcall_std[SELCALL_EIA].freq[0] == 600, "EIA 0 = 600");
 
 	// clean round-trip, every standard (no 3-in-a-row; no digit that maps to the repeat tone)
-	const char *seqs[] = { "12345", "09876", "4711", "1234567890", "0", "80081", "15051" };
-	const char *names[] = { "CCIR", "EEA", "ZVEI1", "ZVEI2", "EIA" };
+	const char *seqs[] = { "12345", "09876", "4711", "1234567890", "91672", "80081", "15051" };
+	const char *names[] = { "CCIR", "EEA", "ZVEI1", "ZVEI2", "EIA", "CCITT", "EURO" };
 	for (int s = 0; s < SELCALL_NSTD; s++)
 		for (int q = 0; q < (int)(sizeof seqs / sizeof seqs[0]); q++) {
 			char m[64]; snprintf(m, sizeof m, "%s clean %s", names[s], seqs[q]);
@@ -80,6 +80,18 @@ int main(void)
 	// moderate noise
 	ok(roundtrip(SELCALL_CCIR, "12345", 24000, 3000), "CCIR 12345 with noise");
 	ok(roundtrip(SELCALL_EEA, "4711", 24000, 3000), "EEA 4711 with noise");
+
+	// three calls in a row, one second apart with a little noise: three reports of that call and nothing else
+	for (int s = 0; s < SELCALL_NSTD; s++) {
+		static int16_t pcm[8 * FS]; uint16_t fq[8], du[8]; int nt = selcall_encode(s, "91672", fq, du, 8), at = 0, calls = 0, good = 0;
+		for (int r = 0; r < 3; r++) { at += synth(fq, du, nt, pcm + at, FS, 20000, 200); for (int i = 0; i < FS; i++) pcm[at++] = (int16_t)(rand() % 401 - 200); }
+		selcall_rx_t rx; selcall_rx_init(&rx, s);
+		for (int i = 0; i + 80 <= at; i += 80) if (selcall_rx_samples(&rx, pcm + i, 80)) { calls++; good += !strcmp(rx.out, "91672"); }
+		char m[64]; snprintf(m, sizeof m, "%s: three calls, three reports (%d, %d good)", names[s], calls, good);
+		ok(calls == 3 && good == 3, m);
+	}
+	ok(selcall_encode(SELCALL_EURO, "1A", f, d, SELCALL_MAXLEN) == -1, "EURO has no A");
+	ok(!roundtrip(SELCALL_CCIR, "12", 24000, 0), "two digits are not reported");
 
 	printf("selcall: %d passed, %d failed\n", pass, fail);
 	return fail ? 1 : 0;

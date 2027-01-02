@@ -1937,7 +1937,7 @@ void radio_tone_find(int on)		// listen for the tone (no voice meanwhile)
 void radio_selcall(int on, int std)
 {
 	on = on != 0;
-	if (on && std >= 0) sc_std = (uint8_t)std;
+	if (on && std >= 0 && std != sc_std) { sc_std = (uint8_t)std; if (selcall_on) selcall_rx_init(&sc_rx, sc_std); }	// the receiver changes too, the app open
 	if (on == selcall_on) return;
 	selcall_on = on;
 	if (on) { rf_decode(0); selcall_rx_init(&sc_rx, sc_std); }

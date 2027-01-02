@@ -4,7 +4,7 @@
 # WAVE-X+ DM-32 — checklist de verificación en radio
 
 Lista por funciones para confirmar en la **radio real** (no en el simulador).
-Versión del firmware: **2.1.50**.
+Versión del firmware: **2.1.51**.
 
 **Leyenda:** `- [x]` verificado en la radio y funcionando · `- [ ]` por verificar
 (compila y pasa los tests de PC, pero sin confirmar en radio).
@@ -33,6 +33,12 @@ DM-32UV de sección B con la 2.1.43, *Cable = Debug log* y `tools/traza.py` (EA7
 - [ ] **Baliza APRS propia en el registro**: comprobar si deja línea `TX` (parada de 2 s sin explicar en 144,800).
 
 ---
+
+## Novedades de la 2.1.51 — por verificar en la radio
+
+- [ ] **121,5 MHz, tono de socorro**: en homing de 121,5, con voz en la frecuencia (o cualquier emisora de AM cercana) no sale *! DISTRESS TONE !*. La prueba positiva, solo con una grabación por el altavoz o en las autopruebas permitidas.
+- [ ] **SELCALL, recibir**: tres llamadas seguidas desde otro equipo: cada una sale sola y completa. Cambiar de norma con Arriba / Abajo y volver a recibir.
+- [ ] **SELCALL, CCITT y EURO**: enviar y recibir con otro equipo que las tenga.
 
 ## Novedades de la 2.1.50 — por verificar en la radio
 

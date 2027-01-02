@@ -1,4 +1,4 @@
-# WAVE-X+ 2.1.50 para la Baofeng DM-32: manual de usuario
+# WAVE-X+ 2.1.51 para la Baofeng DM-32: manual de usuario
 
 *Firmware WAVE-X+ 2.1.35 (derivado de WaveX). Copyright (C) 2026 Manuel - EA7JRS, GPL-3.0-or-later.*
 
@@ -441,7 +441,7 @@ P1/P2: la frecuencia (434,000 MHz o el canal en que estés). `*`: 4800 / 2400 Bd
 | Reverse, Talkaround | en un canal de repetidor |
 | Waypoints | tres lugares, GO TO |
 | DTMF dialer | Arriba / Abajo: 10 memorias (lo que tecleas en una se guarda), OK envía |
-| **SELCALL 5-tone** | llamada selectiva secuencial de 5 tonos. **Arriba / Abajo** eligen el estándar (CCIR, EEA, ZVEI1, ZVEI2, EIA); teclea los dígitos (0-9) y **OK** los emite en FM. Las secuencias que llegan se decodifican y aparecen en «Last received». Las frecuencias 0-9 son las estándar; las letras A-F y el tono de repetición varían entre equipos (a verificar en el aire) |
+| **SELCALL 5-tone** | llamada selectiva secuencial de 5 tonos. **Arriba / Abajo** eligen el estándar (CCIR, EEA, ZVEI1, ZVEI2, EIA, CCITT, EURO); teclea los dígitos (0-9) y **OK** los emite en FM. Las secuencias que llegan se decodifican y aparecen en «Last received». Las frecuencias 0-9 son las estándar; las letras A-F y el tono de repetición varían entre equipos (a verificar en el aire) |
 | Network | la radio en la red del ordenador |
 | Freq counter | el transmisor más fuerte cercano |
 | Find channel, Save VFO, Clone to radio, Radio check, About | |

@@ -1,4 +1,4 @@
-# WAVE-X+ para Baofeng DM-32UV (v2.1.50)
+# WAVE-X+ para Baofeng DM-32UV (v2.1.51)
 
 Firmware alternativo de código abierto (**GPL-3.0-or-later**) para el transceptor portátil **Baofeng DM-32UV** (arquitectura C-SKY CK803S, chip RF `FD6818 / FD6818B` y módem banda base `HR_C7000`), mantenido por **Manuel — EA7JRS**.
 
@@ -36,6 +36,15 @@ gh attestation verify wavexplus-dm32-2.1.35-baofeng.bin --repo EA7JRS/wavexplus
 > **Conservación del codeplug:** las actualizaciones preservan canales, zonas y contactos y migran los ajustes de `xplus` (hasta `LPSI`) automáticamente. Aun así, se recomienda realizar una copia de seguridad previa.
 
 ---
+
+## Novedades de la 2.1.51
+
+Comprobada en el PC (pruebas y grabaciones reales); sin probar aún en la radio.
+
+- **Tono de socorro de 121,5 MHz: sin falsas alarmas.** *! DISTRESS TONE !* (Distress beacons > homing) salía también con voz, Morse, llamadas de 5 tonos y packet. Ahora mira la forma del barrido (baja poco a poco y vuelve arriba de golpe) o, con ruido, su ritmo constante, durante un segundo entero. Comprobado con 21 grabaciones reales: solo salta con la radiobaliza, y con ruido la sigue encontrando hasta 3 dB de señal a ruido.
+- **SELCALL: recepción limpia.** Cada llamada sale sola (se acumulaban: 91672, 9167291672...), el ruido ya no añade cifras, las secuencias de menos de tres cifras no se muestran, y Arriba / Abajo cambian también la norma que se recibe (el receptor se quedaba en la primera).
+- **SELCALL: normas CCITT y EURO.** Comprobado con grabaciones de 9 1 6 7 2 en CCIR, EEA, EIA, CCITT y EURO; los tonos 0, 3, 4, 5, 8 y de repetición de CCITT están sin comprobar.
+- **DSC de MF/HF** (módulo compartido, la DM-32 no lo usa): los dos tonos estaban cambiados.
 
 ## Novedades de la 2.1.50
 
