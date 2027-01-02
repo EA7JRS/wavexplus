@@ -543,6 +543,7 @@ Pantalla dedicada:
 > Manuel los quiere completos, habría que quitar un icono del bar en cockpit.
 
 ## PENDIENTE
+- **Radiosondas RS41 — pendiente de validar (Manuel, 2027-01-02).** GFSK de 4800 Bd en 400–406 MHz, FM: por la toma plana de 24 kHz, como `fsk48.c`. Decodificada en el PC con una grabación real (cabecera, máscara de 64 bytes, bloques con CRC-16: serie, trama, posición ECEF, velocidad). Pantalla propuesta: como la ficha de una baliza de 406 (modelo, subida o caída, rumbo y distancia, altitud, GO TO). Los globos de aficionado con Horus 4FSK (projecthorus/horusdemodlib; sondas recicladas con RS41ng) piden banda lateral: en la DM-32 no; su APRS ya se recibe. Descartados: RS92, DFM17, M20, Tetrapol (cifrado), «Baofeng GMSK» (propietario).
 
 - **Pantalla de satélites** (sat_ui.inc): nombre corto (designador OSCAR,
   RS-44/SO-50/ISS), cuenta atrás d/h/m/s, **tres columnas** (nombre ·
