@@ -42,6 +42,13 @@ Pasa los tests de PC; sin confirmar en la radio (EA7JRS):
 - [ ] **Voice Alert**: con *APRS > Setup > Voice Alert* encendido, PTT en FM en 144,800 emite (otra radio con 136,5 Hz de subtono lo oye si el canal lo lleva); con Voice Alert apagado, sigue «Band plan: …».
 - [ ] **Siguen fuera**: voz digital en 144,800 (APRS) y en 144,9625 (guarda), y FM de voz en 144,8125–144,950, con su aviso «Band plan: …».
 
+## Comprobado en la radio el 2027-01-02 (2.1.52, con una RT-880G al lado como receptor)
+
+- [x] **Baliza APRS emitida en AX.25, FX.25 e IL2P**: la RT-880G (0.0.6) la decodifica en los tres y la pone en su lista (`EA7JRS-7 ax25 clean`, `fx25 clean` / `fec`, `il2p fec`). Las radios juntas, con el receptor saturado (+4 a +17 dBm): una ráfaga de seis, sin decodificar. Repetir separadas para contar.
+- [x] **MDC-1200 emitido**: la RT-880G enseña la identificación al pulsar.
+- [x] **CW con tono de 800 Hz en 2 m**: la RT-880G lo oye limpio en CW y en USB, y el paso fino lo sintoniza.
+- [x] **La baliza, por KISS**: el TNC KISS de la RT-880G la saca entera por el cable (75 bytes: posición, altitud y el comentario `WaveX PLUS`).
+
 ## Novedades de la 2.1.52 — por verificar en la radio
 
 - [ ] **Buscador de tonos**: con un repetidor con CTCSS y alguien hablando, lo encuentra igual que antes; en una frecuencia de DMR o P25 no da ningún tono.
